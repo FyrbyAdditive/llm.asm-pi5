@@ -13,7 +13,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M2 | Engine port | Done |
 | M3 | Bare metal on QEMU `virt` | Done |
 | M4 | LLM serial port in QEMU | Done, awaiting review |
-| M5 to M9 | On the Pi | Need the bench |
+| M5 to M9 | On the Pi | Need the bench. Ready for M5: `sdcard/`, `tools/mksd.sh`, the facts read from the device tree |
 
 ## Verified
 
@@ -40,7 +40,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 
 ## Not verified
 
-- Anything on a Raspberry Pi 5. Every Pi address in `board.inc` is still the plan's claim.
+- Anything on a Raspberry Pi 5. The Pi addresses in `board.inc` agree with Raspberry Pi's device tree (log, 9 Dec 2026) and have not met hardware.
 - More than 7 cores, and a core that fails to start.
 - The exception handler's output in a test (it printed correctly once, for a bug during M4).
 - Two UARTs at once: QEMU 8.2.2 has one, so the console and the LLM port have only run in separate images. `llm_baud=` sets divisors that QEMU ignores. The Pi's LLM UART (RP1) will also need its pins and clock set up in M5.
@@ -85,3 +85,24 @@ Not a result for the Pi. For orientation only, the image under KVM on the develo
 **M4.** `serial.s` and `tools/llmserial.py` written; the chat turn in `kernel.s` became `generate`, one loop for both ports. The protocol suite (`make test-serial`) passed on its first full run. Two things were settled beyond the design as reviewed: an ERROR can arrive in the middle of a TOKEN stream (for a frame the host should not have sent), and a request cancelled during prefill leaves the conversation untouched. The soak ran on the real model, not a synthetic one: 1,000 requests take under three minutes.
 
 **Rule 2 reworded (9 Dec 2026).** Decided by Tim Ellis while working on the Radxa ZERO 3W fork of this tree, and brought here at his word: the image is "as minimal as possible to enable optimum performance without losing quality". The 40 KB budget and the per-file lines are gone from `docs/PLAN.md`, `docs/DESIGN.md`, this file and `make size`; the per-file figures stay as estimates. No code changed.
+
+**Per-device arithmetic (9 Dec 2026).** Decided by Tim Ellis: "we are doing per-device optimisations, so our own kernel for this build is fine". Rule 3 keeps one board and one model format, and the shipped image's arithmetic may be the Pi 5's own. The Radxa fork's speed work (the batched prompt, the row kernel, the two-stage output layer, row-scaled weights) is a candidate for M8, each piece measured on the Cortex-A76 and decided with its bytes and its effect on the replies. It is not in this tree.
+
+**Back from the Radxa fork; ready for the bench (9 Dec 2026).** No hardware run.
+
+*What the fork changed in the files the two trees share, sorted.* Brought here: the protocol suite over a real wire (`tests/protocol.py --port DEV [--baud N]`, for a Pi already at its prompt with `threads=4 max_tokens=5`), and the case that failed on the Radxa's wire before its receive was hardened, the largest GENERATE sent during a generation. In QEMU, which drops no byte, this tree passes it. Not brought: the speed work (above); the interrupt-fed receive (below); a `/memory` node without an address in its name and RAM that lies where devices are mapped, both the Radxa's, neither the Pi's by its device tree.
+
+*The facts table against the device tree.* `bcm2712-rpi-5-b.dtb` from raspberrypi/firmware at `c9b4ab934a90` (2 Dec 2026), SHA-256 `5dc2627a...6945`, kept outside the repository. Hardware has not confirmed any of it.
+
+| Fact in the plan | Device tree |
+| --- | --- |
+| Console PL011 at `0x10_7D00_1000` | `/soc@107c000000/serial@7d001000`, the bus at `0x10_0000_0000`: agrees. `stdout-path` is this port at 115200. Its clock is fixed at 9,216,000 Hz |
+| Header UART, RP1 UART0 at `0x1F_0003_0000` | `rp1/serial@30000` at `0xc0_4003_0000`, RP1 at PCI address 0, PCI memory at `0x1F_0000_0000`: agrees. The node is `disabled` in the file and its clock is one of RP1's own, with no rate given: 48 MHz stays a claim |
+| PSCI over SMC, `CPU_ON` target `core << 8` | `method = "smc"`; the cores' `reg` are 0, `0x100`, `0x200`, `0x300`: agrees |
+| Mailbox at `0x10_7C01_3880` | `mailbox@7c013880`: agrees |
+| SD controller at `0x10_00FF_F000` | `mmc@fff000`, alias `mmc0`: agrees |
+| RAM | `/memory@0` holds a placeholder (640 MiB); the firmware writes the real ranges. `atf@0` reserves the first 512 KiB |
+
+*For M8's receive hardening.* The interrupt controller is a GIC-400, not the GICv3 of the Radxa and of the QEMU tests there, and the header UART's interrupt is RP1's, which reaches the cores as a PCIe message. The fork's ring would need both written again. The same UART has hardware flow control on GPIO 16 (CTS, pin 36) and GPIO 17 (RTS, pin 11): two more wires and a few register writes. The plan asks for whichever costs fewer bytes, and by this reading that is RTS/CTS.
+
+*For the card.* `sdcard/config.txt` (the plan's five lines), `sdcard/cmdline.txt` (`threads=4`) and `tools/mksd.sh MOUNTPOINT DTB [MODEL]`, which copies the image as `kernel_2712.img`, the two text files, the device tree and optionally the model into a mounted volume, and refuses a path that is not a mount point. `make BOARD=rpi5` builds, 12,948 bytes: the image has no Pi-only code yet, and M5's first-light prints are still to write.

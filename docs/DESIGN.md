@@ -28,7 +28,7 @@ The eight design rules, restated from the plan. They outrank convenience; when o
 
 1. **Pure assembly.** A64 only. Nothing third-party is linked in.
 2. **Size is a tracked number.** As small as it can be while giving the best performance without losing quality; no fixed limit (Tim Ellis, 9 Dec 2026, in place of a budget of 40 KB). Every milestone reports it per file, and a change that adds bytes says what they buy.
-3. **One of everything.** One board (plus QEMU `virt` as a test double chosen at assemble time), one model format, one matmul kernel in the shipped image, no run-time feature selection.
+3. **One of everything.** One board (plus QEMU `virt` as a test double chosen at assemble time), one model format, one matmul kernel in the shipped image, no run-time feature selection. Since 9 Dec 2026 the shipped image's arithmetic may be this board's own, tuned for the Cortex-A76 (Tim Ellis: "we are doing per-device optimisations, so our own kernel for this build is fine"); each such piece is decided in M8.
 4. **Direct calls.** No syscall emulation, no interface structs, no adapter layers.
 5. **Upstream's machine model.** Identity map with large blocks, interrupts masked, everything polled, a bump arena, a spin-barrier thread pool.
 6. **One file per concern**, mirroring upstream.

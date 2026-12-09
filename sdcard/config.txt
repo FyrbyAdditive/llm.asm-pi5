@@ -1,0 +1,8 @@
+# llm.asm-pi: what the Raspberry Pi 5's firmware reads from this card.
+# enable_rp1_uart and pciex4_reset=0 leave the header UART (pins 8 and 10)
+# set up and reachable when our image starts (docs/PLAN.md).
+arm_64bit=1
+kernel=kernel_2712.img
+enable_uart=1
+enable_rp1_uart=1
+pciex4_reset=0
