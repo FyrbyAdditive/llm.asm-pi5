@@ -33,5 +33,17 @@
         .equ    MAP_RAM_HI, 256
         .endif
 
+// Cores 1 to COPIES read the weights from copies of their own, COPY_GAP
+// after one another. On the Pi two streams that share 2 GiB of addresses
+// (from an even GiB) hold each other up, and streams that do not, do not
+// (docs/RPI5.md, 10 Dec 2026). QEMU's memory has no such thing: there the
+// copies only follow the model, so that the same code runs.
+        .equ    COPIES, 3
+        .ifdef  BOARD_RPI5
+        .equ    COPY_GAP, 0x80000000
+        .else
+        .equ    COPY_GAP, 0x28000000
+        .endif
+
         .equ    MAX_CPUS, 64
         .equ    STACK_SHIFT, 14                 // 16 KiB of stack per core

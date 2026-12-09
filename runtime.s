@@ -2,6 +2,11 @@
 // runtime.s -- memory and numbers.
 //
 //   void  arena_init(void)           take the largest free range of RAM
+//   u64   mem_copies(void *p, u64 n) copy the n bytes at p COPIES times, the
+//                                    first COPY_GAP after p and so on (board.inc),
+//                                    and keep the arena off them. Returns
+//                                    COPY_GAP, or 0 with nothing done if any
+//                                    copy would not lie in free RAM
 //   void *arena_alloc(u64 bytes)     64-byte aligned, never freed, not
 //                                    cleared; halts with a message if full
 //   void  fatal(const char *msg)     print and halt
@@ -23,8 +28,74 @@
 
         .arch   armv8.2-a+dotprod
         .include "macros.inc"
+        .include "board.inc"
 
         .text
+
+// u64 mem_copies(void *p, u64 n)
+// x19 p, x20 n rounded up to 64, x21 which copy, x22 COPY_GAP.
+fn mem_copies
+        stp     x29, x30, [sp, #-48]!
+        stp     x19, x20, [sp, #16]
+        stp     x21, x22, [sp, #32]
+        mov     x19, x0
+        add     x20, x1, #63
+        ands    x20, x20, #~63
+        mov     x22, #0
+        b.eq    7f
+        mov     x22, #COPY_GAP
+        cmp     x20, x22                        // a copy must end before the next
+        b.hi    6f
+        mov     x21, #1
+1:      madd    x2, x21, x22, x19               // each copy: all of it in one range of RAM
+        add     x3, x2, x20
+        adrl    x4, g_ram
+        ldr     x5, [x4], #8
+2:      cbz     x5, 6f
+        ldp     x6, x7, [x4], #16
+        add     x7, x6, x7
+        sub     x5, x5, #1
+        cmp     x2, x6
+        ccmp    x3, x7, #2, hs
+        b.hi    2b
+        adrl    x4, g_excl                      // and none of it in a range to avoid
+        ldr     x5, [x4], #8
+3:      cbz     x5, 4f
+        ldp     x6, x7, [x4], #16
+        add     x7, x6, x7
+        sub     x5, x5, #1
+        cmp     x2, x7
+        ccmp    x6, x3, #2, lo
+        b.lo    6f
+        b       3b
+4:      add     x21, x21, #1
+        cmp     x21, #COPIES
+        b.ls    1b
+        mov     x21, #1
+5:      madd    x0, x21, x22, x19               // they all fit: make them
+        mov     x1, x20
+        mov     x9, x19
+        add     x10, x19, x20
+        mov     x11, x0
+51:     ldp     q0, q1, [x9]
+        ldp     q2, q3, [x9, #32]
+        stp     q0, q1, [x11]
+        stp     q2, q3, [x11, #32]
+        add     x9, x9, #64
+        add     x11, x11, #64
+        cmp     x9, x10
+        b.lo    51b
+        bl      mem_exclude
+        add     x21, x21, #1
+        cmp     x21, #COPIES
+        b.ls    5b
+        b       7f
+6:      mov     x22, #0
+7:      mov     x0, x22
+        ldp     x21, x22, [sp, #32]
+        ldp     x19, x20, [sp, #16]
+        ldp     x29, x30, [sp], #48
+        ret
 
 // void arena_init(void)
 // For each RAM range, walk it from the bottom: step over any excluded range

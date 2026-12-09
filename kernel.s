@@ -94,6 +94,12 @@ fn kernel_main
         ldp     x0, x1, [x9]
         sub     x1, x1, x0
         bl      mem_exclude
+        adrl    x9, g_initrd                    // a copy of the model for each of
+        ldp     x0, x1, [x9]                    // cores 1 to 3 (board.inc)
+        sub     x1, x1, x0
+        bl      mem_copies
+        adrl    x9, g_gap
+        str     x0, [x9]
         bl      arena_init
 
         adrl    x25, g_opt                      // x25 stays the options, for good

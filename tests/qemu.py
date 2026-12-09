@@ -48,7 +48,7 @@ def expected(name):
     }
 
 
-def boot(args, machine, accel, cores, bootargs, lines=(), timeout=3600, ram="2G", model=True, until=None):
+def boot(args, machine, accel, cores, bootargs, lines=(), timeout=3600, ram="4G", model=True, until=None):
     """Run QEMU to power-off. Each of `lines` is typed when the console next
     shows its prompt, as a person would. With `until`, stop as soon as the
     console has shown those bytes (for a boot that ends in a halt, not a

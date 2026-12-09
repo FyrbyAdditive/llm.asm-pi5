@@ -15,6 +15,9 @@
 //                                    them. Returns how many are online.
 //   smp_enter                        where boot.s sends a woken core
 //   g_online                         u32, cores in the pool
+//   g_gap                            u64, set by the caller: thread t of 1 to
+//                                    COPIES takes a matmul's weights t g_gap
+//                                    bytes after W (board.inc); 0: all from W
 //
 // Imports: quant_x, matmul_range, attn_range (engine), cpu_off (the caller's
 // way to end a core: PSCI CPU_OFF in the image); for bring-up psci, timer_ns,
@@ -133,9 +136,15 @@ share:  adrl    x9, g_pool
         csel    x4, x11, x4, eq                 // the last thread ends at M
         cmp     x4, x3
         b.ls    1f
+        sub     x14, x0, #1                     // the thread
         ldp     x0, x1, [x9, #POOL_A]
         cbz     x12, 2f
-        mov     x2, x12
+        cmp     x14, #COPIES
+        b.hi    3f
+        adrl    x15, g_gap                      // its own copy of the weights
+        ldr     x15, [x15]
+        madd    x0, x14, x15, x0
+3:      mov     x2, x12
         b       matmul_range                    // (W, out, K, first, last)
 2:      mov     x2, x3
         mov     x3, x4
@@ -246,8 +255,9 @@ k_wait: .quad   150000000                       // ns
 
         .bss
         .balign 64
-        .global g_online
+        .global g_online, g_gap
 g_online:
         .space  64
 g_pool: .space  64
 g_done: .space  MAX_CPUS * 64                   // one line per thread
+g_gap:  .space  8

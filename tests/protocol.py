@@ -54,7 +54,7 @@ class Machine:
         path = os.path.join(self.dir, "s")
         accel = qemu.TCG if args.a76 else qemu.KVM
         self.q = subprocess.Popen(
-            ["qemu-system-aarch64", "-M", "virt", *accel, "-smp", "4", "-m", "2G",
+            ["qemu-system-aarch64", "-M", "virt", *accel, "-smp", "4", "-m", "4G",
              "-display", "none", "-monitor", "none",
              "-chardev", f"socket,id=llm,path={path},server=on,wait=on", "-serial", "chardev:llm",
              "-kernel", args.image, "-initrd", args.model, "-append", bootargs],

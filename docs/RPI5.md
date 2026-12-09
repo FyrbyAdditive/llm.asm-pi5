@@ -15,7 +15,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M4 | LLM serial port in QEMU | Done, awaiting review |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs, the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). Untuned: 14.9 tok/s prompt, 10.9 decode |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 27.0 tok/s prompt, 19.3 decode (from 14.9 and 10.9) |
 | M7, M9 | HDMI console; release | Not started |
 
 ## Verified
@@ -196,3 +196,23 @@ So the memory gives 13.6 GiB/s in all, to one stream or to several, as long as n
 Measured after the clock had fallen, every pair of streams gave 10.2 GiB/s wherever they lay; those lines of the log are not in the table.
 
 *Next.* Each core its own copy of the weights, 2 GiB from the next.
+
+**M8: each core its own copy of the weights (10 Dec 2026).** Log: `tests/logs/2026-12-10-pi5-copies.log`.
+
+At boot `mem_copies` (`runtime.s`) copies the model three times, the first 2 GiB after the firmware's and so on (`COPIES`, `COPY_GAP` in `board.inc`), and keeps the arena off the copies. In a matmul thread `t` of 1 to 3 takes its rows from copy `t` (`g_gap`, six instructions in the pool's `share`); thread 0, the embedding and the norms read the firmware's. The arithmetic and the order of everything are as they were.
+
+| On the board, 4 cores, 2,400 MHz | Before | With the copies |
+| --- | --- | --- |
+| Prompt, tok/s (five prompts) | 14.82 to 14.88 | 26.91 to 27.12 |
+| Decode, tok/s | 10.59 to 10.88 | 18.45 to 19.37 |
+| Parity prompts against the oracle | Match | Match, all five |
+
+Decode now reads about 11.4 GiB/s of weights, of the 13.6 the memory gives.
+
+*What it costs.* 312 bytes of image (13,500 for the Pi). 1.84 GiB of RAM: the arena is 9,488 MiB where it was 12,288. Start-up: not timed by itself; a whole run (send, boot, the prompt) is shorter by what the generation gained less about 0.3 s.
+
+*Where it does not apply.* If a copy would not lie in free RAM, none is made and every core reads the firmware's, as before. That is every Pi 5 with 4 GB or less. The 2 GiB figure is measured on this one 16 GB board; an 8 GB board would make the copies and has not been measured.
+
+*In QEMU* the copies follow the model 640 MiB apart, so the same code runs in every test; the tests give QEMU 4 GiB where they gave 2. `make test`, `test-qemu` and `test-serial` pass.
+
+*Next, in the order of what they should give.* The output layer in two stages (a decode step then reads about a quarter less); the prompt in batches (one pass over the weights for many tokens, which the memory no longer bounds); then the kernel itself for the Cortex-A76.
