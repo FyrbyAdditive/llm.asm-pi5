@@ -25,7 +25,7 @@ Done means:
 The image is written in the spirit of upstream `02-baremetal-os`: as small and clean as it can be. Code may be ported in from elsewhere, but it is rewritten to these rules; the habits of the place it came from do not come with it.
 
 1. **Pure assembly.** A64 only, no C, no libc, no runtime dependencies. Nothing third-party is linked in, and the SD card holds only our image, the model, two text files and Raspberry Pi's device tree.
-2. **Size is a tracked number.** Budget: 40 KB stripped, against upstream's 27 KB on x86. Every milestone reports the size, and a change that adds bytes says what they buy.
+2. **Size is a tracked number.** The image is as small as it can be while giving the best performance without losing quality. There is no fixed limit. Every milestone reports the size, and a change that adds bytes says what they buy. (Reworded by Tim Ellis on 9 Dec 2026: "as minimal as possible to enable optimum performance without losing quality". Until then the rule named a budget of 40 KB stripped, against upstream's 27 KB on x86, and `docs/DESIGN.md` a line per file; those figures are estimates now, not limits, and nothing is reported as over them.)
 3. **One of everything.** One board, with QEMU `virt` as a test double chosen at assemble time. One model format (`.asmbin` v2, Qwen3 Q8\_0). One matmul kernel in the shipped image. No run-time feature selection, no config file, no option without a user.
 4. **Direct calls.** The REPL calls the tokenizer and transformer as plain functions. No syscall emulation, no interface structs, no layer whose only job is to adapt another layer.
 5. **Upstream's machine model.** Identity map with large blocks, interrupts masked, everything polled, a bump arena, a spin-barrier thread pool.
@@ -145,7 +145,7 @@ Bootargs in `cmdline.txt` select the mode: `llm_port=frames` (default), `text` o
 
 ## Milestones
 
-Ten milestones, each ending in an acceptance check, a size report against the 40 KB budget, and a stop for review. Milestones 0 to 4 need only the Spark; 5 onward need the Pi and a person at the bench.
+Ten milestones, each ending in an acceptance check, a size report, and a stop for review. Milestones 0 to 4 need only the Spark; 5 onward need the Pi and a person at the bench.
 
 ### M0. Workstation, repository and oracle
 
@@ -159,7 +159,7 @@ Accept: references and vectors are stored under `tests/expected/`, and the hello
 
 ### M1. Design document, no code
 
-- Write `docs/DESIGN.md`: the eight rules, register and naming conventions, macro policy, file map, memory map, size budget per file.
+- Write `docs/DESIGN.md`: the eight rules, register and naming conventions, macro policy, file map, memory map, a size estimate per file.
 - Inventory every routine in upstream `shared/`: keep or drop, and which reference its A64 form is ported from.
 - Fix the serial protocol's byte layout.
 
@@ -224,7 +224,7 @@ Accept: a tok/s table sits in `docs/RPI5.md`, and the soak shows zero framing er
 - Write `docs/RPI5.md` in upstream's README style: build, wiring, SD layout, commands, protocol, size breakdown, verified and not-verified lists.
 - Package the SD files without the model, and open an issue upstream asking to be listed under Ecosystem.
 
-Stretch goals, each a separate decision against the size budget: USB keyboard through RP1 xHCI; a UART chainloader for development; other Qwen3 sizes.
+Stretch goals, each a separate decision that says what its bytes buy: USB keyboard through RP1 xHCI; a UART chainloader for development; other Qwen3 sizes.
 
 ## Risks and decision gates
 
@@ -235,7 +235,7 @@ The largest unknown is how 614 MiB of weights reach RAM on the Pi, so that quest
 | Option | New code | Assessment |
 | --- | --- | --- |
 | A. Firmware initramfs (`initramfs model.asmbin followkernel`) | None; same path as QEMU and as upstream's `-initrd` | The docs cap a ramdisk file at 180 MB on Pi 4 and later, and a Raspberry Pi engineer says boot files load into the first gigabyte ([docs](https://www.raspberrypi.com/documentation/computers/config_txt.html), [forum](https://forums.raspberrypi.com/viewtopic.php?t=371810)). Expect failure; the test takes under an hour. |
-| B. `sd.s`: polled SDHCI plus read-only FAT32, in our own assembly | A few hundred lines, written fresh | Self-contained. The expected answer, and the largest single cost against the size budget. |
+| B. `sd.s`: polled SDHCI plus read-only FAT32, in our own assembly | A few hundred lines, written fresh | Self-contained. The expected answer, and the largest single cost in bytes. |
 
 Rule: test A. If it works, `sd.s` is never written. If it fails, write B; QEMU keeps model work moving meanwhile. U-Boot and community UEFI firmware could also load the file, but both put third-party code on the card and break rule 1, so they are not options.
 
@@ -244,7 +244,7 @@ Rule: test A. If it works, `sd.s` is never written. If it fails, write B; QEMU k
 | Risk | Mitigation |
 | --- | --- |
 | The engine port introduces a numerical bug | Per-routine kernel vectors, then whole-engine byte parity, all before bare metal (M2) |
-| Size creeps past the budget | Size reported per file at every milestone; the budget is revised only by a person |
+| Size grows without buying anything | Size reported per file at every milestone; a change that adds bytes says what they buy |
 | Ported code drags in its source's structure | Rule 7; the routine inventory in M1 names what is dropped before porting starts |
 | One sdot kernel on file-layout weights is slow on the A76 | Measure in M8; an exporter-side layout is the allowed fix, a run-time copy is not |
 | UART receive overrun while the model computes | The receive rule in the protocol; then RTS/CTS or interrupt-fed receive in M8 |

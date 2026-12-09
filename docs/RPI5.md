@@ -51,7 +51,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 
 Bytes of code and constants per file in the `BOARD=virt` image, after M4.
 
-| File | Bytes | Budget |
+| File | Bytes | Estimate |
 | --- | --- | --- |
 | `boot.s` | 900 | 1,500 |
 | `fdt.s` | 1,053 | 900 |
@@ -64,9 +64,9 @@ Bytes of code and constants per file in the `BOARD=virt` image, after M4.
 | `engine/matmul.s` | 956 | 1,400 |
 | `engine/tokenizer.s` | 436 | 800 |
 | `engine/transformer.s` | 1,508 | 4,500 |
-| **Image** | **12,948** | 40,000 |
+| **Image** | **12,948** | 29,300 with the files still to come |
 
-`fdt.s` is over its line by 153 bytes: the property and node names it looks for are 150 bytes of strings. Still to come: `fbcon.s` and font, the mailbox in `drivers.s`, and `sd.s` if gate G1 requires it.
+The estimates are the design's, made before the code; they are not limits (rule 2). Of `fdt.s`, 150 bytes are the property and node names it looks for. Still to come: `fbcon.s` and font, the mailbox in `drivers.s`, and `sd.s` if gate G1 requires it.
 
 ## Speed
 
@@ -83,3 +83,5 @@ Not a result for the Pi. For orientation only, the image under KVM on the develo
 **M3.** Platform written: `boot.s`, `fdt.s`, `drivers.s`, `runtime.s`, bring-up in `smp.s`, `kernel.s`. First boot under KVM came up with 4 of 4 cores and the oracle's tokens.
 
 **M4.** `serial.s` and `tools/llmserial.py` written; the chat turn in `kernel.s` became `generate`, one loop for both ports. The protocol suite (`make test-serial`) passed on its first full run. Two things were settled beyond the design as reviewed: an ERROR can arrive in the middle of a TOKEN stream (for a frame the host should not have sent), and a request cancelled during prefill leaves the conversation untouched. The soak ran on the real model, not a synthetic one: 1,000 requests take under three minutes.
+
+**Rule 2 reworded (9 Dec 2026).** Decided by Tim Ellis while working on the Radxa ZERO 3W fork of this tree, and brought here at his word: the image is "as minimal as possible to enable optimum performance without losing quality". The 40 KB budget and the per-file lines are gone from `docs/PLAN.md`, `docs/DESIGN.md`, this file and `make size`; the per-file figures stay as estimates. No code changed.

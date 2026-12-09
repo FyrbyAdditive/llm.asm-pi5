@@ -2,7 +2,7 @@
 
 Status: **reviewed 30 Nov 2026**. D1 to D8 were accepted as recommended, with one change from the review: SMP follows upstream properly (D9, section 6): cores are discovered from firmware tables, not assumed.
 
-This document fixes how the image is built before any of it is written: the rules, the conventions every file follows, the memory map, which routines are ported and from where, the serial protocol's bytes, and a size budget per file. [PLAN.md](PLAN.md) says what is built and in what order; this says how.
+This document fixes how the image is built before any of it is written: the rules, the conventions every file follows, the memory map, which routines are ported and from where, the serial protocol's bytes, and a size estimate per file. [PLAN.md](PLAN.md) says what is built and in what order; this says how.
 
 References were read from clones at `alesha-pro/llm.asm@31ec3af` ("upstream") and `jpr5/llm.asm@251f38d` ("jpr5").
 
@@ -27,7 +27,7 @@ These are the places where this design departs from the plan, or where the plan 
 The eight design rules, restated from the plan. They outrank convenience; when one conflicts with a shortcut, work stops and a person decides.
 
 1. **Pure assembly.** A64 only. Nothing third-party is linked in.
-2. **Size is a tracked number.** 40 KB stripped. Every milestone reports it per file.
+2. **Size is a tracked number.** As small as it can be while giving the best performance without losing quality; no fixed limit (Tim Ellis, 9 Dec 2026, in place of a budget of 40 KB). Every milestone reports it per file, and a change that adds bytes says what they buy.
 3. **One of everything.** One board (plus QEMU `virt` as a test double chosen at assemble time), one model format, one matmul kernel in the shipped image, no run-time feature selection.
 4. **Direct calls.** No syscall emulation, no interface structs, no adapter layers.
 5. **Upstream's machine model.** Identity map with large blocks, interrupts masked, everything polled, a bump arena, a spin-barrier thread pool.
@@ -438,11 +438,11 @@ A UART whose base is 0 is absent: `drivers.s` drops writes to it and reads nothi
 
 Code that exists only for the Pi (mailbox, framebuffer, `sd.s`) is assembled out of the `virt` image with `.if BOARD_RPI5` at the call site and the file level. These are the only uses of conditional assembly outside `EXACT`.
 
-## 11. Size budget
+## 11. Size
 
-Stripped bytes of `.text` plus `.rodata`. The estimates come from the sizes of the equivalent upstream and jpr5 objects, less what is dropped.
+Stripped bytes of `.text` plus `.rodata`. The estimates were made before the code was written, from the sizes of the equivalent upstream and jpr5 objects, less what is dropped. They are estimates and not limits (rule 2 as reworded on 9 Dec 2026); the measured sizes are in `docs/RPI5.md`, "Size".
 
-| File | Budget | Basis |
+| File | Estimate | Basis |
 | --- | --- | --- |
 | `boot.s` | 1,500 | |
 | `fdt.s` | 900 | |
@@ -458,9 +458,8 @@ Stripped bytes of `.text` plus `.rodata`. The estimates come from the sizes of t
 | `engine/tokenizer.s` | 800 | jpr5: 764 |
 | `engine/transformer.s` | 4,500 | jpr5: 7,076 including v3 and Qwen3.5 |
 | **Total** | **29,300** | |
-| **Budget** | **40,000** | 10,700 in reserve |
 
-For scale: upstream's x86 image is 27,164 bytes, and jpr5's Linux engine alone is 53,680. A file that exceeds its line reports why at the milestone review; the 40,000 total moves only by a person's decision.
+For scale: upstream's x86 image is 27,164 bytes, and jpr5's Linux engine alone is 53,680. Until 9 Dec 2026 the total had a budget of 40,000 and each file's estimate was a line to stay under. Tim Ellis replaced that with the rule as it now stands: "as minimal as possible to enable optimum performance without losing quality". What is asked of a change is that it says what its bytes buy.
 
 ## 12. Tests
 
