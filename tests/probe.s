@@ -21,6 +21,11 @@
 //   m ADDR         four 32-bit words from ADDR
 //   w ADDR VALUE   write a 32-bit word
 //   u              make the LLM port the second console now
+//   c              the boot core's clock: a chain of 2^28 additions, timed
+//   f HZ           ask the firmware to set the ARM clock (mailbox), HZ in hex
+//   t              the temperature, in thousandths of a degree
+//   b BASE GAP LEN N   memory read rate: N cores (1 to 4) each read LEN
+//                  bytes with 64-byte loads, core t from BASE + t GAP
 //   r              reset through PSCI
 //
 // A trap is reported and the probe goes back to waiting for a line. On the
@@ -34,11 +39,6 @@
         .include "macros.inc"
         .include "board.inc"
 
-        .equ    MBOX, 0x107c013880              // VideoCore mailbox (device tree)
-        .equ    MBOX_READ, 0x00
-        .equ    MBOX_EMPTY, 0x18                // bit 30: nothing to read
-        .equ    MBOX_FULL, 0x38                 // bit 31: no room to write
-        .equ    MBOX_WRITE, 0x20
         .equ    PM, 0x107d200000                // power management (device tree)
         .equ    PM_RSTC, 0x1c
         .equ    PM_WDOG, 0x24
@@ -146,6 +146,7 @@ fn kernel_main
 4:      ldp     w0, w1, [x19], #8
         cbz     w0, 5f
         mov     w21, w0
+        mov     w2, #0
         bl      mbox
         mov     x22, x0
         mov     x23, x1
@@ -216,6 +217,16 @@ loop:
         b.eq    5b
         cmp     w9, #'w'
         b.eq    9f
+        cmp     w9, #'c'
+        b.eq    clock
+        .ifdef  BOARD_RPI5
+        cmp     w9, #'f'
+        b.eq    freq
+        cmp     w9, #'t'
+        b.eq    temp
+        .endif
+        cmp     w9, #'b'
+        b.eq    band
         cmp     w9, #'m'
         b.ne    loop
         bl      hexin
@@ -265,6 +276,79 @@ oops:   adrl    x9, g_sp
         mov     x9, #0x3c5                      // EL1, own stack, interrupts masked
         msr     spsr_el1, x9
         eret
+
+// c: sixteen additions to a turn, each waiting for the last, so a turn is
+// sixteen cycles whatever else the core can do at once. Prints Hz.
+clock:  bl      timer_ns
+        mov     x20, x0
+        mov     x9, #1 << 24
+        mov     x10, #0
+1:      .rept   16
+        add     x10, x10, #1
+        .endr
+        subs    x9, x9, #1
+        b.ne    1b
+        bl      timer_ns
+        sub     x20, x0, x20                    // ns for 2^28 cycles
+        mov     x9, #1 << 28
+        ldr     x10, k_e9
+        mul     x9, x9, x10
+        udiv    x1, x9, x20
+        adr     x0, s_clock
+        bl      dec
+        b       loop
+
+        .ifdef  BOARD_RPI5
+// f HZ: set clock rate, the ARM clock, HZ. Prints the rate the firmware gives.
+freq:   bl      hexin
+        mov     w2, w0
+        mov     w0, #0x8002
+        movk    w0, #3, lsl #16
+        mov     w1, #3
+        bl      mbox
+        adr     x0, s_freq2
+        bl      dec
+        b       loop
+temp:   mov     w0, #0x0006
+        movk    w0, #3, lsl #16
+        mov     w1, #0
+        mov     w2, #0
+        bl      mbox
+        adr     x0, s_temp
+        bl      dec
+        b       loop
+        .endif
+
+// b BASE GAP LEN N: a job of N rows goes to N of the four cores (smp.s's
+// partition), a row to each. Prints MiB/s for all of them together.
+band:   bl      hexin
+        mov     x21, x0
+        bl      hexin
+        mov     x22, x0
+        bl      hexin
+        mov     x23, x0
+        bl      hexin
+        mov     x24, x0
+        adrl    x9, g_band
+        stp     x22, x23, [x9]
+        bl      timer_ns
+        mov     x20, x0
+        mov     x0, x21
+        mov     x1, #0
+        mov     x2, #0
+        mov     x3, x24
+        mov     x4, #1
+        bl      par_matmul
+        bl      timer_ns
+        sub     x20, x0, x20
+        mul     x9, x23, x24                    // bytes read
+        lsr     x9, x9, #20
+        ldr     x10, k_e9
+        mul     x9, x9, x10
+        udiv    x1, x9, x20
+        adr     x0, s_band
+        bl      dec
+        b       loop
 
 // hexin: x0 = the hex number at x19, after any spaces; x19 is left after it.
 // Uses x9, x10.
@@ -360,47 +444,7 @@ uart:   cbz     x1, 3f
 3:      ret
 
         .ifdef  BOARD_RPI5
-// mbox: one property tag w0 with the request word w1. x0, x1 = the first two
-// words of the answer, x2 = the firmware's code (0x80000000: done), or 1, 2
-// if it never took the request or never answered. The firmware reads and
-// writes RAM, not our cache, so the buffer's line is flushed first and not
-// dropped again once the answer is in: a load run ahead of the wait would
-// have brought the request back into the cache. Uses x9-x14.
-mbox:   adrl    x9, g_mbox
-        mov     w10, #32                        // bytes, request
-        stp     w10, wzr, [x9]
-        mov     w10, #8                         // tag, room for the answer
-        stp     w0, w10, [x9, #8]
-        stp     wzr, w1, [x9, #16]              // request, its word
-        stp     wzr, wzr, [x9, #24]             // a second word, no more tags
-        dc      civac, x9
-        dsb     sy
-        ldr     x11, k_mbox
-        mov     x12, #1 << 24
-        mov     x2, #1
-1:      ldr     w13, [x11, #MBOX_FULL]
-        tbz     w13, #31, 2f
-        subs    x12, x12, #1
-        b.ne    1b
-        ret
-2:      orr     w13, w9, #8                     // the buffer, on channel 8
-        str     w13, [x11, #MBOX_WRITE]
-        mov     x2, #2
-3:      subs    x12, x12, #1
-        b.eq    4f
-        ldr     w14, [x11, #MBOX_EMPTY]
-        tbnz    w14, #30, 3b
-        ldr     w14, [x11, #MBOX_READ]
-        cmp     w14, w13
-        b.ne    3b
-        dc      civac, x9
-        dsb     sy
-        ldp     w0, w1, [x9, #20]
-        ldr     w2, [x9, #4]
-4:      ret
-
         .balign 8
-k_mbox: .quad   MBOX
 k_pm:   .quad   PM
 k_wdog: .long   0x5a0fffff                      // the password, 16 s
 k_rstc: .long   0x5a000020                      // the password, full reset
@@ -420,13 +464,24 @@ t_mbox: .long   0x00000001, 0
         .long   0, 0
         .endif
 
-// The pool's work, which no probe asks for.
-fn quant_x
+// The pool's work: for b, core `first` reads its stretch. (W, out, K, first, last)
 fn matmul_range
+        adrl    x9, g_band
+        ldp     x10, x11, [x9]                  // gap, length
+        madd    x9, x3, x10, x0
+        add     x10, x9, x11
+1:      ldp     q0, q1, [x9]
+        ldp     q2, q3, [x9, #32]
+        add     x9, x9, #64
+        cmp     x9, x10
+        b.lo    1b
+        ret
+fn quant_x
 fn attn_range
         ret
 
         .balign 8
+k_e9:   .quad   1000000000
 k_con:  .quad   UART_CON
 k_llm:  .quad   UART_LLM
 s_hello:        .asciz  "\nllm.asm-pi probe\n"
@@ -448,11 +503,15 @@ s_cores:        .asciz  "cores online "
 s_mbox:         .asciz  "mbox"
 s_con:          .asciz  "console uart fr, ibrd fbrd lcrh cr"
 s_llm:          .asciz  "llm uart fr, ibrd fbrd lcrh cr"
+s_freq2:        .asciz  "arm clock set, Hz "
+s_temp:         .asciz  "temp "
+s_clock:        .asciz  "clock Hz "
+s_band:         .asciz  "read MiB/s "
 s_both:         .asciz  "the llm port is a console too\n"
 s_trap:         .asciz  "\ntrap: esr elr far"
-s_echo:         .asciz  "echo; m ADDR, w ADDR VALUE, u, r\n"
+s_echo:         .asciz  "echo; m ADDR, w ADDR VALUE, u, c, f HZ, t, b BASE GAP LEN N, r\n"
 
         .bss
-        .balign 64
-g_mbox: .space  64
+        .balign 8
 g_sp:   .space  8
+g_band: .space  16

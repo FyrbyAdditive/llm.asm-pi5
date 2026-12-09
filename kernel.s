@@ -51,7 +51,8 @@
         .equ    O_LLM, 120                      // llm_port's first letter: f, t or o
         .equ    O_BAUD, 128
         .equ    O_POLL, 136                     // serial_busy when the port carries frames
-        .equ    O_SIZE, 144
+        .equ    O_CLOCK, 144                    // Pi: the cores' clock in Hz
+        .equ    O_SIZE, 152
         .equ    TEXT_MAX, 1024
 
 // generate's record, and its frame
@@ -108,6 +109,19 @@ fn kernel_main
         movk    x10, #1, lsl #16
         stp     x9, x10, [x25, #O_LLM]
         bl      options
+        .ifdef  BOARD_RPI5
+        mov     w0, #0x0004                     // the firmware keeps the cores at
+        movk    w0, #3, lsl #16                 // their top rate for a minute and
+        mov     w1, #3                          // then leaves 1.5 GHz to an OS that
+        mov     w2, #0                          // would ask for more. Ask: the ARM
+        bl      mbox                            // clock's limit, then set it
+        mov     w2, w1
+        mov     w0, #0x8002
+        movk    w0, #3, lsl #16
+        mov     w1, #3
+        bl      mbox
+        str     x1, [x25, #O_CLOCK]
+        .endif
 
         ldr     x0, [x25, #O_THREADS]
         bl      smp_init
@@ -652,6 +666,17 @@ banner: stp     x29, x30, [sp, #-32]!
         adrl    x9, g_cpus
         ldr     x0, [x9]
         bl      put_u64
+        .ifdef  BOARD_RPI5
+        adr     x0, s_clk
+        bl      con_puts
+        ldr     x0, [x25, #O_CLOCK]
+        mov     x9, #16960                      // 1,000,000
+        movk    x9, #15, lsl #16
+        udiv    x0, x0, x9
+        bl      put_u64
+        adr     x0, s_mhz
+        bl      con_puts
+        .endif
         adr     x0, s_ban3
         bl      con_puts
         adrl    x9, g_arena
@@ -725,6 +750,10 @@ t_cmd:          .asciz  "/clear"
 
 s_ban1:         .asciz  "\n==============================================================\n  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly\n  cores : "
 s_ban2:         .asciz  " online of "
+        .ifdef  BOARD_RPI5
+s_clk:          .asciz  "\n  clock : "
+s_mhz:          .asciz  " MHz"
+        .endif
 s_ban3:         .asciz  "\n  arena : "
 s_ban4:         .asciz  " MiB\n  model : "
 s_ban5:         .asciz  " MiB, "

@@ -15,6 +15,7 @@
 //   s64  llm_getc(void)                 one byte from it, or -1 if none waits
 //   u64  timer_ns(void)                 nanoseconds since the counter started
 //   u64  psci(u32 fn, u64 a, u64 b, u64 c)
+//   mbox(u32 tag, u32 a, u32 b)         Pi only: one request to the firmware
 //   void cpu_off(void), cpu_halt(void), sys_off(void), sys_reset(void)
 //
 // A UART whose address in board.inc is 0 is absent: writes to it are dropped
@@ -37,6 +38,10 @@
         .equ    UART_LCRH, 0x2c
         .equ    UART_CR, 0x30
         .equ    LINE_MAX, 1024
+        .equ    MBOX_READ, 0x00                 // the VideoCore mailbox
+        .equ    MBOX_EMPTY, 0x18                // bit 30: nothing to read
+        .equ    MBOX_WRITE, 0x20
+        .equ    MBOX_FULL, 0x38                 // bit 31: no room to write
 
         .text
 
@@ -187,6 +192,50 @@ fn timer_ns
         add     x0, x0, x13
         ret
 
+        .ifdef  BOARD_RPI5
+// mbox(u32 tag, u32 a, u32 b): one property tag to the firmware with the
+// request words a, b, 0. x0, x1 = the first two words of its answer, x2 = its
+// code (0x80000000: done), or 1, 2 if it never took the request or never
+// answered. The firmware reads and writes RAM, not our cache: the buffer's
+// line is written out before the request, and dropped again once the answer
+// is in, because a load run ahead of the wait brings the request back into
+// the cache. Uses x9-x14.
+fn mbox
+        adrl    x9, g_mbox
+        mov     w10, #36                        // bytes, request
+        stp     w10, wzr, [x9]
+        mov     w10, #12                        // tag, room for the answer
+        stp     w0, w10, [x9, #8]
+        stp     wzr, w1, [x9, #16]              // request, its words
+        stp     w2, wzr, [x9, #24]
+        str     wzr, [x9, #32]                  // no more tags
+        dc      civac, x9
+        dsb     sy
+        ldr     x11, k_mbox
+        mov     x12, #1 << 24
+        mov     x2, #1
+1:      ldr     w13, [x11, #MBOX_FULL]
+        tbz     w13, #31, 2f
+        subs    x12, x12, #1
+        b.ne    1b
+        ret
+2:      orr     w13, w9, #8                     // the buffer, on channel 8
+        str     w13, [x11, #MBOX_WRITE]
+        mov     x2, #2
+3:      subs    x12, x12, #1
+        b.eq    4f
+        ldr     w14, [x11, #MBOX_EMPTY]
+        tbnz    w14, #30, 3b
+        ldr     w14, [x11, #MBOX_READ]
+        cmp     w14, w13
+        b.ne    3b
+        dc      civac, x9
+        dsb     sy
+        ldp     w0, w1, [x9, #20]
+        ldr     w2, [x9, #4]
+4:      ret
+        .endif
+
 // u64 psci(u32 fn, u64 a, u64 b, u64 c): by the method the device tree names.
 fn psci
         adrl    x9, g_psci_smc
@@ -218,6 +267,9 @@ k_con:          .quad   UART_CON
 k_llm:          .quad   UART_LLM
 k_clk8:         .quad   UART_LLM_CLK * 8
 k_1e9:          .quad   1000000000
+        .ifdef  BOARD_RPI5
+k_mbox:         .quad   MBOX
+        .endif
 s_erase:        .asciz  "\b \b"
 
         .bss
@@ -226,3 +278,7 @@ s_erase:        .asciz  "\b \b"
 g_line: .space  LINE_MAX                        // the line being typed
         .space  8                               // and its length
 g_text: .space  8                               // the LLM port's UART when it is a console
+        .ifdef  BOARD_RPI5
+        .balign 64
+g_mbox: .space  64                              // a request to the firmware, on a line of its own
+        .endif

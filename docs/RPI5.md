@@ -173,3 +173,26 @@ The probe then hung: it made the header UART a second console and waited for tha
 The two kernels run at the same rate, so the arithmetic of the dot product is not what holds the rate down. Nothing is tuned yet.
 
 **Performance is next (10 Dec 2026).** Tim Ellis, on these rates: "bit slow then. this needs to be properly optimised for this arm variant, its cache, its ram layout, neon and so on. everything." M8's performance work starts now, ahead of M7.
+
+**M8: the clock, and what holds the rate down (10 Dec 2026).** Logs: `tests/logs/2026-12-10-pi5-measure.log` (the probe), `2026-12-10-pi5-clock.log` (the image). The probe gained `c` (the boot core's clock from a timed chain of additions), `b BASE GAP LEN N` (N cores each reading LEN bytes, GAP apart), `f HZ` and `t`.
+
+*The clock.* The cores run at 2,400 MHz for the first 60 s after power-on and at 1,500 MHz from then on: the firmware's `initial_turbo`, which leaves the rest to an operating system's governor. One mailbox request (set clock rate, the ARM clock, 2.4 GHz) brings 2,400 MHz back. The image now asks the firmware for the ARM clock's limit and sets it, at boot, and the banner shows the result (`clock : 2400 MHz`). `mbox` moved from the probe to `drivers.s`. Cost: 240 bytes, Pi build only (13,188). The five parity prompts match with it, at the rates of the first runs, which had all fallen inside the first minute.
+
+*Memory, one core.* A core reading 64 MiB with 64-byte loads: 13.6 GiB/s at 2,400 MHz, 10.2 GiB/s at 1,500 MHz.
+
+*Memory, more cores.* All at 2,400 MHz, the total of all streams:
+
+| Streams | GiB/s |
+| --- | --- |
+| 1 | 13.6 |
+| 2, 3, 4, each 128 MiB after the last | 10.5, 8.4, 7.3 |
+| 2, 128 MiB plus 4 KiB to 2 MiB apart (ten gaps) | 10.6 to 10.7, no pattern |
+| 2, 3, 4, each 1 GiB after the last | 10.7, 11.3, 10.9 |
+| 4, each 2 GiB after the last (4, 6, 8, 10 GiB) | 13.6 |
+| 2 and 3, each 4 GiB after the last | 13.7, 13.6 |
+
+So the memory gives 13.6 GiB/s in all, to one stream or to several, as long as no two streams lie in the same 2 GiB of addresses (counted from an even GiB); streams that share 2 GiB get in each other's way, four of them down to 7.3. The image's four cores read their quarters of each matrix a few MiB apart: a decode step reads about 635 MB of weights and runs at 10.9 tok/s, 6.4 GiB/s. That is the limit the image is at now, at either clock (decode was 10.46 tok/s at 1,500 MHz), and the arithmetic is not: the verification kernel runs at the same rate.
+
+Measured after the clock had fallen, every pair of streams gave 10.2 GiB/s wherever they lay; those lines of the log are not in the table.
+
+*Next.* Each core its own copy of the weights, 2 GiB from the next.
