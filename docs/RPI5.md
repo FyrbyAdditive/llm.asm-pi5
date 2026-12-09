@@ -15,7 +15,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M4 | LLM serial port in QEMU | Done, awaiting review |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs, the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 27.0 tok/s prompt, 19.3 decode (from 14.9 and 10.9) |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 80 to 87 tok/s prompt, 19.3 decode (from 14.9 and 10.9) |
 | M7, M9 | HDMI console; release | Not started |
 
 ## Verified
@@ -216,3 +216,15 @@ Decode now reads about 11.4 GiB/s of weights, of the 13.6 the memory gives.
 *In QEMU* the copies follow the model 640 MiB apart, so the same code runs in every test; the tests give QEMU 4 GiB where they gave 2. `make test`, `test-qemu` and `test-serial` pass.
 
 *Next, in the order of what they should give.* The output layer in two stages (a decode step then reads about a quarter less); the prompt in batches (one pass over the weights for many tokens, which the memory no longer bounds); then the kernel itself for the Cortex-A76.
+
+**M8: the prompt in batches (10 Dec 2026).** Log: `tests/logs/2026-12-10-pi5-batch8.log`.
+
+The Radxa fork's `forward_n`, as it stood there at `501a1a1`, brought over whole: up to eight prompt tokens go through the layers together, each matrix is read once, 8 KiB of rows at a time, and every token's vector uses the rows while they are in the L1 cache. Each token's arithmetic is unchanged. The change applied to this tree as it was, but for one place in the pool where the copies' six instructions sit.
+
+| On the board, 4 cores, 2,400 MHz | Before | In batches of 8 |
+| --- | --- | --- |
+| Prompt, tok/s (five prompts, 18 to 39 tokens) | 26.91 to 27.12 | 79.80 to 87.18 |
+| Decode, tok/s | 18.45 to 19.37 | 18.42 to 19.34 |
+| Parity prompts against the oracle | Match | Match, all five |
+
+Cost: 624 bytes (the Pi image is 14,124). `make test`, `test-qemu` and `test-serial` pass. The batch size and the 8 KiB are the Cortex-A55's from the fork, not yet tried otherwise here.

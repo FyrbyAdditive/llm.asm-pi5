@@ -1,0 +1,777 @@
+
+[hw.py: ../build/rpi5/image.img, crc32 328d078c, 2026-12-10 00:50:36]
+
+
+asm-llm> /reboot
+
+  0.56 RPi: BOOTSYS release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  0.60 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 860868
+  0.70 AON_RESET: 00000003 PM_RSTS 00000020
+  0.74 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.84 RP1_BOOT chip ID: 0x20001927
+  0.89 PCIEx1: PWR 0 DET_WAKE 0
+  0.89 part 00000000 reset_info 00000000
+  0.93 PMIC reset-event 00000000 rtc 00000cf7 alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  0.05 SDRAM_CONFIG: 1b
+  0.05 Initialising SDRAM rank 2 total-size: 128 Gbit 4267 (0x1b 0x1b)
+  0.11 DDR 4267 1 1 128 152 BL:1
+  2.15 OTP boardrev e04171 bootrom a a
+  2.16 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  2.23 VC-JTAG unlocked
+  2.46 RP1_BOOT chip ID: 0x20001927
+
+  3.81 RP1_BOOT chip ID: 0x20001927
+  3.82 RP1_BOOT: fw size 46888
+  4.19 PCI2 init
+  4.19 PCI2 reset
+  4.64 PCIe scan 00001de4:00000001
+  4.65 RP1_CHIP_INFO 20001927
+
+  4.67 RPi: BOOTLOADER release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  4.74 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 4074953
+  4.85 PCIEx1: PWR 0 DET_WAKE 0
+  4.87 M.2 PCIe HAT not detected.
+  4.12 usb_pd_init status 3
+  4.12 USB_PD CONFIG 0 43
+  4.23 XHCI-STOP
+  4.23 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.34 USBSTS 1
+  4.35 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.40 xHC0 ports 3 slots 64 intrs 4
+  4.52 XHCI-STOP
+  4.52 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.57 USBSTS 1
+  4.59 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.64 xHC1 ports 3 slots 64 intrs 4
+  4.72 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.73 Current 5000 mA
+  4.75 Voltage 5000 mV
+  4.77 USB-PD: src-cap PDO object2 0x0002d12c
+  4.82 Current 3000 mA
+  4.84 Voltage 9000 mV
+  4.86 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.90 Current 2250 mA
+  4.92 Voltage 12000 mV
+  4.94 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.98 Current 1800 mA
+  4.00 Voltage 15000 mV
+  4.02 Boot mode: SD (01) order f4
+  4.20 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.31 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.26 OCR c0ff8000 [292]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.33 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.42 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.52 MBR: 0x00000001, 1325055 type: 0xee
+  4.54 MBR: 0x00000000,       0 type: 0x00
+  4.57 MBR: 0x00000000,       0 type: 0x00
+  4.61 MBR: 0x00000000,       0 type: 0x00
+  4.65 Trying partition: 0
+  4.68 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.78 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.85 Matched GUID bootable-part-idx 0 want partition 0
+  4.90 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.96 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.03 FAT32 clusters 160960
+  5.07 [sdcard] autoboot.txt not found
+  5.09 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.15 Trying partition: 1
+  5.18 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.28 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.35 Matched GUID bootable-part-idx 0 want partition 0
+  5.41 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.47 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.53 FAT32 clusters 160960
+  5.58 Read config.txt bytes      118 hnd 0x265f9
+  5.60 [sdcard] pieeprom.upd not found
+  5.63 usb_max_current_enable default 0 max-current 5000
+  5.74 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+  5.77 dt-match: compatible: raspberrypi,5-model-b match: brcm,bcm2712
+  5.83 dt-match: compatible: brcm,bcm2712 match: brcm,bcm2712
+  5.91 Read /config.txt bytes      118 hnd 0x265f9
+  5.94 Read /config.txt bytes      118 hnd 0x265f9
+  5.01 MESS:00:00:05.101168:0: Initial voltage 800000 temp 40028
+  5.01 MESS:00:00:05.301594:0: avs_2712: AVS pred 8487 848700 temp 40028
+  5.05 MESS:00:00:05.305202:0: vpred 848 mV +0
+  5.13 MESS:00:00:05.313862:0: FB framebuffer_swap 1
+  5.33 MESS:00:00:05.333286:0: Select resolution HDMI0/2 hotplug 0 max_mode 2
+  5.37 MESS:00:00:05.337338:0: Select resolution HDMI1/2 hotplug 0 max_mode 2
+  5.44 Loading 'model.asmbin' to 0x00000000 offset 0x0
+ 32.44 Read model.asmbin bytes 643469504 hnd 0x35
+ 36.71 MESS:00:00:36.871001:0: dtb_file 'bcm2712-rpi-5-b.dtb'
+ 36.73 Loading 'bcm2712-rpi-5-b.dtb' to 0x00000000 offset 0x100
+ 36.15 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+ 36.38  /overlays/overlay_map.dtb 
+ 36.39  /overlays/bcm2712d0.dtbo 
+ 36.69 PCIEx1: PWR 0 DET_WAKE 0
+ 36.80 Read /config.txt bytes      118 hnd 0x265f9
+ 37.48 Read /cmdline.txt bytes       10 hnd 0x265fa
+ 37.04 BMD "armstub8-2712.bin" not found
+ 37.05 fs_open: 'armstub8-2712.bin' 
+ 37.08 Loading 'kernel_2712.img' to 0x00000000 offset 0x200000
+ 37.15 Read kernel_2712.img bytes      456 hnd 0x265f8
+ 37.19 PCI1 reset
+ 37.31 set_reboot_order 0
+ 37.31 set_reboot_arg1 0
+ 37.32 USB-OTG disconnect
+ 37.14 MESS:00:00:37.414607:0: BSC_A no ACK
+ 37.15 MESS:00:00:37.415839:0: BSC_A no ACK
+ 37.19 MESS:00:00:37.419764:0: BSC_A no ACK
+ 37.43 MESS:00:00:37.443698:0: BSC_B no ACK
+ 37.44 MESS:00:00:37.444924:0: BSC_B no ACK
+ 37.48 MESS:00:00:37.448850:0: BSC_B no ACK
+ 37.72 MESS:00:00:37.472622:0: Starting OS 37472 ms
+ 37.78 MESS:00:00:37.478230:0: 00000040: -> 00000480
+ 37.80 MESS:00:00:37.480080:0: 00000030: -> 00100080
+ 37.84 MESS:00:00:37.484792:0: 00000034: -> 00100080
+ 37.89 MESS:00:00:37.489505:0: 00000038: -> 00100080
+ 37.94 MESS:00:00:37.494218:0: 0000003c: -> 00100080
+
+NOTICE:  BL31: v2.6(release):v2.6-240-gfc45bc492
+NOTICE:  BL31: Built : 12:55:13, Dec  4 2024
+
+loader: send
+
+[hw.py: sent 14485 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9488 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+-
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12
+[prefill] 34 tok in 407.54 ms (83.43 tok/s)
+[decode]  64 tok in 3262.31 ms (19.31 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+
+  0.57 RPi: BOOTSYS release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  0.61 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 861335
+  0.71 AON_RESET: 00000003 PM_RSTS 00000020
+  0.75 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.84 RP1_BOOT chip ID: 0x20001927
+  0.89 PCIEx1: PWR 0 DET_WAKE 0
+  0.90 part 00000000 reset_info 00000000
+  0.93 PMIC reset-event 00000000 rtc 00000d43 alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  0.06 SDRAM_CONFIG: 1b
+  0.06 Initialising SDRAM rank 2 total-size: 128 Gbit 4267 (0x1b 0x1b)
+  0.11 DDR 4267 1 1 128 152 BL:1
+  2.37 OTP boardrev e04171 bootrom a a
+  2.38 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  2.46 VC-JTAG unlocked
+  2.68 RP1_BOOT chip ID: 0x20001927
+
+  3.04 RP1_BOOT chip ID: 0x20001927
+  3.04 RP1_BOOT: fw size 46888
+  4.42 PCI2 init
+  4.42 PCI2 reset
+  4.87 PCIe scan 00001de4:00000001
+  4.87 RP1_CHIP_INFO 20001927
+
+  4.90 RPi: BOOTLOADER release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  4.97 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 4097387
+  4.07 PCIEx1: PWR 0 DET_WAKE 0
+  4.10 M.2 PCIe HAT not detected.
+  4.34 usb_pd_init status 3
+  4.34 USB_PD CONFIG 0 43
+  4.45 XHCI-STOP
+  4.45 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.56 USBSTS 1
+  4.58 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.63 xHC0 ports 3 slots 64 intrs 4
+  4.75 XHCI-STOP
+  4.75 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.79 USBSTS 1
+  4.82 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.87 xHC1 ports 3 slots 64 intrs 4
+  4.94 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.96 Current 5000 mA
+  4.98 Voltage 5000 mV
+  4.00 USB-PD: src-cap PDO object2 0x0002d12c
+  4.04 Current 3000 mA
+  4.06 Voltage 9000 mV
+  4.08 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.12 Current 2250 mA
+  4.14 Voltage 12000 mV
+  4.17 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.21 Current 1800 mA
+  4.23 Voltage 15000 mV
+  4.25 Boot mode: SD (01) order f4
+  4.42 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.53 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.48 OCR c0ff8000 [292]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.56 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.65 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.74 MBR: 0x00000001, 1325055 type: 0xee
+  4.76 MBR: 0x00000000,       0 type: 0x00
+  4.80 MBR: 0x00000000,       0 type: 0x00
+  4.84 MBR: 0x00000000,       0 type: 0x00
+  4.88 Trying partition: 0
+  4.90 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.00 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.07 Matched GUID bootable-part-idx 0 want partition 0
+  5.13 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.19 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.25 FAT32 clusters 160960
+  5.30 [sdcard] autoboot.txt not found
+  5.31 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.38 Trying partition: 1
+  5.41 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.51 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.58 Matched GUID bootable-part-idx 0 want partition 0
+  5.63 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.69 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.76 FAT32 clusters 160960
+  5.80 Read config.txt bytes      118 hnd 0x265f9
+  5.83 [sdcard] pieeprom.upd not found
+  5.86 usb_max_current_enable default 0 max-current 5000
+  5.97 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+  5.99 dt-match: compatible: raspberrypi,5-model-b match: brcm,bcm2712
+  5.05 dt-match: compatible: brcm,bcm2712 match: brcm,bcm2712
+  5.14 Read /config.txt bytes      118 hnd 0x265f9
+  5.17 Read /config.txt bytes      118 hnd 0x265f9
+  5.23 MESS:00:00:05.123637:0: Initial voltage 800000 temp 37829
+  5.24 MESS:00:00:05.324066:0: avs_2712: AVS pred 8595 859500 temp 38929
+  5.27 MESS:00:00:05.327674:0: vpred 859 mV +0
+  5.36 MESS:00:00:05.336338:0: FB framebuffer_swap 1
+  5.55 MESS:00:00:05.355763:0: Select resolution HDMI0/2 hotplug 0 max_mode 2
+  5.59 MESS:00:00:05.359815:0: Select resolution HDMI1/2 hotplug 0 max_mode 2
+  5.66 Loading 'model.asmbin' to 0x00000000 offset 0x0
+ 32.67 Read model.asmbin bytes 643469504 hnd 0x35
+ 36.94 MESS:00:00:36.894529:0: dtb_file 'bcm2712-rpi-5-b.dtb'
+ 36.97 Loading 'bcm2712-rpi-5-b.dtb' to 0x00000000 offset 0x100
+ 36.39 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+ 36.62  /overlays/overlay_map.dtb 
+ 36.62  /overlays/bcm2712d0.dtbo 
+ 36.92 PCIEx1: PWR 0 DET_WAKE 0
+ 37.04 Read /config.txt bytes      118 hnd 0x265f9
+ 37.72 Read /cmdline.txt bytes       10 hnd 0x265fa
+ 37.28 BMD "armstub8-2712.bin" not found
+ 37.28 fs_open: 'armstub8-2712.bin' 
+ 37.32 Loading 'kernel_2712.img' to 0x00000000 offset 0x200000
+ 37.38 Read kernel_2712.img bytes      456 hnd 0x265f8
+ 37.42 PCI1 reset
+ 37.54 set_reboot_order 0
+ 37.54 set_reboot_arg1 0
+ 37.56 USB-OTG disconnect
+ 37.38 MESS:00:00:37.438164:0: BSC_A no ACK
+ 37.39 MESS:00:00:37.439396:0: BSC_A no ACK
+ 37.43 MESS:00:00:37.443321:0: BSC_A no ACK
+ 37.67 MESS:00:00:37.467255:0: BSC_B no ACK
+ 37.68 MESS:00:00:37.468482:0: BSC_B no ACK
+ 37.72 MESS:00:00:37.472407:0: BSC_B no ACK
+ 37.96 MESS:00:00:37.496180:0: Starting OS 37496 ms
+ 37.01 MESS:00:00:37.501789:0: 00000040: -> 00000480
+ 37.03 MESS:00:00:37.503638:0: 00000030: -> 00100080
+ 37.08 MESS:00:00:37.508351:0: 00000034: -> 00100080
+ 37.13 MESS:00:00:37.513064:0: 00000038: -> 00100080
+ 37.17 MESS:00:00:37.517777:0: 0000003c: -> 00100080
+
+NOTICE:  BL31: v2.6(release):v2.6-240-gfc45bc492
+NOTICE:  BL31: Built : 12:55:13, Dec  4 2024
+
+loader: send
+
+[hw.py: sent 14450 bytes, bootargs: prompt="Explain how a CPU cache works in 3 concise sentences." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9488 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,840,20772,1246,264,13940,6500,4278,304,220,18,63594,22870,13,151645,198,151644,77091,198,151667,271,151668,271
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+GEN_TOKENS:32,13940,6500,374,264,2613,3311,315,4938,1483,311,3553,13814,24758,821,323,11221,13,1084,8609,4628,705,8692,553,27572,821,429,374,4363,311,387,1483,1549,13,576,6500,374,16645,304,264,1616,429,6147,432,311,6157,17179,821,504,4938,979,4362,13
+[prefill] 25 tok in 310.88 ms (80.42 tok/s)
+[decode]  53 tok in 2703.89 ms (19.23 tok/s, cores=4) ctx=80/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+
+  0.57 RPi: BOOTSYS release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  0.61 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 861687
+  0.71 AON_RESET: 00000003 PM_RSTS 00000020
+  0.75 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.85 RP1_BOOT chip ID: 0x20001927
+  0.90 PCIEx1: PWR 0 DET_WAKE 0
+  0.90 part 00000000 reset_info 00000000
+  0.93 PMIC reset-event 00000000 rtc 00000d6f alarm 00000000 enabled 0
+  0.00 uSD voltage 3.3V
+  0.06 SDRAM_CONFIG: 1b
+  0.06 Initialising SDRAM rank 2 total-size: 128 Gbit 4267 (0x1b 0x1b)
+  0.12 DDR 4267 1 1 128 152 BL:1
+  2.10 OTP boardrev e04171 bootrom a a
+  2.11 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  2.19 VC-JTAG unlocked
+  2.41 RP1_BOOT chip ID: 0x20001927
+
+  3.77 RP1_BOOT chip ID: 0x20001927
+  3.77 RP1_BOOT: fw size 46888
+  4.15 PCI2 init
+  4.15 PCI2 reset
+  4.60 PCIe scan 00001de4:00000001
+  4.60 RP1_CHIP_INFO 20001927
+
+  4.63 RPi: BOOTLOADER release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  4.70 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 4070237
+  4.80 PCIEx1: PWR 0 DET_WAKE 0
+  4.83 M.2 PCIe HAT not detected.
+  4.07 usb_pd_init status 3
+  4.07 USB_PD CONFIG 0 43
+  4.18 XHCI-STOP
+  4.18 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.29 USBSTS 1
+  4.31 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.36 xHC0 ports 3 slots 64 intrs 4
+  4.48 XHCI-STOP
+  4.48 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.52 USBSTS 1
+  4.55 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.60 xHC1 ports 3 slots 64 intrs 4
+  4.67 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.68 Current 5000 mA
+  4.71 Voltage 5000 mV
+  4.73 USB-PD: src-cap PDO object2 0x0002d12c
+  4.77 Current 3000 mA
+  4.79 Voltage 9000 mV
+  4.81 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.85 Current 2250 mA
+  4.87 Voltage 12000 mV
+  4.89 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.93 Current 1800 mA
+  4.96 Voltage 15000 mV
+  4.98 Boot mode: SD (01) order f4
+  4.15 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.26 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.21 OCR c0ff8000 [292]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.28 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.37 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.47 MBR: 0x00000001, 1325055 type: 0xee
+  4.49 MBR: 0x00000000,       0 type: 0x00
+  4.53 MBR: 0x00000000,       0 type: 0x00
+  4.56 MBR: 0x00000000,       0 type: 0x00
+  4.60 Trying partition: 0
+  4.63 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.73 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.80 Matched GUID bootable-part-idx 0 want partition 0
+  4.86 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.92 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  4.98 FAT32 clusters 160960
+  5.02 [sdcard] autoboot.txt not found
+  5.04 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.11 Trying partition: 1
+  5.13 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.24 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.30 Matched GUID bootable-part-idx 0 want partition 0
+  5.36 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.42 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.49 FAT32 clusters 160960
+  5.53 Read config.txt bytes      118 hnd 0x265f9
+  5.56 [sdcard] pieeprom.upd not found
+  5.59 usb_max_current_enable default 0 max-current 5000
+  5.70 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+  5.72 dt-match: compatible: raspberrypi,5-model-b match: brcm,bcm2712
+  5.78 dt-match: compatible: brcm,bcm2712 match: brcm,bcm2712
+  5.87 Read /config.txt bytes      118 hnd 0x265f9
+  5.90 Read /config.txt bytes      118 hnd 0x265f9
+  5.96 MESS:00:00:05.096413:0: Initial voltage 800000 temp 36730
+  5.96 MESS:00:00:05.296837:0: avs_2712: AVS pred 8648 864800 temp 36730
+  5.00 MESS:00:00:05.300444:0: vpred 864 mV +0
+  5.09 MESS:00:00:05.309103:0: FB framebuffer_swap 1
+  5.28 MESS:00:00:05.328528:0: Select resolution HDMI0/2 hotplug 0 max_mode 2
+  5.32 MESS:00:00:05.332578:0: Select resolution HDMI1/2 hotplug 0 max_mode 2
+  5.39 Loading 'model.asmbin' to 0x00000000 offset 0x0
+ 32.40 Read model.asmbin bytes 643469504 hnd 0x35
+ 36.67 MESS:00:00:36.867822:0: dtb_file 'bcm2712-rpi-5-b.dtb'
+ 36.70 Loading 'bcm2712-rpi-5-b.dtb' to 0x00000000 offset 0x100
+ 36.12 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+ 36.35  /overlays/overlay_map.dtb 
+ 36.36  /overlays/bcm2712d0.dtbo 
+ 36.65 PCIEx1: PWR 0 DET_WAKE 0
+ 36.77 Read /config.txt bytes      118 hnd 0x265f9
+ 37.45 Read /cmdline.txt bytes       10 hnd 0x265fa
+ 37.01 BMD "armstub8-2712.bin" not found
+ 37.02 fs_open: 'armstub8-2712.bin' 
+ 37.05 Loading 'kernel_2712.img' to 0x00000000 offset 0x200000
+ 37.11 Read kernel_2712.img bytes      456 hnd 0x265f8
+ 37.16 PCI1 reset
+ 37.27 set_reboot_order 0
+ 37.27 set_reboot_arg1 0
+ 37.29 USB-OTG disconnect
+ 37.11 MESS:00:00:37.411457:0: BSC_A no ACK
+ 37.12 MESS:00:00:37.412689:0: BSC_A no ACK
+ 37.16 MESS:00:00:37.416614:0: BSC_A no ACK
+ 37.40 MESS:00:00:37.440549:0: BSC_B no ACK
+ 37.41 MESS:00:00:37.441775:0: BSC_B no ACK
+ 37.45 MESS:00:00:37.445700:0: BSC_B no ACK
+ 37.69 MESS:00:00:37.469474:0: Starting OS 37469 ms
+ 37.75 MESS:00:00:37.475082:0: 00000040: -> 00000480
+ 37.76 MESS:00:00:37.476932:0: 00000030: -> 00100080
+ 37.81 MESS:00:00:37.481644:0: 00000034: -> 00100080
+ 37.86 MESS:00:00:37.486357:0: 00000038: -> 00100080
+ 37.91 MESS:00:00:37.491070:0: 0000003c: -> 00100080
+
+NOTICE:  BL31: v2.6(release):v2.6-240-gfc45bc492
+NOTICE:  BL31: Built : 12:55:13, Dec  4 2024
+
+loader: send
+
+[hw.py: sent 14522 bytes, bootargs: prompt="Объясни в двух предложениях, как работает стек вызовов в процессоре." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9488 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,73239,33594,127023,22621,5805,132006,142927,10474,11,51670,136533,18362,14949,96666,6715,6715,5805,129644,9062,1504,13,151645,198,151644,77091,198,151667,271,151668,271
+Стек вызовов — это линейная последовательность вызовов, в которой каждый вызов ссылается на предыдущий, создавая цепочку выполнения. Он позволяет процессору эффективно обрабатывать задачи, обеспечивая стабильность и
+GEN_TOKENS:73498,14949,96666,6715,6715,1959,67879,25460,18943,21032,43758,90567,6715,59890,60279,96666,6715,6715,11,5805,132226,132946,96666,6715,94394,67171,13073,56825,4552,6949,42193,43838,11,51224,17753,35397,38133,66024,37338,35252,98296,18492,13,129917,133973,129644,9062,3780,132717,13685,21229,135896,137461,133771,1802,11,137458,26991,35397,18362,37622,66502,60279,7587
+[prefill] 33 tok in 402.66 ms (81.95 tok/s)
+[decode]  64 tok in 3257.97 ms (19.34 tok/s, cores=4) ctx=99/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+
+  0.57 RPi: BOOTSYS release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  0.61 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 861472
+  0.71 AON_RESET: 00000003 PM_RSTS 00000020
+  0.75 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.85 RP1_BOOT chip ID: 0x20001927
+  0.89 PCIEx1: PWR 0 DET_WAKE 0
+  0.90 part 00000000 reset_info 00000000
+  0.93 PMIC reset-event 00000000 rtc 00000d9d alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  0.06 SDRAM_CONFIG: 1b
+  0.06 Initialising SDRAM rank 2 total-size: 128 Gbit 4267 (0x1b 0x1b)
+  0.12 DDR 4267 1 1 128 152 BL:1
+  2.14 OTP boardrev e04171 bootrom a a
+  2.16 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  2.23 VC-JTAG unlocked
+  2.46 RP1_BOOT chip ID: 0x20001927
+
+  3.81 RP1_BOOT chip ID: 0x20001927
+  3.81 RP1_BOOT: fw size 46888
+  4.19 PCI2 init
+  4.19 PCI2 reset
+  4.64 PCIe scan 00001de4:00000001
+  4.64 RP1_CHIP_INFO 20001927
+
+  4.67 RPi: BOOTLOADER release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  4.74 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 4074590
+  4.84 PCIEx1: PWR 0 DET_WAKE 0
+  4.87 M.2 PCIe HAT not detected.
+  4.11 usb_pd_init status 3
+  4.11 USB_PD CONFIG 0 43
+  4.22 XHCI-STOP
+  4.22 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.33 USBSTS 1
+  4.35 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.40 xHC0 ports 3 slots 64 intrs 4
+  4.52 XHCI-STOP
+  4.52 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.57 USBSTS 1
+  4.59 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.64 xHC1 ports 3 slots 64 intrs 4
+  4.72 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.73 Current 5000 mA
+  4.75 Voltage 5000 mV
+  4.77 USB-PD: src-cap PDO object2 0x0002d12c
+  4.81 Current 3000 mA
+  4.83 Voltage 9000 mV
+  4.86 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.90 Current 2250 mA
+  4.92 Voltage 12000 mV
+  4.94 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.98 Current 1800 mA
+  4.00 Voltage 15000 mV
+  4.02 Boot mode: SD (01) order f4
+  4.20 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.31 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.25 OCR c0ff8000 [292]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.33 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.42 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.51 MBR: 0x00000001, 1325055 type: 0xee
+  4.53 MBR: 0x00000000,       0 type: 0x00
+  4.57 MBR: 0x00000000,       0 type: 0x00
+  4.61 MBR: 0x00000000,       0 type: 0x00
+  4.65 Trying partition: 0
+  4.68 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.78 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.85 Matched GUID bootable-part-idx 0 want partition 0
+  4.90 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.96 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.03 FAT32 clusters 160960
+  5.07 [sdcard] autoboot.txt not found
+  5.08 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.15 Trying partition: 1
+  5.18 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.28 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.35 Matched GUID bootable-part-idx 0 want partition 0
+  5.40 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.47 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.53 FAT32 clusters 160960
+  5.57 Read config.txt bytes      118 hnd 0x265f9
+  5.60 [sdcard] pieeprom.upd not found
+  5.63 usb_max_current_enable default 0 max-current 5000
+  5.74 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+  5.76 dt-match: compatible: raspberrypi,5-model-b match: brcm,bcm2712
+  5.83 dt-match: compatible: brcm,bcm2712 match: brcm,bcm2712
+  5.91 Read /config.txt bytes      118 hnd 0x265f9
+  5.94 Read /config.txt bytes      118 hnd 0x265f9
+  5.00 MESS:00:00:05.100964:0: Initial voltage 800000 temp 35082
+  5.01 MESS:00:00:05.301393:0: avs_2712: AVS pred 8595 859500 temp 36730
+  5.05 MESS:00:00:05.305001:0: vpred 859 mV +0
+  5.13 MESS:00:00:05.313660:0: FB framebuffer_swap 1
+  5.33 MESS:00:00:05.333087:0: Select resolution HDMI0/2 hotplug 0 max_mode 2
+  5.37 MESS:00:00:05.337138:0: Select resolution HDMI1/2 hotplug 0 max_mode 2
+  5.44 Loading 'model.asmbin' to 0x00000000 offset 0x0
+ 32.45 Read model.asmbin bytes 643469504 hnd 0x35
+ 36.72 MESS:00:00:36.872266:0: dtb_file 'bcm2712-rpi-5-b.dtb'
+ 36.74 Loading 'bcm2712-rpi-5-b.dtb' to 0x00000000 offset 0x100
+ 36.16 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+ 36.40  /overlays/overlay_map.dtb 
+ 36.40  /overlays/bcm2712d0.dtbo 
+ 36.70 PCIEx1: PWR 0 DET_WAKE 0
+ 36.82 Read /config.txt bytes      118 hnd 0x265f9
+ 37.49 Read /cmdline.txt bytes       10 hnd 0x265fa
+ 37.05 BMD "armstub8-2712.bin" not found
+ 37.06 fs_open: 'armstub8-2712.bin' 
+ 37.10 Loading 'kernel_2712.img' to 0x00000000 offset 0x200000
+ 37.16 Read kernel_2712.img bytes      456 hnd 0x265f8
+ 37.20 PCI1 reset
+ 37.32 set_reboot_order 0
+ 37.32 set_reboot_arg1 0
+ 37.34 USB-OTG disconnect
+ 37.15 MESS:00:00:37.415914:0: BSC_A no ACK
+ 37.17 MESS:00:00:37.417145:0: BSC_A no ACK
+ 37.21 MESS:00:00:37.421071:0: BSC_A no ACK
+ 37.45 MESS:00:00:37.445004:0: BSC_B no ACK
+ 37.46 MESS:00:00:37.446231:0: BSC_B no ACK
+ 37.50 MESS:00:00:37.450156:0: BSC_B no ACK
+ 37.73 MESS:00:00:37.473929:0: Starting OS 37473 ms
+ 37.79 MESS:00:00:37.479538:0: 00000040: -> 00000480
+ 37.81 MESS:00:00:37.481387:0: 00000030: -> 00100080
+ 37.86 MESS:00:00:37.486100:0: 00000034: -> 00100080
+ 37.90 MESS:00:00:37.490813:0: 00000038: -> 00100080
+ 37.95 MESS:00:00:37.495525:0: 0000003c: -> 00100080
+
+NOTICE:  BL31: v2.6(release):v2.6-240-gfc45bc492
+NOTICE:  BL31: Built : 12:55:13, Dec  4 2024
+
+loader: send
+
+[hw.py: sent 14494 bytes, bootargs: prompt="If Alice has 3 apples and Bob gives her 4 more, then she eats 2, how many apples does Alice have?" max_tokens=96 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9488 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,2679,29405,702,220,18,40676,323,14261,6696,1059,220,19,803,11,1221,1340,49677,220,17,11,1246,1657,40676,1558,29405,614,30,151645,198,151644,77091,198,151667,271,151668,271
+Let's break it down step by step:
+
+- Alice starts with **3 apples**.
+- Bob gives her **4 more apples**, so she now has:
+  $$
+  3 + 4 = 7 \text{ apples}
+  $$
+- Then she eats **2 apples**, so the final number of apples she has is:
+  $$
+  7 - 2 = 5
+  $$
+
+**Answer:** Alice has **5 apples**.
+GEN_TOKENS:10061,594,1438,432,1495,3019,553,3019,1447,12,29405,8471,448,3070,18,40676,334,624,12,14261,6696,1059,3070,19,803,40676,97219,773,1340,1431,702,510,220,400,25046,220,220,18,488,220,19,284,220,22,1124,1318,90,40676,532,220,400,25046,12,5005,1340,49677,3070,17,40676,97219,773,279,1590,1372,315,40676,1340,702,374,510,220,400,25046,220,220,22,481,220,17,284,220,20,198,220,26107,271,334,16141,66963,29405,702,3070,20,40676,334,13
+[prefill] 39 tok in 447.33 ms (87.18 tok/s)
+[decode]  96 tok in 5027.13 ms (18.90 tok/s, cores=4) ctx=137/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+
+  0.57 RPi: BOOTSYS release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  0.61 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 861493
+  0.71 AON_RESET: 00000003 PM_RSTS 00000020
+  0.75 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.85 RP1_BOOT chip ID: 0x20001927
+  0.89 PCIEx1: PWR 0 DET_WAKE 0
+  0.90 part 00000000 reset_info 00000000
+  0.93 PMIC reset-event 00000000 rtc 00000dcc alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  0.06 SDRAM_CONFIG: 1b
+  0.06 Initialising SDRAM rank 2 total-size: 128 Gbit 4267 (0x1b 0x1b)
+  0.12 DDR 4267 1 1 128 152 BL:1
+  2.40 OTP boardrev e04171 bootrom a a
+  2.41 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  2.48 VC-JTAG unlocked
+  2.71 RP1_BOOT chip ID: 0x20001927
+
+  3.06 RP1_BOOT chip ID: 0x20001927
+  3.07 RP1_BOOT: fw size 46888
+  4.45 PCI2 init
+  4.45 PCI2 reset
+  4.89 PCIe scan 00001de4:00000001
+  4.90 RP1_CHIP_INFO 20001927
+
+  4.93 RPi: BOOTLOADER release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  4.00 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 4100170
+  4.10 PCIEx1: PWR 0 DET_WAKE 0
+  4.13 M.2 PCIe HAT not detected.
+  4.37 usb_pd_init status 3
+  4.37 USB_PD CONFIG 0 43
+  4.48 XHCI-STOP
+  4.48 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.59 USBSTS 1
+  4.61 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.66 xHC0 ports 3 slots 64 intrs 4
+  4.77 XHCI-STOP
+  4.78 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.82 USBSTS 1
+  4.85 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.90 xHC1 ports 3 slots 64 intrs 4
+  4.97 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.98 Current 5000 mA
+  4.01 Voltage 5000 mV
+  4.03 USB-PD: src-cap PDO object2 0x0002d12c
+  4.07 Current 3000 mA
+  4.09 Voltage 9000 mV
+  4.11 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.15 Current 2250 mA
+  4.17 Voltage 12000 mV
+  4.19 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.23 Current 1800 mA
+  4.26 Voltage 15000 mV
+  4.28 Boot mode: SD (01) order f4
+  4.45 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.56 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.51 OCR c0ff8000 [292]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.58 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.67 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.77 MBR: 0x00000001, 1325055 type: 0xee
+  4.79 MBR: 0x00000000,       0 type: 0x00
+  4.83 MBR: 0x00000000,       0 type: 0x00
+  4.86 MBR: 0x00000000,       0 type: 0x00
+  4.90 Trying partition: 0
+  4.93 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.03 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.10 Matched GUID bootable-part-idx 0 want partition 0
+  5.16 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.22 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.28 FAT32 clusters 160960
+  5.32 [sdcard] autoboot.txt not found
+  5.34 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.41 Trying partition: 1
+  5.44 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.54 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.60 Matched GUID bootable-part-idx 0 want partition 0
+  5.66 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.72 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.79 FAT32 clusters 160960
+  5.83 Read config.txt bytes      118 hnd 0x265f9
+  5.86 [sdcard] pieeprom.upd not found
+  5.89 usb_max_current_enable default 0 max-current 5000
+  5.00 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+  5.02 dt-match: compatible: raspberrypi,5-model-b match: brcm,bcm2712
+  5.08 dt-match: compatible: brcm,bcm2712 match: brcm,bcm2712
+  5.17 Read /config.txt bytes      118 hnd 0x265f9
+  5.20 Read /config.txt bytes      118 hnd 0x265f9
+  5.26 MESS:00:00:05.126422:0: Initial voltage 800000 temp 35082
+  5.26 MESS:00:00:05.326530:0: avs_2712: AVS pred 8558 855800 temp 35631
+  5.30 MESS:00:00:05.330138:0: vpred 855 mV +0
+  5.38 MESS:00:00:05.338792:0: FB framebuffer_swap 1
+  5.58 MESS:00:00:05.358221:0: Select resolution HDMI0/2 hotplug 0 max_mode 2
+  5.62 MESS:00:00:05.362272:0: Select resolution HDMI1/2 hotplug 0 max_mode 2
+  5.69 Loading 'model.asmbin' to 0x00000000 offset 0x0
+ 32.70 Read model.asmbin bytes 643469504 hnd 0x35
+ 36.97 MESS:00:00:36.897284:0: dtb_file 'bcm2712-rpi-5-b.dtb'
+ 36.99 Loading 'bcm2712-rpi-5-b.dtb' to 0x00000000 offset 0x100
+ 36.41 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+ 36.65  /overlays/overlay_map.dtb 
+ 36.65  /overlays/bcm2712d0.dtbo 
+ 36.95 PCIEx1: PWR 0 DET_WAKE 0
+ 37.07 Read /config.txt bytes      118 hnd 0x265f9
+ 37.74 Read /cmdline.txt bytes       10 hnd 0x265fa
+ 37.30 BMD "armstub8-2712.bin" not found
+ 37.31 fs_open: 'armstub8-2712.bin' 
+ 37.35 Loading 'kernel_2712.img' to 0x00000000 offset 0x200000
+ 37.41 Read kernel_2712.img bytes      456 hnd 0x265f8
+ 37.45 PCI1 reset
+ 37.57 set_reboot_order 0
+ 37.57 set_reboot_arg1 0
+ 37.59 USB-OTG disconnect
+ 37.40 MESS:00:00:37.440919:0: BSC_A no ACK
+ 37.42 MESS:00:00:37.442150:0: BSC_A no ACK
+ 37.46 MESS:00:00:37.446076:0: BSC_A no ACK
+ 37.70 MESS:00:00:37.470010:0: BSC_B no ACK
+ 37.71 MESS:00:00:37.471236:0: BSC_B no ACK
+ 37.75 MESS:00:00:37.475161:0: BSC_B no ACK
+ 37.98 MESS:00:00:37.498934:0: Starting OS 37498 ms
+ 37.04 MESS:00:00:37.504544:0: 00000040: -> 00000480
+ 37.06 MESS:00:00:37.506393:0: 00000030: -> 00100080
+ 37.11 MESS:00:00:37.511106:0: 00000034: -> 00100080
+ 37.15 MESS:00:00:37.515819:0: 00000038: -> 00100080
+ 37.20 MESS:00:00:37.520532:0: 0000003c: -> 00100080
+
+NOTICE:  BL31: v2.6(release):v2.6-240-gfc45bc492
+NOTICE:  BL31: Built : 12:55:13, Dec  4 2024
+
+loader: send
+
+[hw.py: sent 14414 bytes, bootargs: prompt="What is 17 * 23?" max_tokens=192 think=1 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9488 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,3838,374,220,16,22,353,220,17,18,30,151645,198,151644,77091,198
+<think>
+Okay, so I need to figure out what 17 multiplied by 23 is. Hmm, let me think. I remember that when you multiply two numbers, you can break them down into smaller parts to make it easier. Let me try that approach.
+
+First, maybe I can split 17 into 10 and 7. Then 23 into 20 and 3. So, 17*23 would be (10*20) + (7*3). Let me calculate each part separately. 
+
+10*20 is straightforward. 10 times 20 is 200. Then 7*3 is 21. Adding those together, 200 + 21 equals 221. Wait, so is the answer 221? Let me check if that makes sense.
+
+Alternatively, maybe I can use another method.
+GEN_TOKENS:151667,198,32313,11,773,358,1184,311,7071,700,1128,220,16,22,54916,553,220,17,18,374,13,88190,11,1077,752,1744,13,358,6099,429,979,498,30270,1378,5109,11,498,646,1438,1105,1495,1119,9155,5479,311,1281,432,8661,13,6771,752,1430,429,5486,382,5338,11,7196,358,646,6718,220,16,22,1119,220,16,15,323,220,22,13,5005,220,17,18,1119,220,17,15,323,220,18,13,2055,11,220,16,22,9,17,18,1035,387,320,16,15,9,17,15,8,488,320,22,9,18,568,6771,752,11047,1817,949,25156,13,4710,16,15,9,17,15,374,30339,13,220,16,15,3039,220,17,15,374,220,17,15,15,13,5005,220,22,9,18,374,220,17,16,13,30370,1846,3786,11,220,17,15,15,488,220,17,16,16819,220,17,17,16,13,13824,11,773,374,279,4226,220,17,17,16,30,6771,752,1779,421,429,3643,5530,382,92014,11,7196,358,646,990,2441,1714,13
+[prefill] 18 tok in 225.57 ms (79.80 tok/s)
+[decode]  192 tok in 10369.35 ms (18.42 tok/s, cores=4) ctx=212/2048
+
+asm-llm> 
