@@ -14,10 +14,13 @@
 // LLM port's clock follows from the firmware's 115200. The LLM port is read
 // last: if RP1 is not there, the read traps and boot.s says where.
 //
-// Then the LLM port becomes a second console and each line typed on either
-// port is echoed on both. Lines it acts on:
-//   m ADDR     four 32-bit words from ADDR (hex)
-//   r          reset through PSCI
+// Then each line typed is echoed, and if the LLM port's UART answers it
+// becomes a second console: a line typed on either port is echoed on both.
+// Lines it acts on (numbers in hex):
+//   m ADDR         four 32-bit words from ADDR
+//   w ADDR VALUE   write a 32-bit word
+//   u              make the LLM port the second console now
+//   r              reset through PSCI
 //
 // Not part of the image. Deleted when the bench no longer needs it.
 // ============================================================================
@@ -161,46 +164,71 @@ fn kernel_main
         adr     x0, s_llm
         ldr     x1, k_llm
         bl      uart
-        mov     x0, #0xc200                     // 115200
+        ldr     x9, k_llm                       // a UART that is not there reads
+        cbz     x9, 6f                          // as a filler, and would never
+        ldr     w9, [x9, #0x18]                 // take a character
+        mov     w10, #0xbeef
+        movk    w10, #0xdead, lsl #16
+        cmp     w9, w10
+        b.eq    6f
+5:      mov     x0, #0xc200                     // 115200
         movk    x0, #1, lsl #16
         mov     x1, #1
         bl      llm_init
-        adr     x0, s_echo
+6:      adr     x0, s_echo
         bl      con_puts
 
-6:      bl      con_line
-        tbnz    x0, #63, 6b
+7:      bl      con_line
+        tbnz    x0, #63, 7b
         adrl    x19, g_line
-        ldrb    w9, [x19]
+        ldrb    w9, [x19], #1
         cmp     w9, #'r'
         b.eq    sys_reset
+        cmp     w9, #'u'
+        b.eq    5b
+        cmp     w9, #'w'
+        b.eq    9f
         cmp     w9, #'m'
-        b.ne    6b
-        mov     x20, #0                         // m ADDR: the address, in hex
-7:      ldrb    w9, [x19, #1]!
+        b.ne    7b
+        bl      hexin
+        mov     x20, x0
+        bl      put_hex
+        mov     w21, #4
+8:      ldr     w0, [x20]                       // no writeback on a device read:
+        add     x20, x20, #4                    // KVM cannot emulate one
+        bl      put_hex
+        subs    w21, w21, #1
+        b.ne    8b
+        mov     w0, #'\n'
+        bl      con_putc
+        b       7b
+9:      bl      hexin
+        mov     x20, x0
+        bl      hexin
+        str     w0, [x20]
+        b       7b
+
+// hexin: x0 = the hex number at x19, after any spaces; x19 is left after it.
+// Uses x9, x10.
+hexin:  mov     x0, #0
+1:      ldrb    w9, [x19]
         cmp     w9, #' '
-        b.eq    7b
-        sub     w10, w9, #'0'
+        b.ne    3f
+        add     x19, x19, #1
+        b       1b
+2:      ldrb    w9, [x19]
+3:      sub     w10, w9, #'0'
         cmp     w10, #9
-        b.ls    8f
+        b.ls    4f
         orr     w9, w9, #0x20
         sub     w10, w9, #'a' - 10
         cmp     w10, #10
         ccmp    w10, #15, #2, hs
-        b.hi    9f
-8:      add     x20, x10, x20, lsl #4
-        b       7b
-9:      mov     x0, x20
-        bl      put_hex
-        mov     w21, #4
-10:     ldr     w0, [x20]
-        add     x20, x20, #4
-        bl      put_hex
-        subs    w21, w21, #1
-        b.ne    10b
-        mov     w0, #'\n'
-        bl      con_putc
-        b       6b
+        b.hi    5f
+4:      add     x0, x10, x0, lsl #4
+        add     x19, x19, #1
+        b       2b
+5:      ret
 
 // dec, hex: the text x0, the number x1, a newline. hex2: two numbers, x1 x2.
 dec:    mov     w3, #0
@@ -260,8 +288,8 @@ uart:   cbz     x1, 3f
         bl      con_puts
 1:      mov     w0, #' '
         bl      con_putc
-        ldr     w0, [x19]                       // no writeback on a device read:
-        add     x19, x19, #4                    // KVM cannot emulate one
+        ldr     w0, [x19]
+        add     x19, x19, #4
         bl      put_u64
         cmp     x19, x20
         b.lo    1b
@@ -353,7 +381,7 @@ s_cores:        .asciz  "cores online "
 s_mbox:         .asciz  "mbox"
 s_con:          .asciz  "console uart ibrd fbrd lcrh cr"
 s_llm:          .asciz  "llm uart, a trap here means no RP1: ibrd fbrd lcrh cr"
-s_echo:         .asciz  "echo on both ports; m ADDR, r\n"
+s_echo:         .asciz  "echo; m ADDR, w ADDR VALUE, u, r\n"
 
         .bss
         .balign 64

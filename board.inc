@@ -9,7 +9,7 @@
 // unmapped.
 
         .ifdef  BOARD_RPI5
-        .equ    UART_CON, 0x107d001000          // debug connector PL011 (as the device tree; its clock 9,216,000 Hz)
+        .equ    UART_CON, 0x107d001000          // debug connector PL011 (its divisor is the firmware's: 24 for 115200)
         .equ    UART_LLM, 0x1f00030000          // RP1 UART0, header pins 8 and 10 (as the device tree)
         .equ    UART_LLM_CLK, 48000000          // its clock in Hz (not in the device tree; to confirm in M5)
         .equ    MAP_RAM_LO, 0                   // RAM below 0x10_0000_0000

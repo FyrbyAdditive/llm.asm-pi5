@@ -10,6 +10,7 @@
 #   make test-a76   whole-engine parity under an emulated Cortex-A76 (slow)
 #   make size       bytes per file in the image
 #   make probe      the first-light probe for BOARD (tests/probe.s)
+#   make loader     the development loader for BOARD (tests/loader.s)
 
 AS      := as
 ASFLAGS := -march=armv8.2-a+dotprod -I.
@@ -140,6 +141,17 @@ $(I)/probe.img: $(PROBE_O) link.ld
 probe: $(I)/probe.img
 	@wc -c $<
 
+# The development loader (docs/DESIGN.md, D10): an image of its own for the
+# card, which takes the image to run over the console UART.
+$(I)/loader.img: tests/loader.s macros.inc board.inc
+	@mkdir -p $(I)
+	$(AS) $(ASFLAGS) --defsym $(BOARDSYM)=1 $< -o $(I)/loader.o
+	ld -Ttext=0 -e _start $(I)/loader.o -o $(I)/loader.elf
+	objcopy -O binary $(I)/loader.elf $@
+
+loader: $(I)/loader.img
+	@wc -c $<
+
 # Boot the image in QEMU and compare with the oracle: KVM at 1, 4 and 7 cores,
 # with a scripted console session. test-qemu-a76 adds an emulated Cortex-A76
 # entered at EL1 and at EL2 (about 20 minutes).
@@ -174,4 +186,4 @@ clean:
 	rm -rf $(BUILD)/engine $(BUILD)/clang $(BUILD)/test $(BUILD)/virt* $(BUILD)/rpi5*
 
 .DELETE_ON_ERROR:
-.PHONY: all probe test test-a76 test-qemu test-qemu-a76 test-serial test-serial-a76 size run clean image
+.PHONY: all probe loader test test-a76 test-qemu test-qemu-a76 test-serial test-serial-a76 size run clean image

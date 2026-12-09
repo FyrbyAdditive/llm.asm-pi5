@@ -7,11 +7,14 @@ file, each character confirmed by its echo before the next is sent.
 usage: console.py PORT LOG CMDFILE
 
 Command file lines: text to type, ended with Enter; "!raw text" types without
-waiting for echoes.
+waiting for echoes; "!load FILE" sends an image to the development loader
+(tests/loader.s), waiting up to three minutes for the loader to ask.
 """
 import os
+import struct
 import sys
 import time
+import zlib
 
 import serial
 
@@ -31,9 +34,23 @@ def note(text):
     out.write(b"\n[console.py: " + text.encode() + b"]\n")
 
 
+def wait_for(marker, seconds):
+    """Log output until the marker shows; False if it does not in time."""
+    end, seen = time.time() + seconds, b""
+    while time.time() < end:
+        d = s.read(4096)
+        out.write(d)
+        seen += d
+        if marker in seen:
+            return True
+        seen = seen[-64:]
+    return False
+
+
 def typed(line):
     """Type a line a character at a time; a wrong echo is erased and retyped."""
     bad = 0
+    wait_for(b"\0never", 0.1)           # what the board is still printing comes first
     for c in line:
         for _ in range(8):
             s.write(bytes([c]))
@@ -56,6 +73,19 @@ def typed(line):
     s.write(b"\r")
 
 
+def load(path):
+    data = open(path, "rb").read()
+    s.write(b"\r")                      # a waiting loader asks again
+    if not wait_for(b"loader: send", 2) and not wait_for(b"loader: send", 180):
+        note("no loader")
+        return
+    time.sleep(0.1)
+    s.write(b"\xa5LLM" + struct.pack("<I", len(data)) + data + struct.pack("<I", zlib.crc32(data)))
+    note("sent %s, %d bytes, crc32 %08x" % (path, len(data), zlib.crc32(data)))
+    if not wait_for(b"loader: ok", 10 + len(data) / 5000):
+        note("the loader did not take it")
+
+
 while True:
     d = s.read(4096)
     if d:
@@ -71,5 +101,7 @@ while True:
         for line in new.splitlines():
             if line.startswith(b"!raw "):
                 s.write(line[5:] + b"\r")
+            elif line.startswith(b"!load "):
+                load(line[6:].decode())
             else:
                 typed(line)

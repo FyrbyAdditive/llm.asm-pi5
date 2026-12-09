@@ -26,7 +26,7 @@ The image is written in the spirit of upstream `02-baremetal-os`: as small and c
 
 1. **Pure assembly.** A64 only, no C, no libc, no runtime dependencies. Nothing third-party is linked in, and the SD card holds only our image, the model, two text files and Raspberry Pi's device tree.
 2. **Size is a tracked number.** The image is as small as it can be while giving the best performance without losing quality. There is no fixed limit. Every milestone reports the size, and a change that adds bytes says what they buy. (Reworded by Tim Ellis on 9 Dec 2026: "as minimal as possible to enable optimum performance without losing quality". Until then the rule named a budget of 40 KB stripped, against upstream's 27 KB on x86, and `docs/DESIGN.md` a line per file; those figures are estimates now, not limits, and nothing is reported as over them.)
-3. **One of everything.** One board, with QEMU `virt` as a test double chosen at assemble time. One model format (`.asmbin` v2, Qwen3 Q8\_0). One matmul kernel in the shipped image. No run-time feature selection, no config file, no option without a user. (Tim Ellis, 9 Dec 2026: "we are doing per-device optimisations, so our own kernel for this build is fine". The shipped image's arithmetic is chosen and tuned for the Pi 5's Cortex-A76 and need not be the one kernel upstream's layout allows: what the Radxa ZERO 3W fork gained, the batched prompt, the row kernel, the two-stage output layer and row-scaled weights, may come in where it measures faster here. Each is decided in M8 with its bytes, its speed and its effect on the replies; the verification build stays the reference engine's arithmetic.)
+3. **One of everything.** One board, with QEMU `virt` as a test double chosen at assemble time. One model format (`.asmbin` v2, Qwen3 Q8\_0). One matmul kernel in the shipped image. No run-time feature selection, no config file, no option without a user. (Tim Ellis, 9 Dec 2026: "we are doing per-device optimisations, so our own kernel for this build is fine". The shipped image's arithmetic is chosen and tuned for the Pi 5's Cortex-A76 and need not be the one kernel upstream's layout allows: what the Radxa ZERO 3W fork gained, the batched prompt, the row kernel, the two-stage output layer and row-scaled weights, may come in where it measures faster here. Each is decided in M8 with its bytes, its speed and its effect on the replies; the verification build stays the reference engine's arithmetic.) The same day, on the scope: "the pi repo is just for pi5 we are not building or bloating it for 2 boards", and "this is to be highly specifically optimised for the pi5 hardware".
 4. **Direct calls.** The REPL calls the tokenizer and transformer as plain functions. No syscall emulation, no interface structs, no layer whose only job is to adapt another layer.
 5. **Upstream's machine model.** Identity map with large blocks, interrupts masked, everything polled, a bump arena, a spin-barrier thread pool.
 6. **One file per concern**, mirroring upstream: boot, drivers, fbcon, runtime, smp, kernel.
@@ -224,7 +224,7 @@ Accept: a tok/s table sits in `docs/RPI5.md`, and the soak shows zero framing er
 - Write `docs/RPI5.md` in upstream's README style: build, wiring, SD layout, commands, protocol, size breakdown, verified and not-verified lists.
 - Package the SD files without the model, and open an issue upstream asking to be listed under Ecosystem.
 
-Stretch goals, each a separate decision that says what its bytes buy: USB keyboard through RP1 xHCI; a UART chainloader for development; other Qwen3 sizes.
+Stretch goals, each a separate decision that says what its bytes buy: USB keyboard through RP1 xHCI; other Qwen3 sizes. The UART chainloader for development was decided on 9 Dec 2026 (Tim Ellis: "yes build the serial loader"): `tests/loader.s`, an image of its own for the bench card, no bytes in the shipped image (`docs/DESIGN.md`, D10).
 
 ## Risks and decision gates
 
@@ -236,6 +236,8 @@ The largest unknown is how 614 MiB of weights reach RAM on the Pi, so that quest
 | --- | --- | --- |
 | A. Firmware initramfs (`initramfs model.asmbin followkernel`) | None; same path as QEMU and as upstream's `-initrd` | The docs cap a ramdisk file at 180 MB on Pi 4 and later, and a Raspberry Pi engineer says boot files load into the first gigabyte ([docs](https://www.raspberrypi.com/documentation/computers/config_txt.html), [forum](https://forums.raspberrypi.com/viewtopic.php?t=371810)). Expect failure; the test takes under an hour. |
 | B. `sd.s`: polled SDHCI plus read-only FAT32, in our own assembly | A few hundred lines, written fresh | Self-contained. The expected answer, and the largest single cost in bytes. |
+
+**Decided on the board, 9 Dec 2026: option A.** The firmware loaded all 614 MiB as an initramfs in 27 s and the bytes arrived whole (`docs/RPI5.md`). `sd.s` is not written.
 
 Rule: test A. If it works, `sd.s` is never written. If it fails, write B; QEMU keeps model work moving meanwhile. U-Boot and community UEFI firmware could also load the file, but both put third-party code on the card and break rule 1, so they are not options.
 

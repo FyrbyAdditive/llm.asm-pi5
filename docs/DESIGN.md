@@ -21,6 +21,7 @@ These are the places where this design departs from the plan, or where the plan 
 | D7 | How does the Linux test driver run 4 threads? | The spin-barrier pool in `smp.s` assembles into the test driver unchanged; `tests/` only supplies thread start through `clone`. | The pool that ships is then the pool that was tested for thread-count parity. The PSCI start routine is dead code in the test binary; there is no conditional assembly. |
 | D9 | How many cores are there, and how are they started? (Added in review.) | Discover them, as upstream does from the ACPI MADT: read every `/cpus` node and the `/psci` method from the device tree. Up to 64 cores; no core count, `CPU_ON` target or PSCI conduit is assembled in. | Upstream's SMP works on whatever machine it boots on and reports detected and online cores separately. The same image then runs on the Pi's 4 cores and on QEMU at any `-smp`. |
 | D8 | QEMU 8.2.2 (Ubuntu 24.04) gives `virt` one PL011, even with two `-serial` options. | Use the plan's fallback in M4: assemble with the console and the LLM port swapped onto the single UART. | Building a newer QEMU would be a host dependency for one test path. |
+| D10 | Every image tried on the Pi meant moving the card between two machines. (Added 9 Dec 2026.) | A development loader, `tests/loader.s`: an image of its own, on the bench card as `kernel_2712.img`, which takes the image to run over the console UART (a marker, the length, the bytes, a CRC-32), puts it 2 MiB above itself and enters it as the firmware would have: device tree in `x0`, same exception level, MMU off. `tools/console.py` sends with `!load FILE`. | Decided by Tim Ellis ("yes build the serial loader"). The plan listed it as a stretch goal. It adds no byte to the shipped image, and the model still comes from the firmware on every boot. |
 
 ## 2. Rules
 
@@ -478,7 +479,7 @@ The full 614 MiB model runs natively in `make test`. Under `qemu-aarch64 -cpu co
 
 ## 13. Not yet known
 
-- Whether the firmware will load a 614 MiB initramfs (gate G1; expected not).
+- Whether the firmware will load a 614 MiB initramfs (gate G1; expected not). It does: decided for option A on the board, 9 Dec 2026, so `sd.s` is not written.
 - The real RAM layout on 2 GB, 4 GB and 8 GB boards, and whether the arena needs two ranges.
 - The mailbox and SD controller addresses, and both UART clock rates.
 - Whether the framebuffer needs a cache flush or a different memory type to show writes promptly (M7).

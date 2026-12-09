@@ -1,6 +1,6 @@
 # llm.asm-pi: status and results
 
-This file records what has been built and verified, milestone by milestone. It becomes the project's README-style guide in M9. Nothing here has run on a Raspberry Pi yet: milestones 0 to 4 need only the development machine.
+This file records what has been built and verified, milestone by milestone. It becomes the project's README-style guide in M9. On a Raspberry Pi 5 only the first-light probe has run (log, 9 Dec 2026); the image has not.
 
 Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM available. GNU binutils 2.42, clang 18.1.3, QEMU 8.2.2.
 
@@ -13,7 +13,8 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M2 | Engine port | Done |
 | M3 | Bare metal on QEMU `virt` | Done |
 | M4 | LLM serial port in QEMU | Done, awaiting review |
-| M5 to M9 | On the Pi | Need the bench. For M5: the probe (`tests/probe.s`) is on the card, not yet powered |
+| M5 | First light on the Pi | In progress: booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs. Open: the header UART does not answer |
+| M6 to M9 | On the Pi | Not started |
 
 ## Verified
 
@@ -40,7 +41,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 
 ## Not verified
 
-- Anything on a Raspberry Pi 5. The Pi addresses in `board.inc` agree with Raspberry Pi's device tree (log, 9 Dec 2026) and have not met hardware.
+- The image on a Raspberry Pi 5: only the probe has run there, through the image's own boot, device tree, console and core-start code. The header UART has not answered.
 - More than 7 cores, and a core that fails to start.
 - The exception handler's output in a test (it printed correctly once, for a bug during M4).
 - Two UARTs at once: QEMU 8.2.2 has one, so the console and the LLM port have only run in separate images. `llm_baud=` sets divisors that QEMU ignores. The Pi's LLM UART (RP1) will also need its pins and clock set up in M5.
@@ -118,3 +119,24 @@ In QEMU: entered at EL2 on an emulated Cortex-A76 and at EL1 under KVM, 4 of 4 c
 *Gate G1, option A, in the first boot.* `config.txt` carries `initramfs model.asmbin followkernel`. If the firmware loads 614 MiB and names it in the device tree, the probe's CRC-32 says whether it arrived whole.
 
 *Logging.* `tools/console.py PORT LOG CMDFILE`, the fork's bench console without its U-Boot handling, at 115,200 baud.
+
+**First power-on (9 Dec 2026).** Log: `tests/logs/2026-12-09-pi5-first-power-on.log`. Raspberry Pi 5, board revision `e04171` (16 GB), boot loader `2bb2ae64` of 10 Mar 2025, BL31 v2.6-240-gfc45bc492. The card as staged above; the probe as committed in `70134af`.
+
+| Fact | On the board |
+| --- | --- |
+| The Radxa fork's GPT card | The boot loader reads it: one FAT32 partition, `config.txt` found |
+| Entry | `kernel_2712.img` loaded at `0x200000`, entered at EL2 behind BL31, the device tree (`0x08a42400`) in `x0` |
+| Cores | MIDR `0x414fd0b1` (Cortex-A76 r4p1); PSCI over SMC; 4 of 4 online |
+| Counter | 54,000,000 Hz |
+| RAM | Three ranges: 0 to `0x3fc00000`, 1 to 4 GiB, 4 to 16 GiB. The arena takes the last, 12 GiB |
+| Gate G1, option A | **Works.** The firmware loaded `model.asmbin` to `0x08a56000`, all 643,469,504 bytes, CRC-32 `2e1495b4` as the file's. It took 26.7 s (23 MiB/s, the card at 50 MHz); the probe's first line came 41 s after power-on |
+| Bootargs | The firmware's own eleven words, then ours (`threads=4`); none of theirs is a key of ours |
+| Console PL011 at `0x10_7D00_1000` | Confirmed. Divisor 24 at 115200: its clock is 44,236,800 Hz, not the 9,216,000 Hz of the tree on the card. The image keeps the firmware's divisor, so nothing changes |
+| Mailbox at `0x10_7C01_3880` | Confirmed, with the buffer's physical address as it is. Board revision `e04171`; ARM memory 0 to `0x3fc00000`; 24.1 C; ARM clock: 1,500,000,000 Hz as set, 2,400,033,792 measured, limits 1.5 and 2.4 GHz |
+| Header UART, RP1 UART0 at `0x1F_0003_0000` | **Does not answer.** Every register reads `0xdeadbeef`, with `enable_rp1_uart=1` and `pciex4_reset=0` in `config.txt` |
+
+Two things to look at in the mailbox: the first request sent (firmware revision) came back with nothing written, and "board model" came back with the firmware's error bit.
+
+The probe then hung: it made the header UART a second console and waited for that UART to take a character, which a register reading `0xdeadbeef` never reports. The probe now leaves a UART that reads so alone, and has `w ADDR VALUE` and `u` for bringing it up by hand.
+
+**The development loader (9 Dec 2026).** D10 in `docs/DESIGN.md`. `tests/loader.s`, 456 bytes, built by `make BOARD=rpi5 loader`; `tools/console.py` sends an image with `!load FILE`. In QEMU on an emulated Cortex-A76 entered at EL2: the probe sent and run, reset, then the image sent and at its prompt with the model, 4 cores. Not yet on the board.
