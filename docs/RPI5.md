@@ -13,7 +13,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M2 | Engine port | Done |
 | M3 | Bare metal on QEMU `virt` | Done |
 | M4 | LLM serial port in QEMU | Done, awaiting review |
-| M5 to M9 | On the Pi | Need the bench. Ready for M5: `sdcard/`, `tools/mksd.sh`, the facts read from the device tree |
+| M5 to M9 | On the Pi | Need the bench. For M5: the probe (`tests/probe.s`) is on the card, not yet powered |
 
 ## Verified
 
@@ -106,3 +106,15 @@ Not a result for the Pi. For orientation only, the image under KVM on the develo
 *For M8's receive hardening.* The interrupt controller is a GIC-400, not the GICv3 of the Radxa and of the QEMU tests there, and the header UART's interrupt is RP1's, which reaches the cores as a PCIe message. The fork's ring would need both written again. The same UART has hardware flow control on GPIO 16 (CTS, pin 36) and GPIO 17 (RTS, pin 11): two more wires and a few register writes. The plan asks for whichever costs fewer bytes, and by this reading that is RTS/CTS.
 
 *For the card.* `sdcard/config.txt` (the plan's five lines), `sdcard/cmdline.txt` (`threads=4`) and `tools/mksd.sh MOUNTPOINT DTB [MODEL]`, which copies the image as `kernel_2712.img`, the two text files, the device tree and optionally the model into a mounted volume, and refuses a path that is not a mount point. `make BOARD=rpi5` builds, 12,948 bytes: the image has no Pi-only code yet, and M5's first-light prints are still to write.
+
+**The first-light probe; one card for both boards (9 Dec 2026).** No hardware run yet.
+
+*The probe.* `tests/probe.s`, built by `make BOARD=rpi5 probe` (5,336 bytes), is linked behind the image's own `boot.s`, `fdt.s`, `drivers.s`, `runtime.s` and `smp.s` in place of the program. It prints the level entered at, MIDR, the counter's rate, where the image and the device tree lie, RAM, the ranges to avoid, the arena, bootargs, the initrd and its CRC-32, and the cores PSCI started; on the Pi also the firmware's answers through the mailbox (firmware and board revision, memory, temperature, the ARM clock set, measured and its limits) and both UARTs' registers as the firmware left them, from which the header UART's clock follows. Then it makes the header UART a second console and echoes; `m ADDR` reads four words, `r` resets. For it `boot.s` hands `kernel_main` the level it was entered at, in a register `el1` already loaded: no bytes, the image is still 12,948. It is not part of the image and goes when the bench no longer needs it.
+
+In QEMU: entered at EL2 on an emulated Cortex-A76 and at EL1 under KVM, 4 of 4 cores, the initrd's CRC-32 `2e1495b4` equal to the model file's, echo, `m` and `r` as written. The mailbox and the RP1 reads exist only in the Pi build and have run nowhere.
+
+*The card.* The Radxa fork's test card is not reflashed: its one FAT32 partition already holds `model.asmbin`, byte for byte this tree's model, and 15 MiB were free. `tools/mksd.sh` added `kernel_2712.img` (the probe), `config.txt`, `cmdline.txt` and `bcm2712-rpi-5-b.dtb` beside the Radxa's files, which are untouched. Whether the Pi's boot loader reads a GPT card is not in Raspberry Pi's documentation as read; the first power-on answers it.
+
+*Gate G1, option A, in the first boot.* `config.txt` carries `initramfs model.asmbin followkernel`. If the firmware loads 614 MiB and names it in the device tree, the probe's CRC-32 says whether it arrived whole.
+
+*Logging.* `tools/console.py PORT LOG CMDFILE`, the fork's bench console without its U-Boot handling, at 115,200 baud.

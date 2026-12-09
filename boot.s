@@ -11,7 +11,8 @@
 // EL1, so only "current level, own stack" vectors can be taken: the four
 // slots at 0x200 to 0x380. Boot code and strings fill the space between.
 //
-//   _start           boot core: EL1, stack, .bss, UART, CPU check, MMU, kernel
+//   _start           boot core: EL1, stack, .bss, UART, CPU check, MMU, then
+//                    kernel_main(device tree, CurrentEL as entered)
 //   secondary_entry  other cores (PSCI CPU_ON target), x0 = stack number
 //
 // Origin: written fresh, after alesha-pro/llm.asm 02-baremetal-os/boot.asm
@@ -62,7 +63,7 @@ boot:   msr     daifset, #0xf
         movk    x12, #0x60, lsl #48             // never executable
         bl      map
         bl      mmu_on
-        mov     x0, x19
+        mov     x0, x19                         // x1 is still el1's
         bl      kernel_main
 2:      adr     x0, s_cpu
         bl      con_puts
@@ -89,8 +90,10 @@ fn secondary_entry
         b       smp_enter
 
 // el1: return at EL1 with FP usable, whichever level we were entered at.
-el1:    mrs     x9, CurrentEL
-        cmp     x9, #2 << 2
+// x1 = CurrentEL as entered; boot keeps it for kernel_main, so nothing called
+// in between (uart_init, map, mmu_on) may use x1.
+el1:    mrs     x1, CurrentEL
+        cmp     x1, #2 << 2
         b.ne    1f
         mov     x9, #1 << 31                    // EL1 is 64-bit; nothing trapped
         msr     hcr_el2, x9

@@ -1,7 +1,8 @@
 // ============================================================================
 // kernel.s -- the program: boot banner, bootargs, chat loop.
 //
-//   void kernel_main(const void *dtb)      from boot.s; does not return
+//   void kernel_main(const void *dtb, u64 el)   from boot.s; does not return.
+//                                          el is for tests/probe.s
 //
 // Bootargs (key=value, space separated; a value may be "quoted", with \" and
 // \\ inside): prompt max_tokens ctx threads think raw single_turn temp topp
