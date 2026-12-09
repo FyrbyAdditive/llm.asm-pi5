@@ -1,6 +1,6 @@
 # llm.asm-pi: status and results
 
-This file records what has been built and verified, milestone by milestone. It becomes the project's README-style guide in M9. On a Raspberry Pi 5 only the first-light probe has run (log, 9 Dec 2026); the image has not.
+This file records what has been built and verified, milestone by milestone. It becomes the project's README-style guide in M9. On a Raspberry Pi 5 the first-light probe has run and the image has answered one prompt (log, 9 and 10 Dec 2026); nothing there has been compared with the oracle yet.
 
 Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM available. GNU binutils 2.42, clang 18.1.3, QEMU 8.2.2.
 
@@ -13,8 +13,9 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M2 | Engine port | Done |
 | M3 | Bare metal on QEMU `virt` | Done |
 | M4 | LLM serial port in QEMU | Done, awaiting review |
-| M5 | First light on the Pi | In progress: booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs. Open: the header UART does not answer |
-| M6 to M9 | On the Pi | Not started |
+| M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs, the facts table corrected. Open: an echo seen on the header UART's pins |
+| M6 | Model on the Pi | First tokens from the image. The parity prompts are not yet run |
+| M7 to M9 | On the Pi | Not started |
 
 ## Verified
 
@@ -41,7 +42,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 
 ## Not verified
 
-- The image on a Raspberry Pi 5: only the probe has run there, through the image's own boot, device tree, console and core-start code. The header UART has not answered.
+- The image's output on a Raspberry Pi 5 against the oracle: it boots there and answers, and no reply has been compared yet. Nothing has been sent or received on the header UART's pins.
 - More than 7 cores, and a core that fails to start.
 - The exception handler's output in a test (it printed correctly once, for a bug during M4).
 - Two UARTs at once: QEMU 8.2.2 has one, so the console and the LLM port have only run in separate images. `llm_baud=` sets divisors that QEMU ignores. The Pi's LLM UART (RP1) will also need its pins and clock set up in M5.
@@ -140,3 +141,15 @@ Two things to look at in the mailbox: the first request sent (firmware revision)
 The probe then hung: it made the header UART a second console and waited for that UART to take a character, which a register reading `0xdeadbeef` never reports. The probe now leaves a UART that reads so alone, and has `w ADDR VALUE` and `u` for bringing it up by hand.
 
 **The development loader (9 Dec 2026).** D10 in `docs/DESIGN.md`. `tests/loader.s`, 456 bytes, built by `make BOARD=rpi5 loader`; `tools/console.py` sends an image with `!load FILE`. In QEMU on an emulated Cortex-A76 entered at EL2: the probe sent and run, reset, then the image sent and at its prompt with the model, 4 cores. Not yet on the board.
+
+**The loader on the board; the header UART found; first tokens (10 Dec 2026).** Log: `tests/logs/2026-12-09-pi5-loader.log`.
+
+*The loader.* On the card as `kernel_2712.img`. It took the probe (8,280 bytes) and the image over the debug cable and each started as from the firmware, 2 MiB higher. `r` in the probe resets through PSCI and the board is back at the loader 41 s later, so a new image needs no hand on the board.
+
+*The mailbox, corrected.* Answers were sometimes read as the request unchanged (once the first, once the first three). A load run ahead of the wait loop had brought the buffer's line back into the cache before the firmware wrote to it. The probe now drops the line again after the answer arrives, and every request is answered: firmware revision `67cf1d0d`. "Board model" is refused by this firmware (`0x80000001`).
+
+*The header UART, corrected.* With `pciex4_reset=0` the bridge to RP1 is as the boot loader left it: its window maps PCI `0x8000_0000` at `0x1C_0000_0000`, where Linux, by the device tree, would put RP1 at `0x1F_0000_0000`. The bridge answers a read outside the window with `0xdeaddead`. At `0x1C_0000_0000`: RP1's chip ID `0x20001927`; UART0 at `0x1C_0003_0000` with a PL011's ID, set to 115200 by a divisor of 27 8/64, so its clock is 50 MHz and not the plan's 48; GPIO 14 and 15 already switched to it. `board.inc` now has both. The probe made it a second console. Not yet done: an echo seen on its pins (the one cable is on the debug connector).
+
+*First tokens.* The image as built (12,948 bytes, the reference `sdot` kernel), sent through the loader: banner with 4 of 4 cores, a 12,288 MiB arena and the model. `/bench` answered in sensible English: prompt 25 tokens at 14.68 tok/s, reply 53 tokens at 10.46 tok/s on 4 cores. Nothing is tuned and the reply is not yet compared with the oracle. The firmware reports the cores' clock as 1.5 GHz set and 2.4 GHz measured.
+
+*The probe* now reports a trap and goes on, and sets the board's watchdog (16 s, fed while it waits) so that a hang ends in a reset. The watchdog has not yet had to fire.

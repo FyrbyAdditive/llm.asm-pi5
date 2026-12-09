@@ -427,11 +427,11 @@ Everything that differs between the two targets and is not in the device tree is
 | Constant | `rpi5` | `virt` |
 | --- | --- | --- |
 | Console UART base | `0x10_7D00_1000` | `0x0900_0000` |
-| LLM UART base and clock | `0x1F_0003_0000`, 48 MHz (to confirm) | none in QEMU 8.2.2 (D8) |
+| LLM UART base and clock | `0x1C_0003_0000`, 50 MHz: RP1 where the firmware maps it and as it clocks it (read on the board, 10 Dec 2026; Linux moves RP1 to `0x1F_...`) | none in QEMU 8.2.2 (D8) |
 | First device entry, first RAM entry of the translation table | 64, 0 | 0, 1 |
-| Mailbox base | `0x10_7C01_3880` (to confirm) | none |
+| Mailbox base | `0x10_7C01_3880` (confirmed on the board) | none |
 | SD controller base | `0x10_00FF_F000` (to confirm) | none |
-| Model source | Gate G1 | initrd |
+| Model source | initrd: the firmware's initramfs (gate G1, option A) | initrd |
 
 The Pi addresses are the plan's claims, not yet confirmed on hardware. M5 confirms or corrects each from the device tree and records the result in `docs/RPI5.md`.
 

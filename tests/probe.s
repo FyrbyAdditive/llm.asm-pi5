@@ -14,13 +14,18 @@
 // LLM port's clock follows from the firmware's 115200. The LLM port is read
 // last: if RP1 is not there, the read traps and boot.s says where.
 //
-// Then each line typed is echoed, and if the LLM port's UART answers it
-// becomes a second console: a line typed on either port is echoed on both.
+// Then each line typed is echoed, and if the LLM port's UART is idle as a
+// PL011 should be, it becomes a second console: a line typed on either port
+// is echoed on both.
 // Lines it acts on (numbers in hex):
 //   m ADDR         four 32-bit words from ADDR
 //   w ADDR VALUE   write a 32-bit word
 //   u              make the LLM port the second console now
 //   r              reset through PSCI
+//
+// A trap is reported and the probe goes back to waiting for a line. On the
+// Pi the watchdog is set for 16 s and fed while the probe waits, so a hang
+// ends in a reset and the board is back at the loader with no hand on it.
 //
 // Not part of the image. Deleted when the bench no longer needs it.
 // ============================================================================
@@ -34,12 +39,21 @@
         .equ    MBOX_EMPTY, 0x18                // bit 30: nothing to read
         .equ    MBOX_FULL, 0x38                 // bit 31: no room to write
         .equ    MBOX_WRITE, 0x20
+        .equ    PM, 0x107d200000                // power management (device tree)
+        .equ    PM_RSTC, 0x1c
+        .equ    PM_WDOG, 0x24
 
         .text
 
 fn kernel_main
         mov     x19, x0
         lsr     x20, x1, #2
+        adr     x9, vectors
+        msr     vbar_el1, x9
+        isb
+        adrl    x9, g_sp
+        mov     x10, sp
+        str     x10, [x9]
         adr     x0, s_hello
         bl      con_puts
         adr     x0, s_el
@@ -164,22 +178,36 @@ fn kernel_main
         adr     x0, s_llm
         ldr     x1, k_llm
         bl      uart
-        ldr     x9, k_llm                       // a UART that is not there reads
-        cbz     x9, 6f                          // as a filler, and would never
-        ldr     w9, [x9, #0x18]                 // take a character
-        mov     w10, #0xbeef
-        movk    w10, #0xdead, lsl #16
-        cmp     w9, w10
-        b.eq    6f
-5:      mov     x0, #0xc200                     // 115200
+5:      ldr     x9, k_llm                       // only a UART that is idle: nothing
+        cbz     x9, 6f                          // to send, room to send. One that is
+        ldr     w9, [x9, #0x18]                 // not there would never take a
+        mov     w10, #0xa0                      // character
+        and     w9, w9, w10
+        cmp     w9, #0x80
+        b.ne    6f
+        mov     x0, #0xc200                     // 115200
         movk    x0, #1, lsl #16
         mov     x1, #1
         bl      llm_init
+        adr     x0, s_both
+        bl      con_puts
 6:      adr     x0, s_echo
         bl      con_puts
 
+loop:
+        .ifdef  BOARD_RPI5
+        ldr     x9, k_pm                        // feed the watchdog: 16 s, then
+        ldr     w10, k_wdog                     // a full reset
+        str     w10, [x9, #PM_WDOG]
+        ldr     w10, [x9, #PM_RSTC]
+        and     w10, w10, #0xffffffcf
+        and     w10, w10, #0xffffff
+        ldr     w11, k_rstc
+        orr     w10, w10, w11
+        str     w10, [x9, #PM_RSTC]
+        .endif
 7:      bl      con_line
-        tbnz    x0, #63, 7b
+        tbnz    x0, #63, loop
         adrl    x19, g_line
         ldrb    w9, [x19], #1
         cmp     w9, #'r'
@@ -189,7 +217,7 @@ fn kernel_main
         cmp     w9, #'w'
         b.eq    9f
         cmp     w9, #'m'
-        b.ne    7b
+        b.ne    loop
         bl      hexin
         mov     x20, x0
         bl      put_hex
@@ -201,12 +229,42 @@ fn kernel_main
         b.ne    8b
         mov     w0, #'\n'
         bl      con_putc
-        b       7b
+        b       loop
 9:      bl      hexin
         mov     x20, x0
         bl      hexin
         str     w0, [x20]
-        b       7b
+        b       loop
+
+// A trap: say what, where and on which address, then wait for the next line.
+        .balign 2048
+vectors:
+        .space  0x200
+        b       oops                            // exception at EL1
+        .balign 128
+        b       oops
+        .balign 128
+        b       oops
+        .balign 128
+        b       oops                            // system error
+oops:   adrl    x9, g_sp
+        ldr     x9, [x9]
+        mov     sp, x9
+        adr     x0, s_trap
+        bl      con_puts
+        mrs     x0, esr_el1
+        bl      put_hex
+        mrs     x0, elr_el1
+        bl      put_hex
+        mrs     x0, far_el1
+        bl      put_hex
+        mov     w0, #'\n'
+        bl      con_putc
+        adr     x9, loop
+        msr     elr_el1, x9
+        mov     x9, #0x3c5                      // EL1, own stack, interrupts masked
+        msr     spsr_el1, x9
+        eret
 
 // hexin: x0 = the hex number at x19, after any spaces; x19 is left after it.
 // Uses x9, x10.
@@ -278,7 +336,7 @@ pairs:  stp     x29, x30, [sp, #-48]!
         ldp     x29, x30, [sp], #48
         ret
 
-// uart: under the text x0, the PL011 at x1 as it stands: integer and
+// uart: under the text x0, the PL011 at x1 as it stands: flags, integer and
 // fractional divisor, line control, control. Nothing if x1 is 0.
 uart:   cbz     x1, 3f
         stp     x29, x30, [sp, #-32]!
@@ -286,6 +344,8 @@ uart:   cbz     x1, 3f
         add     x19, x1, #0x24
         add     x20, x1, #0x34
         bl      con_puts
+        ldr     w0, [x19, #0x18 - 0x24]
+        bl      put_hex
 1:      mov     w0, #' '
         bl      con_putc
         ldr     w0, [x19]
@@ -304,7 +364,8 @@ uart:   cbz     x1, 3f
 // words of the answer, x2 = the firmware's code (0x80000000: done), or 1, 2
 // if it never took the request or never answered. The firmware reads and
 // writes RAM, not our cache, so the buffer's line is flushed first and not
-// touched until the answer is in. Uses x9-x14.
+// dropped again once the answer is in: a load run ahead of the wait would
+// have brought the request back into the cache. Uses x9-x14.
 mbox:   adrl    x9, g_mbox
         mov     w10, #32                        // bytes, request
         stp     w10, wzr, [x9]
@@ -332,12 +393,18 @@ mbox:   adrl    x9, g_mbox
         ldr     w14, [x11, #MBOX_READ]
         cmp     w14, w13
         b.ne    3b
+        dc      civac, x9
+        dsb     sy
         ldp     w0, w1, [x9, #20]
         ldr     w2, [x9, #4]
 4:      ret
 
         .balign 8
 k_mbox: .quad   MBOX
+k_pm:   .quad   PM
+k_wdog: .long   0x5a0fffff                      // the password, 16 s
+k_rstc: .long   0x5a000020                      // the password, full reset
+        .balign 8
 // tag, request word: firmware revision, board model, board revision, serial,
 // ARM memory, temperature, the ARM clock (3) as set, as measured, its limits.
 t_mbox: .long   0x00000001, 0
@@ -379,10 +446,13 @@ s_psci:         .asciz  "psci by smc "
 s_nodes:        .asciz  "cpu nodes "
 s_cores:        .asciz  "cores online "
 s_mbox:         .asciz  "mbox"
-s_con:          .asciz  "console uart ibrd fbrd lcrh cr"
-s_llm:          .asciz  "llm uart, a trap here means no RP1: ibrd fbrd lcrh cr"
+s_con:          .asciz  "console uart fr, ibrd fbrd lcrh cr"
+s_llm:          .asciz  "llm uart fr, ibrd fbrd lcrh cr"
+s_both:         .asciz  "the llm port is a console too\n"
+s_trap:         .asciz  "\ntrap: esr elr far"
 s_echo:         .asciz  "echo; m ADDR, w ADDR VALUE, u, r\n"
 
         .bss
         .balign 64
 g_mbox: .space  64
+g_sp:   .space  8
