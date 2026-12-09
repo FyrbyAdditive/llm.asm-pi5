@@ -149,8 +149,15 @@ $(I)/loader.img: tests/loader.s macros.inc board.inc
 	ld -Ttext=0 -e _start $(I)/loader.o -o $(I)/loader.elf
 	objcopy -O binary $(I)/loader.elf $@
 
-loader: $(I)/loader.img
-	@wc -c $<
+# With it, the shim that gives a loaded image its bootargs (tests/hw.py).
+$(I)/shim.img: tests/shim.s macros.inc board.inc
+	@mkdir -p $(I)
+	$(AS) $(ASFLAGS) --defsym $(BOARDSYM)=1 $< -o $(I)/shim.o
+	ld -Ttext=0 -e _start $(I)/shim.o -o $(I)/shim.elf
+	objcopy -O binary $(I)/shim.elf $@
+
+loader: $(I)/loader.img $(I)/shim.img
+	@wc -c $^
 
 # Boot the image in QEMU and compare with the oracle: KVM at 1, 4 and 7 cores,
 # with a scripted console session. test-qemu-a76 adds an emulated Cortex-A76

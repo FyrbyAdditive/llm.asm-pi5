@@ -64,7 +64,7 @@ These are the facts the design depends on, collected from Raspberry Pi documenta
 | CPU | 4 x Cortex-A76; core number sits in MPIDR Aff1, Aff0 is 0 | Urthr write-up |
 | Secondary cores | PSCI over SMC; `CPU_ON` target is `core << 8` | [forum thread](https://forums.raspberrypi.com/viewtopic.php?t=393981), Urthr write-up |
 | Console UART | PL011 at 0x10\_7D00\_1000 on the 3-pin debug connector, 115200 8N1 | [forum thread](https://forums.raspberrypi.com/viewtopic.php?t=370966) |
-| Header UART | RP1 UART0, PL011 at 0x1F\_0003\_0000, GPIO14 TX (pin 8), GPIO15 RX (pin 10) | Same thread; needs the two config lines below |
+| Header UART | RP1 UART0, PL011 at 0x1F\_0003\_0000 (corrected on the board, 10 Dec 2026: 0x1C\_0003\_0000, where the firmware maps RP1), GPIO14 TX (pin 8), GPIO15 RX (pin 10) | Same thread; needs the two config lines below |
 | Address space | Peripherals sit far above 4 GiB, so the identity map must reach 0x1F\_xxxx\_xxxx | Follows from the two rows above |
 | Framebuffer | VideoCore mailbox property interface, expected at 0x10\_7C01\_3880 | From memory; read the address from the DTB |
 | SD controller | SDHCI at 0x10\_00FF\_F000 | pi-dns-kernel; verify in the DTB |
@@ -211,6 +211,8 @@ Accept: all five parity prompts are byte-identical to the references in the exac
 Accept: a photo shows the boot banner and a chat turn on screen.
 
 ### M8. Performance and hardening
+
+Started ahead of M7 on 10 Dec 2026, at Tim Ellis's word on the first rates from the board (14.9 tok/s prompt, 10.9 decode): "bit slow then. this needs to be properly optimised for this arm variant, its cache, its ram layout, neon and so on. everything."
 
 - Print the CPU clock at boot and pin it at maximum (`force_turbo=1` or one mailbox request).
 - Tune the one sdot kernel for the Cortex-A76: rows per pass, prefetch distance, 3 against 4 threads. Each experiment is an assemble-time constant; only the winner stays in the source.

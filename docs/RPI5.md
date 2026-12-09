@@ -1,6 +1,6 @@
 # llm.asm-pi: status and results
 
-This file records what has been built and verified, milestone by milestone. It becomes the project's README-style guide in M9. On a Raspberry Pi 5 the first-light probe has run and the image has answered one prompt (log, 9 and 10 Dec 2026); nothing there has been compared with the oracle yet.
+This file records what has been built and verified, milestone by milestone. It becomes the project's README-style guide in M9. On a Raspberry Pi 5 the image matches the oracle on the five parity prompts (log, 10 Dec 2026).
 
 Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM available. GNU binutils 2.42, clang 18.1.3, QEMU 8.2.2.
 
@@ -14,8 +14,9 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M3 | Bare metal on QEMU `virt` | Done |
 | M4 | LLM serial port in QEMU | Done, awaiting review |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs, the facts table corrected. Open: an echo seen on the header UART's pins |
-| M6 | Model on the Pi | First tokens from the image. The parity prompts are not yet run |
-| M7 to M9 | On the Pi | Not started |
+| M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). Untuned: 14.9 tok/s prompt, 10.9 decode |
+| M7, M9 | HDMI console; release | Not started |
 
 ## Verified
 
@@ -32,6 +33,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 | Image under an emulated Cortex-A76 (`-cpu cortex-a76`), entered at EL1 and at EL2 | Five prompts at 4 cores at each level; one prompt at 1 core at each level; the console session at EL2 | Match |
 | Sampling (`temp=0.7 topp=0.9 seed=7`) | Image under KVM against the oracle, 40 tokens | Same tokens |
 | Failure paths | No model; 1 GiB of RAM | Stops with a message |
+| **Image on a Raspberry Pi 5**, five parity prompts from bootargs, 4 cores (`tests/hw.py`, 10 Dec 2026) | Verification kernel, then the shipped `sdot` kernel; prompt tokens, reply bytes and reply tokens | Match, all ten |
 | LLM port, five parity prompts through `tools/llmserial.py` | `virt-llm` image under KVM, 4 cores | TOKEN bytes and DONE counts match the oracle |
 | LLM port protocol | READY and PING; follow-up turn, reset flag, default `max_tokens`, seeded sampling; CANCEL in decode and in prefill; 5 kinds of bad frame, 6 bad types, 6 bad bodies, BUSY, CONTEXT_FULL, stop reason 3; the port taking the model from the console | Pass |
 | The same protocol checks on an emulated Cortex-A76 | Shorter fuzz (40 + 40 rounds) and soak (20 requests) | Pass |
@@ -42,7 +44,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 
 ## Not verified
 
-- The image's output on a Raspberry Pi 5 against the oracle: it boots there and answers, and no reply has been compared yet. Nothing has been sent or received on the header UART's pins.
+- On the Raspberry Pi 5: nothing has been sent or received on the header UART's pins, so the LLM port's protocol has not run there. The console session, sampling and the failure paths have only run in QEMU.
 - More than 7 cores, and a core that fails to start.
 - The exception handler's output in a test (it printed correctly once, for a bug during M4).
 - Two UARTs at once: QEMU 8.2.2 has one, so the console and the LLM port have only run in separate images. `llm_baud=` sets divisors that QEMU ignores. The Pi's LLM UART (RP1) will also need its pins and clock set up in M5.
@@ -153,3 +155,21 @@ The probe then hung: it made the header UART a second console and waited for tha
 *First tokens.* The image as built (12,948 bytes, the reference `sdot` kernel), sent through the loader: banner with 4 of 4 cores, a 12,288 MiB arena and the model. `/bench` answered in sensible English: prompt 25 tokens at 14.68 tok/s, reply 53 tokens at 10.46 tok/s on 4 cores. Nothing is tuned and the reply is not yet compared with the oracle. The firmware reports the cores' clock as 1.5 GHz set and 2.4 GHz measured.
 
 *The probe* now reports a trap and goes on, and sets the board's watchdog (16 s, fed while it waits) so that a hang ends in a reset. The watchdog has not yet had to fire.
+
+**M6: parity on the board (10 Dec 2026).** Logs: `tests/logs/2026-12-10-pi5-parity-exact.log` and `-sdot.log`. Board and firmware as at the first power-on; a heat sink, no fan; the firmware read 40 to 41 C at each boot.
+
+*Bootargs over the cable.* `tests/shim.s` (200 bytes, built with the loader) is sent in front of an image: it writes the wanted bootargs over the end of the device tree's own, moves the image 2 MiB up and enters it. `tests/hw.py` drives a run per prompt as `tests/qemu.py` does a boot: reset to the loader, send shim, bootargs and image, compare the console with the reference. In QEMU under KVM all five prompts pass through it. KVM also caught what emulation had let through: the shim's first form loaded eight bytes at an unaligned address, which faults with the MMU off.
+
+*Result.* All five prompts, at 4 threads, byte for byte the oracle's prompt tokens, reply text and reply tokens: first the verification build (13,108 bytes), then the shipped image (12,948 bytes).
+
+| Prompt | Verification build, prompt and decode tok/s | Shipped build |
+| --- | --- | --- |
+| phase1-cache-64 | 14.94, 10.95 | 14.82, 10.87 |
+| en-concise-64 | 14.93, 10.83 | 14.82, 10.74 |
+| ru-utf8-64 | 14.95, 10.95 | 14.87, 10.87 |
+| logic-math-96 | 14.93, 10.81 | 14.85, 10.73 |
+| think-mode-192 | 14.90, 10.65 | 14.86, 10.57 |
+
+The two kernels run at the same rate, so the arithmetic of the dot product is not what holds the rate down. Nothing is tuned yet.
+
+**Performance is next (10 Dec 2026).** Tim Ellis, on these rates: "bit slow then. this needs to be properly optimised for this arm variant, its cache, its ram layout, neon and so on. everything." M8's performance work starts now, ahead of M7.
