@@ -464,7 +464,7 @@ Stripped bytes of `.text` plus `.rodata`. The estimates were made before the cod
 | `smp.s` | 1,100 | |
 | `kernel.s` | 6,000 | Upstream's largest file; mostly strings and option parsing |
 | `serial.s` | 1,400 | |
-| `sd.s` | 2,800 | With the FAT32 reader. Written 10 Dec 2026 (D14); measured, 828 and `fat.s` 444 |
+| `sd.s` | 2,800 | With the FAT32 reader. Written 10 Dec 2026 (D14); measured, 828 and `fat.s` 460 |
 | `engine/math.s` | 3,400 | jpr5: 4,360 including the Qwen3.5 routines |
 | `engine/matmul.s` | 1,400 | jpr5 exact build: 4,116 including Q4 |
 | `engine/tokenizer.s` | 800 | jpr5: 764 |

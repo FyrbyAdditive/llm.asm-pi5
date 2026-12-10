@@ -18,14 +18,14 @@ def tool(*args, **kw):
     return r.stdout
 
 
-def blank(path, table, fat, spc, megabytes):
+def blank(path, table, fat, spc, megabytes, entries_at=2):
     """a partitioned, formatted image; returns the partition's first sector"""
     with open(path, "wb") as f:
         f.truncate(megabytes << 20)
     if table == "mbr":
         tool("sfdisk", "-q", path, input=b"start=2048, type=c\n")
     else:
-        tool("sgdisk", "-n", "1:2048:0", "-t", "1:0700", path)
+        tool("sgdisk", "-j", str(entries_at), "-n", "1:2048:0", "-t", "1:0700", path)
     kb = ((megabytes << 20) - (2048 + 64) * SECTOR) // 1024
     tool("mkfs.vfat", "-F", str(fat), "-s", str(spc), "--offset=2048", "--invariant", path, str(kb))
     return 2048
@@ -146,7 +146,16 @@ def cases(tmp):
     v.add(*other, [3])
     v.add(NAME, b"MODEL~1 ASM", model, list(range(500, 600)) + list(range(20, 120)) + list(range(700, 900)))
     v.close()
-    yield "gpt, three pieces", p, 8 << 20, model, 8
+    yield "gpt, three pieces", p, 8 << 20, model, 9
+
+    p = path("gpt-moved")                       # a GPT whose entries are not in sector 2
+    v = Volume(p, blank(p, "gpt", 32, 1, 40, entries_at=300))
+    v.add(NAME, b"MODEL~1 ASM", model, list(range(10, 700)))
+    v.close()
+    with open(p, "rb") as f:
+        f.seek(SECTOR + 72)
+        assert struct.unpack("<Q", f.read(8))[0] == 300
+    yield "gpt, its entries elsewhere", p, 8 << 20, model, 7
 
     p = path("root")                            # the directory in three pieces, the file's
     v = Volume(p, blank(p, "mbr", 32, 1, 40))   # two entries either side of a join

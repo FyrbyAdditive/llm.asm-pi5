@@ -47,7 +47,9 @@ fn fat_load
         ldr     w21, [x10, #6]
         cmp     w9, #0xee
         b.ne    1f
-        mov     x0, #2                          // a GPT's first entry
+        mov     x0, #1                          // a GPT: its header says where the
+        bl      sector                          // entries are; the first one
+        ldr     x0, [x19, #72]
         bl      sector
         ldr     x21, [x19, #32]
 1:      mov     x0, x21                         // the volume's first sector
