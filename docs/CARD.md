@@ -1,0 +1,78 @@
+# Make the card
+
+What the steps do and what was measured: [RPI5.md](RPI5.md).
+
+## You need
+
+- A Raspberry Pi 5 with its 27 W supply and the active cooler.
+- A microSD card of 1 GB or more, formatted FAT32 (one partition).
+- A Raspberry Pi Debug Probe, or any 3.3 V serial adapter that fits the 3-pin debug connector.
+- A 64-bit Arm computer with Linux, `make` and `binutils`.
+- `model.asmbin`: Qwen3-0.6B Q8_0 written by llm.asm's `scripts/export_weights.py`, 643,469,504 bytes, SHA-256 `14dc92c18dfd4182be6627558f716b9e7c5ebf9bc657b0ff700304e5a6502796`.
+- `bcm2712-rpi-5-b.dtb` from [Raspberry Pi's firmware](https://github.com/raspberrypi/firmware/tree/master/boot).
+
+## 1. Build
+
+```bash
+make BOARD=rpi5
+```
+
+It ends with:
+
+```text
+20860 build/rpi5/image.img
+```
+
+## 2. Copy the files
+
+Card in the reader, mounted. With its mount point in place of `/media/you/CARD`:
+
+```bash
+tools/mksd.sh /media/you/CARD bcm2712-rpi-5-b.dtb model.asmbin
+```
+
+The card then holds `kernel_2712.img`, `config.txt`, `cmdline.txt`, `bcm2712-rpi-5-b.dtb` and `model.asmbin`. Unmount it before you take it out.
+
+## 3. Boot
+
+Debug Probe on the Pi's 3-pin connector (between the two micro-HDMI sockets), then:
+
+```bash
+picocom -b 115200 /dev/ttyACM0
+```
+
+Card in the Pi, power on. After about 18 seconds:
+
+```text
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+```
+
+and then the prompt, `asm-llm>`. Type a question and press Enter. `/help` lists the commands. Ctrl-A then Ctrl-X leaves picocom.
+
+## 4. Faster start (optional)
+
+Takes about 5 seconds off every power-on and half a second off every restart. It changes a setting kept in the Pi itself, not on the card, so it is done once for each Pi.
+
+**Do not unplug the Pi while it restarts after `sudo reboot`.**
+
+1. Boot the Pi from a card with Raspberry Pi OS.
+2. Run `sudo rpi-eeprom-config --edit`. Make these two lines read as here, adding the one that is missing:
+
+   ```text
+   NET_INSTALL_AT_POWER_ON=0
+   NET_INSTALL_ENABLED=0
+   ```
+
+3. Save, leave the editor, then `sudo reboot`.
+4. Run `rpi-eeprom-config`. It prints the two lines as you set them.
+
+What you give up: holding Shift at power-on to install an operating system over the network. To undo it, do the same with `NET_INSTALL_AT_POWER_ON=1` and without the `NET_INSTALL_ENABLED` line.
+
+## If it does not work
+
+| You see | Do |
+| --- | --- |
+| Nothing at all | Probe on the 3-pin connector, not the 40-pin header? `ls /dev/ttyACM* /dev/ttyUSB*` shows its name. |
+| Raspberry Pi's boot text, then nothing | `kernel_2712.img` and `bcm2712-rpi-5-b.dtb` on the card, in the first partition? |
+| `fatal: no model (model.asmbin on the card)` | The file is missing, misnamed, or the partition is not FAT32. Copy it again. |

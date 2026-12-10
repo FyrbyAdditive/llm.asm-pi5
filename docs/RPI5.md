@@ -15,7 +15,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M4 | LLM serial port in QEMU | Done, awaiting review |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs (changed in M8: the image reads the card), the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 122 to 129 tok/s prompt (a 196-token one 121), 22.8 to 23.3 decode (from 14.9 and 10.9); the model read from the card in 6.7 s, where the firmware took 31: a reset to the prompt in about 13 s, from 38 |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 122 to 129 tok/s prompt (a 196-token one 121), 22.8 to 23.3 decode (from 14.9 and 10.9); the model read from the card in 6.7 s, where the firmware took 31: a reset to the prompt in about 13 s, from 38, and power to the prompt the same once the board's boot loader stops waiting for a network install (`docs/CARD.md`, step 4) |
 | M7, M9 | HDMI console; release | Not started |
 
 ## Verified
@@ -567,3 +567,21 @@ So power to prompt is about 17.4 s (10.0 of firmware, 7.4 of ours) and a reset t
 - The SDRAM and RP1 phases, 3.2 s, have no setting.
 
 Found while reading the boot loader's release notes: it once required a GPT's entries in sector 2 and no longer does. `fat.s` assumed sector 2 too; it now reads where the header says (two instructions, `fat.s` 460 bytes, the image still 20,860; a case in `tests/fat.py` with the entries at sector 300; the bench card's model CRC-32 as before).
+
+**M8: the boot loader's two settings, changed on the bench board (10 Dec 2026).** On Tim Ellis's word ("fix ours"). Log: `tests/logs/2026-12-10-pi5-eeprom.log`. Nothing in the image or on the card changes: the settings live in the board's EEPROM, so they cannot ship with a card. For users they are step 4 of `docs/CARD.md`, optional.
+
+*What was written.* Raspberry Pi's own image of the release the board already ran (2025/03/10, `2bb2ae64`), with its settings section rewritten by their `rpi-eeprom-config`: 24 bytes differ, all between offsets 720,903 and 721,003. It went on the card as `pieeprom.upd` beside `pieeprom.sig` (its SHA-256 and a time), which the boot loader looks for at every start. Nothing from the card was run and the firmware wrote nothing to the card. The boot loader's lines: `SELF-UPDATE timestamp current 0 new 1796922976`, `Writing EEPROM`, `Verify BOOT EEPROM`, `BOOT-EEPROM: UPDATED`, a reset by itself, then `skip` on the next start. The two files were removed afterwards. Read back from the board through the mailbox: `BOOT_UART=1`, `BOOT_ORDER=0xf461`, `NET_INSTALL_AT_POWER_ON=0`, `NET_INSTALL_ENABLED=0`; version and date as before. The image and the tools are kept outside the repository.
+
+| | Before | After |
+| --- | --- | --- |
+| Power-on: the first card command, by the boot loader's clock | 9.2 to 9.6 s | 4.3 s |
+| Power-on: first serial line to the image's start | not timed in one piece | 4.43 s |
+| Reset to the image's start (three resets) | 5.77 to 5.79 s | 5.32, 5.32, 5.32 s |
+
+The 4.6 s wait at power-on was `NET_INSTALL_AT_POWER_ON`. The half second of silence before the card on every start was `NET_INSTALL_ENABLED`'s keyboard check, which was a guess until now. A power-on is now a reset plus whatever comes before the first serial line, which the boot loader stamps 1.36 s (0.58 after a reset).
+
+So power to prompt is about 13.2 s (5.8 by the boot loader's clock, 7.4 of ours) where it was nearer 18 than the 17.4 of the entry above, and a reset to prompt 12.7 s. Both are sums: the image as `kernel_2712.img` has still not been timed from power in one run.
+
+*Given up.* Holding Shift at power-on to install an operating system over the network. *To put it back:* the same two files made with the stock settings, or Raspberry Pi Imager's bootloader card.
+
+*Not done.* The guide's route (`rpi-eeprom-config --edit` under Raspberry Pi OS) is Raspberry Pi's documented one and was not run here. The `config.txt` candidates are untried.

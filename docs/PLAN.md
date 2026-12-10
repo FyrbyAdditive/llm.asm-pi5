@@ -106,7 +106,7 @@ link.ld
 sdcard/       config.txt, cmdline.txt
 tests/        Linux test driver for the engine, kernel vectors, QEMU and hardware tests
 tools/        llmserial.py, pi.py, mksd.sh, export_weights.py (upstream's exporter)
-docs/         DESIGN.md, RPI5.md
+docs/         DESIGN.md, RPI5.md, CARD.md (the setup guide)
 ```
 
 `board.inc` holds what differs between the two targets as constants: UART bases, PSCI conduit (`smc` on the Pi, `hvc` or `smc` on `virt`), core count, mailbox and SD addresses. The device tree supplies only what varies per boot: RAM ranges, reservations, bootargs and the initrd range.
