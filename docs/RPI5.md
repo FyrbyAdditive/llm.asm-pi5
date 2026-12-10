@@ -74,7 +74,17 @@ The estimates are the design's, made before the code; they are not limits (rule 
 
 ## Speed
 
-Not a result for the Pi. For orientation only, the image under KVM on the development machine decodes at roughly 90 to 115 tok/s on 4 cores and 23 tok/s on 1.
+On the Pi 5, 4 cores at 2,400 MHz (10 Dec 2026; the log entries below have each step): 114 to 117 tok/s for a prompt, 22.8 to 23.3 decode, 18.3 over a 1000-token reply. For orientation only, the image under KVM on the development machine decodes at roughly 90 to 115 tok/s on 4 cores and 23 tok/s on 1.
+
+### Possible later improvements that may affect quality
+
+Recorded on 10 Dec 2026 at Tim Ellis's word; none is started and none has been measured. Each needs his decision before it is built. Decode on this board is held by memory (the log's "where the time goes now"), so each of these reads fewer bytes for a token.
+
+| Idea | What it could give | Effect on the output |
+| --- | --- | --- |
+| A coarser first pass of the output layer: codes of fewer than 4 bits in the coarse copy (D12) | At best about 6% of decode (the first pass is 6.9 ms of a token's 43). It can as well lose: wider limits mean more rows recomputed, each a read of 1 KiB somewhere in 165 MB | None. Every row that could hold the largest logit is still computed by the kernel, so a greedy pick is the same token. Listed here because it is unproven, not because it rounds anything |
+| Keys and values kept as 16-bit floats | Half of attention's reads: 3.4 ms of 43 at a context near 115, and about a third of a token's bytes at a context of 1,000, which is why a long reply runs at 18 tok/s and not 23 | Small. Each stored value is rounded to 11 bits, finer than the int8 weights' own rounding, but a near-tie between two tokens can fall the other way, and in a long reply everything after it differs. The parity prompts would no longer be bound to match the oracle. To be measured first: how many of the five prompts and of the 1000-token reply's tokens stay the same |
+| Row-scaled weights (the Radxa fork's D11): the layers' weights rounded a second time to one scale a row, with a kernel of their own | Not measured on this board. A row without its blocks' scales is 6% fewer bytes, and its kernel has no float work in a block | The largest of the three. Every matmul of every layer changes; blocks of small weights lose the most |
 
 ## Log
 
