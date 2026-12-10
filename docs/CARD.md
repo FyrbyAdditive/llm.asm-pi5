@@ -41,7 +41,7 @@ Debug Probe on the Pi's 3-pin connector (between the two micro-HDMI sockets), th
 picocom -b 115200 /dev/ttyACM0
 ```
 
-Card in the Pi, power on. After about 18 seconds:
+Card in the Pi, power on. After Raspberry Pi's own boot text, about 18 seconds from power:
 
 ```text
 ==============================================================
@@ -52,27 +52,28 @@ and then the prompt, `asm-llm>`. Type a question and press Enter. `/help` lists 
 
 ## 4. Faster start (optional)
 
-Takes about 5 seconds off every power-on and half a second off every restart. It changes a setting kept in the Pi itself, not on the card, so it is done once for each Pi.
+Takes about 5 seconds off every power-on and 0.8 seconds off every restart. It changes settings kept in the Pi itself, not on the card, so it is done once for each Pi.
 
 **Do not unplug the Pi while it restarts after `sudo reboot`.**
 
 1. Boot the Pi from a card with Raspberry Pi OS.
-2. Run `sudo rpi-eeprom-config --edit`. Make these two lines read as here, adding the one that is missing:
+2. Run `sudo rpi-eeprom-config --edit`. Make these three lines read as here, adding any that is missing:
 
    ```text
+   BOOT_UART=0
    NET_INSTALL_AT_POWER_ON=0
    NET_INSTALL_ENABLED=0
    ```
 
 3. Save, leave the editor, then `sudo reboot`.
-4. Run `rpi-eeprom-config`. It prints the two lines as you set them.
+4. Run `rpi-eeprom-config`. It prints the three lines as you set them.
 
-What you give up: holding Shift at power-on to install an operating system over the network. To undo it, do the same with `NET_INSTALL_AT_POWER_ON=1` and without the `NET_INSTALL_ENABLED` line.
+What you give up: holding Shift at power-on to install an operating system over the network, and the Pi's own boot text on the serial line: nothing is printed before the banner. To undo it, do the same with `BOOT_UART=1`, `NET_INSTALL_AT_POWER_ON=1` and without the `NET_INSTALL_ENABLED` line.
 
 ## If it does not work
 
 | You see | Do |
 | --- | --- |
 | Nothing at all | Probe on the 3-pin connector, not the 40-pin header? `ls /dev/ttyACM* /dev/ttyUSB*` shows its name. |
-| Raspberry Pi's boot text, then nothing | `kernel_2712.img` and `bcm2712-rpi-5-b.dtb` on the card, in the first partition? |
+| Raspberry Pi's boot text, then nothing; or nothing at all after step 4 | `kernel_2712.img` and `bcm2712-rpi-5-b.dtb` on the card, in the first partition? After step 4 the Pi prints nothing of its own: set `BOOT_UART=1` to see its text. |
 | `fatal: no model (model.asmbin on the card)` | The file is missing, misnamed, or the partition is not FAT32. Copy it again. |

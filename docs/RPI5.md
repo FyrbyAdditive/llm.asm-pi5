@@ -15,7 +15,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M4 | LLM serial port in QEMU | Done, awaiting review |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs (changed in M8: the image reads the card), the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 122 to 129 tok/s prompt (a 196-token one 121), 22.8 to 23.3 decode (from 14.9 and 10.9); the model read from the card in 6.7 s, where the firmware took 31: a reset to the prompt in about 13 s, from 38, and power to the prompt the same once the board's boot loader stops waiting for a network install (`docs/CARD.md`, step 4) |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 122 to 129 tok/s prompt (a 196-token one 121), 22.8 to 23.3 decode (from 14.9 and 10.9); the model read from the card in 6.7 s, where the firmware took 31: a reset to the prompt in about 12.3 s, from 38, and power to the prompt 12.4 s with the board's boot loader settings of `docs/CARD.md`, step 4 (about 18 s without) |
 | M7, M9 | HDMI console; release | Not started |
 
 ## Verified
@@ -627,4 +627,21 @@ Four lines from Raspberry Pi's documentation were tried, first together, then fe
 With the seven lines the five parity prompts match (122.8 to 128.6 tok/s prompt, 22.6 to 23.1 decode), and the probe's report is the same as with five: device tree, boot arguments, both UARTs' settings, the model's CRC-32, 6.74 s for the card read. Power to prompt is now about 12.7 s and a reset to prompt 12.6 s, sums as before.
 
 *Not tried.* `uart_2ndstage=0` alone (its share is by subtraction), and `BOOT_UART=0` in the boot loader's settings, which would stop the earlier lines too but may leave the console UART unset, which the image relies on.
+
+**M8: `BOOT_UART=0` on the bench board, 0.30 s (10 Dec 2026).** On Tim Ellis's word. Log: `tests/logs/2026-12-10-pi5-boot-uart-0.log`. A third boot loader setting, so again nothing that ships with the card; it is in step 4 of `docs/CARD.md`.
+
+Written as before (`pieeprom.upd` and `pieeprom.sig`, removed afterwards): the 2026/12/02 image on the board with one byte changed. Read back: `BOOT_UART=0`, `BOOT_ORDER=0xf461`, `NET_INSTALL_AT_POWER_ON=0`, `NET_INSTALL_ENABLED=0`.
+
+| | `BOOT_UART=1` | `BOOT_UART=0` |
+| --- | --- | --- |
+| Reset to the image's start (three resets) | 5.22 s | 4.91, 4.92, 4.92 s |
+| Five parity prompts | match | match |
+| Prompt, tok/s | 122.8 to 128.6 | 122.3 to 128.4 |
+| Decode, tok/s | 22.6 to 23.1 | 22.4 to 23.1 |
+
+The boot loader printed about 75 lines before `config.txt` at the speed the line carries them; that was the 0.30 s. The console itself is as it was: BL31's two lines and the image print at 115,200, and the probe reads the same divisor and settings from the UART, so the image's habit of keeping the firmware's divisor still holds. A reset to prompt is now about 12.3 s and power to prompt about 12.4 s, sums as before.
+
+*What it costs.* The firmware says nothing before the image starts. A board that fails before then (no card, a bad `config.txt`) is silent on the console, and the bench can no longer time a power-on from the serial line or read the firmware's phases; the entries above are the record of those. Setting `BOOT_UART=1` again brings it all back.
+
+*Where the start now goes,* from a reset: 4.9 s of firmware (SDRAM about 2.1 s, the second stage 0.75 s, PCIe, the card, the device tree and the core's voltage), 6.74 s reading the model from the card, 0.6 s for the copies and the rest.
 
