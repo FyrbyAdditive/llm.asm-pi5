@@ -392,3 +392,23 @@ The prompt columns have three single-token passes taken out at the decode column
 - **Decode is the memory.** Each matmul reads its weights at 13.4 to 13.7 GB/s, which is what one core gets from this board's memory, and four cores get no more (D11). The output layer's 6.9 ms is its 86 MB coarse copy at about that rate. Attention's 3.4 ms at a context near 115 is the layers' keys and values, 26 MB, come back from memory for every token, since 600 MB of weights pass through the caches between two visits to a layer. Exact Q8 decode can gain only by reading fewer bytes: a coarser first pass of the output layer, or keys and values in fewer bits. Neither is tried; both change a format, and the second the arithmetic.
 - **The prompt is the kernel.** The four matmuls are 89% of a short prompt, at 20.7 to 22.0 cycles for 128 weights and a vector across the four cores, where one core on the bench takes 19.7 from memory. The kernel's 26 vector operations a group are 13.5 cycles at two a cycle; it runs at about 16 plus the row's sums. Timing probes on the bench (wrong results, timing only), cycles for 128 weights, K 1024 and K 3072 in the cache, then a batch from memory: as kept 18.9, 17.7, 19.7; with no weight loads at all 17.8, 16.7, 18.1; with no loads of the float bits 17.5, 16.6, 18.3; with no prefetch 18.4, 17.3, 19.3 (and one vector from memory 32.4 against 22.6). So a kernel that shared the weight loads between two vectors would gain 3 to 4%, for a second path through the hottest code. Not built.
 - What is left outside the matmuls in a prompt is about 0.6 ms a token of 8.5.
+
+**M8: the prompt's parts outside the matmuls: tried, nothing kept (10 Dec 2026).** Logs: `tests/logs/2026-12-10-pi5-serial-parts.log`, `-pi5-exp8.log`, and the timing builds' runs added to `-pi5-profile.log`. The 0.6 ms a token above, taken apart with the timing build. Each row is one change on the image as kept; the 196-token typed prompt ran at 110.8 to 110.9 tok/s before, the five prompts at 113.7 to 117.3.
+
+| Change | The part, ms a token (before) | 196-token prompt, tok/s | Five prompts, tok/s |
+| --- | --- | --- | --- |
+| Norms, rotation and cache write as a job a token; SiLU as one job for the batch | 0.24 (0.22) | 110.14 | 114.0 to 117.2 |
+| Gate and up as jobs of their own, each core's SiLU on the values it wrote | SiLU 0.14 (0.17) | 110.37 | 113.4 to 116.8 |
+| `dc zva` on a cache row before it is written | 0.26 | 110.22 | 114.0 to 117.3 |
+| q, k and v as jobs of their own, the norms and rotation by head on the core that wrote them | 0.18 on 1 core, 0.15 on 2, 0.18 on 4 | 110.20 | 112.9 to 116.6 |
+| `prfm pstl1keep` one position ahead of the cache write | 0.24 | 109.71 | 113.9 to 117.2 |
+| The cache's rows one row apart from head to head | 0.21 | 110.74, 110.82 | 114.2 to 117.4 |
+| The exponential for two vectors of four at a call, in SiLU and softmax | | 110.56, 110.70 (110.86, 110.84 the same hour) | 114.2 to 117.8 |
+
+None is a gain that can be told from the run-to-run spread, so none is kept. What they showed:
+
+- The norms, rotation and cache write are about 14,000 cycles a token and layer on one core: `rope_cs` 2,200, the 24 head norms 8,300, the rotation 1,600, the copy into the cache 3,200. Given to the pool by head, four cores took 13,700 cycles for it and spent 52,600 between them. Without the cache write it is 6,700 cycles on four cores and 8,600 on one: half the time is the stores into the key and value caches, and those do not divide between cores, zeroed, prefetched or moved apart.
+- SiLU is not waiting on its exponential: the core already runs successive ones side by side. The two-vector form cost 128 bytes for nothing.
+
+The image is as it was, 18,748 bytes.
+
