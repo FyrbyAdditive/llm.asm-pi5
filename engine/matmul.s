@@ -12,10 +12,13 @@
 // vector before the next is read: the first use brings it from memory, the
 // rest find it in the L1 cache. On the Pi 5 one core takes weights from
 // memory as fast as all four can between them (docs/RPI5.md), so a prompt's
-// rate is the kernel's own, from the cache. Each vector's arithmetic is as if
-// it were alone.
+// rate is the kernel's own, from the cache. The vectors go through a chunk two
+// at a time, its weights loaded and their scales converted once for both: 17
+// cycles for 128 weights on the Cortex-A76 where one vector alone takes 19.
+// Each vector's arithmetic is as if it were alone.
 //
-// Exported (AAPCS64; no callee-saved register is touched):
+// Exported (AAPCS64; matmul_range saves d8-d15, nothing else callee-saved is
+// touched):
 //   void  quant_x(const float *x, u64 v, u64 b0, u64 b1, u64 K)
 //                              -> blocks b0 <= b < b1 of vector v's part of g_xq
 //   void  matmul_range(const void *W, float *out, u64 K, u64 r0, u64 r1,
@@ -109,6 +112,60 @@
         fmla    v\n\().4s, v\b\().4s, v24.s[\n]
 .endm
 
+// The same for two vectors at once, a row's weights loaded once for both.
+// half d, w, x, off: d += sixteen weights in w . the vector's sixteen at x + off.
+// blk2 n, a, b, c, d: block n for the first vector (a, b) and the second (c, d);
+// x13 and x9 are their activations. acc2: v24 and v31 are their scales.
+.macro  half d, w, x, off
+        ldr     q4, [\x, #\off]
+        .if     EXACT
+        cmlt    v25.16b, v4.16b, #0
+        abs     v4.16b, v4.16b
+        neg     v5.16b, v\w\().16b
+        bsl     v25.16b, v5.16b, v\w\().16b
+        sdot    v\d\().4s, v4.16b, v25.16b
+        .else
+        sdot    v\d\().4s, v4.16b, v\w\().16b
+        .endif
+.endm
+.macro  blk2 n, a, b, c, d
+        ldr     q6, [x12, #32 * \n]
+        ldr     q7, [x12, #32 * \n + 16]
+        half    \a, 6, x13, 32 * \n
+        half    \b, 7, x13, 32 * \n + 16
+        half    \c, 6, x9, 32 * \n
+        half    \d, 7, x9, 32 * \n + 16
+        fsub    v\a\().4s, v\a\().4s, v26.4s
+        fsub    v\b\().4s, v\b\().4s, v26.4s
+        fsub    v\c\().4s, v\c\().4s, v26.4s
+        fsub    v\d\().4s, v\d\().4s, v26.4s
+.endm
+.macro  acc2 n, a, b, c, d, lo, hi
+        fmla    v2\n\().4s, v\a\().4s, v24.s[\n]
+        fmla    v\n\().4s, v\b\().4s, v24.s[\n]
+        fmla    v\lo\().4s, v\c\().4s, v31.s[\n]
+        fmla    v\hi\().4s, v\d\().4s, v31.s[\n]
+.endm
+// rsum: a row's eight accumulators to one float in w5, upstream's order.
+.macro  rsum l0, l1, l2, l3, h0, h1, h2, h3
+        fadd    v\l0\().4s, v\l0\().4s, v\l1\().4s  // (a0 + a1) + (a2 + a3)
+        fadd    v\h0\().4s, v\h0\().4s, v\h1\().4s
+        fadd    v\l2\().4s, v\l2\().4s, v\l3\().4s
+        fadd    v\h2\().4s, v\h2\().4s, v\h3\().4s
+        fadd    v\l0\().4s, v\l0\().4s, v\l2\().4s
+        fadd    v\h0\().4s, v\h0\().4s, v\h2\().4s
+        faddp   v\l0\().4s, v\l0\().4s, v\l0\().4s
+        faddp   v\h0\().4s, v\h0\().4s, v\h0\().4s
+        faddp   s\l0, v\l0\().2s
+        faddp   s\h0, v\h0\().2s
+        fadd    s\l0, s\l0, s\h0
+        fmov    w5, s\l0                         // the default NaN with x86's sign
+        mov     w9, #0x7fc00000
+        orr     w4, w5, #0x80000000
+        cmp     w5, w9
+        csel    w5, w4, w5, eq
+.endm
+
 // maxsel a, b: a = a > b ? a : b, as x86 maxps (b on NaN). Uses v24.
 .macro  maxsel a, b
         fcmgt   v24.4s, \a\().4s, \b\().4s
@@ -186,15 +243,19 @@ fn quant_x
 // Reads g_xq. Rows are independent: any split of [0, M) into ranges gives
 // the same bytes.
 // x19 W, x20 out, x21 K, x22 first row of the chunk, x23 r1, x24 its end,
-// x25 n, x26 stride, x27 vector.
+// x25 n, x26 stride, x27 vector, x28 the vectors taken alone.
 // ----------------------------------------------------------------------------
 fn matmul_range
-        stp     x29, x30, [sp, #-96]!
+        stp     x29, x30, [sp, #-160]!
         stp     x19, x20, [sp, #16]
         stp     x21, x22, [sp, #32]
         stp     x23, x24, [sp, #48]
         stp     x25, x26, [sp, #64]
-        str     x27, [sp, #80]
+        stp     x27, x28, [sp, #80]
+        stp     d8, d9, [sp, #96]
+        stp     d10, d11, [sp, #112]
+        stp     d12, d13, [sp, #128]
+        stp     d14, d15, [sp, #144]
         mov     x19, x0
         mov     x20, x1
         mov     x21, x2
@@ -202,6 +263,9 @@ fn matmul_range
         mov     x23, x4
         mov     x25, x5
         mov     x26, x6
+        and     x28, x25, #1                    // vectors taken alone: the odd one,
+        tst     x21, #127                       // or all of them when K is not in
+        csel    x28, x28, x25, eq               // whole groups; the rest go in twos
 1:      cmp     x22, x23
         b.hs    3f
         add     x9, x21, x21, lsr #4            // rows in a chunk: at least one
@@ -219,18 +283,27 @@ fn matmul_range
         mov     x3, x22
         mov     x4, x24
         mov     x7, x27
+        cmp     x27, x28
+        b.hs    4f
         bl      rows
         add     x27, x27, #1
-        cmp     x27, x25
+        b       5f
+4:      bl      rows2
+        add     x27, x27, #2
+5:      cmp     x27, x25
         b.lo    2b
         mov     x22, x24
         b       1b
-3:      ldr     x27, [sp, #80]
+3:      ldp     d14, d15, [sp, #144]
+        ldp     d12, d13, [sp, #128]
+        ldp     d10, d11, [sp, #112]
+        ldp     d8, d9, [sp, #96]
+        ldp     x27, x28, [sp, #80]
         ldp     x25, x26, [sp, #64]
         ldp     x23, x24, [sp, #48]
         ldp     x21, x22, [sp, #32]
         ldp     x19, x20, [sp, #16]
-        ldp     x29, x30, [sp], #96
+        ldp     x29, x30, [sp], #160
         ret
 
 // ----------------------------------------------------------------------------
@@ -350,27 +423,67 @@ rows:   adrl    x9, g_xq
         add     x12, x12, #32
         add     x13, x13, #32
         b       4b
-5:      fadd    v20.4s, v20.4s, v21.4s          // (a0 + a1) + (a2 + a3)
-        fadd    v0.4s, v0.4s, v1.4s
-        fadd    v22.4s, v22.4s, v23.4s
-        fadd    v2.4s, v2.4s, v3.4s
-        fadd    v20.4s, v20.4s, v22.4s
-        fadd    v0.4s, v0.4s, v2.4s
-        faddp   v20.4s, v20.4s, v20.4s
-        faddp   v0.4s, v0.4s, v0.4s
-        faddp   s20, v20.2s
-        faddp   s0, v0.2s
-        fadd    s20, s20, s0
-        fmov    w5, s20                         // the default NaN with x86's sign
-        mov     w9, #0x7fc00000
-        orr     w4, w5, #0x80000000
-        cmp     w5, w9
-        csel    w5, w4, w5, eq
+5:      rsum    20, 21, 22, 23, 0, 1, 2, 3
         str     w5, [x1], #4
         add     x11, x11, x10
         subs    x6, x6, #1
         b.ne    1b
         ret     x17
+
+// rows2: the same for vectors x7 and x7 + 1, the second's out x26 bytes after
+// the first's; K a multiple of 128. Each vector's arithmetic is rows' own.
+// No prefetch: a chunk a pair meets first comes as fast without (docs/RPI5.md).
+// Uses x3-x17, v8-v15.
+rows2:  adrl    x9, g_xq
+        add     x17, x2, x2, lsr #3
+        madd    x7, x7, x17, x9
+        sub     x6, x4, x3
+        add     x1, x1, x3, lsl #2
+        add     x10, x2, x2, lsr #4
+        madd    x11, x3, x10, x0
+        adr     x3, k_magic
+        ldr     q26, [x3]
+1:      mov     x12, x11                        // weights
+        add     x15, x11, x2                    // their scales
+        mov     x13, x7
+        add     x16, x7, x2
+        add     x9, x7, x17                     // the second vector
+        add     x4, x9, x2
+        mov     x14, x15
+        .irp    r, 0, 1, 2, 3, 20, 21, 22, 23, 8, 9, 10, 11, 12, 13, 14, 15
+        movi    v\r\().2d, #0
+        .endr
+2:      ldr     d24, [x15], #8
+        fcvtl   v24.4s, v24.4h
+        ldr     q25, [x16], #16
+        ldr     q31, [x4], #16
+        fmul    v31.4s, v24.4s, v31.4s
+        fmul    v24.4s, v24.4s, v25.4s
+        ld1     {v16.16b, v17.16b, v18.16b, v19.16b}, [x3]
+        ld1     {v27.16b, v28.16b, v29.16b, v30.16b}, [x3]
+        blk2    0, 16, 17, 27, 28
+        blk2    1, 18, 19, 29, 30
+        acc2    0, 16, 17, 27, 28, 8, 12
+        acc2    1, 18, 19, 29, 30, 9, 13
+        ld1     {v16.16b, v17.16b, v18.16b, v19.16b}, [x3]
+        ld1     {v27.16b, v28.16b, v29.16b, v30.16b}, [x3]
+        blk2    2, 16, 17, 27, 28
+        blk2    3, 18, 19, 29, 30
+        acc2    2, 16, 17, 27, 28, 10, 14
+        acc2    3, 18, 19, 29, 30, 11, 15
+        add     x12, x12, #128
+        add     x13, x13, #128
+        add     x9, x9, #128
+        cmp     x12, x14
+        b.lo    2b
+        rsum    8, 9, 10, 11, 12, 13, 14, 15
+        str     w5, [x1, x26]
+        rsum    20, 21, 22, 23, 0, 1, 2, 3
+        str     w5, [x1], #4
+        add     x11, x11, x10
+        subs    x6, x6, #1
+        b.ne    1b
+        ret
 
 // ----------------------------------------------------------------------------
 // void dequant_row(const void *row, float *out, u64 K)      out = row as floats

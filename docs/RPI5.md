@@ -15,7 +15,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M4 | LLM serial port in QEMU | Done, awaiting review |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs, the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 114 to 117 tok/s prompt (a 196-token one 111), 22.8 to 23.3 decode (from 14.9 and 10.9) |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 122 to 129 tok/s prompt (a 196-token one 121), 22.8 to 23.3 decode (from 14.9 and 10.9) |
 | M7, M9 | HDMI console; release | Not started |
 
 ## Verified
@@ -74,7 +74,7 @@ The estimates are the design's, made before the code; they are not limits (rule 
 
 ## Speed
 
-On the Pi 5, 4 cores at 2,400 MHz (10 Dec 2026; the log entries below have each step): 114 to 117 tok/s for a prompt, 22.8 to 23.3 decode, 18.3 over a 1000-token reply. For orientation only, the image under KVM on the development machine decodes at roughly 90 to 115 tok/s on 4 cores and 23 tok/s on 1.
+On the Pi 5, 4 cores at 2,400 MHz (10 Dec 2026; the log entries below have each step): 122 to 129 tok/s for a prompt, 22.8 to 23.3 decode, 18.3 over a 1000-token reply. For orientation only, the image under KVM on the development machine decodes at roughly 90 to 115 tok/s on 4 cores and 23 tok/s on 1.
 
 ### Possible later improvements that may affect quality
 
@@ -411,4 +411,30 @@ None is a gain that can be told from the run-to-run spread, so none is kept. Wha
 - SiLU is not waiting on its exponential: the core already runs successive ones side by side. The two-vector form cost 128 bytes for nothing.
 
 The image is as it was, 18,748 bytes.
+
+**M8: a batch's rows two vectors at a time (10 Dec 2026).** Logs: `tests/logs/2026-12-10-pi5-kbench.log`, `-pi5-matmul-pairs.log`. The kernel the probes above pointed at. `rows2` takes a chunk's rows for two of the batch's vectors at once: each block of weights is loaded once and each group's scales converted once for both (`fcvtl` is one in two cycles here, like `scvtf`), and there is no prefetch. Each vector's operations and their order are `rows`' own, so the bytes are the same. An odd vector goes through `rows` first, which brings the chunk in with its prefetch; a single vector (decode) and a K not in whole 128s take `rows` as before. It needs v8 to v15 for the second vector's sums; `matmul_range` saves them. A second loop for the one arithmetic: D13.
+
+On the bench, one core, cycles for 128 weights and a vector:
+
+| | K 1024, 2048, 3072 in the cache, 32 vectors | K 1024, 3072 from memory, 32 vectors | One vector: in the cache (two sizes), from memory |
+| --- | --- | --- | --- |
+| Before | 18.8, 18.5, 18.9 | 19.7, 19.8 | 18.9, 17.7, 22.6 |
+| Pairs (kept) | 16.8, 16.8, 17.1 | 17.7, 18.0 | 19.1, 17.8, 22.5 |
+| Pairs, sums added after each block | 17.8, 17.7, 17.8 | 18.8, 18.8 | |
+| Pairs, scales worked out after the first two blocks | 18.4, 18.2, 18.4 | 19.3, 19.4 | |
+| Pairs, the operations grouped by kind | 16.9, 16.9, 17.1 | 17.8, 18.0 | |
+| Pairs, chunk 4 KiB | 16.9, 17.9, 18.2 | 18.2, 19.2 | |
+| Pairs, chunk 16 KiB (24 and 32 the same) | 16.8, 16.8, 17.0 | 17.1, 17.1 | |
+
+On the board, 4 cores:
+
+| | Before | Pairs |
+| --- | --- | --- |
+| Five prompts, prompt tok/s | 113.7 to 117.3 | 122.0 to 128.8 |
+| Five prompts, decode tok/s | 22.8 to 23.3 | 22.8 to 23.3 |
+| 196 tokens typed, prompt tok/s | 110.90 | 120.93 |
+| The same after an 800-token reply (context 1,669) | 68.8 | 72.60 |
+| 1000-token reply, tok/s | 18.28 | 18.26 |
+
+The five prompts match the oracle and the typed prompts' and the long reply's tokens are the same as before. The 16 KiB chunk, better on one core, was not with four (five prompts 119.5 to 128.4, the long one 119.87), so the chunk stays 8 KiB; batches of 40 and 64 gave the long prompt 120.79 and 120.38 against 120.86 at 48. Also asked of the bench: `movi` of a value other than zero takes a vector pipe (16 in 8 cycles, where zero takes 5), so the float bits the sums start from stay loads. All three suites pass, the verification build included. `matmul.o` 1,964 to 2,660 bytes: 696 bytes for 8 to 10% of a prompt. Image 19,452.
 
