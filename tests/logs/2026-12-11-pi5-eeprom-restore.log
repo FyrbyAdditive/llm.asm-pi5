@@ -1,0 +1,327 @@
+[note: the bench board's boot loader settings put back after the SDRAM bank layout test: pieeprom.upd (SHA-256 c002ac8f...3980, release 2026/12/02 with BOOT_UART=0, BOOT_ORDER=0xf461, NET_INSTALL_AT_POWER_ON=0, NET_INSTALL_ENABLED=0) and pieeprom.sig (ts 1796934396) on the card; the power-on that takes them, then the settings and version read back by a probe]
+
+[listening for the power-on with the restore files on the card, 2026-12-11 00:35:33]
+
+  1.13 RPi: BOOTSYS release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  1.13 MFG_VER: 3
+  1.13 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev e04171 stc 1137326
+  1.14 AON_RESET: 00000000 PM_RSTS 00001000
+  1.15 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 1
+  1.15 EEPROM ID 0xef4015
+  1.16 SFDP v1.5 Param v1.5 Capacity 2048KB
+  1.16 RP1_BOOT chip ID: 0x20001927
+  1.17 PCIEx1: PWR 0 DET_WAKE 0
+  1.17 part 00000000 reset_info 00000000
+  1.17 PMIC power-on reset-event 00000000 rtc 00000001 alarm 00000000 enabled 0
+  1.18 uSD voltage 3.3V
+  1.18 SDRAM_CONFIG: 1b board-rev 00000001
+  1.19 Initialising SDRAM rank 2 total-size: 128Gbit part: 0 (0x1b 0x1b) odt: 0
+  1.19 memsys_init: 0 128Gbit MCB 0x80015ff0: 7920
+  1.20 DDR 4267 Mbps dual-rank:1 byte-mode:1 size-gbit:128 part-config:0 odt:0 lpddr4x:1
+  1.85 RP1 FW: load 0
+  1.87 RP1_BOOT chip ID: 0x20001927
+  3.05 RP1 FW: load 1
+  3.30 SDC start - success
+  3.53 OTP boardrev e04171 bootrom a a
+  3.54 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  3.54 VC-JTAG unlocked
+  3.57 RP1_BOOT chip ID: 0x20001927
+
+  4.32 AB: P:N C:1
+  4.36 PCI2 init
+  4.36 PCI2 reset
+  4.38 PCI2 inbound window 3b000000 8192KB
+  4.40 PCIe scan 00001de4:00000001
+  4.40 RP1_CHIP_INFO 20001927
+
+  4.41 RPi: BOOTLOADER release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  4.41 MFG_VER: 3
+  4.41 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev e04171 stc 4419370
+  4.42 EEPROM ID 0xef4015
+  4.43 SFDP v1.5 Param v1.5 Capacity 2048KB
+  4.43 PCIEx1: PWR 0 DET_WAKE 0
+  4.43 M.2 PCIe HAT not detected.
+  4.44  state 03
+  4.44 usb_pd_init status 3
+  4.44 USB_PD CONFIG 0 41
+  4.48 SD_OC: 0
+  4.48 Boot mode: SD (01) order f4
+  4.51 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.52 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.71 OCR c0ff8000 [273]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.72 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.72 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.73 MBR: 0x00000001, 1325055 type: 0xee
+  4.74 MBR: 0x00000000,       0 type: 0x00
+  4.74 MBR: 0x00000000,       0 type: 0x00
+  4.74 MBR: 0x00000000,       0 type: 0x00
+  4.75 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.75 Current 5000 mA
+  4.75 Voltage 5000 mV
+  4.76 USB-PD: src-cap PDO object2 0x0002d12c
+  4.76 Current 3000 mA
+  4.76 Voltage 9000 mV
+  4.76 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.77 Current 2250 mA
+  4.77 Voltage 12000 mV
+  4.77 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.78 Current 1800 mA
+  4.78 Voltage 15000 mV
+  4.78 Trying partition: 0
+  4.78 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.79 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.80 Matched GUID bootable-part-idx 0 want partition 0
+  4.81 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.81 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  4.82 FAT32 clusters 160960
+  4.82 [sdcard] autoboot.txt not found
+  4.82 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  4.83 Trying partition: 1
+  4.83 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.84 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.85 Matched GUID bootable-part-idx 0 want partition 0
+  4.86 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.86 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  4.87 FAT32 clusters 160960
+  4.87 Read config.txt bytes      109 hnd 0x26a16
+  4.88 pieeprom.sig
+  4.88 hash: c002ac8f5b09bc7172e8c27a4294b3f8bc5dea427de92b9a67b27d17e3e03980
+  4.88 ts: 1796934396
+  5.15 SELF-UPDATE timestamp current 1796931322 new 1796934396 
+  5.15 MFG ver device 0 image 3 
+  5.15 Updating bootloader EEPROM
+  5.16 Reading EEPROM: 2097152 bytes 0x3c244000
+  6.50 1342ms
+  6.60 Writing EEPROM
+......+.................................................................................................................................................................+.+.....................................................................................................................................................................................................................................................................................................................................................  6.76 
+  6.76 161ms
+
+  6.76 Verify BOOT EEPROM
+  6.76 Reading EEPROM: 2097152 bytes 0x3c244000
+  8.11 1342ms
+  8.20 BOOT-EEPROM: UPDATED
+  8.20 EEPROMs updated. Rebooting
+  8.20 RESET
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: probe /tmp/claude-1000/s/352080694220/scratchpad/sdt/probe-g.img crc32 018d6a85 cmds ['g bootloader_config', 'g bootloader_version']]
+
+loader: send
+loader: ok
+
+llm.asm-pi probe
+entered at EL 2
+midr 00000000414fd0b1
+mpidr 0000000081000000
+cntfrq 54000000
+image, end 0000000000400000 0000000000505a90
+dtb 000000002efec300
+ram 0000000000000000 000000003fc00000
+ram 0000000040000000 00000000c0000000
+ram 0000000100000000 0000000300000000
+avoid 000000002efec300 0000000000013cf4
+avoid 0000000000000000 0000000000080000
+avoid 000000003fd19ac0 0000000000000054
+avoid 0000000000000000 0000000000000000
+bootargs reboot=w coherent_pool=1M 8250.nr_uarts=1 pci=pcie_bus_safe cgroup_disable=memory numa_policy=interleave nvme.max_host_mem_size_mb=32 bcm2708_fb.fbwidth=640 bcm2708_fb.fbheight=480 bcm2708_fb.fbdepth=16 bcm2708_fb.fbswap=1 numa=fake=8 system_heap.max_order=0 iommu_dma_numa_policy=interleave smsc95xx.macaddr=88:A2:9E:00:00:00 vc_mem.mem_base=0x3fc00000 vc_mem.mem_size=0x40000000  threads=4
+initrd 0000000000000000 0000000000000000
+card read, ms 6739
+model from the card 0000000000505ac0 0000000026aaeb80
+arena 0000000100000000 0000000400000000
+model crc32 000000002e1495b4
+psci by smc 1
+cpu nodes 4
+cores online 4
+mbox 0000000000000001 0000000080000000 000000006b0fc53f 1796195647 0
+mbox 0000000000010001 0000000080000001 0000000000000000 0 0
+mbox 0000000000010002 0000000080000000 0000000000e04171 14696817 0
+mbox 0000000000010004 0000000080000000 0000000000000000 373281229 2007359572
+mbox 0000000000010005 0000000080000000 0000000000000000 0 1069547520
+mbox 0000000000030006 0000000080000000 0000000000000000 0 27937
+mbox 0000000000030002 0000000080000000 0000000000000003 3 1500000000
+mbox 0000000000030047 0000000080000000 0000000000000000 0 2400030464
+mbox 0000000000030004 0000000080000000 0000000000000003 3 2400000000
+mbox 0000000000030007 0000000080000000 0000000000000003 3 1500000000
+console uart fr, ibrd fbrd lcrh cr 0000000000000038 24 0 112 769
+llm uart fr, ibrd fbrd lcrh cr 0000000000000187 27 8 112 769
+the llm port is a console too
+echo; m ADDR, w ADDR VALUE, u, c, f HZ, t, b BASE GAP LEN N, r
+g bootloader_config
+gencmd code, error 0000000080000000 0000000000000000
+[all]
+BOOT_UART=0
+BOOT_ORDER=0xf461
+NET_INSTALL_AT_POWER_ON=0
+NET_INSTALL_ENABLED=0
+
+g bootloader_version
+gencmd code, error 0000000080000000 0000000000000000
+2026/12/02 07:14:07
+version 8f766213c5769196abf8b8d03fc773c3c4b3ce1a (release)
+timestamp 1796195647
+update-time 1796934396
+capabilities 0x0000007f
+
+
+/reboot
+r
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[note: the two files removed from the card; the next power-on, and three resets timed from the reset to the loader's first byte]
+
+   0.00| NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+   0.00| NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+   0.00| 
+   0.00| loader: send
+
+
+[hw.py: reset to loader, three times, after the bootloader settings change; probe crc32 018d6a85]
+
+loader: send
+loader: ok
+
+llm.asm-pi probe
+entered at EL 2
+midr 00000000414fd0b1
+mpidr 0000000081000000
+cntfrq 54000000
+image, end 0000000000400000 0000000000505a90
+dtb 000000002efec300
+ram 0000000000000000 000000003fc00000
+ram 0000000040000000 00000000c0000000
+ram 0000000100000000 0000000300000000
+avoid 000000002efec300 0000000000013cf4
+avoid 0000000000000000 0000000000080000
+avoid 000000003fd19ac0 0000000000000054
+avoid 0000000000000000 0000000000000000
+bootargs reboot=w coherent_pool=1M 8250.nr_uarts=1 pci=pcie_bus_safe cgroup_disable=memory numa_policy=interleave nvme.max_host_mem_size_mb=32 bcm2708_fb.fbwidth=640 bcm2708_fb.fbheight=480 bcm2708_fb.fbdepth=16 bcm2708_fb.fbswap=1 numa=fake=8 system_heap.max_order=0 iommu_dma_numa_policy=interleave smsc95xx.macaddr=88:A2:9E:00:00:00 vc_mem.mem_base=0x3fc00000 vc_mem.mem_size=0x40000000  threads=4
+initrd 0000000000000000 0000000000000000
+card read, ms 6739
+model from the card 0000000000505ac0 0000000026aaeb80
+arena 0000000100000000 0000000400000000
+model crc32 000000002e1495b4
+psci by smc 1
+cpu nodes 4
+cores online 4
+mbox 0000000000000001 0000000080000000 000000006b0fc53f 1796195647 0
+mbox 0000000000010001 0000000080000001 0000000000000000 0 0
+mbox 0000000000010002 0000000080000000 0000000000e04171 14696817 0
+mbox 0000000000010004 0000000080000000 0000000000000000 373281229 2007359572
+mbox 0000000000010005 0000000080000000 0000000000000000 0 1069547520
+mbox 0000000000030006 0000000080000000 0000000000000000 0 30136
+mbox 0000000000030002 0000000080000000 0000000000000003 3 1500000000
+mbox 0000000000030047 0000000080000000 0000000000000000 0 2400030464
+mbox 0000000000030004 0000000080000000 0000000000000003 3 2400000000
+mbox 0000000000030007 0000000080000000 0000000000000003 3 1500000000
+console uart fr, ibrd fbrd lcrh cr 0000000000000038 24 0 112 769
+llm uart fr, ibrd fbrd lcrh cr 0000000000000187 27 8 112 769
+the llm port is a console too
+echo; m ADDR, w ADDR VALUE, u, c, f HZ, t, b BASE GAP LEN N, r
+  0.05 r
+  4.92 NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+  4.92 NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+  4.92 
+  4.92 loader: send
+
+
+loader: send
+loader: ok
+
+llm.asm-pi probe
+entered at EL 2
+midr 00000000414fd0b1
+mpidr 0000000081000000
+cntfrq 54000000
+image, end 0000000000400000 0000000000505a90
+dtb 000000002efec300
+ram 0000000000000000 000000003fc00000
+ram 0000000040000000 00000000c0000000
+ram 0000000100000000 0000000300000000
+avoid 000000002efec300 0000000000013cf4
+avoid 0000000000000000 0000000000080000
+avoid 000000003fd19ac0 0000000000000054
+avoid 0000000000000000 0000000000000000
+bootargs reboot=w coherent_pool=1M 8250.nr_uarts=1 pci=pcie_bus_safe cgroup_disable=memory numa_policy=interleave nvme.max_host_mem_size_mb=32 bcm2708_fb.fbwidth=640 bcm2708_fb.fbheight=480 bcm2708_fb.fbdepth=16 bcm2708_fb.fbswap=1 numa=fake=8 system_heap.max_order=0 iommu_dma_numa_policy=interleave smsc95xx.macaddr=88:A2:9E:00:00:00 vc_mem.mem_base=0x3fc00000 vc_mem.mem_size=0x40000000  threads=4
+initrd 0000000000000000 0000000000000000
+card read, ms 6739
+model from the card 0000000000505ac0 0000000026aaeb80
+arena 0000000100000000 0000000400000000
+model crc32 000000002e1495b4
+psci by smc 1
+cpu nodes 4
+cores online 4
+mbox 0000000000000001 0000000080000000 000000006b0fc53f 1796195647 0
+mbox 0000000000010001 0000000080000001 0000000000000000 0 0
+mbox 0000000000010002 0000000080000000 0000000000e04171 14696817 0
+mbox 0000000000010004 0000000080000000 0000000000000000 373281229 2007359572
+mbox 0000000000010005 0000000080000000 0000000000000000 0 1069547520
+mbox 0000000000030006 0000000080000000 0000000000000000 0 30136
+mbox 0000000000030002 0000000080000000 0000000000000003 3 1500000000
+mbox 0000000000030047 0000000080000000 0000000000000000 0 2400023808
+mbox 0000000000030004 0000000080000000 0000000000000003 3 2400000000
+mbox 0000000000030007 0000000080000000 0000000000000003 3 1500000000
+console uart fr, ibrd fbrd lcrh cr 0000000000000038 24 0 112 769
+llm uart fr, ibrd fbrd lcrh cr 0000000000000187 27 8 112 769
+the llm port is a console too
+echo; m ADDR, w ADDR VALUE, u, c, f HZ, t, b BASE GAP LEN N, r
+  0.05 r
+  4.92 NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+  4.92 NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+  4.92 
+  4.92 loader: send
+
+
+loader: send
+loader: ok
+
+llm.asm-pi probe
+entered at EL 2
+midr 00000000414fd0b1
+mpidr 0000000081000000
+cntfrq 54000000
+image, end 0000000000400000 0000000000505a90
+dtb 000000002efec300
+ram 0000000000000000 000000003fc00000
+ram 0000000040000000 00000000c0000000
+ram 0000000100000000 0000000300000000
+avoid 000000002efec300 0000000000013cf4
+avoid 0000000000000000 0000000000080000
+avoid 000000003fd19ac0 0000000000000054
+avoid 0000000000000000 0000000000000000
+bootargs reboot=w coherent_pool=1M 8250.nr_uarts=1 pci=pcie_bus_safe cgroup_disable=memory numa_policy=interleave nvme.max_host_mem_size_mb=32 bcm2708_fb.fbwidth=640 bcm2708_fb.fbheight=480 bcm2708_fb.fbdepth=16 bcm2708_fb.fbswap=1 numa=fake=8 system_heap.max_order=0 iommu_dma_numa_policy=interleave smsc95xx.macaddr=88:A2:9E:00:00:00 vc_mem.mem_base=0x3fc00000 vc_mem.mem_size=0x40000000  threads=4
+initrd 0000000000000000 0000000000000000
+card read, ms 6739
+model from the card 0000000000505ac0 0000000026aaeb80
+arena 0000000100000000 0000000400000000
+model crc32 000000002e1495b4
+psci by smc 1
+cpu nodes 4
+cores online 4
+mbox 0000000000000001 0000000080000000 000000006b0fc53f 1796195647 0
+mbox 0000000000010001 0000000080000001 0000000000000000 0 0
+mbox 0000000000010002 0000000080000000 0000000000e04171 14696817 0
+mbox 0000000000010004 0000000080000000 0000000000000000 373281229 2007359572
+mbox 0000000000010005 0000000080000000 0000000000000000 0 1069547520
+mbox 0000000000030006 0000000080000000 0000000000000000 0 30685
+mbox 0000000000030002 0000000080000000 0000000000000003 3 1500000000
+mbox 0000000000030047 0000000080000000 0000000000000000 0 2400020480
+mbox 0000000000030004 0000000080000000 0000000000000003 3 2400000000
+mbox 0000000000030007 0000000080000000 0000000000000003 3 1500000000
+console uart fr, ibrd fbrd lcrh cr 0000000000000038 24 0 112 769
+llm uart fr, ibrd fbrd lcrh cr 0000000000000187 27 8 112 769
+the llm port is a console too
+echo; m ADDR, w ADDR VALUE, u, c, f HZ, t, b BASE GAP LEN N, r
+  0.05 r
+  4.91 NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+  4.91 NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+  4.91 
+  4.91 loader: send
+
