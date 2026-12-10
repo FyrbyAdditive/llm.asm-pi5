@@ -645,3 +645,43 @@ The boot loader printed about 75 lines before `config.txt` at the speed the line
 
 *Where the start now goes,* from a reset: 4.9 s of firmware (SDRAM about 2.1 s, the second stage 0.75 s, PCIe, the card, the device tree and the core's voltage), 6.74 s reading the model from the card, 0.6 s for the copies and the rest.
 
+**M8: the boot loader's SDRAM bank layout, measured (10 Dec 2026).** On Tim Ellis's word. Log: `tests/logs/2026-12-10-pi5-banklow.log`. Nothing in the image or on the card is changed by this entry; the decision it leads to is open.
+
+`SDRAM_BANKLOW` in the boot loader's settings says where the SDRAM's four bank bits sit in an address. By Raspberry Pi's table: 0 puts all four on top (sixteen 1 GiB regions here), 1 three on top and one below the row (eight regions of 2 GiB), 2 two and two (four of 4 GiB), 3 one and three (two of 8 GiB), 4 all below the row (no regions). Unset means 1 on a Pi 5, which is what the board has run until now, and it is why D11 found that streams sharing 2 GiB hold each other up.
+
+*How.* One update of the settings with a section for each value, `[partition=56]` to `[partition=60]`, and `BOOT_UART=1` for the duration. The probe writes the number into `PM_RSTS` and resets; the boot loader takes the section and still boots the card. The firmware's `numa=fake=` in the boot arguments confirms each: 8 unset and for 1, 16 for 0, 4 for 2, 2 for 3, none for 4. The update itself is not in the log (the listener caught nothing of it); the settings read back afterwards are.
+
+*Memory*, GiB/s in all, 64 MiB a stream, the probe of commit `105835d` (the bench in today's probe no longer works: it calls a pool whose contract has changed since):
+
+| Streams | unset | 1 | 0 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 13.3 | 13.2 | 12.9 | 13.2 | 13.2 | 13.2 |
+| 2, 128 MiB apart | 10.4 | 10.2 | 7.2 | 11.1 | 12.0 | 12.5 |
+| 4, 128 MiB apart | 7.3 | 7.2 | 4.7 | 9.2 | 10.8 | 10.7 |
+| 4, 1 GiB apart | 10.6 | 10.4 | 11.8 | 9.0 | 10.5 | 10.5 |
+| 4, 2 GiB apart | 13.2 | 13.0 | 11.7 | 11.5 | 12.2 | 12.2 |
+| 3, 4 GiB apart | 13.3 | 13.1 | 11.4 | 13.1 | 12.5 | 12.6 |
+| 2, 8 GiB apart | 13.3 | 13.2 | 11.7 | 13.2 | 13.2 | 13.2 |
+
+(These are the probe's MiB/s over 1,024; the 13.6 of the earlier entries is the same figure over 1,000.) The more bank bits below the row, the less streams that lie together hurt each other, and the less is gained by setting them apart.
+
+*The image as it is* (copies 2 GiB apart), five parity prompts, which match under every value:
+
+| | unset | 1 | 0 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Prompt, tok/s | 122.9 to 128.5 | 122.4 to 128.2 | 110.0 to 116.5 | 125.2 to 132.4 | 124.8 to 133.2 | 124.9 to 133.3 |
+| Decode, tok/s | 22.4 to 23.1 | 22.4 to 22.9 | 20.3 to 20.8 | 22.2 to 22.6 | 21.9 to 22.3 | 21.9 to 22.2 |
+
+2 to 4 make the prompt 3 to 4% faster (its reads lie together, in the arena) and decode 2 to 4% slower (its copies are 2 GiB apart, which is no longer far enough). 0 is worse at both.
+
+*A trial image with the copies 4 GiB apart* (`COPY_GAP` in `board.inc`, two bytes of the image; built outside the tree, not kept), parity matching in every run:
+
+| | unset | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- |
+| Prompt, tok/s | 121.4 to 127.7 | 127.2 to 133.6 | 127.4 to 134.5 | 127.4 to 134.6 |
+| Decode, tok/s | 22.3 to 22.8 | 22.9 to 23.3 | 22.6 to 23.0 | 22.6 to 23.0 |
+
+With `SDRAM_BANKLOW=2` and the copies 4 GiB apart both rates are the best measured: prompt 3 to 4% above today's, decode 1 to 2%. The same image on a board with the setting unset is about 1% slower than today's at both, and the copies then need 13 GiB of addresses, so a board with 8 GB would make none.
+
+*Decided* (Tim Ellis, 10 Dec 2026: "lets leave this on stock settings for this one rather than changing the eeprom settings"): not taken. `SDRAM_BANKLOW` stays unset and the copies 2 GiB apart. The board's settings go back to the four lines of the entry before this one.
+
