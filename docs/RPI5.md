@@ -363,3 +363,22 @@ Both pass the oracle's 500 cases each (`tests/kt.s` gives both heads the same in
 | Five prompts, prompt and decode tok/s | 114.1 to 117.7, 22.7 to 23.2 | 113.7 to 117.3, 22.8 to 23.3 |
 
 The replies are the same tokens in every case. Tried on top and dropped: `ld1` of two registers with post-index for the dot product's loads (80 cycles a position, not 69); `prfm` ahead in both kernels (the 1000-token reply 17.41, short decode 22.6 from 23.3); blocks of 8 and of 128 positions (the 1000-token reply 17.84 and 17.79, against 18.28 at 32). A decoded token's attention at a long context now waits on its keys and values from memory, 8 KiB a position in each layer; the prompt's at context 1,600 is still about 40% of its time, part of it the softmax. All three suites pass. `matmul.o` +384 bytes, `transformer.o` +8; image 18,748.
+
+**M8: where the time goes now (10 Dec 2026).** Logs: `tests/logs/2026-12-10-pi5-profile.log`, `-pi5-kbench.log`. A build with a timer read after each part of `forward_n` (not kept), 4 cores. Milliseconds a token:
+
+| Part | Decode, 192 tokens to context 212 | Prompt, 38 tokens | Prompt, 196 tokens at 33 to 228 |
+| --- | --- | --- | --- |
+| q, k, v matmul | 9.2 | 2.0 | 2.1 |
+| Norms, rotation, cache write (one core) | 0.1 | 0.2 | 0.2 |
+| Attention | 3.4 | 0.3 | 1.1 |
+| Output matmul | 4.6 | 1.1 | 1.1 |
+| Gate and up matmul | 13.7 | 3.0 | 3.2 |
+| SiLU | 0.2 | 0.2 | 0.2 |
+| Down matmul | 7.0 | 1.5 | 1.6 |
+| Output layer | 6.9 | | |
+
+The prompt columns have three single-token passes taken out at the decode column's rates (the reply's one token and the turn's end go through the layers too); the long prompt's are as measured, about 0.6 ms a token high for the same reason.
+
+- **Decode is the memory.** Each matmul reads its weights at 13.4 to 13.7 GB/s, which is what one core gets from this board's memory, and four cores get no more (D11). The output layer's 6.9 ms is its 86 MB coarse copy at about that rate. Attention's 3.4 ms at a context near 115 is the layers' keys and values, 26 MB, come back from memory for every token, since 600 MB of weights pass through the caches between two visits to a layer. Exact Q8 decode can gain only by reading fewer bytes: a coarser first pass of the output layer, or keys and values in fewer bits. Neither is tried; both change a format, and the second the arithmetic.
+- **The prompt is the kernel.** The four matmuls are 89% of a short prompt, at 20.7 to 22.0 cycles for 128 weights and a vector across the four cores, where one core on the bench takes 19.7 from memory. The kernel's 26 vector operations a group are 13.5 cycles at two a cycle; it runs at about 16 plus the row's sums. Timing probes on the bench (wrong results, timing only), cycles for 128 weights, K 1024 and K 3072 in the cache, then a batch from memory: as kept 18.9, 17.7, 19.7; with no weight loads at all 17.8, 16.7, 18.1; with no loads of the float bits 17.5, 16.6, 18.3; with no prefetch 18.4, 17.3, 19.3 (and one vector from memory 32.4 against 22.6). So a kernel that shared the weight loads between two vectors would gain 3 to 4%, for a second path through the hottest code. Not built.
+- What is left outside the matmuls in a prompt is about 0.6 ms a token of 8.5.
