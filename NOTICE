@@ -26,6 +26,10 @@ No file was copied; every routine was rewritten to docs/DESIGN.md.
   boot.s, drivers.s, runtime.s, kernel.s
                         written after the files of the same names in
                         alesha-pro/llm.asm 02-baremetal-os
+  fbcon.s               written after alesha-pro/llm.asm 02-baremetal-os/fbcon.asm
+  font8x8.inc           the glyphs of font8x8_basic.h by Daniel Hepper
+                        (github.com/dhepper/font8x8), public domain; the
+                        table upstream's font8x8.inc holds
   tests/kt.s        record format of jpr5/llm.asm aarch64/tests (test-time only)
 
 Both projects are distributed under the MIT licence below.

@@ -83,7 +83,14 @@ $(T)/card: tests/card.s fat.s macros.inc
 	$(AS) $(ASFLAGS) fat.s -o $(T)/fat.o
 	ld -static $(T)/card.o $(T)/fat.o -o $@
 
-test: $(T)/kt $(T)/kt-exact $(T)/run $(T)/run-exact $(T)/card
+# fb: fbcon.s with RAM for the screen.
+$(T)/fb: tests/fb.s fbcon.s font8x8.inc macros.inc
+	@mkdir -p $(T)
+	$(AS) $(ASFLAGS) tests/fb.s -o $(T)/fb.o
+	$(AS) $(ASFLAGS) fbcon.s -o $(T)/fbcon.o
+	ld -static $(T)/fb.o $(T)/fbcon.o -o $@
+
+test: $(T)/kt $(T)/kt-exact $(T)/run $(T)/run-exact $(T)/card $(T)/fb
 	@echo "== kernel vectors, native"
 	@python3 tests/kernels.py --driver $(T)/kt --sdot
 	@echo "== kernel vectors, $(A76)"
@@ -98,6 +105,9 @@ test: $(T)/kt $(T)/kt-exact $(T)/run $(T)/run-exact $(T)/card
 	@echo "== the model's file from card images (fat.s), native and $(A76)"
 	@python3 tests/fat.py --driver $(T)/card
 	@python3 tests/fat.py --driver $(T)/card --run "$(A76)"
+	@echo "== the screen's pixels (fbcon.s), native and $(A76)"
+	@python3 tests/fbcon.py --driver $(T)/fb
+	@python3 tests/fbcon.py --driver $(T)/fb --run "$(A76)"
 	@sh tests/checks.sh $(BUILD)
 	@echo "== parity with the oracle, verification build (EXACT=1)"
 	@python3 tests/parity.py --run $(T)/run-exact --model $(MODEL) --threads 1,4
