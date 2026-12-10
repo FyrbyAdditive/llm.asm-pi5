@@ -275,8 +275,8 @@ Every routine exported by upstream `shared/`, with its fate. "A64 form" names th
 | `matmul_q8_0_range`, `FAST_Q8=1`, v2 scales | Keep, in two bodies: exact (verification build) and `sdot` (shipped) | `matmul_range` | `matmul.s`: the `A64_EXACT=1` body and the variant-1 body |
 | `matmul_q8_0_range`, v1 FP32 scales | **Drop** | | |
 | `matmul_q8_0_range`, `FAST_Q8=0` | **Drop**; jpr5 never ported it either | | |
-| `dot_f32_avx2` | Keep | `dot_f32` | `matmul.s` |
-| `saxpy_f32_avx2` | Keep | `saxpy_f32` | `matmul.s` |
+| `dot_f32_avx2` | Keep, for two query heads against the rows of one kv head | `dot2_f32` | `matmul.s` |
+| `saxpy_f32_avx2` | Keep, for the same two heads, 32 floats of each output held over a block of rows | `saxpy2_f32` | `matmul.s` |
 | `matmul_sse2.asm`, `sse2_compat.inc`, `isa.inc` | **Drop**: x86 instruction-set fallbacks | | |
 
 The exact body is selected by one assemble-time symbol, `EXACT=1`, and is the only conditional in `engine/`. It exists because acceptance for M2, M3 and M6 is defined against it. If D3 holds up on real weights (the two bodies give the same bytes on the full model at every thread count), the exact body is deleted and with it the conditional.

@@ -246,11 +246,34 @@ o25:    ld16    3
 o26:    ld16    4
 o27:    ld16    5
 o28:    ld16    6
+// fl16 f: x26 / 512 calls of dot2_f32 or saxpy2_f32 over 32 positions of 128
+// floats in the cache, as attention makes for a block and a pair of heads:
+// x26 / 16 positions.
+.macro  fl16 f
+        mov     x27, x30
+        lsr     x26, x26, #9
+1:      mov     x0, x10
+        add     x1, x10, #512
+        add     x2, x10, #4096
+        add     x3, x10, #1024
+        add     x4, x10, #2048
+        mov     x5, #32
+        mov     x6, #128
+        fmov    s0, #1.0
+        bl      \f
+        adrl    x10, g_w
+        subs    x26, x26, #1
+        b.ne    1b
+        ret     x27
+.endm
+o29:    fl16    dot2_f32
+o30:    fl16    saxpy2_f32
         .balign 8
 ops:    .quad   o1 - ops, o2 - ops, o3 - ops, o4 - ops, o5 - ops, o6 - ops, o7 - ops
         .quad   o8 - ops, o9 - ops, o10 - ops, o11 - ops, o12 - ops, o13 - ops, o14 - ops
         .quad   o15 - ops, o16 - ops, o17 - ops, o18 - ops, o19 - ops, o20 - ops, o21 - ops
-        .quad   o22 - ops, o23 - ops, o24 - ops, o25 - ops, o26 - ops, o27 - ops, o28 - ops, 0
+        .quad   o22 - ops, o23 - ops, o24 - ops, o25 - ops, o26 - ops, o27 - ops, o28 - ops
+        .quad   o29 - ops, o30 - ops, 0
 
         .ifdef  BOARD_RPI5
         .balign 8

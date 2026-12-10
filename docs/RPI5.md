@@ -15,7 +15,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M4 | LLM serial port in QEMU | Done, awaiting review |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs, the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 114 to 118 tok/s prompt (a 196-token one 109), 22.7 to 23.2 decode (from 14.9 and 10.9) |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 114 to 117 tok/s prompt (a 196-token one 111), 22.8 to 23.3 decode (from 14.9 and 10.9) |
 | M7, M9 | HDMI console; release | Not started |
 
 ## Verified
@@ -347,3 +347,19 @@ The replies are the same tokens. Batch size, tried again first with the same lon
 | 48 and 64 uneven, for comparison | 117.65, 117.68 | | 117.94, 117.89 | 108.61, 107.50 |
 
 Decode and the replies were the same in every run. All three suites pass at 48. `transformer.o` +16 bytes, taken up by alignment: image 18,364 still; the batch itself is no bytes of image, 55 KiB more of quantised vectors in .bss and 16 more rows in the arena.
+
+**M8: attention's arithmetic two heads at a time (10 Dec 2026).** Logs: `tests/logs/2026-12-10-pi5-kbench.log`, `-pi5-attn-pairs.log`. On the bench a 128-float `dot_f32` took 53.4 cycles and a `saxpy_f32` 51.0, so a position cost a pair of query heads about 210 cycles plus the calls. The saxpy was at what the core's two load and store address units allow (four loads and two stores for eight floats); the dot product loaded each row of k once for each head. Replaced by two kernels that take a block of positions for the two query heads of a kv head:
+
+- `dot2_f32`: a row of k is loaded once for both heads; each dot product keeps upstream's eight accumulators and order of sums. 69.1 cycles a position for the two heads (was 107).
+- `saxpy2_f32`: 32 floats of each head's output stay in registers while the block's rows are added, so a row costs loads and multiply-adds and no stores; an element still takes the rows in order. 34.4 cycles a position for the two (was 102).
+
+Both pass the oracle's 500 cases each (`tests/kt.s` gives both heads the same input). `model_init` refuses a model whose query heads to a kv head are an odd number.
+
+| On the board, 4 cores | Before | Two heads at a time |
+| --- | --- | --- |
+| 196 tokens typed, prompt tok/s | 109.29 | 110.90 |
+| The same after an 800-token reply (context 1,669 at the end) | 62.25 | 68.83 |
+| 1000-token reply, tok/s | 17.94 | 18.28 |
+| Five prompts, prompt and decode tok/s | 114.1 to 117.7, 22.7 to 23.2 | 113.7 to 117.3, 22.8 to 23.3 |
+
+The replies are the same tokens in every case. Tried on top and dropped: `ld1` of two registers with post-index for the dot product's loads (80 cycles a position, not 69); `prfm` ahead in both kernels (the 1000-token reply 17.41, short decode 22.6 from 23.3); blocks of 8 and of 128 positions (the 1000-token reply 17.84 and 17.79, against 18.28 at 32). A decoded token's attention at a long context now waits on its keys and values from memory, 8 KiB a position in each layer; the prompt's at context 1,600 is still about 40% of its time, part of it the softmax. All three suites pass. `matmul.o` +384 bytes, `transformer.o` +8; image 18,748.

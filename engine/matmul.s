@@ -30,8 +30,14 @@
 //                              vector 0 of g_xq as the kernel takes it,
 //                              values times their blocks' scales
 //   void  dequant_row(const void *row, float *out, u64 K)
-//   float dot_f32(const float *a, const float *b, u64 n)
-//   void  saxpy_f32(float *dst, const float *src, u64 n, float alpha)
+//   void  dot2_f32(const float *q0, const float *q1, const float *k,
+//                  float *s0, float *s1, u64 npos, u64 n, float scale)
+//                              for each of npos rows of k, n floats each:
+//                              *s0++ = q0 . row * scale, *s1++ = q1 . row * scale
+//   void  saxpy2_f32(float *o0, float *o1, const float *v,
+//                    const float *s0, const float *s1, u64 npos, u64 n)
+//                              for each of npos rows of v in turn:
+//                              o0 += s0[row] * row, o1 += s1[row] * row, fused
 // K and n are multiples of 32; K <= MAX_K.
 //
 // Assemble-time: EXACT=1 builds the verification kernel, which reproduces
@@ -110,32 +116,6 @@
 .endm
 
         .text
-
-// zero_acc: clear the four accumulators.
-zero_acc:
-        .irp    r, 0, 1, 2, 3, 20, 21, 22, 23
-        movi    v\r\().2d, #0
-        .endr
-        ret
-
-// sum_acc: v20 = low lanes of (a0 + a1) + (a2 + a3), v0 = high lanes.
-sum_acc:
-        fadd    v20.4s, v20.4s, v21.4s
-        fadd    v0.4s, v0.4s, v1.4s
-        fadd    v22.4s, v22.4s, v23.4s
-        fadd    v2.4s, v2.4s, v3.4s
-        fadd    v20.4s, v20.4s, v22.4s
-        fadd    v0.4s, v0.4s, v2.4s
-        ret
-
-// x86_nan: w5 = bits of s20, with the default NaN given x86's sign.
-x86_nan:
-        fmov    w5, s20
-        mov     w9, #0x7fc00000
-        cmp     w5, w9
-        b.ne    1f
-        orr     w5, w5, #0x80000000
-1:      ret
 
 // ----------------------------------------------------------------------------
 // void quant_x(const float *x, u64 v, u64 b0, u64 b1, u64 K)
@@ -370,7 +350,7 @@ rows:   adrl    x9, g_xq
         add     x12, x12, #32
         add     x13, x13, #32
         b       4b
-5:      fadd    v20.4s, v20.4s, v21.4s          // as sum_acc
+5:      fadd    v20.4s, v20.4s, v21.4s          // (a0 + a1) + (a2 + a3)
         fadd    v0.4s, v0.4s, v1.4s
         fadd    v22.4s, v22.4s, v23.4s
         fadd    v2.4s, v2.4s, v3.4s
@@ -381,7 +361,7 @@ rows:   adrl    x9, g_xq
         faddp   s20, v20.2s
         faddp   s0, v0.2s
         fadd    s20, s20, s0
-        fmov    w5, s20                         // as x86_nan
+        fmov    w5, s20                         // the default NaN with x86's sign
         mov     w9, #0x7fc00000
         orr     w4, w5, #0x80000000
         cmp     w5, w9
@@ -415,42 +395,130 @@ fn dequant_row
 3:      ret
 
 // ----------------------------------------------------------------------------
-// float dot_f32(const float *a, const float *b, u64 n)
+// void dot2_f32(const float *q0, const float *q1, const float *k,
+//               float *s0, float *s1, u64 npos, u64 n, float scale)
+// Attention's scores for two query heads that read one kv head: each row of
+// k is loaded once for both. Each dot product is upstream's: eight
+// accumulators of four lanes, a block of 32 floats to a turn, the low and
+// high lanes' sums added before the lanes are; a NaN from overflow is given
+// x86's sign. Uses x0-x10, v0-v7,
+// v16-v29, v31.
 // ----------------------------------------------------------------------------
-fn dot_f32
-        mov     x17, x30
-        bl      zero_acc
-        cbz     x2, 2f
-1:      .irp    n, 0, 1, 2, 3
-        ldp     q4, q5, [x0], #32
-        ldp     q6, q7, [x1], #32
+.macro  dot2 n, a, b
+        ldr     q4, [x7, #32 * \n]
+        ldr     q5, [x7, #32 * \n + 16]
+        ldr     q28, [x8, #32 * \n]
+        ldr     q29, [x8, #32 * \n + 16]
+        ldr     q6, [x2, #32 * \n]
+        ldr     q7, [x2, #32 * \n + 16]
         fmla    v2\n\().4s, v4.4s, v6.4s
         fmla    v\n\().4s, v5.4s, v7.4s
+        fmla    v\a\().4s, v28.4s, v6.4s
+        fmla    v\b\().4s, v29.4s, v7.4s
+.endm
+// dsum: w7 = bits of the scaled sum of eight accumulators, a0-a3 the low
+// lanes' and b0-b3 the high lanes'.
+.macro  dsum a0, a1, a2, a3, b0, b1, b2, b3
+        fadd    v\a0\().4s, v\a0\().4s, v\a1\().4s
+        fadd    v\b0\().4s, v\b0\().4s, v\b1\().4s
+        fadd    v\a2\().4s, v\a2\().4s, v\a3\().4s
+        fadd    v\b2\().4s, v\b2\().4s, v\b3\().4s
+        fadd    v\a0\().4s, v\a0\().4s, v\a2\().4s
+        fadd    v\b0\().4s, v\b0\().4s, v\b2\().4s
+        fadd    v\a0\().4s, v\a0\().4s, v\b0\().4s
+        faddp   v\a0\().4s, v\a0\().4s, v\a0\().4s
+        faddp   s\a0, v\a0\().2s
+        fmul    s\a0, s\a0, s31
+        fmov    w7, s\a0
+        orr     w8, w7, #0x80000000
+        cmp     w7, w9
+        csel    w7, w8, w7, eq
+.endm
+
+fn dot2_f32
+        mov     v31.16b, v0.16b
+        mov     w9, #0x7fc00000
+1:      mov     x7, x0
+        mov     x8, x1
+        mov     x10, x6
+        .irp    r, 0, 1, 2, 3, 20, 21, 22, 23, 16, 17, 18, 19, 24, 25, 26, 27
+        movi    v\r\().2d, #0
         .endr
-        subs    x2, x2, #32
+2:      dot2    0, 24, 16
+        dot2    1, 25, 17
+        dot2    2, 26, 18
+        dot2    3, 27, 19
+        add     x7, x7, #128
+        add     x8, x8, #128
+        add     x2, x2, #128
+        subs    x10, x10, #32
+        b.ne    2b
+        dsum    20, 21, 22, 23, 0, 1, 2, 3
+        str     w7, [x3], #4
+        dsum    24, 25, 26, 27, 16, 17, 18, 19
+        str     w7, [x4], #4
+        subs    x5, x5, #1
         b.ne    1b
-2:      bl      sum_acc
-        fadd    v20.4s, v20.4s, v0.4s
-        faddp   v20.4s, v20.4s, v20.4s
-        faddp   s20, v20.2s
-        bl      x86_nan
-        fmov    s0, w5
-        ret     x17
+        ret
 
 // ----------------------------------------------------------------------------
-// void saxpy_f32(float *dst, const float *src, u64 n, float alpha)
-// dst += alpha src, fused
+// void saxpy2_f32(float *o0, float *o1, const float *v,
+//                 const float *s0, const float *s1, u64 npos, u64 n)
+// Attention's outputs for the same two heads: 32 floats of each output stay
+// in registers while every row's part of v is added, so a row costs its
+// loads and the multiply-adds and no stores. An element still takes the
+// rows in order. Uses x0-x10, x17, v0-v7, v16-v29.
 // ----------------------------------------------------------------------------
-fn saxpy_f32
-        cbz     x2, 2f
-1:      ldp     q1, q2, [x0]
-        ldp     q3, q4, [x1], #32
-        fmla    v1.4s, v3.4s, v0.s[0]
-        fmla    v2.4s, v4.4s, v0.s[0]
-        stp     q1, q2, [x0], #32
-        subs    x2, x2, #8
+.macro  sx2 t, a, b
+        fmla    v\a\().4s, v\t\().4s, v24.s[0]
+        fmla    v\b\().4s, v\t\().4s, v25.s[0]
+.endm
+.macro  sx8 o, a0, a1, a2, a3, b0, b1, b2, b3
+        ldr     q26, [x8, #\o]
+        ldr     q27, [x8, #\o + 16]
+        ldr     q28, [x8, #\o + 32]
+        ldr     q29, [x8, #\o + 48]
+        sx2     26, \a0, \b0
+        sx2     27, \a1, \b1
+        sx2     28, \a2, \b2
+        sx2     29, \a3, \b3
+.endm
+
+fn saxpy2_f32
+        lsl     x7, x6, #2                      // bytes in a row of v
+1:      ldp     q0, q1, [x0]
+        ldp     q2, q3, [x0, #32]
+        ldp     q4, q5, [x0, #64]
+        ldp     q6, q7, [x0, #96]
+        ldp     q16, q17, [x1]
+        ldp     q18, q19, [x1, #32]
+        ldp     q20, q21, [x1, #64]
+        ldp     q22, q23, [x1, #96]
+        mov     x8, x2
+        mov     x9, x3
+        mov     x10, x4
+        mov     x17, x5
+2:      ldr     s24, [x9], #4
+        ldr     s25, [x10], #4
+        sx8     0, 0, 1, 2, 3, 16, 17, 18, 19
+        sx8     64, 4, 5, 6, 7, 20, 21, 22, 23
+        add     x8, x8, x7
+        subs    x17, x17, #1
+        b.ne    2b
+        stp     q0, q1, [x0]
+        stp     q2, q3, [x0, #32]
+        stp     q4, q5, [x0, #64]
+        stp     q6, q7, [x0, #96]
+        stp     q16, q17, [x1]
+        stp     q18, q19, [x1, #32]
+        stp     q20, q21, [x1, #64]
+        stp     q22, q23, [x1, #96]
+        add     x0, x0, #128
+        add     x1, x1, #128
+        add     x2, x2, #128
+        subs    x6, x6, #32
         b.ne    1b
-2:      ret
+        ret
 
         .section .rodata
         .balign 4

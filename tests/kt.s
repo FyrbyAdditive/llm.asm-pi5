@@ -285,20 +285,26 @@ h_matmul:                                       // a0: scale format, fp16 only
         mov     x6, #0
         call    matmul_range
         b       after
-h_dot:
+h_dot:                                          // both heads the same q
         buf     x0, A0
-        buf     x1, A1
-        ldr     x2, [x19, #A2]
-        call    dot_f32
-        buf     x9, OUT_OFF
-        str     s0, [x9]
+        mov     x1, x0
+        buf     x2, A1
+        buf     x3, OUT_OFF
+        mov     x4, x3
+        mov     x5, #1
+        ldr     x6, [x19, #A2]
+        fmov    s0, #1.0
+        call    dot2_f32
         b       after
-h_saxpy:
+h_saxpy:                                        // the second output is not looked at
         buf     x0, OUT_OFF
-        buf     x1, A0
-        ldr     x2, [x19, #A1]
-        ldr     s0, [x19, #A2]
-        call    saxpy_f32
+        adrl    x1, spare
+        buf     x2, A0
+        add     x3, x19, #A2
+        mov     x4, x3
+        mov     x5, #1
+        ldr     x6, [x19, #A1]
+        call    saxpy2_f32
         b       after
 
 h_head2:                                        // a0 E, a1 gain, a2 x, a3 N, a4 K, a5 shares; out [N], lower limit, rows redone
@@ -412,4 +418,5 @@ ops:
         .bss
         .balign 64
 inbuf:  .space  IN_MAX
+spare:  .space  16384
 h2mem:  .space  32 << 20                        // head2_init's memory

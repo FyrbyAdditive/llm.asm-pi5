@@ -42,3 +42,6 @@ OPS = ("sdot scvtf fsub fmla fmla-el fmul movi mov dup fmov-xzr ldr fcvtl add "
 ticks = [int(m.group(1)) for m in re.finditer(rb"o (\d+)\r?\n", out)]
 if ticks:
     print("cycles for 16:  " + "  ".join("%s %.1f" % (n, t * args.mhz / 54.0 / (1 << 23)) for n, t in zip(OPS, ticks)))
+if len(ticks) >= len(OPS) + 2:                  # attention's kernels: 2^23 / 16 positions
+    print("cycles a position, two heads:  dot2 %.1f  saxpy2 %.1f"
+          % tuple(t * args.mhz / 54.0 / (1 << 19) for t in ticks[len(OPS):len(OPS) + 2]))

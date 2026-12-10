@@ -40,8 +40,8 @@ PORTED = {
     "quantize_x_q8_0": "quant_x",
     "dequant_row_q8_0": "dequant_row",
     "matmul_q8_0_range": "matmul_range",
-    "dot_f32_avx2": "dot_f32",
-    "saxpy_f32_avx2": "saxpy_f32",
+    "dot_f32_avx2": "dot2_f32",
+    "saxpy_f32_avx2": "saxpy2_f32",
 }
 # oracle kernel name -> why we have no routine for it (docs/DESIGN.md, section 7)
 DROPPED = {

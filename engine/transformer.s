@@ -101,6 +101,8 @@ fn model_init
         csel    x10, x21, x10, lo
         str     x10, [x20, #CTX_MAX_SEQ]
 2:      ldp     x9, x10, [x20, #CTX_N_HEADS]
+        udiv    x11, x9, x10                    // attention takes the query heads
+        tbnz    x11, #0, 9f                     // of a kv head two at a time
         ldr     x11, [x20, #CTX_HEAD_DIM]
         mul     x9, x9, x11
         mul     x10, x10, x11
@@ -568,10 +570,11 @@ norm_heads:
 // x19 ctx, x20 kv_base, x21 pos, x22 kv head, x23 g1, x24 bytes in a head,
 // x25 n, x26 the head's position 0 in the cache, x27 the block's first
 // position, x28 token, x29 0 for the scores or 1 for the outputs, s8 scale;
-// across dot_f32 and saxpy_f32 x3 the cache at the position, x4 and x6 the
-// head's q or output and its score, x10 heads to go, x11 and x12 the first
-// head's, x13 max_seq, x14 query heads to a kv head, x15 and x16 the
-// position and the last one. The frame's last slot keeps walk's return.
+// across dot2_f32 and saxpy2_f32 x11 and x12 the pair of heads' q or output
+// and their scores, x13 max_seq, x14 pairs to go, x15 the cache at the
+// block, x16 its positions for this token. The frame's last slot keeps
+// walk's return. The query heads to a kv head are an even number
+// (model_init).
 // ----------------------------------------------------------------------------
         .equ    ATT_BLOCK, 32                   // positions: 16 KiB of a kv head
 
@@ -634,7 +637,7 @@ fn attn_range
 
 // walk: kv head x22's k (x29 0: score = q . k * scale) or v (1: output +=
 // score * v), for every block of positions, every token that reaches it,
-// every position of the block up to the token's own, each query head.
+// each pair of query heads, the block's positions up to the token's own.
 walk:   str     x30, [sp, #104]
         add     x9, x19, x29, lsl #3
         ldr     x9, [x9, #CTX_K_CACHE]
@@ -651,31 +654,27 @@ walk:   str     x30, [sp, #104]
         add     x9, x27, #ATT_BLOCK - 1
         cmp     x16, x9
         csel    x16, x16, x9, lo
-        mov     x15, x27
+        sub     x16, x16, x27
+        add     x16, x16, #1                    // positions of the block it reads
         add     x12, x12, x27, lsl #2
-        madd    x3, x27, x24, x26
-3:      mov     x10, x14
-        mov     x4, x11
-        mov     x6, x12
-4:      mov     x0, x4
-        mov     x1, x3
-        lsr     x2, x24, #2
+        madd    x15, x27, x24, x26
+        lsr     x14, x14, #1
+3:      mov     x0, x11                         // two query heads at a time
+        add     x1, x11, x24
+        mov     x2, x15
+        mov     x3, x12
+        add     x4, x12, x13, lsl #2
+        mov     x5, x16
+        lsr     x6, x24, #2
         cbnz    x29, 5f
-        bl      dot_f32
-        fmul    s0, s0, s8
-        str     s0, [x6]
+        fmov    s0, s8
+        bl      dot2_f32
         b       6f
-5:      ldr     s0, [x6]
-        bl      saxpy_f32
-6:      add     x4, x4, x24
-        add     x6, x6, x13, lsl #2
-        subs    x10, x10, #1
-        b.ne    4b
-        add     x3, x3, x24
-        add     x12, x12, #4
-        add     x15, x15, #1
-        cmp     x15, x16
-        b.ls    3b
+5:      bl      saxpy2_f32
+6:      add     x11, x11, x24, lsl #1
+        add     x12, x12, x13, lsl #3
+        subs    x14, x14, #1
+        b.ne    3b
 7:      add     x28, x28, #1
         cmp     x28, x25
         b.lo    2b
