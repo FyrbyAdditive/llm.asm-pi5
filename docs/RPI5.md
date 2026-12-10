@@ -15,7 +15,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M4 | LLM serial port in QEMU | Done, awaiting review |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs, the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 80 to 87 tok/s prompt, 19.3 decode (from 14.9 and 10.9) |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 90 to 94 tok/s prompt, 19.3 decode (from 14.9 and 10.9) |
 | M7, M9 | HDMI console; release | Not started |
 
 ## Verified
@@ -228,3 +228,15 @@ The Radxa fork's `forward_n`, as it stood there at `501a1a1`, brought over whole
 | Parity prompts against the oracle | Match | Match, all five |
 
 Cost: 624 bytes (the Pi image is 14,124). `make test`, `test-qemu` and `test-serial` pass. The batch size and the 8 KiB are the Cortex-A55's from the fork, not yet tried otherwise here.
+
+**M8: the batch at 32 (10 Dec 2026).** Log: `tests/logs/2026-12-10-pi5-batch-sweep.log`. Two prompts of 34 and 39 tokens, tok/s for the prompt:
+
+| Batch, rows at a time | 34 tokens | 39 tokens |
+| --- | --- | --- |
+| 8, 8 KiB | 83.43 | 87.18 |
+| 16, 8 KiB | 88.67 | 91.94 |
+| 32, 8 KiB (kept) | 90.40 | 93.95 |
+| 32, 16 KiB | 90.78 | 93.80 |
+| 32, 32 KiB | 90.38 | 92.84 |
+
+Decode and the replies were the same in every run. The batch is 32; the rows stay 8 KiB at a time, since more made no difference. Neither moves the rate much: in batches the prompt is no longer held by memory (it reads under 2 GiB/s of weights) but by the kernel's arithmetic, about 4 weights a cycle a core where `sdot` alone could do several times that. The kernel for the Cortex-A76 is the next piece. `make test`, `test-qemu` and `test-serial` pass at 32.
