@@ -25,8 +25,6 @@
 //   c              the boot core's clock: a chain of 2^28 additions, timed
 //   f HZ           ask the firmware to set the ARM clock (mailbox), HZ in hex
 //   t              the temperature, in thousandths of a degree
-//   b BASE GAP LEN N   memory read rate: N cores (1 to 4) each read LEN
-//                  bytes with 64-byte loads, core t from BASE + t GAP
 //   r              reset through PSCI
 //
 // A trap is reported and the probe goes back to waiting for a line. On the
@@ -249,8 +247,6 @@ loop:
         cmp     w9, #'t'
         b.eq    temp
         .endif
-        cmp     w9, #'b'
-        b.eq    band
         cmp     w9, #'m'
         b.ne    loop
         bl      hexin
@@ -342,37 +338,6 @@ temp:   mov     w0, #0x0006
         bl      dec
         b       loop
         .endif
-
-// b BASE GAP LEN N: a job of N rows goes to N of the four cores (smp.s's
-// partition), a row to each. Prints MiB/s for all of them together.
-band:   bl      hexin
-        mov     x21, x0
-        bl      hexin
-        mov     x22, x0
-        bl      hexin
-        mov     x23, x0
-        bl      hexin
-        mov     x24, x0
-        adrl    x9, g_band
-        stp     x22, x23, [x9]
-        bl      timer_ns
-        mov     x20, x0
-        mov     x0, x21
-        mov     x1, #0
-        mov     x2, #0
-        mov     x3, x24
-        mov     x4, #1
-        bl      par_matmul
-        bl      timer_ns
-        sub     x20, x0, x20
-        mul     x9, x23, x24                    // bytes read
-        lsr     x9, x9, #20
-        ldr     x10, k_e9
-        mul     x9, x9, x10
-        udiv    x1, x9, x20
-        adr     x0, s_band
-        bl      dec
-        b       loop
 
 // hexin: x0 = the hex number at x19, after any spaces; x19 is left after it.
 // Uses x9, x10.
@@ -488,18 +453,8 @@ t_mbox: .long   0x00000001, 0
         .long   0, 0
         .endif
 
-// The pool's work: for b, core `first` reads its stretch. (W, out, K, first, last)
+// The pool's work, of which the probe has none.
 fn matmul_range
-        adrl    x9, g_band
-        ldp     x10, x11, [x9]                  // gap, length
-        madd    x9, x3, x10, x0
-        add     x10, x9, x11
-1:      ldp     q0, q1, [x9]
-        ldp     q2, q3, [x9, #32]
-        add     x9, x9, #64
-        cmp     x9, x10
-        b.lo    1b
-        ret
 fn quant_x
 fn attn_range
 fn silu_mul
@@ -538,14 +493,12 @@ s_llm:          .asciz  "llm uart fr, ibrd fbrd lcrh cr"
 s_freq2:        .asciz  "arm clock set, Hz "
 s_temp:         .asciz  "temp "
 s_clock:        .asciz  "clock Hz "
-s_band:         .asciz  "read MiB/s "
 s_both:         .asciz  "the llm port is a console too\n"
 s_trap:         .asciz  "\ntrap: esr elr far"
-s_echo:         .asciz  "echo; m ADDR, w ADDR VALUE, u, c, f HZ, t, b BASE GAP LEN N, r\n"
+s_echo:         .asciz  "echo; m ADDR, w ADDR VALUE, u, c, f HZ, t, r\n"
 
         .bss
         .balign 8
 g_sp:   .space  8
-g_band: .space  16
         .global g_h2
 g_h2:   .space  32
