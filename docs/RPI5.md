@@ -608,3 +608,23 @@ The new release prints its clock correctly: the old one showed hundredths and th
 *Changed on the console.* After `config.txt` is read the firmware's lines for the second device-tree read, `cmdline.txt` and the image load no longer appear. Since release 2025/07/03 `enable_rp1_uart=1` sends the boot messages to the header UART, which is the LLM port. Where they went is not confirmed: the bench has one adapter, on the console.
 
 *The way back.* The old release with the same settings is kept outside the repository as update files. The new boot loader refuses an image older than the board's factory minimum; it reports the board's as 0 (`MFG ver device 0 image 3`), so the old image should pass. Not tried.
+
+**M8: two lines in `config.txt`, 0.15 s (10 Dec 2026).** Log: `tests/logs/2026-12-10-pi5-config-lines.log`. Boot loader 2026/12/02. `sdcard/config.txt` gains `uart_2ndstage=0` and `os_check=0`; the image is unchanged.
+
+Four lines from Raspberry Pi's documentation were tried, first together, then fewer. Resets are timed from the command to the loader's line, three each, good to 0.05 s (the script's read interval); the firmware's own "Starting OS" figure is exact where it prints.
+
+| `config.txt` | Reset to the image's start | Power-on, first serial byte to the image's start | "Starting OS" after a reset |
+| --- | --- | --- | --- |
+| The five lines | 5.37 s | 4.37 s | 5,279 to 5,280 ms |
+| With `uart_2ndstage=0`, `force_eeprom_read=0`, `disable_poe_fan=1`, `os_check=0` | 5.17 to 5.22 s | not stamped | not printed |
+| With `uart_2ndstage=0`, `os_check=0` | 5.17 to 5.22 s, then 5.22 three times | 4.21, 4.22 s | not printed |
+| With `os_check=0` | 5.32 s | 4.37 s | 5,259 to 5,266 ms |
+
+- `force_eeprom_read=0` and `disable_poe_fan=1` buy nothing here: dropped.
+- `os_check=0`, 20 ms: the firmware no longer reads the device tree a first time to check that it suits the board. The documentation offers it for bare-metal use.
+- `uart_2ndstage=0`, the rest, 0.10 to 0.15 s. The documentation gives 0 as the default, but with `enable_uart=1` on this board the line changes what happens: the firmware's own lines after `config.txt` (the files it reads, "Starting OS") stop. *What it costs:* a card that fails at that stage says less on the console; deleting the line brings the lines back. Whether it also keeps the firmware's text off the header UART is not known.
+
+With the seven lines the five parity prompts match (122.8 to 128.6 tok/s prompt, 22.6 to 23.1 decode), and the probe's report is the same as with five: device tree, boot arguments, both UARTs' settings, the model's CRC-32, 6.74 s for the card read. Power to prompt is now about 12.7 s and a reset to prompt 12.6 s, sums as before.
+
+*Not tried.* `uart_2ndstage=0` alone (its share is by subtraction), and `BOOT_UART=0` in the boot loader's settings, which would stop the earlier lines too but may leave the console UART unset, which the image relies on.
+

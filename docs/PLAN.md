@@ -80,6 +80,8 @@ enable_rp1_uart=1
 pciex4_reset=0
 ```
 
+Since 10 Dec 2026 `sdcard/config.txt` also has `uart_2ndstage=0` and `os_check=0`, measured at 0.15 s of start-up (`docs/RPI5.md`).
+
 `enable_rp1_uart=1` makes the firmware set RP1 UART0 to 115200 bps, and `pciex4_reset=0` keeps the PCIe link to RP1 configured, so the header UART works without a PCIe driver. On first light, inherit the firmware's baud divisors on both UARTs; program them only after reading each UART's clock from the device tree.
 
 ## Architecture

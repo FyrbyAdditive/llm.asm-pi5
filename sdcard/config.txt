@@ -3,3 +3,5 @@ kernel=kernel_2712.img
 enable_uart=1
 enable_rp1_uart=1
 pciex4_reset=0
+uart_2ndstage=0
+os_check=0
