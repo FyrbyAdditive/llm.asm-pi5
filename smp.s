@@ -85,7 +85,9 @@
 // void par_matmul(const void *W, const float *x, float *out, u64 M, u64 K,
 //                 u64 n, u64 stride)
 // Each vector is quantised first, a job of its own: thread t of n takes its
-// 32-value blocks as it would rows.
+// 32-value blocks as it would rows. The rows of a single vector are not
+// shared out: on the Pi 5 one core reads weights from memory at the rate the
+// four have between them, and decode measured 3% faster this way.
 // ----------------------------------------------------------------------------
 fn par_matmul
         stp     x29, x30, [sp, #-80]!
@@ -121,7 +123,14 @@ fn par_matmul
         ldp     x21, x22, [sp, #32]
         ldp     x19, x20, [sp, #16]
         ldp     x29, x30, [sp], #80
-        b       run
+        cmp     x4, #1
+        b.ne    run
+        mov     x6, x5                          // one vector: the calling core
+        mov     x5, x4                          // alone, which takes weights from
+        mov     x4, x2                          // memory as fast as all can
+        mov     x2, x3
+        mov     x3, #0
+        b       matmul_range                    // (W, out, K, 0, M, 1, stride)
 
 // ----------------------------------------------------------------------------
 // void par_head2(const float *x, float *out)

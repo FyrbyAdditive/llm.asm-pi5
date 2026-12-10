@@ -15,7 +15,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M4 | LLM serial port in QEMU | Done, awaiting review |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs, the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 105 to 114 tok/s prompt, 22 decode (from 14.9 and 10.9) |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 105 to 114 tok/s prompt, 22.3 to 22.9 decode (from 14.9 and 10.9) |
 | M7, M9 | HDMI console; release | Not started |
 
 ## Verified
@@ -299,3 +299,7 @@ The five parity prompts match. `make test` (with `tests/head2.py`: 126 cases aga
 The same image by cores, one prompt: 1 core 21.3 tok/s decode, 2 cores 23.2, 3 cores 22.8, 4 cores 22.0. Decode is the memory's rate; more cores than two add nothing to it and cost a little.
 
 `tests/protocol.py`'s BUSY check was a race that faster decode exposed (the generation it interrupts now runs 200 tokens, not 40); it failed 3 times in 12 before this change too.
+
+**M8: a single vector's rows on the calling core (10 Dec 2026).** Log: `tests/logs/2026-12-10-pi5-one-threads.log`. One core takes weights from memory at the rate the four share, so a decoded token's matmuls gain nothing from the pool. Tried as a limit in `share`, one prompt of 96 and one of 192 tokens, decode tok/s: all four cores 22.02 and 21.54, three 22.44 and 21.94, two 22.72 and 22.26, one 22.73 and 22.28. The same limit on the quantising of a single vector changed nothing (22.64 and 22.16) and was dropped. Kept as the plain form: `par_matmul` calls `matmul_range` itself when there is one vector. Five prompts: decode 22.3 to 22.9 tok/s (was 21.5 to 22.2), prompt 105.4 to 113.8; they match. A 1000-token reply 17.02 tok/s (15.57 before the two-stage output layer), the same tokens. All three suites pass. Image 18,172 bytes still (`smp.o` +24, taken up by alignment).
+
+With all its other jobs still on four cores the image decodes at 23.1 tok/s when only two or three cores are started (`threads=2`, `3`), so the fourth core costs about 2% somewhere. Not found yet.
