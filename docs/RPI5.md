@@ -47,7 +47,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 
 - On the Raspberry Pi 5: nothing has been sent or received on the header UART's pins, so the LLM port's protocol has not run there. Since boot loader 2026/12/02 the firmware may also print its own start-up lines on those pins before the image runs (`enable_rp1_uart=1`); not looked at. The console session, sampling and the failure paths have only run in QEMU.
 - More than 7 cores, and a core that fails to start.
-- The screen on anything but the bench's monitor (1920 x 1080, HDMI0, behind a KVM switch): the size without doubling (below 1280 x 800) has only run in the host test, HDMI1 not at all. A display has to be there when the board starts; one that comes later is not looked for. The time from power to the prompt with a display. What the display costs in speed beyond the drawing (the M7 entry has one pair of runs).
+- The screen on anything but the bench's monitor (1920 x 1080, HDMI0, behind a KVM switch): the size without doubling (below 1280 x 800) has only run in the host test, HDMI1 not at all. A display has to be there when the board starts; one that comes later is not looked for. The time from power to the prompt with a display. Why a display costs 1.5% of decode (measured, 11 Dec 2026; the cause is not).
 - The card reader (`sd.s`, `fat.s`) on any card but the bench's (64 GB, UHS-I, a GPT), with no card, and after a read error.
 - The exception handler's output in a test (it printed correctly once, for a bug during M4).
 - Two UARTs at once: QEMU 8.2.2 has one, so the console and the LLM port have only run in separate images. `llm_baud=` sets divisors that QEMU ignores. The Pi's LLM UART (RP1) will also need its pins and clock set up in M5.
@@ -702,3 +702,20 @@ The bench's monitor is behind a KVM switch, which shows the Pi no display while 
 In time, measured on the board at 2,400 MHz on the same RAM with no display attached: 0.9 ms to clear the screen at the start, 1.8 us a character, 2.9 ms to move a full screen up with every cell changing (per cell 0.4 us of drawing and 1.0 of cleaning the cache; dropping the second `dc cvac` of a row gains 3% of that and is wrong for a row that crosses a cache line). A reply moves the text up about once in 15 tokens, so the drawing is 0.2 to 0.4% of decode. Serial only, the rates are what they were: 123 to 129 tok/s for a prompt, 22.5 to 23.2 decode.
 
 *Not explained.* One pair of runs, the same two chat lines and the same text: with the display 22.28 and 21.28 tok/s decode, without it 22.62 and 21.56, which is 1.5 and 1.3% where the drawing accounts for 0.02 and 0.2%. It is one pair, so it may be chance. It may also be the display itself: 1920 x 1080 at 16 bits is read out of memory 60 times a second, 249 MB/s beside the 13 GiB/s that decode lives on. Not measured.
+
+**M7: the text moved up with one cleaning of the cache, and what a display costs (11 Dec 2026).** On Tim Ellis's word ("do 1 and 2"). Logs: `tests/logs/2026-12-11-pi5-hdmi-cost.log`, `-pi5-m7-scroll-parity.log`, `-pi5-m7-scroll-parity-exact.log`.
+
+*The change.* `fbcon.s` cleaned each cell's pixel rows out of the cache as it painted them, 2,000 cells of 32 rows when a full screen moved up. Now `cell` only paints, and `clean` pushes out a cell when a character is drawn and all of the text, once, when it has moved up. On the board with no display, every cell changing: 1.0 ms to move the text up, from 2.9; a character 1.8 us as before. On the display: after some hundred moves the screen was the 25 lines the Python screen makes of the serial log (Tim Ellis, looking: "yep looks good"). 64 bytes: `fbcon.s` is 1,444 and the image 22,460. The five parity prompts match on the board in both builds; `make test` and `make test-qemu` pass.
+
+*What a display costs.* Four questions of 23 to 28 tokens with replies of 128, 128, 128 and 34, `/new` before each. Decode, ms:
+
+| | No display | Display, drawing off | Display, drawing on |
+| --- | --- | --- | --- |
+| A bill becomes a law | 5,649 | 5,734 | 5,751 |
+| A short story | 5,759 | 5,846 | 5,857 |
+| Ten facts, a line each | 5,721 | 5,806 | 5,818 |
+| Two sentences (34 tokens) | 1,474.8 | 1,497.0 | 1,499.7 |
+
+No display: five runs in three boots, all within 0.2%. With a display: a scratch image in which `/help` turns the drawing off and on, so that both are one boot and minutes apart; three rounds, each column within 0.05% once the screen was full. So the display itself takes 1.5% of decode, with nothing drawn, and the drawing 0.2 to 0.3% more: a millisecond for each line of the reply, as the bench has it. A prompt is 0.4% slower with a display (124.2 to 126.2 tok/s against 124.6 to 126.9).
+
+The 1.5% is not ours to remove with the drawing, and its cause is not established. The display is read out of memory 60 times a second, 249 MB/s beside the 13 GiB/s that decode lives on, which would be 1.8%. But in the first boot with a display the gap grew over the first minute (0.5, 0.6, 1.2% and then 1.6 to 1.7%), and the parity run straight after the display's last session, with no display, was up to 1% below its usual rates for about two minutes and then as usual (the questions above ran once more after it: 5,652, 5,760, 5,722, 1,474.8). Something slow, heat perhaps, has a part in it. No temperature was read.

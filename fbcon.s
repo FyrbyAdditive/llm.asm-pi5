@@ -17,8 +17,9 @@
 // character shows as '?', the rest of it and control characters as nothing.
 //
 // g_fb keeps the cells as written and as painted, a byte each: moving the
-// text up repaints only the cells that changed. Each pixel row written is
-// pushed out of the cache, because what scans the frame buffer reads RAM.
+// text up repaints only the cells that changed. What is written is pushed out
+// of the cache, because what scans the frame buffer reads RAM: a character's
+// cell when it is drawn, the whole of the text once when it has moved up.
 //
 // Origin: written fresh, after alesha-pro/llm.asm 02-baremetal-os/fbcon.asm
 // (MIT): its cell and painted buffers, its doubled rows, its scale and
@@ -120,6 +121,9 @@ fn fb_putc
         add     x12, x9, #CELLS
         strb    w0, [x12, x10]
         bl      cell
+        lsl     w5, w16, #4                     // its 16 or 32 pixel rows, of
+        mov     w6, w5                          // as many bytes
+        bl      clean
         add     w1, w1, #1
         b       7f
 3:      bl      down
@@ -137,8 +141,8 @@ fn fb_putc
 9:      ret
 
 // down: to the start of the next line (w1 column, w2 row). At the bottom the
-// cells move up a line and those that changed are painted. Uses what cell
-// does, and x29.
+// cells move up a line and those that changed are painted. Uses what cell and
+// clean do, and x29.
 down:   mov     w1, #0
         add     w2, w2, #1
         cmp     w2, #ROWS
@@ -160,11 +164,33 @@ down:   mov     w1, #0
 3:      add     w10, w10, #1
         cmp     w10, #COLS * ROWS
         b.lo    1b
+        ldr     x3, [x9, #ORIGIN]               // all of the text: its rows
+        ldp     w8, w16, [x9, #PITCH]           // and their bytes
+        mov     w5, #16 * ROWS
+        mul     w5, w5, w16
+        mov     w6, #16 * COLS
+        mul     w6, w6, w16
+        bl      clean
         mov     x30, x29
 4:      ret
 
-// cell: paint cell w10 (kept) from what it holds. Uses x3-x8, x12-x14, x16,
-// x17.
+// clean: w5 pixel rows of w6 bytes, the first at x3, out of the cache (x8 the
+// pitch). Uses x3, x5, x12, x13.
+clean:  mov     x12, x3
+        add     x13, x3, x6
+1:      dc      cvac, x12
+        add     x12, x12, #64
+        cmp     x12, x13
+        b.lo    1b
+        sub     x13, x13, #1                    // the line its last byte is on
+        dc      cvac, x13
+        add     x3, x3, x8
+        subs    w5, w5, #1
+        b.ne    clean
+        ret
+
+// cell: paint cell w10 (kept) from what it holds; x3 = its first pixel, x8 =
+// the pitch, w16 = the scale. Uses x3-x8, x12-x14, x16, x17.
 cell:   add     x12, x9, #CELLS
         ldrb    w7, [x12, x10]
         add     x12, x12, #SHOWN - CELLS
@@ -196,14 +222,13 @@ cell:   add     x12, x9, #CELLS
 4:      lsr     w17, w17, #1
         cmp     w17, #1
         b.ne    3b
-        dc      cvac, x3                        // 16 or 32 bytes: two lines of
-        sub     x13, x12, #1                    // the cache at most
-        dc      cvac, x13
         add     x3, x3, x8
         subs    w6, w6, #1
         b.ne    2b
         subs    w5, w5, #1
         b.ne    1b
+        ldr     x17, [x9, #LINE]
+        sub     x3, x3, x17
         ret
 
         .section .rodata
