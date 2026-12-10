@@ -449,3 +449,16 @@ The five prompts match the oracle and the typed prompts' and the long reply's to
 
 The same tokens in every case; the five prompts match the oracle. All three suites pass. `math.o` +52 bytes, image 19,516 (from 19,452).
 
+**M8: the core's prefetcher settings: readable, not ours to change (10 Dec 2026).** Log: `tests/logs/2026-12-10-pi5-prefetcher.log`. The Cortex-A76 keeps them in `CPUECTLR_EL1` (S3_0_C15_C1_4). Read from the probe at EL1, with a command added for the purpose and not kept: `0x2000000960023000` on the boot core. By the r3p1 manual's field names (Arm 100798_0301; this core is r4p1, whose manual was not found, so bit 61 and the thresholds are read with that caution):
+
+| Field | Value here | Meaning |
+| --- | --- | --- |
+| `PF_DIS` [15], `RPF_DIS` [5], `PF_STI_DIS` [8], `PF_STS_DIS` [7] | 0 | The data, region and both store prefetchers are on |
+| `PF_SS_L2_DIST` [13:12] | 3 | Stride prefetch to L2 at its longest distance, 40 lines |
+| `RPF_LO_CONF` [4], `RPF_PHIT_EN` [3] | 0 | The region prefetcher as reset |
+| `PFT_LS`, `PFT_MM`, `PFT_IF` [41:36] | 0 | No prefetch hints sent on to the memory |
+| `WS_THR_L2`, `L3`, `L4`, `DRAM` [25:18] | 0 each (the manual's reset is 1 each) | Runs of stores skip L1 after 256 bytes, L2 after 768, and go straight to memory after 64 KB: the shortest settings |
+| `MXP_EN` [61] | 1 (reset 0) | Max-power throttling of the vector and load-store units is enabled, if the cluster's pin allows it. The bench shows no sign of it: `sdot`, `fmla` and loads each run at a steady two a cycle |
+
+Writing it needs bit 1 of `ACTLR_EL2`, which is ours, and of `ACTLR_EL3`, which is the firmware's. With ours set, writing the register's own value back from EL1 did not trap to us: the core stopped in the firmware and the watchdog reset the board 16 s later. So the firmware (BL31 v2.6-240) keeps the register to itself and nothing here can be changed from the image. The only way in is a stage of our own at EL3 (`armstub=` in `config.txt`), which also means owning what BL31 does for us now, PSCI among it. Not started; Tim Ellis's decision. What it might buy is not known and cannot be measured from here: the prefetchers are already all on at full distance, and the fields left to try are the store thresholds (the cache writes, 0.2 ms of a prompt token's 8), the region prefetcher's training, and the hints to memory, the one that could touch decode.
+
