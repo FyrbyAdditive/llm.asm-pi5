@@ -32,23 +32,54 @@
 
         .text
 
-// u64 mem_copies(void *p, u64 n)
-// x19 p, x20 n rounded up to 64, x21 which copy, x22 COPY_GAP.
+// u64 mem_copies(void *p, u64 n, u64 room)
+// A copy of p's n bytes every COPY_GAP, COPIES of them, each with `room` free
+// bytes after it, as far after as p's own room is: that is the first place
+// after p's n that meets no range to avoid. Returns the gap and, in x1, p's
+// room; 0 and 0 if they do not all fit in free RAM.
+// x19 p, x20 n rounded up to 64, x21 which copy, x22 COPY_GAP, x23 from p to
+// the end of its room, x24 the room rounded.
 fn mem_copies
-        stp     x29, x30, [sp, #-48]!
+        stp     x29, x30, [sp, #-64]!
         stp     x19, x20, [sp, #16]
         stp     x21, x22, [sp, #32]
+        stp     x23, x24, [sp, #48]
         mov     x19, x0
         add     x20, x1, #63
-        ands    x20, x20, #~63
+        and     x20, x20, #~63
+        add     x24, x2, #63
+        and     x24, x24, #~63
         mov     x22, #0
-        b.eq    7f
-        mov     x22, #COPY_GAP
-        cmp     x20, x22                        // a copy must end before the next
+        cbz     x20, 7f
+        add     x23, x20, x24
+        cbz     x24, 12f
+10:     add     x2, x19, x23                    // the room: past every range to
+        sub     x9, x2, x24                     // avoid that it meets
+        adrl    x4, g_excl
+        ldr     x5, [x4], #8
+11:     cbz     x5, 12f
+        ldp     x6, x7, [x4], #16
+        add     x7, x6, x7
+        sub     x5, x5, #1
+        cmp     x9, x7
+        ccmp    x6, x2, #2, lo
+        b.hs    11b
+        add     x7, x7, #63
+        and     x7, x7, #~63
+        sub     x7, x7, x19
+        add     x23, x7, x24
+        b       10b
+12:     mov     x22, #COPY_GAP
+        cmp     x23, x22                        // a copy must end before the next
         b.hi    6f
-        mov     x21, #1
+        cmp     x24, #0
+        cset    x21, eq                         // with a room, p's is looked at too
 1:      madd    x2, x21, x22, x19               // each copy: all of it in one range of RAM
-        add     x3, x2, x20
+        add     x3, x2, x23
+        sub     x9, x23, x24
+        cmp     x21, #0
+        csel    x9, x9, xzr, eq                 // of p, the room alone
+        add     x2, x2, x9
         adrl    x4, g_ram
         ldr     x5, [x4], #8
 2:      cbz     x5, 6f
@@ -73,7 +104,7 @@ fn mem_copies
         b.ls    1b
         mov     x21, #1
 5:      madd    x0, x21, x22, x19               // they all fit: make them
-        mov     x1, x20
+        mov     x1, x23
         mov     x9, x19
         add     x10, x19, x20
         mov     x11, x0
@@ -89,12 +120,23 @@ fn mem_copies
         add     x21, x21, #1
         cmp     x21, #COPIES
         b.ls    5b
+        cbz     x24, 7f
+        add     x0, x19, x23
+        sub     x0, x0, x24
+        mov     x1, x24
+        bl      mem_exclude
         b       7f
 6:      mov     x22, #0
 7:      mov     x0, x22
+        add     x1, x19, x23
+        sub     x1, x1, x24
+        cmp     x22, #0
+        ccmp    x24, #0, #4, ne
+        csel    x1, x1, xzr, ne
+        ldp     x23, x24, [sp, #48]
         ldp     x21, x22, [sp, #32]
         ldp     x19, x20, [sp, #16]
-        ldp     x29, x30, [sp], #48
+        ldp     x29, x30, [sp], #64
         ret
 
 // void arena_init(void)

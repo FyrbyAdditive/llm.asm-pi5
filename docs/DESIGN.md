@@ -23,6 +23,7 @@ These are the places where this design departs from the plan, or where the plan 
 | D8 | QEMU 8.2.2 (Ubuntu 24.04) gives `virt` one PL011, even with two `-serial` options. | Use the plan's fallback in M4: assemble with the console and the LLM port swapped onto the single UART. | Building a newer QEMU would be a host dependency for one test path. |
 | D10 | Every image tried on the Pi meant moving the card between two machines. (Added 9 Dec 2026.) | A development loader, `tests/loader.s`: an image of its own, on the bench card as `kernel_2712.img`, which takes the image to run over the console UART (a marker, the length, the bytes, a CRC-32), puts it 2 MiB above itself and enters it as the firmware would have: device tree in `x0`, same exception level, MMU off. `tools/console.py` sends with `!load FILE`. | Decided by Tim Ellis ("yes build the serial loader"). The plan listed it as a stretch goal. It adds no byte to the shipped image, and the model still comes from the firmware on every boot. |
 | D11 | On the Pi, read streams that share 2 GiB of addresses hold each other up: four cores reading one copy of the weights get 7.3 GiB/s between them, of the 13.6 the memory gives. (Added 10 Dec 2026, measured on the board.) | Each of cores 1 to 3 reads the weights from a copy of its own, made at boot 2 GiB after the last (`mem_copies`, `g_gap`). No copies where they would not fit in free RAM. | Prompt 14.9 to 27.0 tok/s and decode 10.9 to 19.3 with the same bytes out. Costs 1.84 GiB of RAM and 312 bytes. Rule 3's note of 9 Dec allows a boot-time copy that measures faster. |
+| D12 | The output layer is the largest matmul of a decode step, 165 MB read for one number, and decode on the Pi is held by memory alone (one core reads as fast as four). May the image hold a second, coarse copy of that one matrix and a second inner loop to read it? (Added 10 Dec 2026.) | Yes, for a greedy pick only (`engine/head2.s`, from the Radxa fork, where it was decided on 8 Dec). Tim Ellis, 10 Dec 2026: "actually yes do 2 stage output layer". | Decode 19.4 to 20.2 tok/s becomes 21.5 to 22.2 and every reply keeps the oracle's tokens: the rows that could hold the largest logit are recomputed by the one kernel, so rule 8 is untouched. It is an exception to rule 3's "one matmul kernel": the first pass is a loop of its own. Each core's share of the copy lies in the 2 GiB its copy of the weights is in (D11), in room `mem_copies` keeps after each: 87 MiB used, four times that set aside. 3.7 KB of image. |
 
 ## 2. Rules
 
@@ -30,7 +31,7 @@ The eight design rules, restated from the plan. They outrank convenience; when o
 
 1. **Pure assembly.** A64 only. Nothing third-party is linked in.
 2. **Size is a tracked number.** As small as it can be while giving the best performance without losing quality; no fixed limit (Tim Ellis, 9 Dec 2026, in place of a budget of 40 KB). Every milestone reports it per file, and a change that adds bytes says what they buy.
-3. **One of everything.** One board (plus QEMU `virt` as a test double chosen at assemble time), one model format, one matmul kernel in the shipped image, no run-time feature selection. Since 9 Dec 2026 the shipped image's arithmetic may be this board's own, tuned for the Cortex-A76 (Tim Ellis: "we are doing per-device optimisations, so our own kernel for this build is fine"); each such piece is decided in M8.
+3. **One of everything.** One board (plus QEMU `virt` as a test double chosen at assemble time), one model format, one matmul kernel in the shipped image, no run-time feature selection. Since 9 Dec 2026 the shipped image's arithmetic may be this board's own, tuned for the Cortex-A76 (Tim Ellis: "we are doing per-device optimisations, so our own kernel for this build is fine"); each such piece is decided in M8. One exception, decided by a person (D12): the output layer's coarse first pass for a greedy pick. Every logit that can matter still comes from the one kernel.
 4. **Direct calls.** No syscall emulation, no interface structs, no adapter layers.
 5. **Upstream's machine model.** Identity map with large blocks, interrupts masked, everything polled, a bump arena, a spin-barrier thread pool.
 6. **One file per concern**, mirroring upstream.
@@ -108,7 +109,7 @@ A file may define a macro of its own for a kernel body that is repeated with dif
 | `drivers.s` | PL011 for two ports, generic timer, mailbox property call, PSCI reset and power-off, `con_*` console output and line input | Upstream `drivers.asm`, written fresh |
 | `fbcon.s`, `font8x8.inc` | 80x25 text console on the mailbox framebuffer (M7) | Upstream `fbcon.asm` |
 | `runtime.s` | Arena, model binding, bootargs parsing, number parsing and printing | Upstream `runtime.asm` |
-| `smp.s` | Core discovery and PSCI start, spin-barrier pool, `par_matmul`, `par_attn`, `smp_stop` | Upstream `smp.asm` |
+| `smp.s` | Core discovery and PSCI start, spin-barrier pool, `par_matmul`, `par_attn`, `par_silu`, `par_head2`, `smp_stop` | Upstream `smp.asm` |
 | `kernel.s` | Banner, REPL, slash commands, chat loop, generation loop shared by both ports | Upstream `kernel.asm` |
 | `serial.s` | LLM port: COBS, CRC, frame receive and send, request handling | Ours; no reference |
 | `sd.s` | Polled SDHCI and read-only FAT32 (only if gate G1 requires it) | Ours; facts from the SD specification |
@@ -116,17 +117,21 @@ A file may define a macro of its own for a kernel body that is repeated with dif
 | `macros.inc` | The macros above | Ours |
 | `engine/constants.inc` | `.asmbin` header, tokenizer and context struct offsets | Upstream `shared/constants.inc` |
 | `engine/math.s`, `matmul.s`, `tokenizer.s`, `transformer.s` | The inference engine | Upstream `shared/*.asm` as specification; jpr5 `aarch64/*.s` as the A64 form |
+| `engine/head2.s` | The output layer in two stages for a greedy pick: the coarse copy, its first pass, the list of rows to redo (D12) | Ours, from the Radxa fork; no reference |
 | `tests/` | Linux test driver, kernel vector runner, QEMU and hardware tests | Ours |
 
 ### What the engine needs from outside
 
-Rule 4 forbids a syscall-shaped shim. Upstream's bare-metal build keeps one (`sys_mmap_anon`, `sys_write_all`, `sys_clock_ns` in `runtime.asm`); we do not. The engine has exactly three imports, all plain functions:
+Rule 4 forbids a syscall-shaped shim. Upstream's bare-metal build keeps one (`sys_mmap_anon`, `sys_write_all`, `sys_clock_ns` in `runtime.asm`); we do not. The engine has six imports, all plain functions:
 
 | Import | Provided by | Purpose |
 | --- | --- | --- |
 | `arena_alloc(size) -> ptr` | `runtime.s` | 64-byte-aligned memory, never freed and not cleared: the engine writes every buffer before it reads it |
 | `par_matmul(W, x, out, M, K)` | `smp.s` | Quantise `x` once, then run `matmul_range` over all rows on all cores |
 | `par_attn(kv_base, pos, n_heads)` | `smp.s` | Run `attn_range` over all heads on all cores |
+| `par_silu(gate, up, n)` | `smp.s` | `silu_mul` over all values on all cores |
+| `par_head2(x, out)` | `smp.s` | The output layer for a greedy pick: quantise `x` as `par_matmul` does, `head2_range` over all rows on all cores, then `matmul_list` over the rows `head2_scan` listed |
+| `par_head2_rows()` | `smp.s` | Once, at `model_init`: `head2_rows` builds the coarse copy on all cores |
 
 The engine never prints and never reads the clock. `tok_bytes(id)` returns a pointer and a length, and the caller writes them to whichever port asked. Timing is taken in `kernel.s`.
 
@@ -217,7 +222,7 @@ The banner prints online and detected cores, as upstream's does. Nothing about c
 
 The pool is upstream's, statement for statement: lock-free, spinning, no sleep, the boot core working alongside the others.
 
-- **Job block.** One shared record: weights, input, output, row count `M`, width `K`, on its own 64-byte line with the generation counter. `K = 0` marks an attention job, where `M` is the head count.
+- **Job block.** One shared record: weights, input, output, row count `M`, width `K`, on its own 64-byte line with the generation counter. `K = 0` marks an attention job, where `M` is the kv head count; `K = 1` a SiLU job, `M` in fours of values; `K = 2` the quantising of one input vector, `M` in 32-value blocks (both from the Radxa fork, 10 Dec 2026: upstream does them on the calling core). `K = 3`, `4` and `5` are the output layer's jobs (D12): its first pass, `M` in fours of rows; the listed rows, `M` their count; and the building of its coarse copy, once.
 - **Publish.** The caller fills the job block and increments the generation with `ldaddal` (upstream: `lock xadd`).
 - **Worker.** Spins reading the generation with `ldar` (upstream: plain load, sufficient under x86 ordering). On a change it checks the stop flag, runs its slice if its thread number is below the active count, and writes the generation it served to its own done flag with `stlr`. Each done flag has a 64-byte line to itself.
 - **Boot core.** Runs slice 0, then spins on each worker's done flag in turn until it equals the new generation.
@@ -225,7 +230,9 @@ The pool is upstream's, statement for statement: lock-free, spinning, no sleep, 
 - **One thread.** With one active thread, `par_matmul` and `par_attn` tail-call the range routine directly and the pool is not touched.
 - **Stop.** `smp_stop` sets the stop flag and bumps the generation; each worker then calls PSCI `CPU_OFF`. It is called before power-off and reboot.
 
-`par_matmul` quantises the input vector once, on the boot core, before publishing, as upstream's `tp_matmul_q8_0` does.
+`par_matmul` quantises each input vector before the rows, as a job of its own.
+
+**The output layer in two stages (10 Dec 2026; not upstream's; D12).** For a greedy pick (`temp` 0, the default) `forward` is asked for want_logits 2 and calls `par_head2` in place of `par_matmul`. `engine/head2.s` keeps the output matrix a second time at half the size: each row at one scale, 64 of its columns as int8 (those with the largest final-norm gains) and the rest as 4-bit codes for sixteen levels. The first pass reads that copy against a 15-bit copy of the activations and gives every row an upper and a lower limit of its logit; the limits are derived in the file's header. Rows whose upper limit reaches the largest lower limit are listed and `matmul_list` gives each its logit by the kernel's own arithmetic, so `argmax` returns the token the whole matmul would. A sampled token (`temp` above 0) takes the whole matmul as before. On the Pi thread t's fours of rows are written and read `t g_gap` bytes after their place in the copy, in the room `mem_copies` keeps after each copy of the weights, so that the first pass, like the matmuls, has no two cores reading the same 2 GiB.
 
 Every row's result depends only on that row and the shared input, so output is identical at every thread count. That property is tested, not assumed: M2 checks 1 and 4 threads against the references, and M3 repeats it on QEMU at several `-smp` values.
 
@@ -459,7 +466,8 @@ Stripped bytes of `.text` plus `.rodata`. The estimates were made before the cod
 | `engine/matmul.s` | 1,400 | jpr5 exact build: 4,116 including Q4 |
 | `engine/tokenizer.s` | 800 | jpr5: 764 |
 | `engine/transformer.s` | 4,500 | jpr5: 7,076 including v3 and Qwen3.5 |
-| **Total** | **29,300** | |
+| `engine/head2.s` | 3,000 | Added 10 Dec 2026 (D12); measured, 2,952 |
+| **Total** | **32,300** | |
 
 For scale: upstream's x86 image is 27,164 bytes, and jpr5's Linux engine alone is 53,680. Until 9 Dec 2026 the total had a budget of 40,000 and each file's estimate was a line to stay under. Tim Ellis replaced that with the rule as it now stands: "as minimal as possible to enable optimum performance without losing quality". What is asked of a change is that it says what its bytes buy.
 
@@ -474,6 +482,7 @@ All test code is in `tests/` and none of it is linked into the image.
 | Image checks | No relocations; GNU `as` and clang produce the same image; nothing from the dropped list; no syscall in `engine/` or `smp.s` | M2 |
 | QEMU boot (`make test-qemu`, `make test-qemu-a76`) | Under KVM at 1, 4 and 7 cores: the five prompts as batch boots, and a console session typed at the prompt (two reference prompts, `/clear`, `/think`, `/nothink`, a follow-up turn, `/halt`); boots that must stop with a message. Under an emulated Cortex-A76 entered at EL1 and at EL2, 1 and 4 cores: batch boots | M3 |
 | Protocol (`make test-serial`, `make test-serial-a76`) | On the `virt-llm` image through `tools/llmserial.py`: every message, every error code, cancel in prefill and decode, corrupted frames and resynchronisation, every single-bit flip of a frame, fuzz, a 1,000-request soak on the real model, `llm_port=text` and `off` | M4 |
+| Two-stage output layer (`tests/head2.py`, in `make test`) | On 126 random cases (matrix shapes, outliers, a zero vector, one clear winner, shares of 1, 3 and 4): what `engine/head2.s` leaves in the logits has the kernel's largest logit in the same place; every row is the kernel's float bit for bit or an upper limit of it below the largest. With the shipped and the verification kernel, natively and on an emulated Cortex-A76. The parity runs above take this path too | M8 |
 | Hardware | The same scripts over real serial ports, with logs saved under `tests/logs/` | M5 onward |
 
 The full 614 MiB model runs natively in `make test`. Under `qemu-aarch64 -cpu cortex-a76` the five prompts take about five minutes at 4 threads, so that run is its own target, `make test-a76`, and no synthetic model is needed.

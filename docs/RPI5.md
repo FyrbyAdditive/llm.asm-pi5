@@ -15,7 +15,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M4 | LLM serial port in QEMU | Done, awaiting review |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs, the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 103 to 112 tok/s prompt, 19.9 decode (from 14.9 and 10.9) |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 105 to 114 tok/s prompt, 22 decode (from 14.9 and 10.9) |
 | M7, M9 | HDMI console; release | Not started |
 
 ## Verified
@@ -286,3 +286,16 @@ The bench image hung the board once: it asked for the reset before reading the d
 **M8: attention walks the cache once for a kv head's query heads (10 Dec 2026).** Log: `tests/logs/2026-12-10-pi5-attn-walk.log`. From the Radxa fork (its commit 6dc8329): the pool splits attention by kv head and the two query heads that share it take each position together. Each head's arithmetic and order are unchanged. The five parity prompts match, decode 19.4 to 20.2 tok/s (was 18.8 to 19.8). A 1000-token reply, the same tokens from both images: 15.57 tok/s against 13.23. All three suites pass. Image 14,396 to 14,460 bytes.
 
 A long reply is still a quarter slower than a short one: at position 500 a token reads some 110 MB of keys and values on top of 635 MB of weights.
+
+**M8: the output layer in two stages (10 Dec 2026).** Log: `tests/logs/2026-12-10-pi5-head2.log`. Decision D12, at Tim Ellis's word. `engine/head2.s` is the Radxa fork's (its commit b31683d), with `matmul_list` and `dequant_x` written for this kernel. What is this board's: each core's share of the coarse copy lies 2 GiB after the last, as its copy of the weights does. `mem_copies` takes the room wanted after each copy, 87 MiB here, and puts the first after the model, past anything in the way (in QEMU the device tree is there); `g_room` tells `model_init` where. Where the copies do not fit the coarse copy comes from the arena in one piece.
+
+| | Prompt tok/s | Decode tok/s |
+| --- | --- | --- |
+| Before, five prompts | 103.4 to 111.8 | 19.4 to 20.2 |
+| Two stages | 105.0 to 113.9 | 21.5 to 22.2 |
+
+The five parity prompts match. `make test` (with `tests/head2.py`: 126 cases against the kernel's logits, both kernels, natively and under `-cpu cortex-a76`), `test-qemu` and `test-serial` pass; QEMU with 4 GiB makes the copies and rooms, with 3 GiB neither, the same tokens. Arena on the board 9,405 MiB. Image 14,460 to 18,172 bytes: `head2.o` 2,952, `smp.o` +224, `matmul.o` +212, `runtime.o` +152, `transformer.o` +88, `kernel.o` +60.
+
+The same image by cores, one prompt: 1 core 21.3 tok/s decode, 2 cores 23.2, 3 cores 22.8, 4 cores 22.0. Decode is the memory's rate; more cores than two add nothing to it and cost a little.
+
+`tests/protocol.py`'s BUSY check was a race that faster decode exposed (the generation it interrupts now runs 200 tokens, not 40); it failed 3 times in 12 before this change too.

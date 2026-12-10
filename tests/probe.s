@@ -479,6 +479,11 @@ fn matmul_range
 fn quant_x
 fn attn_range
 fn silu_mul
+fn head2_prep
+fn head2_range
+fn head2_scan
+fn head2_rows
+fn matmul_list
         ret
 
         .balign 8
@@ -516,3 +521,5 @@ s_echo:         .asciz  "echo; m ADDR, w ADDR VALUE, u, c, f HZ, t, b BASE GAP L
         .balign 8
 g_sp:   .space  8
 g_band: .space  16
+        .global g_h2
+g_h2:   .space  32

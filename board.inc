@@ -42,7 +42,7 @@
         .ifdef  BOARD_RPI5
         .equ    COPY_GAP, 0x80000000
         .else
-        .equ    COPY_GAP, 0x28000000
+        .equ    COPY_GAP, 0x30000000
         .endif
 
         .equ    MAX_CPUS, 64

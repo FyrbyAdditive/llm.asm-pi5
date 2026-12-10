@@ -123,6 +123,10 @@ num:    push2   x19, x30
 
 fn attn_range
 fn silu_mul
+fn head2_prep
+fn head2_range
+fn head2_scan
+fn head2_rows
         ret
 
         .balign 2048
@@ -273,3 +277,5 @@ s_trap: .asciz  "kbench: trap\n"
         .balign 64
 g_w:    .space  65536
 g_out:  .space  1 << 20
+        .global g_h2
+g_h2:   .space  32

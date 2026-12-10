@@ -95,11 +95,20 @@ fn kernel_main
         sub     x1, x1, x0
         bl      mem_exclude
         adrl    x9, g_initrd                    // a copy of the model for each of
-        ldp     x0, x1, [x9]                    // cores 1 to 3 (board.inc)
-        sub     x1, x1, x0
+        ldp     x19, x20, [x9]                  // cores 1 to 3 (board.inc), and
+        sub     x20, x20, x19                   // after each room for that core's
+        mov     x2, #0                          // share of the output layer's
+        cmp     x20, #ASMBIN_HEADER             // coarse copy (engine/head2.s)
+        b.lo    1f
+        ldr     w0, [x19, #HDR_DIM + 24]        // vocab
+        ldr     w1, [x19, #HDR_DIM]
+        bl      head2_size
+        mov     x2, x0
+1:      mov     x0, x19
+        mov     x1, x20
         bl      mem_copies
         adrl    x9, g_gap
-        str     x0, [x9]
+        stp     x0, x1, [x9]                    // g_gap, g_room
         bl      arena_init
 
         adrl    x25, g_opt                      // x25 stays the options, for good
@@ -491,7 +500,10 @@ fn generate
         add     x0, x9, x22, lsl #2
         sub     x1, x20, x22
         mov     x2, x21
-        mov     x3, #1                          // logits for the last one
+        ldr     s0, [x29, #F_TEMP]              // logits for the last one: all of
+        fcmp    s0, #0.0                        // them (1), or for a greedy pick
+        mov     x3, #1                          // enough to find the largest (2)
+        cinc    x3, x3, le
         bl      forward_n
         add     x22, x22, x0
         add     x21, x21, x0
@@ -536,7 +548,10 @@ fn generate
         mov     x26, #0
         mov     x0, x23
         mov     x1, x21
+        ldr     s0, [x29, #F_TEMP]
+        fcmp    s0, #0.0
         mov     x2, #1
+        cinc    x2, x2, le
         bl      forward
         add     x21, x21, #1
         b       12b
