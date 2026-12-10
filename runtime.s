@@ -1,7 +1,8 @@
 // ============================================================================
 // runtime.s -- memory and numbers.
 //
-//   void  arena_init(void)           take the largest free range of RAM
+//   void  arena_init(u64 ranges)     take the largest free stretch in the first
+//                                    `ranges` ranges of RAM
 //   u64   mem_copies(void *p, u64 n) copy the n bytes at p COPIES times, the
 //                                    first COPY_GAP after p and so on (board.inc),
 //                                    and keep the arena off them. Returns
@@ -139,13 +140,17 @@ fn mem_copies
         ldp     x29, x30, [sp], #64
         ret
 
-// void arena_init(void)
-// For each RAM range, walk it from the bottom: step over any excluded range
-// that covers the cursor, then the free stretch runs to the next excluded
-// range or the end. Keep the longest. x12, x13: best base and size.
+// void arena_init(u64 ranges)
+// For each of the first `ranges` RAM ranges, walk it from the bottom: step
+// over any excluded range that covers the cursor, then the free stretch runs
+// to the next excluded range or the end. Keep the longest. x12, x13: best base
+// and size.
 fn arena_init
+        mov     x1, x0
         adrl    x0, g_ram
-        ldr     x1, [x0], #8
+        ldr     x9, [x0], #8
+        cmp     x1, x9
+        csel    x1, x1, x9, lo
         mov     x12, #0
         mov     x13, #0
 1:      cbz     x1, 6f

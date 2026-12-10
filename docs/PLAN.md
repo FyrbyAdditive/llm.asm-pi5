@@ -98,7 +98,8 @@ runtime.s     model binding, arena, bootargs options
 smp.s         PSCI core start, spin-barrier parallel-for
 kernel.s      banner, asm-llm> REPL, slash commands, chat loop
 serial.s      LLM port: framing and request loop
-sd.s          polled SDHCI and read-only FAT32 (only if gate G1 requires it)
+sd.s          polled SDHCI, reading only (gate G1, option B)
+fat.s         model.asmbin from a FAT32 card, reading only
 board.inc     assemble-time constants for BOARD=rpi5 or BOARD=virt
 engine/       math.s  matmul.s  tokenizer.s  transformer.s  constants.inc
 link.ld
@@ -241,6 +242,8 @@ The largest unknown is how 614 MiB of weights reach RAM on the Pi, so that quest
 
 **Decided on the board, 9 Dec 2026: option A.** The firmware loaded all 614 MiB as an initramfs in 27 s and the bytes arrived whole (`docs/RPI5.md`). `sd.s` is not written.
 
+**Changed 10 Dec 2026 to option B** (Tim Ellis: "do the sd driver"; `docs/DESIGN.md`, D14). Those 27 s were most of the time from power to prompt. `sd.s` and `fat.s` read the file in 6.7 s, and `config.txt` loses its `initramfs` line.
+
 Rule: test A. If it works, `sd.s` is never written. If it fails, write B; QEMU keeps model work moving meanwhile. U-Boot and community UEFI firmware could also load the file, but both put third-party code on the card and break rule 1, so they are not options.
 
 ### Other risks
@@ -280,7 +283,7 @@ Rules for Claude Code:
 Bench tasks for the person:
 
 - [ ] Gather a Pi 5 with 2 GB or more, active cooler, 27 W supply, microSD card, USB card reader, micro-HDMI cable, Raspberry Pi Debug Probe, a 3.3 V USB-TTL adapter and jumper wires.
-- [ ] On any computer, update the Pi's EEPROM bootloader with Raspberry Pi Imager, then format the card once as FAT32 with an MBR partition table.
+- [ ] On any computer, update the Pi's EEPROM bootloader with Raspberry Pi Imager, then format the card once as FAT32 (an MBR or a GPT partition table; the model's file is read from the first partition).
 - [ ] Wire the LLM port: adapter RX to pin 8, adapter TX to pin 10, ground to pin 6. Leave the adapter's power pin unconnected.
 - [ ] Plug both serial adapters into the Spark and add the user to the `dialout` group.
 - [ ] Give Claude Code the two stable device names under `/dev/serial/by-id/` and the path where the card mounts.

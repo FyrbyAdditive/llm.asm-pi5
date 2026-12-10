@@ -1,6 +1,5 @@
 arm_64bit=1
 kernel=kernel_2712.img
-initramfs model.asmbin followkernel
 enable_uart=1
 enable_rp1_uart=1
 pciex4_reset=0

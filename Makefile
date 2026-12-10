@@ -76,7 +76,14 @@ $(T)/run: $(T)/run.o $(ENGINE:%=$(T)/%.o) $(T)/smp.o
 $(T)/run-exact: $(T)/run.o $(patsubst %,$(T)/%.o,$(ENGINE:matmul=matmul-exact)) $(T)/smp.o
 	ld -static --gc-sections $^ -o $@
 
-test: $(T)/kt $(T)/kt-exact $(T)/run $(T)/run-exact
+# card: fat.s with a file for the card.
+$(T)/card: tests/card.s fat.s macros.inc
+	@mkdir -p $(T)
+	$(AS) $(ASFLAGS) tests/card.s -o $(T)/card.o
+	$(AS) $(ASFLAGS) fat.s -o $(T)/fat.o
+	ld -static $(T)/card.o $(T)/fat.o -o $@
+
+test: $(T)/kt $(T)/kt-exact $(T)/run $(T)/run-exact $(T)/card
 	@echo "== kernel vectors, native"
 	@python3 tests/kernels.py --driver $(T)/kt --sdot
 	@echo "== kernel vectors, $(A76)"
@@ -88,6 +95,9 @@ test: $(T)/kt $(T)/kt-exact $(T)/run $(T)/run-exact
 	@python3 tests/head2.py --driver $(T)/kt
 	@python3 tests/head2.py --driver $(T)/kt --run "$(A76)"
 	@python3 tests/head2.py --driver $(T)/kt-exact
+	@echo "== the model's file from card images (fat.s), native and $(A76)"
+	@python3 tests/fat.py --driver $(T)/card
+	@python3 tests/fat.py --driver $(T)/card --run "$(A76)"
 	@sh tests/checks.sh $(BUILD)
 	@echo "== parity with the oracle, verification build (EXACT=1)"
 	@python3 tests/parity.py --run $(T)/run-exact --model $(MODEL) --threads 1,4
@@ -105,7 +115,7 @@ test-a76: $(T)/run $(T)/run-exact
 # kernel. Every platform file is also assembled with clang and compared.
 BOARD    ?= virt
 EXACT    ?= 0
-PLATFORM := boot fdt drivers runtime smp kernel serial
+PLATFORM := boot fdt drivers runtime smp kernel serial $(if $(filter rpi5,$(BOARD)),sd fat)
 I        := $(BUILD)/$(BOARD)$(if $(filter 1,$(EXACT)),-exact)
 BOARDSYM := $(if $(filter rpi5,$(BOARD)),BOARD_RPI5,$(if $(filter virt-llm,$(BOARD)),BOARD_VIRT_LLM,BOARD_VIRT))
 IMAGE_O  := $(PLATFORM:%=$(I)/%.o) $(ENGINE:%=$(I)/%.o)
@@ -133,7 +143,7 @@ image: $(I)/image.img
 
 # The first-light probe (M5): the image's own boot, device tree, driver and
 # core-start code, with tests/probe.s in place of the program.
-PROBE_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/probe.o
+PROBE_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/probe.o $(if $(filter rpi5,$(BOARD)),$(I)/sd.o $(I)/fat.o)
 
 $(I)/probe.o: tests/probe.s macros.inc board.inc
 	@mkdir -p $(I)

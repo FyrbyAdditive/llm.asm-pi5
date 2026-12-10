@@ -13,9 +13,9 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M2 | Engine port | Done |
 | M3 | Bare metal on QEMU `virt` | Done |
 | M4 | LLM serial port in QEMU | Done, awaiting review |
-| M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs, the facts table corrected. Open: an echo seen on the header UART's pins |
+| M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs (changed in M8: the image reads the card), the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 122 to 129 tok/s prompt (a 196-token one 121), 22.8 to 23.3 decode (from 14.9 and 10.9) |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 122 to 129 tok/s prompt (a 196-token one 121), 22.8 to 23.3 decode (from 14.9 and 10.9); the model read from the card in 6.7 s, where the firmware took 31 |
 | M7, M9 | HDMI console; release | Not started |
 
 ## Verified
@@ -46,6 +46,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 
 - On the Raspberry Pi 5: nothing has been sent or received on the header UART's pins, so the LLM port's protocol has not run there. The console session, sampling and the failure paths have only run in QEMU.
 - More than 7 cores, and a core that fails to start.
+- The card reader (`sd.s`, `fat.s`) on any card but the bench's (64 GB, UHS-I, a GPT), with no card, and after a read error. A boot without the firmware's `initramfs` line has not been made yet (log, 10 Dec 2026).
 - The exception handler's output in a test (it printed correctly once, for a bug during M4).
 - Two UARTs at once: QEMU 8.2.2 has one, so the console and the LLM port have only run in separate images. `llm_baud=` sets divisors that QEMU ignores. The Pi's LLM UART (RP1) will also need its pins and clock set up in M5.
 - Serial bytes lost on a real wire: QEMU never drops one.
@@ -70,7 +71,7 @@ Bytes of code and constants per file in the `BOARD=virt` image, after M4.
 | `engine/transformer.s` | 1,508 | 4,500 |
 | **Image** | **12,948** | 29,300 with the files still to come |
 
-The estimates are the design's, made before the code; they are not limits (rule 2). Of `fdt.s`, 150 bytes are the property and node names it looks for. Still to come: `fbcon.s` and font, the mailbox in `drivers.s`, and `sd.s` if gate G1 requires it.
+The estimates are the design's, made before the code; they are not limits (rule 2). Of `fdt.s`, 150 bytes are the property and node names it looks for. Still to come: `fbcon.s` and font, the mailbox in `drivers.s`, and `sd.s` if gate G1 requires it. (Since written: `sd.s` and `fat.s`, 10 Dec 2026; the Pi image's sizes are in the log entries.)
 
 ## Speed
 
@@ -499,3 +500,34 @@ Then `CPUECTLR`, one field at a time from BL31's value, written by every core at
 
 Nothing is changed in the image or in `sdcard/`. The stage is a bench tool like the loader; the bench card has it now, at BL31's settings, and loses nothing by it (delete the `armstub=` line to go back). Shipping it for the 0.4% would put a third file of ours on the card (rule 1 names what the card holds) and make EL3 ours to keep right: Tim Ellis's decision.
 
+**M8: the model read from the card by the image (10 Dec 2026).** Log: `tests/logs/2026-12-10-pi5-sd.log`. At Tim Ellis's word ("do the sd driver"). Gate G1 goes from option A to B (`docs/DESIGN.md`, D14; the tag `firmware-load` is the commit before).
+
+*Why.* The firmware's own log of a boot: 5.6 s to `config.txt` read, `model.asmbin` read from 5.6 to 32.6 s (23 MiB/s: the card at 3.3 V and 50 MHz), the device tree at 36.9 s, the image started at 37.5 s. 31 of the 37 s are the model.
+
+*What.* Two files, linked for the Pi alone; `virt` keeps the initrd.
+
+- `sd.s` (828 bytes): the SDHCI host at `0x10_00FF_F000`, polled, no interrupts, no DMA. It starts the card again (CMD0, CMD8, ACMD41 asking for 1.8 V), switches the signals (CMD11, the pads' supply by GPIO, the host's bit), selects the card, four data lines, CMD6 to SDR104, the clock to 200 MHz, and lets the host tune its sampling point (CMD19, at most 40 times). Reads are CMD18 with a block count and the host's own CMD12, at most 65,535 blocks a command, the words taken from the host's buffer. A card that stays at 3.3 V, or refuses SDR104, runs at 50 MHz. It sends no command that writes.
+- `fat.s` (452 bytes): the first partition of an MBR or a GPT, FAT32. The whole allocation table is read once to the end of the room; a chain of clusters is read a run at a time, so a file in one piece is one read. The root directory is read like a file and searched for the long-name entry `model.asmbin`, exactly so written; the entry after it says where the file is.
+- `kernel.s`: on the Pi the model goes to the longest free stretch of the first RAM range (`arena_init` now takes how many ranges to look at), low, where the firmware put it too, so the copies for cores 1 to 3 lie as before. `sdcard/config.txt` loses its `initramfs` line.
+
+*On the board* (through a probe with commands for it, not kept; the tree's probe now reads the model as the image does and prints the time and CRC-32):
+
+| Step | Result |
+| --- | --- |
+| Reads in the state the firmware leaves (3.3 V, 50 MHz) | 32 MiB in 1.39 s: 23.1 MiB/s. Sector 0 is a protective MBR, the GPT's first entry starts at block `0x8000` |
+| `sd_init` | 72 ms. Host control 2 reads `0x8b`: 1.8 V, SDR104, tuned |
+| Reads at SDR104 | 32 MiB in 0.348 s, 92 MiB/s, the same CRC-32 as at 3.3 V. The whole partition, 646 MiB, in 6.84 s: 94.4 MiB/s of the 95.4 the bus can carry |
+| `fat_load` to an address of its own | 6.737 s with `sd_init`: 643,469,504 bytes, CRC-32 `2e1495b4`, the file's |
+| Twelve reads of the whole partition, 7.6 GiB | One CRC-32 twelve times, no error from the host |
+| A card that will not go to 1.8 V (ACMD41 sent without the request) | 3.3 V, 50 MHz, 23 MiB/s, the same CRC-32 |
+| A card that refuses the mode (mode 5 asked for, which no card has) | Asked again for mode 1: 1.8 V, 50 MHz, the same CRC-32 |
+| A reset with the card left at 1.8 V and 200 MHz | The firmware boots from it again, every time (some forty resets) |
+| The image, five parity prompts | Match. 122.7 to 128.8 tok/s prompt, 22.5 to 23.2 decode: as before |
+
+*Found on the way.* Between two tuning blocks the host keeps "data lines busy" set, so a command that waits for it never goes; only "command line busy" is waited for, as Linux does. With that the first tuning passed.
+
+*Tests.* `tests/fat.py` in `make test`: `fat.s` as a Linux program with a file for the card, on images made by `sfdisk`, `sgdisk` and `mkfs.vfat` and passed by `fsck.vfat` (the cases are in `docs/DESIGN.md`, section 12), natively and on an emulated Cortex-A76. `make test` 102 ok, `make test-qemu` 14, `make test-serial` 10. `sd.s` has no double in QEMU; its proof is the table above.
+
+*What it costs.* 1,344 bytes: the Pi's image is 20,860, from 19,516 (`sd.s` 828, `fat.s` 452, `kernel.s` +51, `runtime.s` +12, and alignment). Per file: `boot.s` 900, `fdt.s` 1,053, `drivers.s` 740, `runtime.s` 1,108, `smp.s` 1,084, `kernel.s` 3,382, `serial.s` 828, `sd.s` 828, `fat.s` 452, `math.s` 2,220, `matmul.s` 2,660, `head2.s` 2,952, `tokenizer.s` 436, `transformer.s` 2,140. The `virt` image goes from 19,260 to 19,324: `arena_init`'s argument.
+
+*Not yet.* The bench card's `config.txt` still has the `initramfs` line, so the firmware still spends its 31 s and the image then reads the file again over it. Until the line is out (a card step, Tim Ellis's): the time from power to prompt is an estimate, about 14 s for 38 (6 s of firmware, 6.7 s here, the three copies); where the firmware puts the device tree without an initramfs is not known; and the image has not read into memory that did not already hold the same bytes (the probe has, at 1 GiB). Also not done: an MBR card on the board (host test only), a boot with no card, and a second try after a read error: one ends in "no model".

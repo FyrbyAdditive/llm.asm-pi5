@@ -7,8 +7,9 @@
 //
 // Prints, a fact to a line: the level entered at, MIDR, the counter's rate,
 // where the image and the device tree lie, RAM and every range the arena
-// must avoid, the arena that results, bootargs, the initrd with its CRC-32
-// (as Python's zlib.crc32 of the model file), the cores PSCI started. On the
+// must avoid, the arena that results, bootargs, the model with its CRC-32
+// (as Python's zlib.crc32 of the model file), the cores PSCI started. The
+// model is the initrd, or on the Pi what fat.s reads from the card. On the
 // Pi also what the firmware answers through the mailbox, and the registers of
 // both UARTs as the firmware left them: divisor = clock / (16 baud), so the
 // LLM port's clock follows from the firmware's 115200. The LLM port is read
@@ -102,9 +103,32 @@ fn kernel_main
         mov     x0, #0                          // the arena, as kernel.s takes it
         adrl    x1, __bss_end
         bl      mem_exclude
+        .ifdef  BOARD_RPI5
+        mov     x0, #1                          // and the model, from the card
+        bl      arena_init
+        bl      timer_ns
+        mov     x23, x0
+        adrl    x9, g_arena
+        ldp     x21, x1, [x9]
+        mov     x0, x21
+        bl      fat_load
+        add     x22, x21, x0
+        bl      timer_ns
+        sub     x1, x0, x23
+        mov     x9, #0x4240                     // ms
+        movk    x9, #0xf, lsl #16
+        udiv    x1, x1, x9
+        adr     x0, s_card_ms
+        bl      dec
+        adr     x0, s_card
+        mov     x1, x21
+        mov     x2, x22
+        bl      hex2
+        .endif
         mov     x0, x21
         sub     x1, x22, x21
         bl      mem_exclude
+        mov     x0, #-1
         bl      arena_init
         adr     x0, s_arena
         adrl    x9, g_arena
@@ -112,7 +136,7 @@ fn kernel_main
         bl      hex2
         cmp     x22, x21
         b.eq    3f
-        mov     w9, #-1                         // CRC-32 of the initrd
+        mov     w9, #-1                         // CRC-32 of the model
 2:      sub     x10, x22, x21
         cmp     x10, #8
         b.lo    21f
@@ -502,7 +526,9 @@ s_excl:         .asciz  "avoid"
 s_args:         .asciz  "bootargs "
 s_initrd:       .asciz  "initrd"
 s_arena:        .asciz  "arena"
-s_crc:          .asciz  "initrd crc32"
+s_crc:          .asciz  "model crc32"
+s_card:         .asciz  "model from the card"
+s_card_ms:      .asciz  "card read, ms "
 s_psci:         .asciz  "psci by smc "
 s_nodes:        .asciz  "cpu nodes "
 s_cores:        .asciz  "cores online "

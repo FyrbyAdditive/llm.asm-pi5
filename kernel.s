@@ -90,6 +90,17 @@ fn kernel_main
         mov     x0, #0                          // nothing at or below the image is free
         adrl    x1, __bss_end
         bl      mem_exclude
+        .ifdef  BOARD_RPI5
+        mov     x0, #1                          // the model comes from the card, to
+        bl      arena_init                      // the longest free stretch of the
+        adrl    x9, g_arena                     // first range of RAM: its copies
+        ldp     x19, x1, [x9]                   // follow in the ranges after
+        mov     x0, x19
+        bl      fat_load
+        add     x1, x19, x0
+        adrl    x9, g_initrd
+        stp     x19, x1, [x9]
+        .endif
         adrl    x9, g_initrd
         ldp     x0, x1, [x9]
         sub     x1, x1, x0
@@ -109,6 +120,7 @@ fn kernel_main
         bl      mem_copies
         adrl    x9, g_gap
         stp     x0, x1, [x9]                    // g_gap, g_room
+        mov     x0, #-1
         bl      arena_init
 
         adrl    x25, g_opt                      // x25 stays the options, for good
@@ -796,7 +808,11 @@ s_ms:           .asciz  " ms ("
 s_tps:          .asciz  " tok/s)\n"
 s_cores:        .asciz  " tok/s, cores="
 s_ctx:          .asciz  ") ctx="
+        .ifdef  BOARD_RPI5
+s_no_model:     .asciz  "\nfatal: no model (model.asmbin on the card)\n"
+        .else
 s_no_model:     .asciz  "\nfatal: no model (pass it as the initrd)\n"
+        .endif
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v2 Qwen3 Q8_0 model\n"
 s_bench:        .ascii  "Explain how a CPU cache works in 3 concise sentences."
 s_bench_end:
