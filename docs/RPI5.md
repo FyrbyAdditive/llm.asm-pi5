@@ -543,3 +543,27 @@ Nothing is changed in the image or in `sdcard/`. The stage is a bench tool like 
 Five parity prompts match with the model there: 122.7 to 128.7 tok/s prompt, 22.6 to 23.1 decode. The copies and everything else after the read are 0.6 s, so there is nothing to gain by making them in parallel. The times are from a reset through the development loader, whose own transfer is left out; the image as `kernel_2712.img` itself has not been timed from power.
 
 *Not done.* An MBR card on the board (host test only), a boot with no card, and a second try after a read error: one ends in "no model".
+
+**M8: the firmware's part of the start, measured (10 Dec 2026).** Log: `tests/logs/2026-12-10-pi5-boot.log` (every line of a reset stamped as it arrives; three more resets; the bootloader's settings as the firmware reports them). Nothing is changed by this entry.
+
+From a reset the firmware starts the image at 5.77 to 5.79 s (three resets):
+
+| From | To | What |
+| --- | --- | --- |
+| 0 | 0.9 s | The reset itself and the first stage's start |
+| 0.95 | 2.76 s | SDRAM initialised |
+| 2.76 | 4.1 s | RP1's firmware loaded, PCIe brought up |
+| 4.1 | 4.2 s | Second stage: USB power, the USB controllers |
+| 4.2 | 4.76 s | Nothing printed, then the card's first command |
+| 4.76 | 5.06 s | The card started, the partition found (twice), `config.txt` read |
+| 5.06 | 5.8 s | Device tree read, core voltage set (0.2 s), HDMI looked at, `cmdline.txt`, a 0.2 s gap, the image loaded and started |
+
+From power it is about 4 s more. In each of the five power-ons in the logs the first card command comes at 9.2 to 9.6 s, where a reset has it at 4.8: between "Boot mode: SD" and the card the boot loader waits. Its settings, read from the board through the mailbox (`bootloader_config`), are the stock ones of release 2025/03/10: `BOOT_UART=1`, `BOOT_ORDER=0xf461`, `NET_INSTALL_AT_POWER_ON=1`. Raspberry Pi's release notes say of the last: "Display the bootloader network-install UI for longer on a cold boot ... To revert to the previous behaviour remove NET_INSTALL_AT_POWER_ON=1 from the bootloader config", and their documentation gives `NET_INSTALL_ENABLED` about a second of every boot for its keyboard check.
+
+So power to prompt is about 17.4 s (10.0 of firmware, 7.4 of ours) and a reset to prompt 13.2 s. What could be had:
+
+- The boot loader's settings, which live in the board's EEPROM, not on the card: `NET_INSTALL_AT_POWER_ON=0` for the 4 s at power-on, `NET_INSTALL_ENABLED=0` for perhaps the half second before the card on every start. Changing them means writing the EEPROM (a one-time update file on the card, or Raspberry Pi OS). Tim Ellis's decision; not done.
+- `config.txt`: at most the 0.7 s after it is read. Candidates are `uart_2ndstage=0` (the firmware's own log lines, which the bench reads) and `force_eeprom_read=0`. Needs the card; not tried.
+- The SDRAM and RP1 phases, 3.2 s, have no setting.
+
+Found while reading the boot loader's release notes: it once required a GPT's entries in sector 2 and no longer does. `fat.s` assumed sector 2 too; it now reads where the header says (two instructions, `fat.s` 460 bytes, the image still 20,860; a case in `tests/fat.py` with the entries at sector 300; the bench card's model CRC-32 as before).
