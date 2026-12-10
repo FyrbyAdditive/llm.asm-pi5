@@ -216,17 +216,18 @@ def check_errors(llm, args):
     need(r.gen_tokens == 1, "the largest GENERATE was not served")
 
     # BUSY: anything but CANCEL during a generation is refused, and it goes on
-    # (the largest, 2,059 bytes on the wire, arrives over many forward passes of a Pi)
+    # (the largest, 2,059 bytes on the wire, arrives over many forward passes of a Pi;
+    # 200 tokens, so that it is all there before the generation ends, in QEMU too)
     largest = L.encode_frame(L.GENERATE, generate_body(("ab " * (L.TEXT_MAX // 3) + "c").encode()))
     for what, wire in (("PING", ping), ("GENERATE", L.encode_frame(L.GENERATE, generate_body(b"hi"))),
                        ("the largest GENERATE", largest)):
-        llm.send(L.GENERATE, generate_body(LONG.encode(), max_tokens=40))
+        llm.send(L.GENERATE, generate_body(LONG.encode(), max_tokens=200))
         need(llm.recv()[0] == L.TOKEN, "no TOKEN")
         llm.write(wire)
         got = replies(llm, L.DONE)
         kinds = [k for k, _ in got if k != L.TOKEN]
         need(kinds == [L.ERROR, L.DONE] and (L.ERROR, bytes([L.BUSY])) in got, f"{what} during a generation: {kinds}")
-        need(struct.unpack_from("<BxxxH", got[-1][1]) == (1, 40), f"{what}: the generation did not run on")
+        need(struct.unpack_from("<BxxxH", got[-1][1]) == (1, 200), f"{what}: the generation did not run on")
         need(settle(llm) == [], f"{what} during a generation: more than BUSY and DONE")
     return "5 bad frames, 6 bad types, 6 bad bodies, BUSY three times, largest request"
 
