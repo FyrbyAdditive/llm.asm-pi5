@@ -128,7 +128,7 @@ Rule 4 forbids a syscall-shaped shim. Upstream's bare-metal build keeps one (`sy
 | --- | --- | --- |
 | `arena_alloc(size) -> ptr` | `runtime.s` | 64-byte-aligned memory, never freed and not cleared: the engine writes every buffer before it reads it |
 | `par_matmul(W, x, out, M, K)` | `smp.s` | Quantise `x` once, then run `matmul_range` over all rows on all cores |
-| `par_attn(kv_base, pos, n_heads)` | `smp.s` | Run `attn_range` over all heads on all cores |
+| `par_attn(kv_base, pos, n_kv_heads, n)` | `smp.s` | Run `attn_range` over all kv heads: on all cores in a batch of `n` tokens, on the calling core for one (on the Pi 5 a single token's attention is memory reads that four cores only slow) |
 | `par_silu(gate, up, n)` | `smp.s` | `silu_mul` over all values on all cores |
 | `par_head2(x, out)` | `smp.s` | The output layer for a greedy pick: quantise `x` as `par_matmul` does, `head2_range` over all rows on all cores, then `matmul_list` over the rows `head2_scan` listed |
 | `par_head2_rows()` | `smp.s` | Once, at `model_init`: `head2_rows` builds the coarse copy on all cores |

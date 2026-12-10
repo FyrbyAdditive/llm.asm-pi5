@@ -28,7 +28,7 @@
 //   void *arena_alloc(u64 bytes)          64-byte aligned, never freed
 //   void  par_matmul(const void *W, const float *x, float *out, u64 M, u64 K,
 //                    u64 n, u64 stride)
-//   void  par_attn(u64 kv_base, u64 pos, u64 n_kv_heads)
+//   void  par_attn(u64 kv_base, u64 pos, u64 n_kv_heads, u64 n)
 //   void  par_silu(float *gate, const float *up, u64 n)
 //
 // One layer, as upstream:
@@ -482,6 +482,7 @@ r_attn: mov     x28, x30
         mov     x0, x27
         mov     x1, x20
         ldr     x2, [x19, #CTX_N_KV_HEADS]
+        mov     x3, x21
         b       par_attn
 
 // kv_layer: x27 = this layer's part of the cache, x9 = max_seq.

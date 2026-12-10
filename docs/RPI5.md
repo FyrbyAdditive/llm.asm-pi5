@@ -15,7 +15,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M4 | LLM serial port in QEMU | Done, awaiting review |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs, the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 105 to 114 tok/s prompt, 22.3 to 22.9 decode (from 14.9 and 10.9) |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 105 to 114 tok/s prompt, 22.8 to 23.3 decode (from 14.9 and 10.9) |
 | M7, M9 | HDMI console; release | Not started |
 
 ## Verified
@@ -305,3 +305,13 @@ The same image by cores, one prompt: 1 core 21.3 tok/s decode, 2 cores 23.2, 3 c
 With all its other jobs still on four cores the image decodes at 23.1 tok/s when only two or three cores are started (`threads=2`, `3`), so the fourth core costs about 2% somewhere. Not found yet.
 
 **M8: idle cores sleep in wfe (10 Dec 2026).** Log: `tests/logs/2026-12-10-pi5-wfe.log`. From the Radxa fork (its commit 1740c1e): a worker with no job waits in `wfe`; `run` and `smp_stop` send `sev` after bumping the generation. Run with Tim Ellis at the board, since a lost wake-up would have hung it: none was. Five prompts match, decode 22.3 to 22.9 tok/s and prompt 105.3 to 113.9, as before; a 1000-token reply 17.01 tok/s, the same tokens. With a single token's matmuls on one core the other three now sleep through most of a decode step. All three suites pass (QEMU cannot show a lost wake-up: it does not sleep in `wfe`). Image 18,172 bytes.
+
+**M8: a single token's attention on the calling core (10 Dec 2026).** Log: `tests/logs/2026-12-10-pi5-attn-one.log`. The keys and values of every head lie together in the arena, inside one 2 GiB, where four cores reading get about half of what one does (D11's measurement), and a long reply's attention is those reads. `par_attn` takes the number of tokens in the forward pass: one, and the calling core does every head; a batch, and the pool does, since there it is arithmetic.
+
+| | Prompt tok/s | Decode tok/s | 1000-token reply |
+| --- | --- | --- | --- |
+| The pool, always (before) | 105.3 to 113.9 | 22.3 to 22.9 | 17.01 |
+| The calling core, always | 108.4, 110.4 (two prompts; they were 112.1, 112.5) | 23.15, 22.73 | 18.11 |
+| The calling core for one token (kept) | 105.4 to 114.3 | 22.8 to 23.3 | 18.12 |
+
+The five parity prompts match and the long reply's tokens are the same. All three suites pass. Image 18,172 to 18,236 bytes.

@@ -9,9 +9,10 @@
 //                  vectors: x and out of each are stride bytes after the
 //                  one before. The vectors are quantised first, on every
 //                  active core too
-//   void par_attn(u64 kv_base, u64 pos, u64 n_kv_heads)
-//                  attention for every kv head's query heads, on every
-//                  active core
+//   void par_attn(u64 kv_base, u64 pos, u64 n_kv_heads, u64 n)
+//                  attention for every kv head's query heads: on every
+//                  active core in a batch of n tokens, on the calling core
+//                  for one
 //   void par_silu(float *gate, const float *up, u64 n)
 //                  gate = silu(gate) * up, on every active core
 //   void par_head2(const float *x, float *out)
@@ -182,10 +183,19 @@ fn par_silu
         b       run
 
 // ----------------------------------------------------------------------------
-// void par_attn(u64 kv_base, u64 pos, u64 n_kv_heads)
+// void par_attn(u64 kv_base, u64 pos, u64 n_kv_heads, u64 n)
+// n: the tokens of this forward pass. A single token's attention is the
+// calling core's alone: its time is the keys and values coming from memory,
+// which all lie in one 2 GiB, where four cores reading get half of what one
+// does (docs/DESIGN.md, D11). In a batch it is arithmetic, for the pool.
 // ----------------------------------------------------------------------------
 fn par_attn
-        mov     x3, #0
+        cmp     x3, #1
+        b.ne    1f
+        mov     x3, x2
+        mov     x2, #0
+        b       attn_range                      // (kv_base, pos, 0, n_kv_heads)
+1:      mov     x3, #0
         // falls through
 
 // run: publish the job (x0, x1, M x2, K x3, and for a matmul n x4, stride
