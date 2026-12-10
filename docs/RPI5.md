@@ -86,6 +86,15 @@ Recorded on 10 Dec 2026 at Tim Ellis's word; none is started and none has been m
 | Keys and values kept as 16-bit floats | Half of attention's reads: 3.4 ms of 43 at a context near 115, and about a third of a token's bytes at a context of 1,000, which is why a long reply runs at 18 tok/s and not 23 | Small. Each stored value is rounded to 11 bits, finer than the int8 weights' own rounding, but a near-tie between two tokens can fall the other way, and in a long reply everything after it differs. The parity prompts would no longer be bound to match the oracle. To be measured first: how many of the five prompts and of the 1000-token reply's tokens stay the same |
 | Row-scaled weights (the Radxa fork's D11): the layers' weights rounded a second time to one scale a row, with a kernel of their own | Not measured on this board. A row without its blocks' scales is 6% fewer bytes, and its kernel has no float work in a block | The largest of the three. Every matmul of every layer changes; blocks of small weights lose the most |
 
+### Discarded
+
+Decided by Tim Ellis, 10 Dec 2026. The measurements are in the log entry on the EL3 stage.
+
+| Option | What it gave | Why not |
+| --- | --- | --- |
+| Ship our EL3 stage (`tests/el3.s`) to set the L2 stride prefetch distance to 34 lines | Decode +0.4%, prompt 0 to -0.2% | "this optimisation is almost pointless": a third file of ours on the card and EL3 to keep right, for 0.4%. The stage stays a bench tool |
+| The core's max-power throttle off (`MXP_EN`), which the firmware turns on | Nothing: two prompts, decode and the 196-token prompt the same to the second decimal with it off | "leave it on": it costs nothing here and is the board maker's limit on peak power. It only ever slows the vector and load-store units; it does not power anything down |
+
 ## Log
 
 **M0.** Oracle built, model exported, references and kernel vectors recorded, hello image booted in QEMU. Found: QEMU 8.2.2 `virt` has one PL011; PSCI is `hvc` when entered at EL1 and `smc` at EL2.
