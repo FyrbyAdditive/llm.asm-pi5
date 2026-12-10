@@ -15,7 +15,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M4 | LLM serial port in QEMU | Done, awaiting review |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs, the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 108 to 117 tok/s prompt (a 196-token one 109), 22.7 to 23.2 decode (from 14.9 and 10.9) |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 114 to 118 tok/s prompt (a 196-token one 109), 22.7 to 23.2 decode (from 14.9 and 10.9) |
 | M7, M9 | HDMI console; release | Not started |
 
 ## Verified
@@ -335,3 +335,15 @@ Attention was done a token at a time, and each token walked the whole layer's ke
 | Five prompts, decode tok/s | 22.8 to 23.3 | 22.7 to 23.2 |
 
 The replies are the same tokens. Batch size, tried again first with the same long prompt: 32, 48 and 64 gave 85.81, 85.97 and 86.14 tok/s; 40 and more helped the 34- and 39-token prompts (115.9 from 107.8 and 113.2) only because they then fit one pass, so the batch stays 32. A device-tree prompt cannot be longer than the firmware's own bootargs (the shim prints `!`), so the long one is typed at the chat prompt. All three suites pass. `transformer.o` +76 bytes, `smp.o` +8 (the token count through the pool); image 18,364.
+
+**M8: a prompt split evenly over its passes; the batch at 48 (10 Dec 2026).** Logs: `tests/logs/2026-12-10-pi5-batch-sweep3.log`, `-pi5-even-split.log`. A pass of a few tokens still reads all the weights, about 40 ms where a token in a full pass costs 8.5: at 32 a 34-token prompt went 32 + 2 and lost 22 ms to the 2. `forward_n` now takes an even share of what is left for each pass (34 is 17 + 17). Prompt tok/s on the board, 4 cores:
+
+| Batch | 34 tokens | 33 tokens | 39 tokens | 196 typed |
+| --- | --- | --- | --- | --- |
+| 32, as before | 109.29 | 107.63 | 115.59 | 108.56 |
+| 32, even | 115.81 | 115.64 | 116.20 | 108.91 |
+| 48, even (kept) | 117.58 | 117.71 | 117.67 | 109.29 |
+| 64, even | 117.77 | | 117.82 | 108.82 |
+| 48 and 64 uneven, for comparison | 117.65, 117.68 | | 117.94, 117.89 | 108.61, 107.50 |
+
+Decode and the replies were the same in every run. All three suites pass at 48. `transformer.o` +16 bytes, taken up by alignment: image 18,364 still; the batch itself is no bytes of image, 55 KiB more of quantised vectors in .bss and 16 more rows in the arena.

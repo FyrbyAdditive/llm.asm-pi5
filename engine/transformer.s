@@ -275,9 +275,13 @@ fn forward_n
         mov     x29, sp
         adrl    x19, g_ctx
         mov     x20, x2
-        mov     x21, #BATCH
+        add     x9, x1, #BATCH - 1              // the passes left, and an even
+        mov     x10, #BATCH                     // share of the tokens for this one:
+        udiv    x9, x9, x10                     // a pass of a few tokens costs a
+        add     x21, x1, x9                     // read of all the weights
+        sub     x21, x21, #1
+        udiv    x21, x21, x9
         cmp     x1, x21
-        csel    x21, x1, x21, lo
         csel    x3, x3, xzr, ls                 // logits only if this is the last batch
         sub     x0, x0, x20, lsl #2
         stp     x0, x3, [x29, #F_TOKENS]
