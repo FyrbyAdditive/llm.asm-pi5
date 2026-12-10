@@ -190,16 +190,16 @@ fn par_silu
 // does (docs/DESIGN.md, D11). In a batch it is arithmetic, for the pool.
 // ----------------------------------------------------------------------------
 fn par_attn
-        cmp     x3, #1
-        b.ne    1f
+        mov     x4, x3
+        mov     x3, #0
+        cmp     x4, #1
+        b.ne    run
         mov     x3, x2
         mov     x2, #0
-        b       attn_range                      // (kv_base, pos, 0, n_kv_heads)
-1:      mov     x3, #0
-        // falls through
+        b       attn_range                      // (kv_base, pos, 0, n_kv_heads, 1)
 
-// run: publish the job (x0, x1, M x2, K x3, and for a matmul n x4, stride
-// x5), do share 0, wait for the rest.
+// run: publish the job (x0, x1, M x2, K x3, n x4 for a matmul or attention,
+// and a matmul's stride x5), do share 0, wait for the rest.
 run:    stp     x29, x30, [sp, #-32]!
         stp     x19, x20, [sp, #16]
         adrl    x19, g_pool
@@ -259,7 +259,8 @@ share:  adrl    x9, g_pool
         mov     x3, x4
         lsl     x4, x11, #5
         b.hi    quant_x                         // (x, vector, first, last, K)
-        b       attn_range                      // (kv_base, pos, first, last)
+        ldr     x4, [x9, #POOL_N]
+        b       attn_range                      // (kv_base, pos, first, last, n)
 4:      adrl    x15, g_gap                      // its own copy of the weights,
         ldr     x15, [x15]                      // this far on
         cmp     x14, #COPIES

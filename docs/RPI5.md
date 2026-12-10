@@ -15,7 +15,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M4 | LLM serial port in QEMU | Done, awaiting review |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs, the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 105 to 114 tok/s prompt, 22.8 to 23.3 decode (from 14.9 and 10.9) |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 108 to 117 tok/s prompt (a 196-token one 109), 22.7 to 23.2 decode (from 14.9 and 10.9) |
 | M7, M9 | HDMI console; release | Not started |
 
 ## Verified
@@ -317,3 +317,21 @@ With all its other jobs still on four cores the image decodes at 23.1 tok/s when
 The five parity prompts match and the long reply's tokens are the same. All three suites pass. Image 18,172 to 18,236 bytes.
 
 **M8: the row's sums in line (10 Dec 2026).** Logs: `tests/logs/2026-12-10-pi5-kbench.log`, `-pi5-rows-inline.log`. `rows` called three small routines a row (clear, sum, NaN sign). In line, with the NaN sign by `csel`: K 1024 in the cache 19.3 to 18.8 cycles for 128 weights, about 6 cycles a row; K 3072 17.8 to 17.7. Five prompts: 106.2 to 115.2 tok/s (was 105.4 to 114.3), decode as before; they match. `matmul.o` +64 bytes, image 18,300.
+
+**M8: attention in blocks of positions, a batch at a time (10 Dec 2026).** Logs: `tests/logs/2026-12-10-pi5-batch-sweep2.log`, `-pi5-long-prompt.log`, `-pi5-attn-blocks.log`. The five parity prompts are 34 to 39 tokens. A typed one of 196 tokens (after a first turn, positions 33 to 228) ran at 86 tok/s where they ran at 108 to 115, and the extra time for a token did not fall with cores:
+
+| Cores | 39 tokens, ms a token | 196 tokens, ms a token | Extra |
+| --- | --- | --- | --- |
+| 1 | 30.6 | 33.4 | 2.8 |
+| 2 | 15.7 | 17.4 | 1.7 |
+| 4 | 8.8 | 11.7 | 2.8 |
+
+Attention was done a token at a time, and each token walked the whole layer's keys and values: 8 KiB a position, 1.9 MiB at 229 positions, more than a core's 512 KiB and about all of the shared 2 MiB. A batch of 32 pulled that through the caches 32 times a layer, from memory inside one 2 GiB, where four cores get half of what one does. Now `attn_range` takes the batch's tokens as one job and walks a kv head's cache 32 positions (16 KiB) at a time, doing every token's scores on the block before the next block, then the softmaxes, then the outputs the same way. The sums are in the same order for every token, so nothing changes in the arithmetic.
+
+| On the board, 4 cores | Before | In blocks |
+| --- | --- | --- |
+| 196 tokens typed, prompt tok/s | 85.81 | 108.56 |
+| Five prompts, prompt tok/s | 106.2 to 115.2 | 107.6 to 116.6 |
+| Five prompts, decode tok/s | 22.8 to 23.3 | 22.7 to 23.2 |
+
+The replies are the same tokens. Batch size, tried again first with the same long prompt: 32, 48 and 64 gave 85.81, 85.97 and 86.14 tok/s; 40 and more helped the 34- and 39-token prompts (115.9 from 107.8 and 113.2) only because they then fit one pass, so the batch stays 32. A device-tree prompt cannot be longer than the firmware's own bootargs (the shim prints `!`), so the long one is typed at the chat prompt. All three suites pass. `transformer.o` +76 bytes, `smp.o` +8 (the token count through the pool); image 18,364.
