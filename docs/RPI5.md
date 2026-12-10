@@ -15,7 +15,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M4 | LLM serial port in QEMU | Done, awaiting review |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs, the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 98 to 106 tok/s prompt, 19.3 decode (from 14.9 and 10.9) |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 102 to 111 tok/s prompt, 19.6 decode (from 14.9 and 10.9) |
 | M7, M9 | HDMI console; release | Not started |
 
 ## Verified
@@ -280,3 +280,5 @@ Loads with nothing else take 10.4; what is left above that is 26 loads and 27 ve
 On the board, 4 cores: prompt 98.0 to 106.2 tok/s (was 90 to 94), decode 18.6 to 19.6; one core 32.1 (was 28.0). The five parity prompts match. `make test`, `test-qemu`, `test-serial` pass. Image 14,124 to 14,332 bytes: 160 in `matmul.o`, 64 of them the start values.
 
 The bench image hung the board once: it asked for the reset before reading the device tree, so PSCI went by `hvc` and not `smc`. It now reads the tree first, and a trap or 16 s in one line resets the board.
+
+**M8: SiLU and the quantising on every core (10 Dec 2026).** Log: `tests/logs/2026-12-10-pi5-silu-quant.log`. From the Radxa fork (its commit ace5c3c): each is a job for the pool, where it ran on the calling core alone; `quant_x` takes a range of blocks. The arithmetic per value is unchanged. Prompt 102.2 to 111.2 tok/s (was 98.0 to 106.2), decode 18.8 to 19.8 (was 18.6 to 19.6); the five parity prompts match; all three suites pass. Image 14,332 to 14,396 bytes.

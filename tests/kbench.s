@@ -122,6 +122,7 @@ num:    push2   x19, x30
         ret
 
 fn attn_range
+fn silu_mul
         ret
 
         .balign 2048

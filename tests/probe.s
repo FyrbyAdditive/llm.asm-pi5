@@ -478,6 +478,7 @@ fn matmul_range
         ret
 fn quant_x
 fn attn_range
+fn silu_mul
         ret
 
         .balign 8
