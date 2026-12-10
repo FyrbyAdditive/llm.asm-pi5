@@ -178,6 +178,16 @@ $(I)/shim.img: tests/shim.s macros.inc board.inc
 loader: $(I)/loader.img $(I)/shim.img
 	@wc -c $^
 
+# A stage of our own at EL3 (tests/el3.s): on the card as the armstub.
+$(I)/el3.img: tests/el3.s board.inc
+	@mkdir -p $(I)
+	$(AS) $(ASFLAGS) --defsym $(BOARDSYM)=1 $< -o $(I)/el3.o
+	ld -Ttext=0 -e _start $(I)/el3.o -o $(I)/el3.elf
+	objcopy -O binary $(I)/el3.elf $@
+
+el3: $(I)/el3.img
+	@wc -c $<
+
 # Boot the image in QEMU and compare with the oracle: KVM at 1, 4 and 7 cores,
 # with a scripted console session. test-qemu-a76 adds an emulated Cortex-A76
 # entered at EL1 and at EL2 (about 20 minutes).
@@ -212,4 +222,4 @@ clean:
 	rm -rf $(BUILD)/engine $(BUILD)/clang $(BUILD)/test $(BUILD)/virt* $(BUILD)/rpi5*
 
 .DELETE_ON_ERROR:
-.PHONY: all probe kbench loader test test-a76 test-qemu test-qemu-a76 test-serial test-serial-a76 size run clean image
+.PHONY: all probe kbench loader el3 test test-a76 test-qemu test-qemu-a76 test-serial test-serial-a76 size run clean image

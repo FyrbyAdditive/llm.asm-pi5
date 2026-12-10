@@ -462,3 +462,31 @@ The same tokens in every case; the five prompts match the oracle. All three suit
 
 Writing it needs bit 1 of `ACTLR_EL2`, which is ours, and of `ACTLR_EL3`, which is the firmware's. With ours set, writing the register's own value back from EL1 did not trap to us: the core stopped in the firmware and the watchdog reset the board 16 s later. So the firmware (BL31 v2.6-240) keeps the register to itself and nothing here can be changed from the image. The only way in is a stage of our own at EL3 (`armstub=` in `config.txt`), which also means owning what BL31 does for us now, PSCI among it. Not started; Tim Ellis's decision. What it might buy is not known and cannot be measured from here: the prefetchers are already all on at full distance, and the fields left to try are the store thresholds (the cache writes, 0.2 ms of a prompt token's 8), the region prefetcher's training, and the hints to memory, the one that could touch decode.
 
+**M8: a stage of our own at EL3, and what the core's settings are worth (10 Dec 2026).** Log: `tests/logs/2026-12-10-pi5-el3.log`. At Tim Ellis's word ("lets try EL3 and apply positive gains not at a loss of quality"). `tests/el3.s` (`make BOARD=rpi5 el3`, 4,096 bytes, 1 KB of it code) goes on the bench card as `el3.img` with `armstub=el3.img` in `config.txt`: the boot loader then starts all four cores in it at EL3, at address 0, in place of its own BL31. What that BL31 does was read from its source (Raspberry Pi's arm-trusted-firmware, branch `bcm2712`, commit fc45bc49, which is the `v2.6-240-gfc45bc492` the console used to name; kept in `llm.asm-refs/el3/`), and the stage does the same for a core: the EL3 registers, the workaround for erratum 1946160, `CPUECTLR` and `CLUSTERECTLR` at BL31's values, the local timer's prescaler, then the kernel at EL2. The other cores wait in `wfe`, and PSCI's CPU_ON, CPU_OFF, SYSTEM_RESET and SYSTEM_OFF are answered here. It differs in two things: `ACTLR_EL3` lets EL2 and EL1 write `CPUACTLR` and `CPUECTLR`, and the GIC is left alone (the image polls). In QEMU (`-M virt,secure=on,virtualization=on -bios`) the probe came up behind it with four cores before the card was touched.
+
+On the board: each core's letter, then the loader; the probe entered at EL2, CNTFRQ 54 MHz, the clock 2,400 MHz by the counter, four cores online, every register read before (`CPUECTLR`, `CPUACTLR` 1 to 3, the cluster's) as BL31 left it, and a write to `CPUECTLR` from EL1 now taken. The image behind it is the image behind BL31: five prompts match, 122.3 to 128.6 tok/s, decode 22.8 to 23.3, the 196-token prompt 121.11, the 1000-token reply 18.42 with the same tokens.
+
+Then `CPUECTLR`, one field at a time from BL31's value, written by every core at EL2 on its way in (a line in `boot.s`, not kept). Two prompts (64 and 96 tokens of reply) and the 196-token typed one; every run matched the oracle:
+
+| Setting | Prompt tok/s | Decode tok/s | 196-token prompt |
+| --- | --- | --- | --- |
+| BL31's value, `0x2000000960023000` (twice) | 128.17, 128.57 | 23.29, 23.16 | 121.24, 121.17 |
+| Store thresholds at the core's reset values | 128.08, 128.41 | 23.29, 23.16 | 120.40 |
+| Store streaming off | 127.35, 127.80 | 23.26, 23.12 | 119.51 |
+| Data prefetch off (`PF_DIS`) | 91.84, 113.24 | 7.05, 6.95 | 104.69 |
+| Region prefetcher off | 123.92, 128.98 | 22.91, 22.72 | 120.93 |
+| Region prefetcher: always train; propagate on a hit | 128.24, 128.92; 127.45, 127.99 | 23.26, 23.10 both | 121.19; 120.49 |
+| Prefetch hints to memory, always; conservative | 128.01, 128.75; 128.22, 128.65 | 23.25, 23.04; 23.25, 23.10 | 121.05; 121.15 |
+| Store prefetch at issue off; store-stride prefetch off | 128.10, 128.56; 128.07, 128.68 | 23.26, 23.10; 23.23, 23.07 | 121.24; 121.02 |
+| Max-power throttle off (`MXP_EN` 0) | 128.08, 128.83 | 23.30, 23.16 | 121.24 |
+| Stride prefetch to L2 at 22 lines (BL31: 40) | 128.47, 129.76 | 22.70, 22.53 | 122.22 |
+| At 28 lines | 128.80, 129.51 | 23.17, 23.07 | 122.12 |
+| At 34 lines | 128.09, 128.40 | 23.36, 23.23 | 120.96 |
+| The cluster's prefetch matching delay 0, 2, 7 (reset 5) | 128.1 to 128.7 | 23.29, 23.16 each | 121.14 to 121.24 |
+
+- Decode lives on the hardware prefetcher: 7 tok/s without it. But it is already set as far as it goes, and the memory, not the prefetcher, is the limit (D11).
+- Raspberry Pi's store thresholds are the best of the three for this image too, and its max-power throttle costs nothing here: with it off every number is the same.
+- The one thing found: the L2 stride distance. Shorter favours the prompt and costs decode. At 34 lines decode gains about 0.4% (a 1000-token reply 18.47 and 18.46 tok/s against 18.38 and 18.38, the same tokens) and the prompt is as it was or 0.2% down.
+
+Nothing is changed in the image or in `sdcard/`. The stage is a bench tool like the loader; the bench card has it now, at BL31's settings, and loses nothing by it (delete the `armstub=` line to go back). Shipping it for the 0.4% would put a third file of ours on the card (rule 1 names what the card holds) and make EL3 ours to keep right: Tim Ellis's decision.
+
