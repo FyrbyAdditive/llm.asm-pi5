@@ -245,7 +245,7 @@ h_sample:                                       // output: token, rng, probs
         b       put_x0
 
 // ---------------------------------------------------------------- matmul ----
-h_quant:                                        // output: g_xq [K], g_xs [K/32]
+h_quant:                                        // output: g_xq: K values, K/32 scales
         buf     x0, A0
         ldr     x1, [x19, #A1]
         mov     x2, #0
@@ -254,8 +254,9 @@ h_quant:                                        // output: g_xq [K], g_xs [K/32]
         adrl    x1, g_xq
         ldr     x2, [x19, #A1]
         bl      copy
-        adrl    x1, g_xs
+        adrl    x1, g_xq
         ldr     x2, [x19, #A1]
+        add     x1, x1, x2                      // the scales follow the values
         lsr     x2, x2, #3
         bl      copy
         b       after

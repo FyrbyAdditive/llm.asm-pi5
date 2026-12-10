@@ -15,7 +15,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M4 | LLM serial port in QEMU | Done, awaiting review |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs, the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 90 to 94 tok/s prompt, 19.3 decode (from 14.9 and 10.9) |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 98 to 106 tok/s prompt, 19.3 decode (from 14.9 and 10.9) |
 | M7, M9 | HDMI console; release | Not started |
 
 ## Verified
@@ -240,3 +240,43 @@ Cost: 624 bytes (the Pi image is 14,124). `make test`, `test-qemu` and `test-ser
 | 32, 32 KiB | 90.38 | 92.84 |
 
 Decode and the replies were the same in every run. The batch is 32; the rows stay 8 KiB at a time, since more made no difference. Neither moves the rate much: in batches the prompt is no longer held by memory (it reads under 2 GiB/s of weights) but by the kernel's arithmetic, about 4 weights a cycle a core where `sdot` alone could do several times that. The kernel for the Cortex-A76 is the next piece. `make test`, `test-qemu` and `test-serial` pass at 32.
+
+**M8: the kernel for the Cortex-A76 (10 Dec 2026).** Logs: `tests/logs/2026-12-10-pi5-threads.log`, `-pi5-kbench.log`, `-pi5-kernel.log`, `-pi5-kernel-a76.log`. Every form below gives the oracle's bytes; the kernel vectors pass natively and under `-cpu cortex-a76`.
+
+Where the time was, from the same image on 1, 2 and 4 cores (tok/s):
+
+| Cores | Prompt | Decode |
+| --- | --- | --- |
+| 1 | 28.0 | 18.4 |
+| 2 | 53.5 | 20.0 |
+| 4 | 92 | 19.3 |
+
+Decode does not scale: one core already takes weights from memory at the rate all four share (13.6 GiB/s), so decode gains only from reading fewer bytes. The prompt scales, so its limit is the kernel's arithmetic.
+
+`tests/kbench.s` (`make BOARD=rpi5 kbench`, `tests/kbench.py`) times `matmul_range` alone on one core, and sixteen of one instruction in a loop. On this core, cycles for sixteen:
+
+| Instruction | Cycles | |
+| --- | --- | --- |
+| `sdot`, `fsub`, `fmla`, `fmul`, `add`, `mov` | 8 | two a cycle |
+| `scvtf` of four lanes, `fcvtl` | 32 | one in two cycles, on one pipe |
+| `movi #0` | 5 | free |
+| `ldr q` | 8 | two a cycle |
+| `ldp q, q` | 22.4 | 1.4 cycles each |
+| `ld1` of two, of four registers | 16, 32 | two registers a cycle |
+| `dup` from a general register | 16 | |
+
+The kernel converted eight times for 128 weights: 16 cycles of the one pipe. Now each `sdot` adds onto the bits of 1.5 x 2^23, which reads as that float plus the sum, and one `fsub` leaves the float `scvtf` gave. The loads are `ldr` and `ld1`, and a group's eight `fmla` follow its four blocks. Cycles for 128 weights, one core:
+
+| Case | Before | After |
+| --- | --- | --- |
+| K 1024, in the cache, one vector | 22.9 | 19.4 |
+| K 3072, in the cache, one vector | 21.3 | 17.8 |
+| K 1024, in the cache, 32 vectors | 22.4 | 19.3 |
+| K 1024, from memory, one vector | 23.8 | 22.6 |
+| K 1024, from memory, 32 vectors | 23.2 | 20.2 |
+
+Loads with nothing else take 10.4; what is left above that is 26 loads and 27 vector operations a group and some 20 cycles a row for the sums. Tried and dropped, none faster: the start value by `mov`, by `dup`, by `movi` and an integer `add`; `ld1` for the weights; no prefetch (decode from memory 32 cycles, not 23); the vectors packed K + K/8 bytes apart in `g_xq` is kept, it costs nothing and showed no gain.
+
+On the board, 4 cores: prompt 98.0 to 106.2 tok/s (was 90 to 94), decode 18.6 to 19.6; one core 32.1 (was 28.0). The five parity prompts match. `make test`, `test-qemu`, `test-serial` pass. Image 14,124 to 14,332 bytes: 160 in `matmul.o`, 64 of them the start values.
+
+The bench image hung the board once: it asked for the reset before reading the device tree, so PSCI went by `hvc` and not `smc`. It now reads the tree first, and a trap or 16 s in one line resets the board.

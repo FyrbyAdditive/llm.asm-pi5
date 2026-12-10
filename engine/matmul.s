@@ -3,15 +3,17 @@
 //
 // A weight row is K int8 values followed by K/32 half-precision scales, one
 // per 32-value block, so rows are K + K/16 bytes apart (.asmbin v2). The
-// activation vector is quantised the same way once per matmul, into g_xq and
-// g_xs, and every row is then an int8 dot product per block, scaled and summed.
+// activation vector is quantised the same way once per matmul, into g_xq, K
+// values and then K/32 scales, one vector after another, and every row is
+// then an int8 dot product per block, scaled and summed.
 //
 // Up to BATCH activation vectors go through one matmul. The rows are taken a
 // few at a time, CHUNK bytes of weights, and each chunk is used for every
 // vector before the next is read: the first use brings it from memory, the
-// rest find it in the L1 cache. Measured on the RK3566: a use from the cache
-// costs 0.4 of one from memory. Each vector's arithmetic is as if it were
-// alone.
+// rest find it in the L1 cache. On the Pi 5 one core takes weights from
+// memory as fast as all four can between them (docs/RPI5.md), so a prompt's
+// rate is the kernel's own, from the cache. Each vector's arithmetic is as if
+// it were alone.
 //
 // Exported (AAPCS64; no callee-saved register is touched):
 //   void  quant_x(const float *x, u64 K, u64 v)        -> vector v's part of g_xq
@@ -51,35 +53,46 @@
         .equ    EXACT, 0
         .endif
         .equ    MAX_K, 16384
-        .equ    XQ_ROW, MAX_K + MAX_K / 8       // g_xq: a vector's values, then its scales
+        .equ    XQ_ROW, MAX_K + MAX_K / 8       // g_xq: room for a vector of MAX_K
         .equ    CHUNK, 8192
-
 // Accumulator n of 0..3 is the register pair (v2n, vn): v20-v23 hold the low
 // four lanes, v0-v3 the high four.
+//
+// The Cortex-A76 converts four integers to floats (scvtf) once in two cycles,
+// on one of its two vector pipes, and that alone held the kernel to 21 cycles
+// for 128 weights. So the dot products are summed onto the bits of 1.5 x 2^23
+// (v26): the register then reads as that float plus the sum, exactly, the sum
+// being far below 2^22, and one fsub leaves the sum as scvtf would give it.
+// Loads are ldr and ld1: ldp of two vector registers takes 1.4 cycles here.
+// (tests/kbench.s measures both.)
 
-// blk n: one 32-byte block. x12 = weights, x13 = activations, both advanced.
-// Accumulator n += float(int8 dot products) * v24.s[n]. Uses v4-v7, v16-v19.
-.macro  blk n
-        ldp     q4, q5, [x13], #32
-        ldp     q6, q7, [x12], #32
+// blk n, a, b: one 32-byte block, n of its group. x12 = weights, x13 =
+// activations; va, vb hold v26 on entry and float(int8 dot products) after.
+// acc n, a, b: accumulator n += those times v24.s[n]. A group's four come
+// after its blocks, so that none waits in the queue for the scales.
+.macro  blk n, a, b
+        ldr     q4, [x13, #32 * \n]
+        ldr     q5, [x13, #32 * \n + 16]
+        ldr     q6, [x12, #32 * \n]
+        ldr     q7, [x12, #32 * \n + 16]
         .if     EXACT
-        cmlt    v16.16b, v4.16b, #0             // x86: |x| . sign(w, x), where
-        cmlt    v17.16b, v5.16b, #0             // sign() negates w with wrap
-        abs     v4.16b, v4.16b
+        cmlt    v31.16b, v4.16b, #0             // x86: |x| . sign(w, x), where
+        abs     v4.16b, v4.16b                  // sign() negates w with wrap
+        neg     v25.16b, v6.16b
+        bit     v6.16b, v25.16b, v31.16b
+        cmlt    v31.16b, v5.16b, #0
         abs     v5.16b, v5.16b
-        neg     v18.16b, v6.16b
-        neg     v19.16b, v7.16b
-        bit     v6.16b, v18.16b, v16.16b
-        bit     v7.16b, v19.16b, v17.16b
+        neg     v25.16b, v7.16b
+        bit     v7.16b, v25.16b, v31.16b
         .endif
-        movi    v16.4s, #0
-        movi    v17.4s, #0
-        sdot    v16.4s, v4.16b, v6.16b
-        sdot    v17.4s, v5.16b, v7.16b
-        scvtf   v16.4s, v16.4s
-        scvtf   v17.4s, v17.4s
-        fmla    v2\n\().4s, v16.4s, v24.s[\n]
-        fmla    v\n\().4s, v17.4s, v24.s[\n]
+        sdot    v\a\().4s, v4.16b, v6.16b
+        sdot    v\b\().4s, v5.16b, v7.16b
+        fsub    v\a\().4s, v\a\().4s, v26.4s
+        fsub    v\b\().4s, v\b\().4s, v26.4s
+.endm
+.macro  acc n, a, b
+        fmla    v2\n\().4s, v\a\().4s, v24.s[\n]
+        fmla    v\n\().4s, v\b\().4s, v24.s[\n]
 .endm
 
 // maxsel a, b: a = a > b ? a : b, as x86 maxps (b on NaN). Uses v24.
@@ -118,15 +131,15 @@ x86_nan:
 
 // ----------------------------------------------------------------------------
 // void quant_x(const float *x, u64 K, u64 v)
-// Per 32-value block: g_xs = max|x| / 127, g_xq = round(x 127 / max|x|),
+// Per 32-value block: scale = max|x| / 127, value = round(x 127 / max|x|),
 // clamped to [-127, 127]. The maximum is taken in upstream's order so that a
 // NaN among the inputs selects the same value.
 // ----------------------------------------------------------------------------
 fn quant_x
         adrl    x11, g_xq
-        mov     x9, #XQ_ROW
+        add     x9, x1, x1, lsr #3              // a vector: K values, K/32 scales
         madd    x11, x2, x9, x11
-        add     x12, x11, #MAX_K
+        add     x12, x11, x1
         ldr     s25, k_inv127
         mov     w9, #127
         scvtf   s26, w9
@@ -230,9 +243,9 @@ fn matmul_range
         ret
 
 // rows: out x1 [r] = row r of W x0 . vector x7, for x3 <= r < x4; K x2.
-// Uses x5-x17.
+// Uses x3, x5-x17.
 rows:   adrl    x9, g_xq
-        mov     x5, #XQ_ROW
+        add     x5, x2, x2, lsr #3
         madd    x7, x7, x5, x9                  // the vector's values and scales
         sub     x6, x4, x3                      // rows to do
         mov     x17, x30
@@ -240,10 +253,12 @@ rows:   adrl    x9, g_xq
         add     x10, x2, x2, lsr #4             // bytes between rows
         madd    x11, x3, x10, x0                // first row
         and     x8, x2, #~127                   // bytes in whole 128-byte groups
+        adr     x3, k_magic
+        ldr     q26, [x3]                       // x3, x4 are free from here
 1:      mov     x12, x11                        // weights
         add     x15, x11, x2                    // their scales
         mov     x13, x7
-        add     x16, x7, #MAX_K
+        add     x16, x7, x2
         bl      zero_acc
         add     x14, x11, x8
         cmp     x12, x14
@@ -255,10 +270,18 @@ rows:   adrl    x9, g_xq
         fcvtl   v24.4s, v24.4h
         ldr     q25, [x16], #16
         fmul    v24.4s, v24.4s, v25.4s          // weight scale x activation scale
-        blk     0
-        blk     1
-        blk     2
-        blk     3
+        ld1     {v16.16b, v17.16b, v18.16b, v19.16b}, [x3]
+        ld1     {v27.16b, v28.16b, v29.16b, v30.16b}, [x3]
+        blk     0, 16, 17
+        blk     1, 18, 19
+        blk     2, 27, 28
+        blk     3, 29, 30
+        acc     0, 16, 17
+        acc     1, 18, 19
+        acc     2, 27, 28
+        acc     3, 29, 30
+        add     x12, x12, #128
+        add     x13, x13, #128
         cmp     x12, x14
         b.lo    2b
 3:      add     x14, x11, x2                    // blocks past the last group
@@ -268,7 +291,11 @@ rows:   adrl    x9, g_xq
         fcvt    s24, h24
         ldr     s25, [x16], #4
         fmul    s24, s24, s25
-        blk     0
+        ld1     {v16.16b, v17.16b}, [x3]
+        blk     0, 16, 17
+        acc     0, 16, 17
+        add     x12, x12, #32
+        add     x13, x13, #32
         b       4b
 5:      bl      sum_acc
         faddp   v20.4s, v20.4s, v20.4s
@@ -346,9 +373,9 @@ fn saxpy_f32
         .section .rodata
         .balign 4
 k_inv127:       .word   0x3c010204              // 1/127
+        .balign 64
+k_magic:        .fill   16, 4, 0x4b400000       // 1.5 x 2^23, for four registers
 
         .bss
         .balign 64
-g_xq:   .space  MAX_K                           // vector 0: quantised activations
-g_xs:   .space  MAX_K / 8                       // and their per-block scales
-        .space  XQ_ROW * (BATCH - 1)            // the same for vectors 1 and up
+g_xq:   .space  XQ_ROW * BATCH                  // per vector: K values, K/32 scales

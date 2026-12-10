@@ -10,6 +10,7 @@
 #   make test-a76   whole-engine parity under an emulated Cortex-A76 (slow)
 #   make size       bytes per file in the image
 #   make probe      the first-light probe for BOARD (tests/probe.s)
+#   make kbench     the kernel bench for BOARD (tests/kbench.s, tests/kbench.py)
 #   make loader     the development loader for BOARD (tests/loader.s)
 
 AS      := as
@@ -21,7 +22,7 @@ A76     := qemu-aarch64 -cpu cortex-a76
 ENGINE  := math matmul tokenizer transformer
 MODEL   := models/qwen3-0.6b-q8_0.asmbin
 # File-private routines the test driver calls directly.
-PRIVATE := expf4 expf1 sincos64 log64 exp64 g_xq g_xs g_pool
+PRIVATE := expf4 expf1 sincos64 log64 exp64 g_xq g_pool
 
 ENGINE_O := $(ENGINE:%=$(BUILD)/engine/%.o) $(BUILD)/engine/smp.o
 T        := $(BUILD)/test
@@ -141,6 +142,20 @@ $(I)/probe.img: $(PROBE_O) link.ld
 probe: $(I)/probe.img
 	@wc -c $<
 
+# The kernel bench (M8): engine/matmul.s alone behind the image's boot code.
+KBENCH_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/matmul.o $(I)/kbench.o
+
+$(I)/kbench.o: tests/kbench.s macros.inc board.inc
+	@mkdir -p $(I)
+	$(AS) $(ASFLAGS) --defsym $(BOARDSYM)=1 $< -o $@
+
+$(I)/kbench.img: $(KBENCH_O) link.ld
+	ld -T link.ld --no-warn-rwx-segments $(KBENCH_O) -o $(I)/kbench.elf
+	objcopy -O binary $(I)/kbench.elf $@
+
+kbench: $(I)/kbench.img
+	@wc -c $<
+
 # The development loader (docs/DESIGN.md, D10): an image of its own for the
 # card, which takes the image to run over the console UART.
 $(I)/loader.img: tests/loader.s macros.inc board.inc
@@ -193,4 +208,4 @@ clean:
 	rm -rf $(BUILD)/engine $(BUILD)/clang $(BUILD)/test $(BUILD)/virt* $(BUILD)/rpi5*
 
 .DELETE_ON_ERROR:
-.PHONY: all probe loader test test-a76 test-qemu test-qemu-a76 test-serial test-serial-a76 size run clean image
+.PHONY: all probe kbench loader test test-a76 test-qemu test-qemu-a76 test-serial test-serial-a76 size run clean image
