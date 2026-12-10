@@ -44,7 +44,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 
 ## Not verified
 
-- On the Raspberry Pi 5: nothing has been sent or received on the header UART's pins, so the LLM port's protocol has not run there. The console session, sampling and the failure paths have only run in QEMU.
+- On the Raspberry Pi 5: nothing has been sent or received on the header UART's pins, so the LLM port's protocol has not run there. Since boot loader 2026/12/02 the firmware may also print its own start-up lines on those pins before the image runs (`enable_rp1_uart=1`); not looked at. The console session, sampling and the failure paths have only run in QEMU.
 - More than 7 cores, and a core that fails to start.
 - The card reader (`sd.s`, `fat.s`) on any card but the bench's (64 GB, UHS-I, a GPT), with no card, and after a read error.
 - The exception handler's output in a test (it printed correctly once, for a bug during M4).
@@ -585,3 +585,26 @@ So power to prompt is about 13.2 s (5.8 by the boot loader's clock, 7.4 of ours)
 *Given up.* Holding Shift at power-on to install an operating system over the network. *To put it back:* the same two files made with the stock settings, or Raspberry Pi Imager's bootloader card.
 
 *Not done.* The guide's route (`rpi-eeprom-config --edit` under Raspberry Pi OS) is Raspberry Pi's documented one and was not run here. The `config.txt` candidates are untried.
+
+**M8: the boot loader updated to 2026/12/02 (10 Dec 2026).** On Tim Ellis's word. Log: `tests/logs/2026-12-10-pi5-bootloader-1202.log`. The tag `bootloader-2025-03-10` marks the last commit developed and measured on the old release; its message has that release's version, checksum, settings and figures. Nothing in the image or on the card changes.
+
+*What was written.* Raspberry Pi's `pieeprom-2026-12-02.bin` (SHA-256 `fe6328c1...1adc`), version `8f766213`, with the board's four settings lines carried over (`BOOT_UART=1`, `BOOT_ORDER=0xf461`, `NET_INSTALL_AT_POWER_ON=0`, `NET_INSTALL_ENABLED=0`): 32 bytes differ from stock, all in the settings section. The stock settings of the two releases are the same three lines. Same route as the entry above. It was written twice: by the old boot loader, then again by the new one, which found no update time recorded; the third start says `skip`. Read back through the mailbox: the four lines, `2026/12/02 07:14:07`, version `8f766213c5769196abf8b8d03fc773c3c4b3ce1a`. BL31 is now v2.6-243-ge4d6694234 (was v2.6-240-gfc45bc492).
+
+| | 2025/03/10 | 2026/12/02 |
+| --- | --- | --- |
+| Reset to the image's start (three resets each) | 5.32 s | 5.37 s |
+| Power-on: first serial line to the image's start | 4.43 s | 4.37 s |
+| The model read from the card, CRC-32 | 6.737 s, `2e1495b4` | 6.738 s, `2e1495b4` |
+| Five parity prompts | match | match |
+| Prompt, tok/s | 122.7 to 128.8 | 122.9 to 128.6 |
+| Decode, tok/s | 22.5 to 23.2 | 22.4 to 23.1 |
+| RAM ranges, cores, clock, level entered at | | the same |
+| Device tree | `0x2efec400`, 80,826 bytes | `0x2efec300`, 81,140 bytes |
+
+So the update is worth nothing in speed and costs nothing. RP1's firmware is now loaded while the SDRAM is initialised (1.66 to 2.86 s of 1.0 to 3.1), but a new second stage for A/B updates takes 0.75 s where there was none, and the card's first command comes at 4.31 s as before. The firmware's boot arguments grew (frame buffer sizes, `iommu_dma_numa_policy`), which the image ignores.
+
+The new release prints its clock correctly: the old one showed hundredths and thousandths where tenths and hundredths belong. The old stamps in the entries above are therefore right to the second only; the "1.36 s" of the first serial line at power-on was 1.14, and power to prompt on the old release about 13.0 s, not 13.2. On the new one the firmware starts the image 5.46 s after power by its own clock and 5.28 s after a reset: power to prompt about 12.8 s, a reset to prompt 12.7 s, both still sums.
+
+*Changed on the console.* After `config.txt` is read the firmware's lines for the second device-tree read, `cmdline.txt` and the image load no longer appear. Since release 2025/07/03 `enable_rp1_uart=1` sends the boot messages to the header UART, which is the LLM port. Where they went is not confirmed: the bench has one adapter, on the console.
+
+*The way back.* The old release with the same settings is kept outside the repository as update files. The new boot loader refuses an image older than the board's factory minimum; it reports the board's as 0 (`MFG ver device 0 image 3`), so the old image should pass. Not tried.

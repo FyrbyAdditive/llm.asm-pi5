@@ -4,7 +4,7 @@ What the steps do and what was measured: [RPI5.md](RPI5.md).
 
 ## You need
 
-- A Raspberry Pi 5 with its 27 W supply and the active cooler.
+- A Raspberry Pi 5 with its 27 W supply and a heat sink (the bench board: 16 GB). Tested on boot loader release 2026/12/02; 2025/03/10 behaves the same.
 - A microSD card of 1 GB or more, formatted FAT32 (one partition).
 - A Raspberry Pi Debug Probe, or any 3.3 V serial adapter that fits the 3-pin debug connector.
 - A 64-bit Arm computer with Linux, `make` and `binutils`.
