@@ -220,14 +220,14 @@ The banner prints online and detected cores, as upstream's does. Nothing about c
 
 ### Pool
 
-The pool is upstream's, statement for statement: lock-free, spinning, no sleep, the boot core working alongside the others.
+The pool is upstream's: lock-free, the boot core working alongside the others. One difference (10 Dec 2026, from the Radxa fork): a worker with no job sleeps in `wfe` where upstream spins, and `run` and `smp_stop` send `sev` after the generation changes. An event sent between a worker's look at the generation and its `wfe` is kept by the core, so none is lost.
 
 - **Job block.** One shared record: weights, input, output, row count `M`, width `K`, on its own 64-byte line with the generation counter. `K = 0` marks an attention job, where `M` is the kv head count; `K = 1` a SiLU job, `M` in fours of values; `K = 2` the quantising of one input vector, `M` in 32-value blocks (both from the Radxa fork, 10 Dec 2026: upstream does them on the calling core). `K = 3`, `4` and `5` are the output layer's jobs (D12): its first pass, `M` in fours of rows; the listed rows, `M` their count; and the building of its coarse copy, once.
 - **Publish.** The caller fills the job block and increments the generation with `ldaddal` (upstream: `lock xadd`).
-- **Worker.** Spins reading the generation with `ldar` (upstream: plain load, sufficient under x86 ordering). On a change it checks the stop flag, runs its slice if its thread number is below the active count, and writes the generation it served to its own done flag with `stlr`. Each done flag has a 64-byte line to itself.
+- **Worker.** Waits, in `wfe` between looks, reading the generation with `ldar` (upstream: plain load, sufficient under x86 ordering). On a change it checks the stop flag, runs its slice if its thread number is below the active count, and writes the generation it served to its own done flag with `stlr`. Each done flag has a 64-byte line to itself.
 - **Boot core.** Runs slice 0, then spins on each worker's done flag in turn until it equals the new generation.
 - **Partition.** Upstream's balanced split, unchanged: thread `t` of `n` takes rows `[ceil(t*M/n), ceil((t+1)*M/n))`, and the last thread ends at `M`.
-- **One thread.** With one active thread, `par_matmul` and `par_attn` tail-call the range routine directly and the pool is not touched.
+- **One thread.** With one active thread, `par_matmul` and `par_attn` tail-call the range routine directly and the pool is not touched. `par_matmul` does the same for a single vector at any thread count: on the Pi 5 one core reads weights from memory as fast as four.
 - **Stop.** `smp_stop` sets the stop flag and bumps the generation; each worker then calls PSCI `CPU_OFF`. It is called before power-off and reboot.
 
 `par_matmul` quantises each input vector before the rows, as a job of its own.
