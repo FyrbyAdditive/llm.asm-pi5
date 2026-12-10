@@ -314,7 +314,7 @@ fn dequant_x
         ret
 
 // rows: out x1 [r] = row r of W x0 . vector x7, for x3 <= r < x4; K x2.
-// Uses x3, x5-x17.
+// Uses x3-x17.
 rows:   adrl    x9, g_xq
         add     x5, x2, x2, lsr #3
         madd    x7, x7, x5, x9                  // the vector's values and scales
@@ -330,7 +330,9 @@ rows:   adrl    x9, g_xq
         add     x15, x11, x2                    // their scales
         mov     x13, x7
         add     x16, x7, x2
-        bl      zero_acc
+        .irp    r, 0, 1, 2, 3, 20, 21, 22, 23
+        movi    v\r\().2d, #0
+        .endr
         add     x14, x11, x8
         cmp     x12, x14
         b.hs    3f
@@ -368,13 +370,22 @@ rows:   adrl    x9, g_xq
         add     x12, x12, #32
         add     x13, x13, #32
         b       4b
-5:      bl      sum_acc
+5:      fadd    v20.4s, v20.4s, v21.4s          // as sum_acc
+        fadd    v0.4s, v0.4s, v1.4s
+        fadd    v22.4s, v22.4s, v23.4s
+        fadd    v2.4s, v2.4s, v3.4s
+        fadd    v20.4s, v20.4s, v22.4s
+        fadd    v0.4s, v0.4s, v2.4s
         faddp   v20.4s, v20.4s, v20.4s
         faddp   v0.4s, v0.4s, v0.4s
         faddp   s20, v20.2s
         faddp   s0, v0.2s
         fadd    s20, s20, s0
-        bl      x86_nan
+        fmov    w5, s20                         // as x86_nan
+        mov     w9, #0x7fc00000
+        orr     w4, w5, #0x80000000
+        cmp     w5, w9
+        csel    w5, w4, w5, eq
         str     w5, [x1], #4
         add     x11, x11, x10
         subs    x6, x6, #1

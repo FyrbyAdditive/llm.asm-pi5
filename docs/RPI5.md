@@ -315,3 +315,5 @@ With all its other jobs still on four cores the image decodes at 23.1 tok/s when
 | The calling core for one token (kept) | 105.4 to 114.3 | 22.8 to 23.3 | 18.12 |
 
 The five parity prompts match and the long reply's tokens are the same. All three suites pass. Image 18,172 to 18,236 bytes.
+
+**M8: the row's sums in line (10 Dec 2026).** Logs: `tests/logs/2026-12-10-pi5-kbench.log`, `-pi5-rows-inline.log`. `rows` called three small routines a row (clear, sum, NaN sign). In line, with the NaN sign by `csel`: K 1024 in the cache 19.3 to 18.8 cycles for 128 weights, about 6 cycles a row; K 3072 17.8 to 17.7. Five prompts: 106.2 to 115.2 tok/s (was 105.4 to 114.3), decode as before; they match. `matmul.o` +64 bytes, image 18,300.
