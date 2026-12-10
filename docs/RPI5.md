@@ -15,7 +15,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M4 | LLM serial port in QEMU | Done, awaiting review |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs (changed in M8: the image reads the card), the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 122 to 129 tok/s prompt (a 196-token one 121), 22.8 to 23.3 decode (from 14.9 and 10.9); the model read from the card in 6.7 s, where the firmware took 31 |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 122 to 129 tok/s prompt (a 196-token one 121), 22.8 to 23.3 decode (from 14.9 and 10.9); the model read from the card in 6.7 s, where the firmware took 31: a reset to the prompt in about 13 s, from 38 |
 | M7, M9 | HDMI console; release | Not started |
 
 ## Verified
@@ -46,7 +46,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 
 - On the Raspberry Pi 5: nothing has been sent or received on the header UART's pins, so the LLM port's protocol has not run there. The console session, sampling and the failure paths have only run in QEMU.
 - More than 7 cores, and a core that fails to start.
-- The card reader (`sd.s`, `fat.s`) on any card but the bench's (64 GB, UHS-I, a GPT), with no card, and after a read error. A boot without the firmware's `initramfs` line has not been made yet (log, 10 Dec 2026).
+- The card reader (`sd.s`, `fat.s`) on any card but the bench's (64 GB, UHS-I, a GPT), with no card, and after a read error.
 - The exception handler's output in a test (it printed correctly once, for a bug during M4).
 - Two UARTs at once: QEMU 8.2.2 has one, so the console and the LLM port have only run in separate images. `llm_baud=` sets divisors that QEMU ignores. The Pi's LLM UART (RP1) will also need its pins and clock set up in M5.
 - Serial bytes lost on a real wire: QEMU never drops one.
@@ -530,4 +530,16 @@ Nothing is changed in the image or in `sdcard/`. The stage is a bench tool like 
 
 *What it costs.* 1,344 bytes: the Pi's image is 20,860, from 19,516 (`sd.s` 828, `fat.s` 452, `kernel.s` +51, `runtime.s` +12, and alignment). Per file: `boot.s` 900, `fdt.s` 1,053, `drivers.s` 740, `runtime.s` 1,108, `smp.s` 1,084, `kernel.s` 3,382, `serial.s` 828, `sd.s` 828, `fat.s` 452, `math.s` 2,220, `matmul.s` 2,660, `head2.s` 2,952, `tokenizer.s` 436, `transformer.s` 2,140. The `virt` image goes from 19,260 to 19,324: `arena_init`'s argument.
 
-*Not yet.* The bench card's `config.txt` still has the `initramfs` line, so the firmware still spends its 31 s and the image then reads the file again over it. Until the line is out (a card step, Tim Ellis's): the time from power to prompt is an estimate, about 14 s for 38 (6 s of firmware, 6.7 s here, the three copies); where the firmware puts the device tree without an initramfs is not known; and the image has not read into memory that did not already hold the same bytes (the probe has, at 1 GiB). Also not done: an MBR card on the board (host test only), a boot with no card, and a second try after a read error: one ends in "no model".
+*Without the firmware's load* (the bench card's `config.txt` now the repo's five lines; the EL3 stage's line is out too, so this is Raspberry Pi's firmware as it ships):
+
+| What | With `initramfs` | Without |
+| --- | --- | --- |
+| The firmware starts the image | 37.5 s after reset | 5.8 s |
+| The image to its prompt (card read, the three copies, the rest) | 0.6 s and the firmware's 31 | 7.37 s, 6.74 of it the card |
+| Reset to prompt | about 38 s | about 13 s |
+| Device tree | `0x08a42400`, the model after it | `0x2efec400` (751 MiB) |
+| Model | `0x08a56000` | `0x00505ac0`, after the image, memory nothing had filled: CRC-32 `2e1495b4` |
+
+Five parity prompts match with the model there: 122.7 to 128.7 tok/s prompt, 22.6 to 23.1 decode. The copies and everything else after the read are 0.6 s, so there is nothing to gain by making them in parallel. The times are from a reset through the development loader, whose own transfer is left out; the image as `kernel_2712.img` itself has not been timed from power.
+
+*Not done.* An MBR card on the board (host test only), a boot with no card, and a second try after a read error: one ends in "no model".
