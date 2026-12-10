@@ -15,7 +15,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M4 | LLM serial port in QEMU | Done, awaiting review |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs, the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 102 to 111 tok/s prompt, 19.6 decode (from 14.9 and 10.9) |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 103 to 112 tok/s prompt, 19.9 decode (from 14.9 and 10.9) |
 | M7, M9 | HDMI console; release | Not started |
 
 ## Verified
@@ -282,3 +282,7 @@ On the board, 4 cores: prompt 98.0 to 106.2 tok/s (was 90 to 94), decode 18.6 to
 The bench image hung the board once: it asked for the reset before reading the device tree, so PSCI went by `hvc` and not `smc`. It now reads the tree first, and a trap or 16 s in one line resets the board.
 
 **M8: SiLU and the quantising on every core (10 Dec 2026).** Log: `tests/logs/2026-12-10-pi5-silu-quant.log`. From the Radxa fork (its commit ace5c3c): each is a job for the pool, where it ran on the calling core alone; `quant_x` takes a range of blocks. The arithmetic per value is unchanged. Prompt 102.2 to 111.2 tok/s (was 98.0 to 106.2), decode 18.8 to 19.8 (was 18.6 to 19.6); the five parity prompts match; all three suites pass. Image 14,332 to 14,396 bytes.
+
+**M8: attention walks the cache once for a kv head's query heads (10 Dec 2026).** Log: `tests/logs/2026-12-10-pi5-attn-walk.log`. From the Radxa fork (its commit 6dc8329): the pool splits attention by kv head and the two query heads that share it take each position together. Each head's arithmetic and order are unchanged. The five parity prompts match, decode 19.4 to 20.2 tok/s (was 18.8 to 19.8). A 1000-token reply, the same tokens from both images: 15.57 tok/s against 13.23. All three suites pass. Image 14,396 to 14,460 bytes.
+
+A long reply is still a quarter slower than a short one: at position 500 a token reads some 110 MB of keys and values on top of 635 MB of weights.
