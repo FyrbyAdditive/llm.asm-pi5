@@ -84,9 +84,9 @@ _start: adrl    x19, g_in                       // the script
         b.ne    4f
         ldr     w9, [x27], #4                   // a pixel inverted
         add     x10, x25, #GUARD
-        ldr     w12, [x10, x9]
+        ldrh    w12, [x10, x9]
         mvn     w12, w12
-        str     w12, [x10, x9]
+        strh    w12, [x10, x9]
         b       3b
 4:      adrl    x9, g_keep
         stp     x25, x26, [x9]

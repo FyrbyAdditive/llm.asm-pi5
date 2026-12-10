@@ -1,6 +1,6 @@
 // ============================================================================
-// fbcon.s -- the screen: 80 x 25 characters on a frame buffer of 32-bit
-// pixels.
+// fbcon.s -- the screen: 80 x 25 characters on a frame buffer of 16-bit
+// pixels, which is what the Pi 5's firmware gives.
 //
 //   void fb_set(void *base, u32 width, u32 height, u32 pitch)
 //                              the frame buffer to draw on; cleared. Smaller
@@ -22,8 +22,8 @@
 //
 // Origin: written fresh, after alesha-pro/llm.asm 02-baremetal-os/fbcon.asm
 // (MIT): its cell and painted buffers, its doubled rows, its scale and
-// centring. Not taken: 24-bit pixels, colours, word wrap and the Cyrillic
-// transliteration of its VGA driver.
+// centring. Not taken: 24- and 32-bit pixels, colours, word wrap and the
+// Cyrillic transliteration of its VGA driver.
 // ============================================================================
 
         .arch   armv8.2-a+dotprod
@@ -31,7 +31,7 @@
 
         .equ    COLS, 80
         .equ    ROWS, 25
-        .equ    INK, 0xaaaaaa
+        .equ    INK, 0xad55                     // grey: red 21 of 31, green 42 of 63, blue 21
 
         .equ    ORIGIN, 0                       // of g_fb: the first cell's first pixel; 0: no screen
         .equ    LINE, 8                         // bytes from a line of text to the next
@@ -71,12 +71,12 @@ fn fb_set
         mul     w16, w16, w10
         sub     w16, w1, w16
         lsr     w16, w16, #1
-        add     x12, x12, x16, lsl #2
+        add     x12, x12, x16, lsl #1
         add     x12, x12, x0
         umull   x16, w2, w3                     // black, all of it
         add     x16, x0, x16
         mov     x17, x0
-1:      str     wzr, [x17], #4
+1:      strh    wzr, [x17], #2
         cmp     x17, x16
         b.lo    1b
         and     x17, x0, #-64
@@ -181,9 +181,8 @@ cell:   add     x12, x9, #CELLS
         ldp     w8, w16, [x9, #PITCH]           // and the scale
         madd    x3, x6, x17, x3
         mul     w5, w5, w16
-        add     x3, x3, x5, lsl #5              // 8 pixels of 4 bytes a column
-        mov     w14, #INK & 0xffff
-        movk    w14, #INK >> 16, lsl #16
+        add     x3, x3, x5, lsl #4              // 8 pixels of 2 bytes a column
+        mov     w14, #INK
         mov     w5, #8                          // glyph rows,
 1:      ldrb    w7, [x4], #1
         lsl     w6, w16, #1                     // each on two pixel rows a scale
@@ -191,13 +190,13 @@ cell:   add     x12, x9, #CELLS
         orr     w17, w7, #0x100                 // eight pixels, bit 0 first
 3:      tst     w17, #1
         csel    w13, w14, wzr, ne
-        str     w13, [x12], #4
+        strh    w13, [x12], #2
         tbz     w16, #1, 4f
-        str     w13, [x12], #4
+        strh    w13, [x12], #2
 4:      lsr     w17, w17, #1
         cmp     w17, #1
         b.ne    3b
-        dc      cvac, x3                        // 32 or 64 bytes: two lines of
+        dc      cvac, x3                        // 16 or 32 bytes: two lines of
         sub     x13, x12, #1                    // the cache at most
         dc      cvac, x13
         add     x3, x3, x8

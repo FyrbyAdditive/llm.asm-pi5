@@ -16,7 +16,8 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs (changed in M8: the image reads the card), the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
 | M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 122 to 129 tok/s prompt (a 196-token one 121), 22.8 to 23.3 decode (from 14.9 and 10.9); the model read from the card in 6.7 s, where the firmware took 31: a reset to the prompt in about 12.3 s, from 38, and power to the prompt 12.4 s with the board's boot loader settings of `docs/CARD.md`, step 4 (about 18 s without) |
-| M7, M9 | HDMI console; release | Not started |
+| M7 | HDMI console | Done (10 Dec 2026): the banner and a chat turn on a 1920 x 1080 monitor, photographed; text moving up, photographed. Done after M8 was started, at Tim Ellis's word |
+| M9 | Release | Not started |
 
 ## Verified
 
@@ -46,6 +47,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 
 - On the Raspberry Pi 5: nothing has been sent or received on the header UART's pins, so the LLM port's protocol has not run there. Since boot loader 2026/12/02 the firmware may also print its own start-up lines on those pins before the image runs (`enable_rp1_uart=1`); not looked at. The console session, sampling and the failure paths have only run in QEMU.
 - More than 7 cores, and a core that fails to start.
+- The screen on anything but the bench's monitor (1920 x 1080, HDMI0, behind a KVM switch): the size without doubling (below 1280 x 800) has only run in the host test, HDMI1 not at all. A display has to be there when the board starts; one that comes later is not looked for. The time from power to the prompt with a display. What the display costs in speed beyond the drawing (the M7 entry has one pair of runs).
 - The card reader (`sd.s`, `fat.s`) on any card but the bench's (64 GB, UHS-I, a GPT), with no card, and after a read error.
 - The exception handler's output in a test (it printed correctly once, for a bug during M4).
 - Two UARTs at once: QEMU 8.2.2 has one, so the console and the LLM port have only run in separate images. `llm_baud=` sets divisors that QEMU ignores. The Pi's LLM UART (RP1) will also need its pins and clock set up in M5.
@@ -71,7 +73,7 @@ Bytes of code and constants per file in the `BOARD=virt` image, after M4.
 | `engine/transformer.s` | 1,508 | 4,500 |
 | **Image** | **12,948** | 29,300 with the files still to come |
 
-The estimates are the design's, made before the code; they are not limits (rule 2). Of `fdt.s`, 150 bytes are the property and node names it looks for. Still to come: `fbcon.s` and font, the mailbox in `drivers.s`, and `sd.s` if gate G1 requires it. (Since written: `sd.s` and `fat.s`, 10 Dec 2026; the Pi image's sizes are in the log entries.)
+The estimates are the design's, made before the code; they are not limits (rule 2). Of `fdt.s`, 150 bytes are the property and node names it looks for. Still to come: `fbcon.s` and font, the mailbox in `drivers.s`, and `sd.s` if gate G1 requires it. (Since written: `sd.s` and `fat.s`, then `fbcon.s`, 10 Dec 2026; the Pi image's sizes are in the log entries, the latest in M7's.)
 
 ## Speed
 
@@ -685,3 +687,18 @@ With `SDRAM_BANKLOW=2` and the copies 4 GiB apart both rates are the best measur
 
 *Decided* (Tim Ellis, 10 Dec 2026: "lets leave this on stock settings for this one rather than changing the eeprom settings"): not taken. `SDRAM_BANKLOW` stays unset and the copies 2 GiB apart. The board's settings go back to the four lines of the entry before this one.
 
+**M7: the HDMI console (10 Dec 2026).** On Tim Ellis's word ("do the HDMI console"). Logs: `tests/logs/2026-12-10-pi5-hdmi.log`, `-pi5-fbcon-time.log`, `-pi5-m7-parity.log`, `-pi5-m7-parity-exact.log`; photographs `2026-12-10-pi5-hdmi.jpg` (the banner and a chat turn) and `-pi5-hdmi-scrolled.jpg`. What the console prints now also shows on a monitor on HDMI0: 80 x 25 characters, at 1920 x 1080 twice the size, 1280 x 800 pixels in the middle. The plan's acceptance, a photo of the boot banner and a chat turn on screen, is met.
+
+*What the firmware gives* (boot loader 2026/12/02). By mailbox it answers a display's size (tag 0x40003), a frame buffer for it (0x40001) and the bytes from one pixel row to the next (0x40008): 1920 x 1080, 0x3f4800 bytes at 0x3f800000, 3,840. It takes no size from us (Circle's notes on the Pi 5 say the same) and no depth: asked for 32 bits it answers 16, red in the top five (a red band drawn that way was red). The RAM the device tree reports stops at 0x3f800000 when there is a frame buffer, so nothing of ours can lie in it. It looks for a display once, as it starts. With none, every answer is 0 and the allocation fails; a display that comes later is not seen before the next start.
+
+The bench's monitor is behind a KVM switch, which shows the Pi no display while it points at the other machine, and takes the USB serial adapter with it when it points at the Pi. So each look at the screen was: the Pi powered on by hand with the switch at the Pi, the switch turned back, the image sent to the waiting loader with no reset in between, the switch turned to the Pi again to look.
+
+*The code.* `fbcon.s` (commit `db7b4c9` had it for 32-bit pixels): `fb_set` takes a frame buffer and clears it, `fb_putc` a byte of console output. Two arrays of a byte a cell hold the characters as written and as painted; text moving up paints the cells that differ and no others. `drivers.s` gained `fb_init`, three mailbox calls and `fb_set`: answers of 0, a display under 640 x 400, or pixels of four bytes are no screen, and then `fb_putc` returns after three instructions. `con_putc` calls `fb_putc` first; `kernel.s` calls `fb_init` beside the clock's mailbox calls, before anything is printed. The map has the frame buffer as cached RAM and the display is read from memory, so each pixel row written is cleaned out of the cache (`dc cvac`). With that the text is there at once; without it was not tried.
+
+*Tests.* On a host, `tests/fb.s` runs `fbcon.s` on plain memory and `tests/fbcon.py` compares every byte with a screen written in Python: 21 cases (sizes from 640 x 400 to 1920 x 1080, a pitch with padding, odd margins, full lines, the last cell, backspace, UTF-8 and control bytes, 6,000 bytes of noise, no screen, and a stray pixel that must outlast a move in a cell that did not change), natively and under `-cpu cortex-a76`, and that `fb_putc` keeps every register `con_putc` may not spoil. Three faults put in by hand were caught (everything repainted, a register spoilt, a line wrapped early); a missing cache clean cannot be, there. On the board: the first photograph; then a longer answer, after which the 25 lines the Python screen makes of the serial log are the 25 lines of the second photograph. The five parity prompts match on the board in both builds, and `make test` and `make test-qemu` pass.
+
+*What it costs.* 1,536 bytes: the Pi's image is 22,396, from 20,860 (`fbcon.s` 1,360, of which 760 are the 95 glyphs; `fb_init` 120; the two calls 8; alignment 48), and 4,032 bytes of BSS. Per file: `boot.s` 900, `fdt.s` 1,053, `drivers.s` 864, `runtime.s` 1,108, `smp.s` 1,084, `kernel.s` 3,386, `serial.s` 828, `sd.s` 828, `fat.s` 460, `fbcon.s` 1,360, `engine/math.s` 2,220, `matmul.s` 2,660, `head2.s` 2,952, `tokenizer.s` 436, `transformer.s` 2,140.
+
+In time, measured on the board at 2,400 MHz on the same RAM with no display attached: 0.9 ms to clear the screen at the start, 1.8 us a character, 2.9 ms to move a full screen up with every cell changing (per cell 0.4 us of drawing and 1.0 of cleaning the cache; dropping the second `dc cvac` of a row gains 3% of that and is wrong for a row that crosses a cache line). A reply moves the text up about once in 15 tokens, so the drawing is 0.2 to 0.4% of decode. Serial only, the rates are what they were: 123 to 129 tok/s for a prompt, 22.5 to 23.2 decode.
+
+*Not explained.* One pair of runs, the same two chat lines and the same text: with the display 22.28 and 21.28 tok/s decode, without it 22.62 and 21.56, which is 1.5 and 1.3% where the drawing accounts for 0.02 and 0.2%. It is one pair, so it may be chance. It may also be the display itself: 1920 x 1080 at 16 bits is read out of memory 60 times a second, 249 MB/s beside the 13 GiB/s that decode lives on. Not measured.

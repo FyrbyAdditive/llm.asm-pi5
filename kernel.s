@@ -148,6 +148,7 @@ fn kernel_main
         mov     w1, #3
         bl      mbox
         str     x1, [x25, #O_CLOCK]
+        bl      fb_init                         // and the screen, if there is one
         .endif
 
         ldr     x0, [x25, #O_THREADS]

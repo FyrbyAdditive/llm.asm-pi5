@@ -1,0 +1,1411 @@
+[note: M7, HDMI. What the firmware (boot loader 2026/12/02, test settings with BOOT_UART=1) offers for a frame buffer: raw property messages from a probe with p, d and k commands added]
+
+[hw.py: probe /tmp/claude-1000/s/352080694220/scratchpad/fb/probe-fb.img crc32 5dc54967 cmds ['p 20 0 40003 8 0 0 0 0', 'p 20 0 40004 8 0 0 0 0', 'p 1c 0 40005 4 0 0 0', 'p 1c 0 40008 4 0 0 0', 'p 1c 0 40006 4 0 0 0', 'p 1c 0 40013 4 0 0 0', 'p 20 0 40009 8 0 0 0 0', 'p 1c 0 30020 4 0 0 0']]
+
+loader: send
+loader: ok
+
+llm.asm-pi probe
+entered at EL 2
+midr 00000000414fd0b1
+mpidr 0000000081000000
+cntfrq 54000000
+image, end 0000000000400000 0000000000506a90
+dtb 000000002efec300
+ram 0000000000000000 000000003fc00000
+ram 0000000040000000 00000000c0000000
+ram 0000000100000000 0000000300000000
+avoid 000000002efec300 0000000000013cf4
+avoid 0000000000000000 0000000000080000
+avoid 000000003fd19ac0 00000000000000ef
+avoid 0000000000000000 0000000000000000
+bootargs reboot=w coherent_pool=1M 8250.nr_uarts=1 pci=pcie_bus_safe cgroup_disable=memory numa_policy=interleave nvme.max_host_mem_size_mb=32 bcm2708_fb.fbwidth=640 bcm2708_fb.fbheight=480 bcm2708_fb.fbdepth=16 bcm2708_fb.fbswap=1 numa=fake=8 system_heap.max_order=0 iommu_dma_numa_policy=interleave smsc95xx.macaddr=88:A2:9E:00:00:00 vc_mem.mem_base=0x3fc00000 vc_mem.mem_size=0x40000000  threads=4
+initrd 0000000000000000 0000000000000000
+card read, ms 6739
+model from the card 0000000000506ac0 0000000026aafb80
+arena 0000000100000000 0000000400000000
+model crc32 000000002e1495b4
+psci by smc 1
+cpu nodes 4
+cores online 4
+mbox 0000000000000001 0000000080000000 000000006b0fc53f 1796195647 0
+mbox 0000000000010001 0000000080000001 0000000000000000 0 0
+mbox 0000000000010002 0000000080000000 0000000000e04171 14696817 0
+mbox 0000000000010004 0000000080000000 0000000000000000 373281229 2007359572
+mbox 0000000000010005 0000000080000000 0000000000000000 0 1069547520
+mbox 0000000000030006 0000000080000000 0000000000000000 0 31235
+mbox 0000000000030002 0000000080000000 0000000000000003 3 1500000000
+mbox 0000000000030047 0000000080000000 0000000000000000 0 1500022656
+mbox 0000000000030004 0000000080000000 0000000000000003 3 2400000000
+mbox 0000000000030007 0000000080000000 0000000000000003 3 1500000000
+console uart fr, ibrd fbrd lcrh cr 0000000000000038 24 0 112 769
+llm uart fr, ibrd fbrd lcrh cr 0000000000000187 27 8 112 769
+the llm port is a console too
+echo; m ADDR, w ADDR VALUE, u, c, f HZ, t, b BASE GAP LEN N, r
+p 20 0 40003 8 0 0 0 0
+ 00000020 80000000 00040003 00000008 80000008 00000000 00000000 00000000
+
+p 20 0 40004 8 0 0 0 0
+ 00000020 80000000 00040004 00000008 80000008 00000000 00000000 00000000
+
+p 1c 0 40005 4 0 0 0
+ 0000001c 80000000 00040005 00000004 80000004 00000000 00000000
+p 1c 0 40008 4 0 0 0
+ 0000001c 80000000 00040008 00000004 80000004 00000000 00000000
+p 1c 0 40006 4 0 0 0
+ 0000001c 80000000 00040006 00000004 80000004 00000000 00000000
+p 1c 0 40013 4 0 0 0
+ 0000001c 80000000 00040013 00000004 80000004 00000000 00000000
+p 20 0 40009 8 0 0 0 0
+ 00000020 80000000 00040009 00000008 80000008 00000000 00000000 00000000
+
+p 1c 0 30020 4 0 0 0
+ 0000001c 80000001 00030020 00000004 00000000 00000000 00000000
+
+/reboot
+r
+
+  0.94 RPi: BOOTSYS release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  0.94 MFG_VER: 3
+  0.95 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev e04171 stc 951443
+  0.96 AON_RESET: 00000000 PM_RSTS 00000020
+  0.96 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.97 EEPROM ID 0xef4015
+  0.97 SFDP v1.5 Param v1.5 Capacity 2048KB
+  0.98 RP1_BOOT chip ID: 0x20001927
+  0.98 PCIEx1: PWR 0 DET_WAKE 0
+  0.98 part 00000000 reset_info 00000000
+  0.98 PMIC power-on reset-event 00000000 rtc 00000c7b alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  1.00 SDRAM_CONFIG: 1b board-rev 00000001
+  1.00 Initialising SDRAM rank 2 total-size: 128Gbit part: 0 (0x1b 0x1b) odt: 0
+  1.01 memsys_init: 0 128Gbit MCB 0x80015ff0: 7920
+  1.01 DDR 4267 Mbps dual-rank:1 byte-mode:1 size-gbit:128 part-config:0 odt:0 lpddr4x:1
+  1.67 RP1 FW: load 0
+  1.68 RP1_BOOT chip ID: 0x20001927
+  2.86 RP1 FW: load 1
+  3.12 SDC start - success
+  3.35 OTP boardrev e04171 bootrom a a
+  3.35 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  3.36 VC-JTAG unlocked
+  3.38 RP1_BOOT chip ID: 0x20001927
+
+  4.14 AB: P:N C:1
+  4.17 PCI2 init
+  4.17 PCI2 reset
+  4.19 PCI2 inbound window 3b000000 8192KB
+  4.22 PCIe scan 00001de4:00000001
+  4.22 RP1_CHIP_INFO 20001927
+
+  4.22 RPi: BOOTLOADER release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  4.23 MFG_VER: 3
+  4.23 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev e04171 stc 4232539
+  4.24 EEPROM ID 0xef4015
+  4.24 SFDP v1.5 Param v1.5 Capacity 2048KB
+  4.24 PCIEx1: PWR 0 DET_WAKE 0
+  4.25 M.2 PCIe HAT not detected.
+  4.25  state 03
+  4.25 usb_pd_init status 3
+  4.26 USB_PD CONFIG 0 43
+  4.30 SD_OC: 0
+  4.30 Boot mode: SD (01) order f4
+  4.31 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.33 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.52 OCR c0ff8000 [276]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.52 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.53 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.54 MBR: 0x00000001, 1325055 type: 0xee
+  4.54 MBR: 0x00000000,       0 type: 0x00
+  4.55 MBR: 0x00000000,       0 type: 0x00
+  4.55 MBR: 0x00000000,       0 type: 0x00
+  4.56 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.56 Current 5000 mA
+  4.56 Voltage 5000 mV
+  4.56 USB-PD: src-cap PDO object2 0x0002d12c
+  4.57 Current 3000 mA
+  4.57 Voltage 9000 mV
+  4.57 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.58 Current 2250 mA
+  4.58 Voltage 12000 mV
+  4.58 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.58 Current 1800 mA
+  4.59 Voltage 15000 mV
+  4.59 Trying partition: 0
+  4.59 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.60 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.61 Matched GUID bootable-part-idx 0 want partition 0
+  4.61 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.62 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  4.63 FAT32 clusters 160960
+  4.63 [sdcard] autoboot.txt not found
+  4.63 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  4.64 Trying partition: 1
+  4.64 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.65 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.66 Matched GUID bootable-part-idx 0 want partition 0
+  4.66 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.67 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  4.68 FAT32 clusters 160960
+  4.68 Read config.txt bytes      109 hnd 0x26a16
+  4.68 pieeprom.sig
+  4.68 hash: 8d633df619c4b61c7dd56f19287d04dadc2ca9466026ec3956b58d91d14d79a2
+  4.69 ts: 1796931322
+  4.95 SELF-UPDATE timestamp current 1796931322 new 1796931322 skip
+  4.96 MFG ver device 0 image 3 
+  4.96 usb_max_current_enable default 0 max-current 5000
+
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: probe /tmp/claude-1000/s/352080694220/scratchpad/fb/probe-fb.img crc32 5dc54967 cmds ['p 68 0 48003 8 0 500 2d0 48004 8 0 500 2d0 48005 4 0 20 40001 8 0 1000 0 40008 4 0 0 0', 'p 20 0 40003 8 0 0 0 0', 'p 20 0 40001 8 0 1000 0 0']]
+
+loader: send
+loader: ok
+
+llm.asm-pi probe
+entered at EL 2
+midr 00000000414fd0b1
+mpidr 0000000081000000
+cntfrq 54000000
+image, end 0000000000400000 0000000000506a90
+dtb 000000002efec300
+ram 0000000000000000 000000003fc00000
+ram 0000000040000000 00000000c0000000
+ram 0000000100000000 0000000300000000
+avoid 000000002efec300 0000000000013cf4
+avoid 0000000000000000 0000000000080000
+avoid 000000003fd19ac0 00000000000000ef
+avoid 0000000000000000 0000000000000000
+bootargs reboot=w coherent_pool=1M 8250.nr_uarts=1 pci=pcie_bus_safe cgroup_disable=memory numa_policy=interleave nvme.max_host_mem_size_mb=32 bcm2708_fb.fbwidth=640 bcm2708_fb.fbheight=480 bcm2708_fb.fbdepth=16 bcm2708_fb.fbswap=1 numa=fake=8 system_heap.max_order=0 iommu_dma_numa_policy=interleave smsc95xx.macaddr=88:A2:9E:00:00:00 vc_mem.mem_base=0x3fc00000 vc_mem.mem_size=0x40000000  threads=4
+initrd 0000000000000000 0000000000000000
+card read, ms 6739
+model from the card 0000000000506ac0 0000000026aafb80
+arena 0000000100000000 0000000400000000
+model crc32 000000002e1495b4
+psci by smc 1
+cpu nodes 4
+cores online 4
+mbox 0000000000000001 0000000080000000 000000006b0fc53f 1796195647 0
+mbox 0000000000010001 0000000080000001 0000000000000000 0 0
+mbox 0000000000010002 0000000080000000 0000000000e04171 14696817 0
+mbox 0000000000010004 0000000080000000 0000000000000000 373281229 2007359572
+mbox 0000000000010005 0000000080000000 0000000000000000 0 1069547520
+mbox 0000000000030006 0000000080000000 0000000000000000 0 32334
+mbox 0000000000030002 0000000080000000 0000000000000003 3 1500000000
+mbox 0000000000030047 0000000080000000 0000000000000000 0 2400030464
+mbox 0000000000030004 0000000080000000 0000000000000003 3 2400000000
+mbox 0000000000030007 0000000080000000 0000000000000003 3 1500000000
+console uart fr, ibrd fbrd lcrh cr 0000000000000038 24 0 112 769
+llm uart fr, ibrd fbrd lcrh cr 0000000000000187 27 8 112 769
+the llm port is a console too
+echo; m ADDR, w ADDR VALUE, u, c, f HZ, t, b BASE GAP LEN N, r
+p 68 0 48003 8 0 500 2d0 48004 8 0 500 2d0 48005 4 0 20 40001 8 0 1000 0 40008 4 0 0 0
+ 00000068 80000001 00048003 00000008 80000008 00000000 00000000 00048004
+ 00000008 80000008 00000000 00000000 00048005 00000004 80000004 00000000
+ 00040001 00000008 80000008 00000000 00000000 00040008 00000004 80000004
+ 00000000 00000000
+p 20 0 40003 8 0 0 0 0
+ 00000020 80000000 00040003 00000008 80000008 00000000 00000000 00000000
+
+p 20 0 40001 8 0 1000 0 0
+ 00000020 80000001 00040001 00000008 80000008 00000000 00000000 00000000
+
+
+/reboot
+r
+
+  0.94 RPi: BOOTSYS release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  0.94 MFG_VER: 3
+  0.95 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev e04171 stc 950427
+  0.96 AON_RESET: 00000000 PM_RSTS 00000020
+  0.96 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.97 EEPROM ID 0xef4015
+  0.97 SFDP v1.5 Param v1.5 Capacity 2048KB
+  0.98 RP1_BOOT chip ID: 0x20001927
+  0.98 PCIEx1: PWR 0 DET_WAKE 0
+  0.98 part 00000000 reset_info 00000000
+  0.98 PMIC power-on reset-event 00000000 rtc 00000cf7 alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  1.00 SDRAM_CONFIG: 1b board-rev 00000001
+  1.00 Initialising SDRAM rank 2 total-size: 128Gbit part: 0 (0x1b 0x1b) odt: 0
+  1.01 memsys_init: 0 128Gbit MCB 0x80015ff0: 7920
+  1.01 DDR 4267 Mbps dual-rank:1 byte-mode:1 size-gbit:128 part-config:0 odt:0 lpddr4x:1
+  1.67 RP1 FW: load 0
+  1.68 RP1_BOOT chip ID: 0x20001927
+  2.86 RP1 FW: load 1
+  3.11 SDC start - success
+  3.34 OTP boardrev e04171 bootrom a a
+  3.35 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  3.35 VC-JTAG unlocked
+  3.38 RP1_BOOT chip ID: 0x20001927
+
+  4.13 AB: P:N C:1
+  4.17 PCI2 init
+  4.17 PCI2 reset
+  4.19 PCI2 inbound window 3b000000 8192KB
+  4.21 PCIe scan 00001de4:00000001
+  4.21 RP1_CHIP_INFO 20001927
+
+  4.22 RPi: BOOTLOADER release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  4.22 MFG_VER: 3
+  4.22 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev e04171 stc 4229843
+  4.23 EEPROM ID 0xef4015
+  4.24 SFDP v1.5 Param v1.5 Capacity 2048KB
+  4.24 PCIEx1: PWR 0 DET_WAKE 0
+  4.24 M.2 PCIe HAT not detected.
+  4.25  state 03
+  4.25 usb_pd_init status 3
+  4.25 USB_PD CONFIG 0 43
+  4.30 SD_OC: 0
+  4.30 Boot mode: SD (01) order f4
+  4.31 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.32 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.51 OCR c0ff8000 [276]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.52 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.53 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.54 MBR: 0x00000001, 1325055 type: 0xee
+  4.54 MBR: 0x00000000,       0 type: 0x00
+  4.54 MBR: 0x00000000,       0 type: 0x00
+  4.55 MBR: 0x00000000,       0 type: 0x00
+  4.55 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.56 Current 5000 mA
+  4.56 Voltage 5000 mV
+  4.56 USB-PD: src-cap PDO object2 0x0002d12c
+  4.56 Current 3000 mA
+  4.57 Voltage 9000 mV
+  4.57 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.57 Current 2250 mA
+  4.58 Voltage 12000 mV
+  4.58 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.58 Current 1800 mA
+  4.58 Voltage 15000 mV
+  4.59 Trying partition: 0
+  4.59 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.60 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.61 Matched GUID bootable-part-idx 0 want partition 0
+  4.61 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.62 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  4.62 FAT32 clusters 160960
+  4.63 [sdcard] autoboot.txt not found
+  4.63 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  4.64 Trying partition: 1
+  4.64 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.65 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.66 Matched GUID bootable-part-idx 0 want partition 0
+  4.66 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.67 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  4.67 FAT32 clusters 160960
+  4.68 Read config.txt bytes      109 hnd 0x26a16
+  4.68 pieeprom.sig
+  4.68 hash: 8d633df619c4b61c7dd56f19287d04dadc2ca9466026ec3956b58d91d14d79a2
+  4.69 ts: 1796931322
+  4.95 SELF-UPDATE timestamp current 1796931322 new 1796931322 skip
+  4.96 MFG ver device 0 image 3 
+  4.96 usb_max_current_enable default 0 max-current 5000
+
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[note: no display attached still. Asking without setting a size (Circle: the Pi 5 firmware does not let a program set it): allocate alone fails as well (code 80000001), display count 0 after set-display-num 0, and the six tags of Linux bcm2708_fb at 640x480x32 fail. No frame buffer without a display.]
+
+
+[hw.py: probe /tmp/claude-1000/s/352080694220/scratchpad/fb/probe-fb.img crc32 5dc54967 cmds ['p 20 0 40001 8 0 1000 0 0', 'p 20 0 40003 8 0 0 0 0', 'p 1c 0 40005 4 0 0 0', 'p 1c 0 40008 4 0 0 0', 'p 1c 0 48013 4 0 0 0', 'p 1c 0 40013 4 0 0 0', 'p 7c 0 48003 8 0 280 1e0 48004 8 0 280 1e0 48005 4 0 20 48009 8 0 0 0 40001 8 0 1000 0 40008 4 0 0 0', 'p 20 0 40003 8 0 0 0 0', 'p 1c 0 40005 4 0 0 0', 'p 1c 0 40008 4 0 0 0', 'r']]
+
+loader: send
+loader: ok
+
+llm.asm-pi probe
+entered at EL 2
+midr 00000000414fd0b1
+mpidr 0000000081000000
+cntfrq 54000000
+image, end 0000000000400000 0000000000506a90
+dtb 000000002efec300
+ram 0000000000000000 000000003fc00000
+ram 0000000040000000 00000000c0000000
+ram 0000000100000000 0000000300000000
+avoid 000000002efec300 0000000000013cf4
+avoid 0000000000000000 0000000000080000
+avoid 000000003fd19ac0 00000000000000ef
+avoid 0000000000000000 0000000000000000
+bootargs reboot=w coherent_pool=1M 8250.nr_uarts=1 pci=pcie_bus_safe cgroup_disable=memory numa_policy=interleave nvme.max_host_mem_size_mb=32 bcm2708_fb.fbwidth=640 bcm2708_fb.fbheight=480 bcm2708_fb.fbdepth=16 bcm2708_fb.fbswap=1 numa=fake=8 system_heap.max_order=0 iommu_dma_numa_policy=interleave smsc95xx.macaddr=88:A2:9E:00:00:00 vc_mem.mem_base=0x3fc00000 vc_mem.mem_size=0x40000000  threads=4
+initrd 0000000000000000 0000000000000000
+card read, ms 6739
+model from the card 0000000000506ac0 0000000026aafb80
+arena 0000000100000000 0000000400000000
+model crc32 000000002e1495b4
+psci by smc 1
+cpu nodes 4
+cores online 4
+mbox 0000000000000001 0000000080000000 000000006b0fc53f 1796195647 0
+mbox 0000000000010001 0000000080000001 0000000000000000 0 0
+mbox 0000000000010002 0000000080000000 0000000000e04171 14696817 0
+mbox 0000000000010004 0000000080000000 0000000000000000 373281229 2007359572
+mbox 0000000000010005 0000000080000000 0000000000000000 0 1069547520
+mbox 0000000000030006 0000000080000000 0000000000000000 0 30685
+mbox 0000000000030002 0000000080000000 0000000000000003 3 1500000000
+mbox 0000000000030047 0000000080000000 0000000000000000 0 1500012800
+mbox 0000000000030004 0000000080000000 0000000000000003 3 2400000000
+mbox 0000000000030007 0000000080000000 0000000000000003 3 1500000000
+console uart fr, ibrd fbrd lcrh cr 0000000000000038 24 0 112 769
+llm uart fr, ibrd fbrd lcrh cr 0000000000000187 27 8 112 769
+the llm port is a console too
+echo; m ADDR, w ADDR VALUE, u, c, f HZ, t, b BASE GAP LEN N, r
+p 20 0 40001 8 0 1000 0 0
+ 00000020 80000001 00040001 00000008 80000008 00000000 00000000 00000000
+
+p 20 0 40003 8 0 0 0 0
+ 00000020 80000000 00040003 00000008 80000008 00000000 00000000 00000000
+
+p 1c 0 40005 4 0 0 0
+ 0000001c 80000000 00040005 00000004 80000004 00000000 00000000
+p 1c 0 40008 4 0 0 0
+ 0000001c 80000000 00040008 00000004 80000004 00000000 00000000
+p 1c 0 48013 4 0 0 0
+ 0000001c 80000000 00048013 00000004 80000004 00000000 00000000
+p 1c 0 40013 4 0 0 0
+ 0000001c 80000000 00040013 00000004 80000004 00000000 00000000
+p 7c 0 48003 8 0 280 1e0 48004 8 0 280 1e0 48005 4 0 20 48009 8 0 0 0 40001 8 0 1000 0 40008 4 0 0 0
+ 0000007c 80000001 00048003 00000008 80000008 00000000 00000000 00048004
+ 00000008 80000008 00000000 00000000 00048005 00000004 80000004 00000000
+ 00048009 00000008 80000008 00000000 00000000 00040001 00000008 80000008
+ 00000000 00000000 00040008 00000004 80000004 00000000 00000000
+p 20 0 40003 8 0 0 0 0
+ 00000020 80000000 00040003 00000008 80000008 00000000 00000000 00000000
+
+p 1c 0 40005 4 0 0 0
+ 0000001c 80000000 00040005 00000004 80000004 00000000 00000000
+p 1c 0 40008 4 0 0 0
+ 0000001c 80000000 00040008 00000004 80000004 00000000 00000000
+r
+
+  0.94 RPi: BOOTSYS release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  0.94 MFG_VER: 3
+  0.95 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev e04171 stc 950468
+  0.96 AON_RESET: 00000000 PM_RSTS 00000020
+  0.96 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.97 EEPROM ID 0xef4015
+  0.97 SFDP v1.5 Param v1.5 Capacity 2048KB
+  0.98 RP1_BOOT chip ID: 0x20001927
+  0.98 PCIEx1: PWR 0 DET_WAKE 0
+  0.98 part 00000000 reset_info 00000000
+  0.98 PMIC power-on reset-event 00000000 rtc 00001114 alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  1.00 SDRAM_CONFIG: 1b board-rev 00000001
+  1.00 Initialising SDRAM rank 2 total-size: 128Gbit part: 0 (0x1b 0x1b) odt: 0
+  1.01 memsys_init: 0 128Gbit MCB 0x80015ff0: 7920
+  1.01 DDR 4267 Mbps dual-rank:1 byte-mode:1 size-gbit:128 part-config:0 odt:0 lpddr4x:1
+  1.67 RP1 FW: load 0
+  1.68 RP1_BOOT chip ID: 0x20001927
+  2.86 RP1 FW: load 1
+  3.12 SDC start - success
+  3.35 OTP boardrev e04171 bootrom a a
+  3.35 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  3.36 VC-JTAG unlocked
+  3.38 RP1_BOOT chip ID: 0x20001927
+
+  4.14 AB: P:N C:1
+  4.17 PCI2 init
+  4.17 PCI2 reset
+  4.19 PCI2 inbound window 3b000000 8192KB
+  4.22 PCIe scan 00001de4:00000001
+  4.22 RP1_CHIP_INFO 20001927
+
+  4.22 RPi: BOOTLOADER release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  4.23 MFG_VER: 3
+  4.23 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev e04171 stc 4232810
+  4.24 EEPROM ID 0xef4015
+  4.24 SFDP v1.5 Param v1.5 Capacity 2048KB
+  4.24 PCIEx1: PWR 0 DET_WAKE 0
+  4.25 M.2 PCIe HAT not detected.
+  4.25  state 03
+  4.26 usb_pd_init status 3
+  4.26 USB_PD CONFIG 0 43
+  4.30 SD_OC: 0
+  4.30 Boot mode: SD (01) order f4
+  4.31 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.33 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.52 OCR c0ff8000 [276]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.52 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.53 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.54 MBR: 0x00000001, 1325055 type: 0xee
+  4.54 MBR: 0x00000000,       0 type: 0x00
+  4.55 MBR: 0x00000000,       0 type: 0x00
+  4.55 MBR: 0x00000000,       0 type: 0x00
+  4.56 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.56 Current 5000 mA
+  4.56 Voltage 5000 mV
+  4.56 USB-PD: src-cap PDO object2 0x0002d12c
+  4.57 Current 3000 mA
+  4.57 Voltage 9000 mV
+  4.57 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.58 Current 2250 mA
+  4.58 Voltage 12000 mV
+  4.58 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.58 Current 1800 mA
+  4.59 Voltage 15000 mV
+  4.59 Trying partition: 0
+  4.59 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.60 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.61 Matched GUID bootable-part-idx 0 want partition 0
+  4.61 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.62 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  4.63 FAT32 clusters 160960
+  4.63 [sdcard] autoboot.txt not found
+  4.63 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  4.64 Trying partition: 1
+  4.64 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.65 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.66 Matched GUID bootable-part-idx 0 want partition 0
+  4.66 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.67 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  4.68 FAT32 clusters 160960
+  4.68 Read config.txt bytes      109 hnd 0x26a16
+  4.68 pieeprom.sig
+  4.68 hash: 8d633df619c4b61c7dd56f19287d04dadc2ca9466026ec3956b58d91d14d79a2
+  4.69 ts: 1796931322
+  4.95 SELF-UPDATE timestamp current 1796931322 new 1796931322 skip
+  4.96 MFG ver device 0 image 3 
+  4.96 usb_max_current_enable default 0 max-current 5000
+
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+loader: send
+
+[note: the probe of the working tree, with fb_putc called from con_putc and no frame buffer set: the console is as before]
+
+
+[hw.py: probe build/rpi5/probe.img crc32 5692519f cmds ['t', 'm 0', 'r']]
+
+loader: send
+loader: ok
+
+llm.asm-pi probe
+entered at EL 2
+midr 00000000414fd0b1
+mpidr 0000000081000000
+cntfrq 54000000
+image, end 0000000000400000 0000000000507a40
+dtb 000000002efec300
+ram 0000000000000000 000000003fc00000
+ram 0000000040000000 00000000c0000000
+ram 0000000100000000 0000000300000000
+avoid 000000002efec300 0000000000013cf4
+avoid 0000000000000000 0000000000080000
+avoid 000000003fd19ac0 00000000000000ef
+avoid 0000000000000000 0000000000000000
+bootargs reboot=w coherent_pool=1M 8250.nr_uarts=1 pci=pcie_bus_safe cgroup_disable=memory numa_policy=interleave nvme.max_host_mem_size_mb=32 bcm2708_fb.fbwidth=640 bcm2708_fb.fbheight=480 bcm2708_fb.fbdepth=16 bcm2708_fb.fbswap=1 numa=fake=8 system_heap.max_order=0 iommu_dma_numa_policy=interleave smsc95xx.macaddr=88:A2:9E:00:00:00 vc_mem.mem_base=0x3fc00000 vc_mem.mem_size=0x40000000  threads=4
+initrd 0000000000000000 0000000000000000
+card read, ms 6739
+model from the card 0000000000507a40 0000000026ab0b00
+arena 0000000100000000 0000000400000000
+model crc32 000000002e1495b4
+psci by smc 1
+cpu nodes 4
+cores online 4
+mbox 0000000000000001 0000000080000000 000000006b0fc53f 1796195647 0
+mbox 0000000000010001 0000000080000001 0000000000000000 0 0
+mbox 0000000000010002 0000000080000000 0000000000e04171 14696817 0
+mbox 0000000000010004 0000000080000000 0000000000000000 373281229 2007359572
+mbox 0000000000010005 0000000080000000 0000000000000000 0 1069547520
+mbox 0000000000030006 0000000080000000 0000000000000000 0 32883
+mbox 0000000000030002 0000000080000000 0000000000000003 3 1500000000
+mbox 0000000000030047 0000000080000000 0000000000000000 0 2400027136
+mbox 0000000000030004 0000000080000000 0000000000000003 3 2400000000
+mbox 0000000000030007 0000000080000000 0000000000000003 3 1500000000
+console uart fr, ibrd fbrd lcrh cr 0000000000000038 24 0 112 769
+llm uart fr, ibrd fbrd lcrh cr 0000000000000187 27 8 112 769
+the llm port is a console too
+echo; m ADDR, w ADDR VALUE, u, c, f HZ, t, r
+t
+temp 32883
+m 0
+ 0000000000000000 0000000014000400 0000000000000000 0000000000000000 0000000000000000
+r
+
+  0.94 RPi: BOOTSYS release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  0.94 MFG_VER: 3
+  0.95 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev e04171 stc 951251
+  0.96 AON_RESET: 00000000 PM_RSTS 00000020
+  0.96 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.97 EEPROM ID 0xef4015
+  0.97 SFDP v1.5 Param v1.5 Capacity 2048KB
+  0.98 RP1_BOOT chip ID: 0x20001927
+  0.98 PCIEx1: PWR 0 DET_WAKE 0
+  0.98 part 00000000 reset_info 00000000
+  0.98 PMIC power-on reset-event 00000000 rtc 0000119b alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  1.00 SDRAM_CONFIG: 1b board-rev 00000001
+  1.00 Initialising SDRAM rank 2 total-size: 128Gbit part: 0 (0x1b 0x1b) odt: 0
+  1.01 memsys_init: 0 128Gbit MCB 0x80015ff0: 7920
+  1.01 DDR 4267 Mbps dual-rank:1 byte-mode:1 size-gbit:128 part-config:0 odt:0 lpddr4x:1
+  1.67 RP1 FW: load 0
+  1.68 RP1_BOOT chip ID: 0x20001927
+  2.86 RP1 FW: load 1
+  3.12 SDC start - success
+  3.35 OTP boardrev e04171 bootrom a a
+  3.35 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  3.36 VC-JTAG unlocked
+  3.38 RP1_BOOT chip ID: 0x20001927
+
+  4.14 AB: P:N C:1
+  4.17 PCI2 init
+  4.17 PCI2 reset
+  4.19 PCI2 inbound window 3b000000 8192KB
+  4.22 PCIe scan 00001de4:00000001
+  4.22 RP1_CHIP_INFO 20001927
+
+  4.22 RPi: BOOTLOADER release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  4.23 MFG_VER: 3
+  4.23 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev e04171 stc 4235071
+  4.24 EEPROM ID 0xef4015
+  4.24 SFDP v1.5 Param v1.5 Capacity 2048KB
+  4.25 PCIEx1: PWR 0 DET_WAKE 0
+  4.25 M.2 PCIe HAT not detected.
+  4.25  state 03
+  4.26 usb_pd_init status 3
+  4.26 USB_PD CONFIG 0 43
+  4.30 SD_OC: 0
+  4.30 Boot mode: SD (01) order f4
+  4.32 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.33 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.52 OCR c0ff8000 [276]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.53 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.53 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.54 MBR: 0x00000001, 1325055 type: 0xee
+  4.55 MBR: 0x00000000,       0 type: 0x00
+  4.55 MBR: 0x00000000,       0 type: 0x00
+  4.55 MBR: 0x00000000,       0 type: 0x00
+  4.56 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.56 Current 5000 mA
+  4.56 Voltage 5000 mV
+  4.57 USB-PD: src-cap PDO object2 0x0002d12c
+  4.57 Current 3000 mA
+  4.57 Voltage 9000 mV
+  4.57 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.58 Current 2250 mA
+  4.58 Voltage 12000 mV
+  4.58 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.59 Current 1800 mA
+  4.59 Voltage 15000 mV
+  4.59 Trying partition: 0
+  4.59 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.60 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.61 Matched GUID bootable-part-idx 0 want partition 0
+  4.62 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.62 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  4.63 FAT32 clusters 160960
+  4.63 [sdcard] autoboot.txt not found
+  4.63 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  4.64 Trying partition: 1
+  4.64 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.65 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.66 Matched GUID bootable-part-idx 0 want partition 0
+  4.67 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.67 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  4.68 FAT32 clusters 160960
+  4.68 Read config.txt bytes      109 hnd 0x26a16
+  4.69 pieeprom.sig
+  4.69 hash: 8d633df619c4b61c7dd56f19287d04dadc2ca9466026ec3956b58d91d14d79a2
+  4.69 ts: 1796931322
+  4.96 SELF-UPDATE timestamp current 1796931322 new 1796931322 skip
+  4.96 MFG ver device 0 image 3 
+  4.96 usb_max_current_enable default 0 max-current 5000
+
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+loader: send
+
+[note: a monitor connected through a KVM switch that points at another machine: still 0 displays. The 80 KiB of the firmware's own log (d 3ff2f000 5000, left out here) say "Select resolution HDMI0/2 hotplug 0 max_mode 2" and the same for HDMI1]
+
+
+[hw.py: probe /tmp/claude-1000/s/352080694220/scratchpad/fb/probe-fb.img crc32 5dc54967 cmds ['p 1c 0 40013 4 0 0 0', 'p 20 0 40003 8 0 0 0 0', 'p 20 0 40004 8 0 0 0 0', 'p 1c 0 40005 4 0 0 0', 'p 1c 0 40006 4 0 0 0', 'p 1c 0 40008 4 0 0 0', 'p 20 0 40001 8 0 1000 0 0', 'p 20 0 40003 8 0 0 0 0', 'p 1c 0 40005 4 0 0 0', 'p 1c 0 40008 4 0 0 0', '@45:d 3ff2f000 5000']]
+
+loader: send
+loader: ok
+
+llm.asm-pi probe
+entered at EL 2
+midr 00000000414fd0b1
+mpidr 0000000081000000
+cntfrq 54000000
+image, end 0000000000400000 0000000000506a90
+dtb 000000002efec300
+ram 0000000000000000 000000003fc00000
+ram 0000000040000000 00000000c0000000
+ram 0000000100000000 0000000300000000
+avoid 000000002efec300 0000000000013cf4
+avoid 0000000000000000 0000000000080000
+avoid 000000003fd19ac0 00000000000000ef
+avoid 0000000000000000 0000000000000000
+bootargs reboot=w coherent_pool=1M 8250.nr_uarts=1 pci=pcie_bus_safe cgroup_disable=memory numa_policy=interleave nvme.max_host_mem_size_mb=32 bcm2708_fb.fbwidth=640 bcm2708_fb.fbheight=480 bcm2708_fb.fbdepth=16 bcm2708_fb.fbswap=1 numa=fake=8 system_heap.max_order=0 iommu_dma_numa_policy=interleave smsc95xx.macaddr=88:A2:9E:00:00:00 vc_mem.mem_base=0x3fc00000 vc_mem.mem_size=0x40000000  threads=4
+initrd 0000000000000000 0000000000000000
+card read, ms 6739
+model from the card 0000000000506ac0 0000000026aafb80
+arena 0000000100000000 0000000400000000
+model crc32 000000002e1495b4
+psci by smc 1
+cpu nodes 4
+cores online 4
+mbox 0000000000000001 0000000080000000 000000006b0fc53f 1796195647 0
+mbox 0000000000010001 0000000080000001 0000000000000000 0 0
+mbox 0000000000010002 0000000080000000 0000000000e04171 14696817 0
+mbox 0000000000010004 0000000080000000 0000000000000000 373281229 2007359572
+mbox 0000000000010005 0000000080000000 0000000000000000 0 1069547520
+mbox 0000000000030006 0000000080000000 0000000000000000 0 30685
+mbox 0000000000030002 0000000080000000 0000000000000003 3 1500000000
+mbox 0000000000030047 0000000080000000 0000000000000000 0 1500012800
+mbox 0000000000030004 0000000080000000 0000000000000003 3 2400000000
+mbox 0000000000030007 0000000080000000 0000000000000003 3 1500000000
+console uart fr, ibrd fbrd lcrh cr 0000000000000038 24 0 112 769
+llm uart fr, ibrd fbrd lcrh cr 0000000000000187 27 8 112 769
+the llm port is a console too
+echo; m ADDR, w ADDR VALUE, u, c, f HZ, t, b BASE GAP LEN N, r
+p 1c 0 40013 4 0 0 0
+ 0000001c 80000000 00040013 00000004 80000004 00000000 00000000
+p 20 0 40003 8 0 0 0 0
+ 00000020 80000000 00040003 00000008 80000008 00000000 00000000 00000000
+
+p 20 0 40004 8 0 0 0 0
+ 00000020 80000000 00040004 00000008 80000008 00000000 00000000 00000000
+
+p 1c 0 40005 4 0 0 0
+ 0000001c 80000000 00040005 00000004 80000004 00000000 00000000
+p 1c 0 40006 4 0 0 0
+ 0000001c 80000000 00040006 00000004 80000004 00000000 00000000
+p 1c 0 40008 4 0 0 0
+ 0000001c 80000000 00040008 00000004 80000004 00000000 00000000
+p 20 0 40001 8 0 1000 0 0
+ 00000020 80000001 00040001 00000008 80000008 00000000 00000000 00000000
+
+p 20 0 40003 8 0 0 0 0
+ 00000020 80000000 00040003 00000008 80000008 00000000 00000000 00000000
+
+p 1c 0 40005 4 0 0 0
+ 0000001c 80000000 00040005 00000004 80000004 00000000 00000000
+p 1c 0 40008 4 0 0 0
+ 0000001c 80000000 00040008 00000004 80000004 00000000 00000000
+d 3ff2f000 5000
+[20480 words left out]
+/reboot
+r
+
+  0.94 RPi: BOOTSYS release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  0.94 MFG_VER: 3
+  0.95 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev e04171 stc 951523
+  0.96 AON_RESET: 00000000 PM_RSTS 00000020
+  0.96 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.97 EEPROM ID 0xef4015
+  0.97 SFDP v1.5 Param v1.5 Capacity 2048KB
+  0.98 RP1_BOOT chip ID: 0x20001927
+  0.98 PCIEx1: PWR 0 DET_WAKE 0
+  0.98 part 00000000 reset_info 00000000
+  0.98 PMIC power-on reset-event 00000000 rtc 00001ca7 alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  1.00 SDRAM_CONFIG: 1b board-rev 00000001
+  1.00 Initialising SDRAM rank 2 total-size: 128Gbit part: 0 (0x1b 0x1b) odt: 0
+  1.01 memsys_init: 0 128Gbit MCB 0x80015ff0: 7920
+  1.01 DDR 4267 Mbps dual-rank:1 byte-mode:1 size-gbit:128 part-config:0 odt:0 lpddr4x:1
+  1.67 RP1 FW: load 0
+  1.68 RP1_BOOT chip ID: 0x20001927
+  2.86 RP1 FW: load 1
+  3.12 SDC start - success
+  3.35 OTP boardrev e04171 bootrom a a
+  3.35 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  3.36 VC-JTAG unlocked
+  3.38 RP1_BOOT chip ID: 0x20001927
+
+  4.14 AB: P:N C:1
+  4.17 PCI2 init
+  4.17 PCI2 reset
+  4.19 PCI2 inbound window 3b000000 8192KB
+  4.22 PCIe scan 00001de4:00000001
+  4.22 RP1_CHIP_INFO 20001927
+
+  4.22 RPi: BOOTLOADER release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  4.23 MFG_VER: 3
+  4.23 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev e04171 stc 4235858
+  4.24 EEPROM ID 0xef4015
+  4.24 SFDP v1.5 Param v1.5 Capacity 2048KB
+  4.25 PCIEx1: PWR 0 DET_WAKE 0
+  4.25 M.2 PCIe HAT not detected.
+  4.25  state 03
+  4.26 usb_pd_init status 3
+  4.26 USB_PD CONFIG 0 43
+  4.30 SD_OC: 0
+  4.30 Boot mode: SD (01) order f4
+  4.32 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.33 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.52 OCR c0ff8000 [276]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.53 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.54 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.55 MBR: 0x00000001, 1325055 type: 0xee
+  4.55 MBR: 0x00000000,       0 type: 0x00
+  4.55 MBR: 0x00000000,       0 type: 0x00
+  4.55 MBR: 0x00000000,       0 type: 0x00
+  4.56 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.56 Current 5000 mA
+  4.56 Voltage 5000 mV
+  4.57 USB-PD: src-cap PDO object2 0x0002d12c
+  4.57 Current 3000 mA
+  4.57 Voltage 9000 mV
+  4.57 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.58 Current 2250 mA
+  4.58 Voltage 12000 mV
+  4.58 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.59 Current 1800 mA
+  4.59 Voltage 15000 mV
+  4.59 Trying partition: 0
+  4.59 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.60 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.61 Matched GUID bootable-part-idx 0 want partition 0
+  4.62 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.62 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  4.63 FAT32 clusters 160960
+  4.63 [sdcard] autoboot.txt not found
+  4.63 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  4.64 Trying partition: 1
+  4.64 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.65 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.66 Matched GUID bootable-part-idx 0 want partition 0
+  4.67 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.67 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  4.68 FAT32 clusters 160960
+  4.68 Read config.txt bytes      109 hnd 0x26a16
+  4.69 pieeprom.sig
+  4.69 hash: 8d633df619c4b61c7dd56f19287d04dadc2ca9466026ec3956b58d91d14d79a2
+  4.69 ts: 1796931322
+  4.96 SELF-UPDATE timestamp current 1796931322 new 1796931322 skip
+  4.96 MFG ver device 0 image 3 
+  4.96 usb_max_current_enable default 0 max-current 5000
+
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[note: a loop: reset, start the probe, ask for the display count. Eight passes, all 0 displays (the first is below); then the KVM switch was turned to the Pi and took the USB serial adapter with it]
+
+
+[hw.py: watch for a display: probe /tmp/claude-1000/s/352080694220/scratchpad/fb/probe-fb.img crc32 5dc54967]
+
+loader: send
+loader: ok
+
+llm.asm-pi probe
+entered at EL 2
+midr 00000000414fd0b1
+mpidr 0000000081000000
+cntfrq 54000000
+image, end 0000000000400000 0000000000506a90
+dtb 000000002efec300
+ram 0000000000000000 000000003fc00000
+ram 0000000040000000 00000000c0000000
+ram 0000000100000000 0000000300000000
+avoid 000000002efec300 0000000000013cf4
+avoid 0000000000000000 0000000000080000
+avoid 000000003fd19ac0 00000000000000ef
+avoid 0000000000000000 0000000000000000
+bootargs reboot=w coherent_pool=1M 8250.nr_uarts=1 pci=pcie_bus_safe cgroup_disable=memory numa_policy=interleave nvme.max_host_mem_size_mb=32 bcm2708_fb.fbwidth=640 bcm2708_fb.fbheight=480 bcm2708_fb.fbdepth=16 bcm2708_fb.fbswap=1 numa=fake=8 system_heap.max_order=0 iommu_dma_numa_policy=interleave smsc95xx.macaddr=88:A2:9E:00:00:00 vc_mem.mem_base=0x3fc00000 vc_mem.mem_size=0x40000000  threads=4
+initrd 0000000000000000 0000000000000000
+card read, ms 6739
+model from the card 0000000000506ac0 0000000026aafb80
+arena 0000000100000000 0000000400000000
+model crc32 000000002e1495b4
+psci by smc 1
+cpu nodes 4
+cores online 4
+mbox 0000000000000001 0000000080000000 000000006b0fc53f 1796195647 0
+mbox 0000000000010001 0000000080000001 0000000000000000 0 0
+mbox 0000000000010002 0000000080000000 0000000000e04171 14696817 0
+mbox 0000000000010004 0000000080000000 0000000000000000 373281229 2007359572
+mbox 0000000000010005 0000000080000000 0000000000000000 0 1069547520
+mbox 0000000000030006 0000000080000000 0000000000000000 0 31235
+mbox 0000000000030002 0000000080000000 0000000000000003 3 1500000000
+mbox 0000000000030047 0000000080000000 0000000000000000 0 1500012800
+mbox 0000000000030004 0000000080000000 0000000000000003 3 2400000000
+mbox 0000000000030007 0000000080000000 0000000000000003 3 1500000000
+console uart fr, ibrd fbrd lcrh cr 0000000000000038 24 0 112 769
+llm uart fr, ibrd fbrd lcrh cr 0000000000000187 27 8 112 769
+the llm port is a console too
+echo; m ADDR, w ADDR VALUE, u, c, f HZ, t, b BASE GAP LEN N, r
+p 1c 0 40013 4 0 0 0
+ 0000001c 80000000 00040013 00000004 80000004 00000000 00000000
+r
+
+  0.94 RPi: BOOTSYS release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  0.94 MFG_VER: 3
+  0.94 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev e04171 stc 949991
+  0.95 AON_RESET: 00000000 PM_RSTS 00000020
+  0.96 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.96 EEPROM ID 0xef4015
+  0.97 SFDP v1.5 Param v1.5 Capacity 2048KB
+  0.97 RP1_BOOT chip ID: 0x20001927
+  0.98 PCIEx1: PWR 0 DET_WAKE 0
+  0.98 part 00000000 reset_info 00000000
+  0.98 PMIC power-on reset-event 00000000 rtc 00001d0c alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  1.00 SDRAM_CONFIG: 1b board-rev 00000001
+  1.00 Initialising SDRAM rank 2 total-size: 128Gbit part: 0 (0x1b 0x1b) odt: 0
+  1.01 memsys_init: 0 128Gbit MCB 0x80015ff0: 7920
+  1.01 DDR 4267 Mbps dual-rank:1 byte-mode:1 size-gbit:128 part-config:0 odt:0 lpddr4x:1
+  1.66 RP1 FW: load 0
+  1.68 RP1_BOOT chip ID: 0x20001927
+  2.86 RP1 FW: load 1
+  3.11 SDC start - success
+  3.35 OTP boardrev e04171 bootrom a a
+  3.35 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  3.35 VC-JTAG unlocked
+  3.38 RP1_BOOT chip ID: 0x20001927
+
+  4.14 AB: P:N C:1
+  4.17 PCI2 init
+  4.17 PCI2 reset
+  4.19 PCI2 inbound window 3b000000 8192KB
+  4.21 PCIe scan 00001de4:00000001
+  4.22 RP1_CHIP_INFO 20001927
+
+  4.22 RPi: BOOTLOADER release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  4.22 MFG_VER: 3
+  4.23 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev e04171 stc 4231281
+  4.24 EEPROM ID 0xef4015
+  4.24 SFDP v1.5 Param v1.5 Capacity 2048KB
+  4.24 PCIEx1: PWR 0 DET_WAKE 0
+  4.25 M.2 PCIe HAT not detected.
+  4.25  state 03
+  4.25 usb_pd_init status 3
+  4.25 USB_PD CONFIG 0 43
+  4.30 SD_OC: 0
+  4.30 Boot mode: SD (01) order f4
+  4.31 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.32 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.51 OCR c0ff8000 [276]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.52 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.53 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.54 MBR: 0x00000001, 1325055 type: 0xee
+  4.54 MBR: 0x00000000,       0 type: 0x00
+  4.55 MBR: 0x00000000,       0 type: 0x00
+  4.55 MBR: 0x00000000,       0 type: 0x00
+  4.55 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.56 Current 5000 mA
+  4.56 Voltage 5000 mV
+  4.56 USB-PD: src-cap PDO object2 0x0002d12c
+  4.57 Current 3000 mA
+  4.57 Voltage 9000 mV
+  4.57 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.57 Current 2250 mA
+  4.58 Voltage 12000 mV
+  4.58 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.58 Current 1800 mA
+  4.58 Voltage 15000 mV
+  4.59 Trying partition: 0
+  4.59 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.60 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.61 Matched GUID bootable-part-idx 0 want partition 0
+  4.61 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.62 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  4.62 FAT32 clusters 160960
+  4.63 [sdcard] autoboot.txt not found
+  4.63 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  4.64 Trying partition: 1
+  4.64 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.65 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.66 Matched GUID bootable-part-idx 0 want partition 0
+  4.66 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.67 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  4.67 FAT32 clusters 160960
+  4.68 Read config.txt bytes      109 hnd 0x26a16
+  4.68 pieeprom.sig
+  4.68 hash: 8d633df619c4b61c7dd56f19287d04dadc2ca9466026ec3956b58d91d14d79a2
+  4.69 ts: 1796931322
+  4.95 SELF-UPDATE timestamp current 1796931322 new 1796931322 skip
+  4.96 MFG ver device 0 image 3 
+  4.96 usb_max_current_enable default 0 max-current 5000
+
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+loader: ok
+
+llm.asm-pi probe
+entered at EL 2
+midr 00000000414fd0b1
+mpidr 0000000081000000
+cntfrq 54000000
+image, end 0000000000400000 0000000000506a90
+dtb 000000002efec300
+ram 0000000000000000 000000003fc00000
+ram 0000000040000000 00000000c0000000
+ram 0000000100000000 0000000300000000
+avoid 000000002efec300 0000000000013cf4
+avoid 0000000000000000 0000000000080000
+avoid 000000003fd19ac0 00000000000000ef
+avoid 0000000000000000 0000000000000000
+bootargs reboot=w coherent_pool=1M 8250.nr_uarts=1 pci=pcie_bus_safe cgroup_disable=memory numa_policy=interleave nvme.max_host_mem_size_mb=32 bcm2708_fb.fbwidth=640 bcm2708_fb.fbheight=480 bcm2708_fb.fbdepth=16 bcm2708_fb.fbswap=1 numa=fake=8 system_heap.max_order=0 iommu_dma_numa_policy=interleave smsc95xx.macaddr=88:A2:9E:00:00:00 vc_mem.mem_base=0x3fc00000 vc_mem.mem_size=0x40000000  threads=4
+initrd 0000000000000000 0000000000000000
+card read, ms 6739
+model from the card 0000000000506ac0 0000000026aafb80
+arena 0000000100000000 0000000400000000
+model crc32 000000002e1495b4
+psci by smc 1
+cpu nodes 4
+cores online 4
+mbox 0000000000000001 0000000080000000 000000006b0fc53f 1796195647 0
+mbox 0000000000010001 0000000080000001 0000000000000000 0 0
+mbox 0000000000010002 0000000080000000 0000000000e04171 14696817 0
+mbox 0000000000010004 0000000080000000 0000000000000000 373281229 2007359572
+mbox 0000000000010005 0000000080000000 0000000000000000 0 1069547520
+mbox 0000000000030006 0000000080000000 0000000000000000 0 31784
+mbox 0000000000030002 0000000080000000 0000000000000003 3 1500000000
+mbox 0000000000030047 0000000080000000 0000000000000000 0 2400027136
+mbox 0000000000030004 0000000080000000 0000000000000003 3 2400000000
+mbox 0000000000030007 0000000080000000 0000000000000003 3 1500000000
+console uart fr, ibrd fbrd lcrh cr 0000000000000038 24 0 112 769
+llm uart fr, ibrd fbrd lcrh cr 0000000000000187 27 8 112 769
+the llm port is a console too
+echo; m ADDR, w ADDR VALUE, u, c, f HZ, t, b BASE GAP LEN N, r
+p 1c 0 40013 4 0 0 0
+ 0000001c 80000000 00040013 00000004 80000004 00000000 00000000
+r
+
+  0.94 RPi: BOOTSYS release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  0.94 MFG_VER: 3
+  0.95 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev e04171 stc 951226
+  0.96 AON_RESET: 00000000 PM_RSTS 00000020
+  0.96 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.97 EEPROM ID 0xef4015
+  0.97 SFDP v1.5 Param v1.5 Capacity 2048KB
+  0.98 RP1_BOOT chip ID: 0x20001927
+  0.98 PCIEx1: PWR 0 DET_WAKE 0
+  0.98 part 00000000 reset_info 00000000
+  0.98 PMIC power-on reset-event 00000000 rtc 00001d1b alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  1.00 SDRAM_CONFIG: 1b board-rev 00000001
+  1.00 Initialising SDRAM rank 2 total-size: 128Gbit part: 0 (0x1b 0x1b) odt: 0
+  1.01 memsys_init: 0 128Gbit MCB 0x80015ff0: 7920
+  1.01 DDR 4267 Mbps dual-rank:1 byte-mode:1 size-gbit:128 part-config:0 odt:0 lpddr4x:1
+  1.67 RP1 FW: load 0
+  1.68 RP1_BOOT chip ID: 0x20001927
+  2.86 RP1 FW: load 1
+  3.11 SDC start - success
+  3.35 OTP boardrev e04171 bootrom a a
+  3.35 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  3.35 VC-JTAG unlocked
+  3.38 RP1_BOOT chip ID: 0x20001927
+
+  4.14 AB: P:N C:1
+  4.17 PCI2 init
+  4.17 PCI2 reset
+  4.19 PCI2 inbound window 3b000000 8192KB
+  4.21 PCIe scan 00001de4:00000001
+  4.21 RP1_CHIP_INFO 20001927
+
+  4.22 RPi: BOOTLOADER release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  4.22 MFG_VER: 3
+  4.23 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev e04171 stc 4230922
+  4.24 EEPROM ID 0xef4015
+  4.24 SFDP v1.5 Param v1.5 Capacity 2048KB
+  4.24 PCIEx1: PWR 0 DET_WAKE 0
+  4.25 M.2 PCIe HAT not detected.
+  4.25  state 03
+  4.25 usb_pd_init status 3
+  4.25 USB_PD CONFIG 0 43
+  4.30 SD_OC: 0
+  4.30 Boot mode: SD (01) order f4
+  4.31 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.32 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.51 OCR c0ff8000 [276]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.52 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.53 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.54 MBR: 0x00000001, 1325055 type: 0xee
+  4.54 MBR: 0x00000000,       0 type: 0x00
+  4.55 MBR: 0x00000000,       0 type: 0x00
+  4.55 MBR: 0x00000000,       0 type: 0x00
+  4.55 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.56 Current 5000 mA
+  4.56 Voltage 5000 mV
+  4.56 USB-PD: src-cap PDO object2 0x0002d12c
+  4.57 Current 3000 mA
+  4.57 Voltage 9000 mV
+  4.57 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.57 Current 2250 mA
+  4.58 Voltage 12000 mV
+  4.58 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.58 Current 1800 mA
+  4.58 Voltage 15000 mV
+  4.59 Trying partition: 0
+  4.59 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.60 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.61 Matched GUID bootable-part-idx 0 want partition 0
+  4.61 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.62 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  4.62 FAT32 clusters 160960
+  4.63 [sdcard] autoboot.txt not found
+  4.63 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  4.64 Trying partition: 1
+  4.64 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.65 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.66 Matched GUID bootable-part-idx 0 want partition 0
+  4.66 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.67 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  4.67 FAT32 clusters 160960
+  4.68 Read config.txt bytes      109 hnd 0x26a16
+  4.68 pieeprom.sig
+  4.68 hash: 8d633df619c4b61c7dd56f19287d04dadc2ca9466026ec3956b58d91d14d79a2
+  4.69 ts: 1796931322
+  4.95 SELF-UPDATE timestamp current 1796931322 new 1796931322 skip
+  4.96 MFG ver device 0 image 3 
+  4.96 usb_max_current_enable default 0 max-current 5000
+
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+
+[note: the Pi powered on by hand with the KVM switch pointing at it, then the switch turned back; the probe loaded with no reset in between. 1 display: 1920 x 1080, 16-bit, pitch 3840, a frame buffer of 0x3f4800 bytes at 0x3f800000, which the RAM the device tree reports now stops short of. Filled green. Then: depth 32 asked for and refused (answer 16); the three messages in the 36-byte form of drivers.s mbox; a white band on rows 0 to 99 and a red one on rows 980 to 1079. Tim Ellis, looking: "small white band at top, large green in middle, small red at bottom"]
+
+
+[hw.py: watch for a display: probe /tmp/claude-1000/s/352080694220/scratchpad/fb/probe-fb.img crc32 5dc54967]
+
+loader: send
+loader: ok
+
+llm.asm-pi probe
+entered at EL 2
+midr 00000000414fd0b1
+mpidr 0000000081000000
+cntfrq 54000000
+image, end 0000000000400000 0000000000506a90
+dtb 000000002efec300
+ram 0000000000000000 000000003fc00000
+ram 0000000040000000 00000000c0000000
+ram 0000000100000000 0000000300000000
+avoid 000000002efec300 0000000000013cf8
+avoid 0000000000000000 0000000000080000
+avoid 000000003fd19ac0 00000000000000ef
+avoid 0000000000000000 0000000000000000
+bootargs reboot=w coherent_pool=1M 8250.nr_uarts=1 pci=pcie_bus_safe cgroup_disable=memory numa_policy=interleave nvme.max_host_mem_size_mb=32 bcm2708_fb.fbwidth=640 bcm2708_fb.fbheight=480 bcm2708_fb.fbdepth=16 bcm2708_fb.fbswap=1 numa=fake=8 system_heap.max_order=0 iommu_dma_numa_policy=interleave smsc95xx.macaddr=88:A2:9E:00:00:00 vc_mem.mem_base=0x3fc00000 vc_mem.mem_size=0x40000000  threads=4
+initrd 0000000000000000 0000000000000000
+card read, ms 6739
+model from the card 0000000000506ac0 0000000026aafb80
+arena 0000000100000000 0000000400000000
+model crc32 000000002e1495b4
+psci by smc 1
+cpu nodes 4
+cores online 4
+mbox 0000000000000001 0000000080000000 000000006b0fc53f 1796195647 0
+mbox 0000000000010001 0000000080000001 0000000000000000 0 0
+mbox 0000000000010002 0000000080000000 0000000000e04171 14696817 0
+mbox 0000000000010004 0000000080000000 0000000000000000 373281229 2007359572
+mbox 0000000000010005 0000000080000000 0000000000000000 0 1069547520
+mbox 0000000000030006 0000000080000000 0000000000000000 0 32334
+mbox 0000000000030002 0000000080000000 0000000000000003 3 1500000000
+mbox 0000000000030047 0000000080000000 0000000000000000 0 1500009472
+mbox 0000000000030004 0000000080000000 0000000000000003 3 2400000000
+mbox 0000000000030007 0000000080000000 0000000000000003 3 1500000000
+console uart fr, ibrd fbrd lcrh cr 0000000000000038 24 0 112 769
+llm uart fr, ibrd fbrd lcrh cr 0000000000000187 27 8 112 769
+the llm port is a console too
+echo; m ADDR, w ADDR VALUE, u, c, f HZ, t, b BASE GAP LEN N, r
+p 1c 0 40013 4 0 0 0
+ 0000001c 80000000 00040013 00000004 80000004 00000000 00000000
+
+[hw.py: attach: ['', 'p 1c 0 40013 4 0 0 0']]
+
+p 1c 0 40013 4 0 0 0
+ 0000001c 80000000 00040013 00000004 80000004 00000000 00000000
+
+[hw.py: watch for a display: probe /tmp/claude-1000/s/352080694220/scratchpad/fb/probe-fb.img crc32 5dc54967]
+
+loader: send
+loader: ok
+
+llm.asm-pi probe
+entered at EL 2
+midr 00000000414fd0b1
+mpidr 0000000081000000
+cntfrq 54000000
+image, end 0000000000400000 0000000000506a90
+dtb 000000002efec300
+ram 0000000000000000 000000003f800000
+ram 0000000040000000 00000000c0000000
+ram 0000000100000000 0000000300000000
+avoid 000000002efec300 0000000000013cfc
+avoid 0000000000000000 0000000000080000
+avoid 000000003fd19ac0 00000000000000ef
+avoid 0000000000000000 0000000000000000
+bootargs reboot=w coherent_pool=1M 8250.nr_uarts=1 pci=pcie_bus_safe cgroup_disable=memory numa_policy=interleave nvme.max_host_mem_size_mb=32 bcm2708_fb.fbwidth=1920 bcm2708_fb.fbheight=1080 bcm2708_fb.fbdepth=16 bcm2708_fb.fbswap=1 numa=fake=8 system_heap.max_order=0 iommu_dma_numa_policy=interleave smsc95xx.macaddr=88:A2:9E:00:00:00 vc_mem.mem_base=0x3fc00000 vc_mem.mem_size=0x40000000  threads=4
+initrd 0000000000000000 0000000000000000
+card read, ms 6739
+model from the card 0000000000506ac0 0000000026aafb80
+arena 0000000100000000 0000000400000000
+model crc32 000000002e1495b4
+psci by smc 1
+cpu nodes 4
+cores online 4
+mbox 0000000000000001 0000000080000000 000000006b0fc53f 1796195647 0
+mbox 0000000000010001 0000000080000001 0000000000000000 0 0
+mbox 0000000000010002 0000000080000000 0000000000e04171 14696817 0
+mbox 0000000000010004 0000000080000000 0000000000000000 373281229 2007359572
+mbox 0000000000010005 0000000080000000 0000000000000000 0 1065353216
+mbox 0000000000030006 0000000080000000 0000000000000000 0 32883
+mbox 0000000000030002 0000000080000000 0000000000000003 3 1500000000
+mbox 0000000000030047 0000000080000000 0000000000000000 0 2400020480
+mbox 0000000000030004 0000000080000000 0000000000000003 3 2400000000
+mbox 0000000000030007 0000000080000000 0000000000000003 3 1500000000
+console uart fr, ibrd fbrd lcrh cr 0000000000000038 24 0 112 769
+llm uart fr, ibrd fbrd lcrh cr 0000000000000187 27 8 112 769
+the llm port is a console too
+echo; m ADDR, w ADDR VALUE, u, c, f HZ, t, b BASE GAP LEN N, r
+p 1c 0 40013 4 0 0 0
+ 0000001c 80000000 00040013 00000004 80000004 00000001 00000000
+p 20 0 40003 8 0 0 0 0
+ 00000020 80000000 00040003 00000008 80000008 00000780 00000438 00000000
+
+p 20 0 40004 8 0 0 0 0
+ 00000020 80000000 00040004 00000008 80000008 00000780 00000438 00000000
+
+p 1c 0 40005 4 0 0 0
+ 0000001c 80000000 00040005 00000004 80000004 00000010 00000000
+p 1c 0 40006 4 0 0 0
+ 0000001c 80000000 00040006 00000004 80000004 00000000 00000000
+p 1c 0 40008 4 0 0 0
+ 0000001c 80000000 00040008 00000004 80000004 00000f00 00000000
+p 20 0 40001 8 0 1000 0 0
+ 00000020 80000000 00040001 00000008 80000008 3f800000 003f4800 00000000
+
+p 20 0 40003 8 0 0 0 0
+ 00000020 80000000 00040003 00000008 80000008 00000780 00000438 00000000
+
+p 1c 0 40005 4 0 0 0
+ 0000001c 80000000 00040005 00000004 80000004 00000010 00000000
+p 1c 0 40006 4 0 0 0
+ 0000001c 80000000 00040006 00000004 80000004 00000000 00000000
+p 1c 0 40008 4 0 0 0
+ 0000001c 80000000 00040008 00000004 80000004 00000f00 00000000
+k 3f800000 fd200 07e007e0
+
+[hw.py: attach: ['p 1c 0 48005 4 0 20 0', 'p 1c 0 40005 4 0 0 0', 'p 1c 0 40008 4 0 0 0', 'p 20 0 40003 8 0 0 0 0', 'p 20 0 40001 8 0 1000 0 0', 'p 1c 0 40005 4 0 0 0', 'p 1c 0 40008 4 0 0 0']]
+p 1c 0 48005 4 0 20 0
+ 0000001c 80000000 00048005 00000004 80000004 00000010 00000000
+p 1c 0 40005 4 0 0 0
+ 0000001c 80000000 00040005 00000004 80000004 00000010 00000000
+p 1c 0 40008 4 0 0 0
+ 0000001c 80000000 00040008 00000004 80000004 00000f00 00000000
+p 20 0 40003 8 0 0 0 0
+ 00000020 80000000 00040003 00000008 80000008 00000780 00000438 00000000
+
+p 20 0 40001 8 0 1000 0 0
+ 00000020 80000000 00040001 00000008 80000008 3f800000 003f4800 00000000
+
+p 1c 0 40005 4 0 0 0
+ 0000001c 80000000 00040005 00000004 80000004 00000010 00000000
+p 1c 0 40008 4 0 0 0
+ 0000001c 80000000 00040008 00000004 80000004 00000f00 00000000
+
+[hw.py: attach: ['@4:k 3f800000 17700 ffffffff', '@4:k 3fb96c00 17700 f800f800', 'm 3f800000', 'm 3fb96c00']]
+k 3f800000 17700 ffffffff
+k 3fb96c00 17700 f800f800
+m 3f800000
+ 000000003f800000 00000000ffffffff 00000000ffffffff 00000000ffffffff 00000000ffffffff
+m 3fb96c00
+ 000000003fb96c00 00000000f800f800 00000000f800f800 00000000f800f800 00000000f800f800
+
+[hw.py: attach: ['p 24 0 40003 c 0 0 0 0 0', 'p 24 0 40001 c 0 1000 0 0 0', 'p 24 0 40008 c 0 0 0 0 0']]
+p 24 0 40003 c 0 0 0 0 0
+ 00000024 80000000 00040003 0000000c 80000008 00000780 00000438 00000000
+ 00000000
+p 24 0 40001 c 0 1000 0 0 0
+ 00000024 80000000 00040001 0000000c 80000008 3f800000 003f4800 00000000
+ 00000000
+p 24 0 40008 c 0 0 0 0 0
+ 00000024 80000000 00040008 0000000c 80000004 00000f00 00000000 00000000
+ 00000000
+
+[note: the image (22,396 bytes, crc32 5b49c197) with fbcon.s and fb_init, started from the loader after another power-on with the KVM switch at the Pi; a chat line typed, then a longer one that moves the text up. Photo of the screen after the first: 2026-12-10-pi5-hdmi.jpg]
+
+
+[hw.py: build/rpi5/image.img crc32 5b49c197, bootargs 'threads=4', lines ['What is a Raspberry Pi? Answer in two sentences.'], 2026-12-10 22:54:48]
+
+loader: send
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9536 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> What is a Raspberry Pi? Answer in two sentences.
+A Raspberry Pi is a small, affordable computer that can run various software, including operating systems and applications. It is often used for learning, development, and creative projects.
+[prefill] 23 tok in 184.13 ms (124.91 tok/s)
+[decode]  34 tok in 1481.41 ms (22.28 tok/s, cores=4) ctx=59/2048
+
+asm-llm> 
+[hw.py: typed: ['Explain step by step how a bill becomes a law in the United States.'], 2026-12-10 23:08:32]
+Explain step by step how a bill becomes a law in the United States.
+1. **Drafting the Bill**: A bill is first drafted by legislators in the House or Senate. It is written in a formal document and includes specific provisions.  
+2. **Public Comment and Debate**: The bill is presented to the public for discussion and debate. Citizens and lawmakers can comment on its content.  
+3. **Legislative Approval**: Once the bill is passed, it is approved by the relevant legislative body. This can be done through voting or by a majority vote.  
+4. **Public Implementation**: After approval, the bill is passed to the public and implemented by the government.
+[prefill] 28 tok in 235.94 ms (118.67 tok/s)
+[decode]  122 tok in 5686.94 ms (21.28 tok/s, cores=4) ctx=211/2048
+
+asm-llm> 
+[note: the same image and the same two lines after a reset with the KVM switch away, so with no display: the same text]
+
+
+[hw.py: the same image and lines after a reset with the KVM switch away: no display]
+
+
+asm-llm> /reboot
+
+  0.94 RPi: BOOTSYS release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  0.94 MFG_VER: 3
+  0.95 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev e04171 stc 951570
+  0.96 AON_RESET: 00000000 PM_RSTS 00001020
+  0.96 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.97 EEPROM ID 0xef4015
+  0.97 SFDP v1.5 Param v1.5 Capacity 2048KB
+  0.98 RP1_BOOT chip ID: 0x20001927
+  0.98 PCIEx1: PWR 0 DET_WAKE 0
+  0.98 part 00000000 reset_info 00000000
+  0.98 PMIC power-on reset-event 00000000 rtc 00000483 alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  1.00 SDRAM_CONFIG: 1b board-rev 00000001
+  1.00 Initialising SDRAM rank 2 total-size: 128Gbit part: 0 (0x1b 0x1b) odt: 0
+  1.01 memsys_init: 0 128Gbit MCB 0x80015ff0: 7920
+  1.01 DDR 4267 Mbps dual-rank:1 byte-mode:1 size-gbit:128 part-config:0 odt:0 lpddr4x:1
+  1.67 RP1 FW: load 0
+  1.68 RP1_BOOT chip ID: 0x20001927
+  2.86 RP1 FW: load 1
+  3.12 SDC start - success
+  3.35 OTP boardrev e04171 bootrom a a
+  3.35 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  3.36 VC-JTAG unlocked
+  3.38 RP1_BOOT chip ID: 0x20001927
+
+  4.14 AB: P:N C:1
+  4.17 PCI2 init
+  4.17 PCI2 reset
+  4.19 PCI2 inbound window 3b000000 8192KB
+  4.22 PCIe scan 00001de4:00000001
+  4.22 RP1_CHIP_INFO 20001927
+
+  4.22 RPi: BOOTLOADER release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  4.23 MFG_VER: 3
+  4.23 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev e04171 stc 4234484
+  4.24 EEPROM ID 0xef4015
+  4.24 SFDP v1.5 Param v1.5 Capacity 2048KB
+  4.25 PCIEx1: PWR 0 DET_WAKE 0
+  4.25 M.2 PCIe HAT not detected.
+  4.25  state 03
+  4.26 usb_pd_init status 3
+  4.26 USB_PD CONFIG 0 43
+  4.30 SD_OC: 0
+  4.30 Boot mode: SD (01) order f4
+  4.32 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.33 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.52 OCR c0ff8000 [276]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.53 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.53 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.54 MBR: 0x00000001, 1325055 type: 0xee
+  4.55 MBR: 0x00000000,       0 type: 0x00
+  4.55 MBR: 0x00000000,       0 type: 0x00
+  4.55 MBR: 0x00000000,       0 type: 0x00
+  4.56 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.56 Current 5000 mA
+  4.56 Voltage 5000 mV
+  4.57 USB-PD: src-cap PDO object2 0x0002d12c
+  4.57 Current 3000 mA
+  4.57 Voltage 9000 mV
+  4.57 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.58 Current 2250 mA
+  4.58 Voltage 12000 mV
+  4.58 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.59 Current 1800 mA
+  4.59 Voltage 15000 mV
+  4.59 Trying partition: 0
+  4.59 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.60 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.61 Matched GUID bootable-part-idx 0 want partition 0
+  4.62 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.62 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  4.63 FAT32 clusters 160960
+  4.63 [sdcard] autoboot.txt not found
+  4.63 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  4.64 Trying partition: 1
+  4.64 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.65 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.66 Matched GUID bootable-part-idx 0 want partition 0
+  4.67 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.67 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  4.68 FAT32 clusters 160960
+  4.68 Read config.txt bytes      109 hnd 0x26a16
+  4.69 pieeprom.sig
+  4.69 hash: 8d633df619c4b61c7dd56f19287d04dadc2ca9466026ec3956b58d91d14d79a2
+  4.69 ts: 1796931322
+  4.96 SELF-UPDATE timestamp current 1796931322 new 1796931322 skip
+  4.96 MFG ver device 0 image 3 
+  4.96 usb_max_current_enable default 0 max-current 5000
+
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: build/rpi5/image.img crc32 5b49c197, bootargs 'threads=4', lines ['What is a Raspberry Pi? Answer in two sentences.', 'Explain step by step how a bill becomes a law in the United States.'], 2026-12-10 23:13:28]
+
+loader: send
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9536 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> What is a Raspberry Pi? Answer in two sentences.
+A Raspberry Pi is a small, affordable computer that can run various software, including operating systems and applications. It is often used for learning, development, and creative projects.
+[prefill] 23 tok in 183.33 ms (125.46 tok/s)
+[decode]  34 tok in 1458.74 ms (22.62 tok/s, cores=4) ctx=59/2048
+
+asm-llm> Explain step by step how a bill becomes a law in the United States.
+1. **Drafting the Bill**: A bill is first drafted by legislators in the House or Senate. It is written in a formal document and includes specific provisions.  
+2. **Public Comment and Debate**: The bill is presented to the public for discussion and debate. Citizens and lawmakers can comment on its content.  
+3. **Legislative Approval**: Once the bill is passed, it is approved by the relevant legislative body. This can be done through voting or by a majority vote.  
+4. **Public Implementation**: After approval, the bill is passed to the public and implemented by the government.
+[prefill] 28 tok in 235.13 ms (119.09 tok/s)
+[decode]  122 tok in 5612.63 ms (21.56 tok/s, cores=4) ctx=211/2048
+
+asm-llm> 

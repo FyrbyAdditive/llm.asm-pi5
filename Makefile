@@ -125,7 +125,7 @@ test-a76: $(T)/run $(T)/run-exact
 # kernel. Every platform file is also assembled with clang and compared.
 BOARD    ?= virt
 EXACT    ?= 0
-PLATFORM := boot fdt drivers runtime smp kernel serial $(if $(filter rpi5,$(BOARD)),sd fat)
+PLATFORM := boot fdt drivers runtime smp kernel serial $(if $(filter rpi5,$(BOARD)),sd fat fbcon)
 I        := $(BUILD)/$(BOARD)$(if $(filter 1,$(EXACT)),-exact)
 BOARDSYM := $(if $(filter rpi5,$(BOARD)),BOARD_RPI5,$(if $(filter virt-llm,$(BOARD)),BOARD_VIRT_LLM,BOARD_VIRT))
 IMAGE_O  := $(PLATFORM:%=$(I)/%.o) $(ENGINE:%=$(I)/%.o)
@@ -136,6 +136,8 @@ $(I)/%.o: %.s macros.inc board.inc engine/constants.inc
 	@$(CLANG) -Wa,-defsym,$(BOARDSYM)=1 $< -o $(I)/clang/$*.o
 	@objcopy -O binary -j .text -j .text.boot -j .text.init $@ $@.gas.bin && objcopy -O binary -j .text -j .text.boot -j .text.init $(I)/clang/$*.o $@.clang.bin \
 	  && cmp $@.gas.bin $@.clang.bin || { echo "$<: GNU as and clang disagree"; rm -f $@; exit 1; }
+
+$(I)/fbcon.o: font8x8.inc
 
 $(I)/%.o: engine/%.s macros.inc engine/constants.inc
 	@mkdir -p $(I)
@@ -153,7 +155,7 @@ image: $(I)/image.img
 
 # The first-light probe (M5): the image's own boot, device tree, driver and
 # core-start code, with tests/probe.s in place of the program.
-PROBE_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/probe.o $(if $(filter rpi5,$(BOARD)),$(I)/sd.o $(I)/fat.o)
+PROBE_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/probe.o $(if $(filter rpi5,$(BOARD)),$(I)/sd.o $(I)/fat.o $(I)/fbcon.o)
 
 $(I)/probe.o: tests/probe.s macros.inc board.inc
 	@mkdir -p $(I)
@@ -167,7 +169,7 @@ probe: $(I)/probe.img
 	@wc -c $<
 
 # The kernel bench (M8): engine/matmul.s alone behind the image's boot code.
-KBENCH_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/matmul.o $(I)/kbench.o
+KBENCH_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/matmul.o $(I)/kbench.o $(if $(filter rpi5,$(BOARD)),$(I)/fbcon.o)
 
 $(I)/kbench.o: tests/kbench.s macros.inc board.inc
 	@mkdir -p $(I)

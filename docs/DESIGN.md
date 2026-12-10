@@ -108,8 +108,8 @@ A file may define a macro of its own for a kernel body that is repeated with dif
 | --- | --- | --- |
 | `boot.s` | Image header, entry at EL2 or EL1, drop to EL1, BSS clear, CPU feature check, page table, MMU and caches, exception vectors, call into `kernel_main` | Upstream `boot.asm`, written fresh |
 | `fdt.s` | Device-tree reader: `/memory`, `/reserved-memory` and the memory reservation block, `/chosen` bootargs and initrd range, `/cpus` core list, `/psci` method | None upstream (Multiboot); written fresh |
-| `drivers.s` | PL011 for two ports, generic timer, mailbox property call, PSCI reset and power-off, `con_*` console output and line input | Upstream `drivers.asm`, written fresh |
-| `fbcon.s`, `font8x8.inc` | 80x25 text console on the mailbox framebuffer (M7) | Upstream `fbcon.asm` |
+| `drivers.s` | PL011 for two ports, generic timer, mailbox property call, the firmware's frame buffer (`fb_init`), PSCI reset and power-off, `con_*` console output and line input | Upstream `drivers.asm`, written fresh |
+| `fbcon.s`, `font8x8.inc` | 80x25 text console on the firmware's frame buffer, 16-bit pixels (M7) | Upstream `fbcon.asm` |
 | `runtime.s` | Arena, model binding, bootargs parsing, number parsing and printing | Upstream `runtime.asm` |
 | `smp.s` | Core discovery and PSCI start, spin-barrier pool, `par_matmul`, `par_attn`, `par_silu`, `par_head2`, `smp_stop` | Upstream `smp.asm` |
 | `kernel.s` | Banner, REPL, slash commands, chat loop, generation loop shared by both ports | Upstream `kernel.asm` |
@@ -327,6 +327,8 @@ The exact body must reproduce upstream's floating-point order instruction for in
 
 The console is the debug UART for input and output, mirrored to the framebuffer from M7. `con_putc` writes to both; nothing above `drivers.s` knows how many sinks there are.
 
+The screen (M7, `fbcon.s`) is 80 x 25 characters of 8 x 16 pixels, each row of the 8 x 8 glyph drawn twice, all of it twice the size from 1280 x 800 up, in the middle of the display, grey on black. The Pi 5's firmware picks the display's size and gives 16-bit pixels, so that is the one format drawn. A newline starts the next line, a full line does when another character comes, backspace steps back; at the bottom the text moves up a line, and only the cells whose character changed are painted. The first byte of a UTF-8 character shows as `?`. Each pixel row written is cleaned out of the cache, because the map has the frame buffer as cached RAM and the display is read from memory. With no display when the board starts there is no screen and `fb_putc` returns at once. Left behind from upstream's console: colours, word wrap, the Cyrillic transliteration, 24- and 32-bit pixels. There is no cursor.
+
 REPL commands, as the plan lists them: `/clear`, `/new`, `/reset` (all three reset the conversation), `/think`, `/nothink`, `/bench`, `/help`, `/reboot`, `/halt`.
 
 Bootargs, as the plan lists them: `prompt=`, `max_tokens=`, `ctx=`, `threads=`, `think=`, `raw=`, `single_turn=`, `temp=`, `topp=`, `seed=`, `print_tokens=`, `shutdown=`, plus ours: `llm_port=frames|text|off` and `llm_baud=N`.
@@ -459,7 +461,7 @@ Stripped bytes of `.text` plus `.rodata`. The estimates were made before the cod
 | `boot.s` | 1,500 | |
 | `fdt.s` | 900 | |
 | `drivers.s` | 1,600 | |
-| `fbcon.s` + font | 2,100 | Font is 96 glyphs x 8 bytes |
+| `fbcon.s` + font | 2,100 | Font is 96 glyphs x 8 bytes. Written 10 Dec 2026: measured, 1,360 with 95 glyphs, and 120 for `fb_init` in `drivers.s` |
 | `runtime.s` | 1,800 | jpr5's string and number helpers are 880 |
 | `smp.s` | 1,100 | |
 | `kernel.s` | 6,000 | Upstream's largest file; mostly strings and option parsing |
@@ -496,5 +498,5 @@ The full 614 MiB model runs natively in `make test`. Under `qemu-aarch64 -cpu co
 - Whether the firmware will load a 614 MiB initramfs (gate G1; expected not). It does: decided for option A on the board, 9 Dec 2026. Reversed for the time it takes, 10 Dec 2026 (D14): the image reads the file itself.
 - The real RAM layout on 2 GB, 4 GB and 8 GB boards, and whether the arena needs two ranges.
 - The mailbox and SD controller addresses, and both UART clock rates.
-- Whether the framebuffer needs a cache flush or a different memory type to show writes promptly (M7).
+- Whether the framebuffer needs a cache flush or a different memory type to show writes promptly (M7). Written with the flush (`dc cvac` on each pixel row), and it shows at once; without it was not tried (10 Dec 2026).
 - Decode speed. No figure is assumed anywhere in this design.
