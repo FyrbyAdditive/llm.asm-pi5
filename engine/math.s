@@ -325,11 +325,27 @@ fn rmsnorm
 // ----------------------------------------------------------------------------
 // void softmax(float *x, u64 n)
 // Sums exp(x - max) eight lanes at a time, v17 the low four and v18 the high
-// four, then the remaining elements one by one, as upstream.
+// four, then the remaining elements one by one, as upstream. The max is
+// upstream's one-by-one scan when a NaN is among the values; otherwise the
+// largest is the same value however it is found (a zero's sign aside, which
+// exp of x - max does not see), and it is found four values at a time.
 // ----------------------------------------------------------------------------
 fn softmax
         push2   x29, x30
-        ldr     s16, [x0]
+        subs    x11, x1, #4                     // the largest, four at a time and
+        b.lo    12f                             // then the last four
+        mov     x12, x0
+        add     x13, x0, x11, lsl #2
+        ldr     q16, [x13]
+11:     cmp     x12, x13
+        b.hs    13f
+        ldr     q1, [x12], #16
+        fmax    v16.4s, v16.4s, v1.4s
+        b       11b
+13:     fmaxv   s16, v16.4s
+        fcmp    s16, s16                        // a NaN among them: upstream's order
+        b.vc    2f                              // decides, one by one
+12:     ldr     s16, [x0]
         mov     x11, #1
 1:      cmp     x11, x1
         b.hs    2f

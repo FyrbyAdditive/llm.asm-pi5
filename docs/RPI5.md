@@ -74,7 +74,7 @@ The estimates are the design's, made before the code; they are not limits (rule 
 
 ## Speed
 
-On the Pi 5, 4 cores at 2,400 MHz (10 Dec 2026; the log entries below have each step): 122 to 129 tok/s for a prompt, 22.8 to 23.3 decode, 18.3 over a 1000-token reply. For orientation only, the image under KVM on the development machine decodes at roughly 90 to 115 tok/s on 4 cores and 23 tok/s on 1.
+On the Pi 5, 4 cores at 2,400 MHz (10 Dec 2026; the log entries below have each step): 122 to 129 tok/s for a prompt, 22.8 to 23.3 decode, 18.4 over a 1000-token reply. For orientation only, the image under KVM on the development machine decodes at roughly 90 to 115 tok/s on 4 cores and 23 tok/s on 1.
 
 ### Possible later improvements that may affect quality
 
@@ -437,4 +437,15 @@ On the board, 4 cores:
 | 1000-token reply, tok/s | 18.28 | 18.26 |
 
 The five prompts match the oracle and the typed prompts' and the long reply's tokens are the same as before. The 16 KiB chunk, better on one core, was not with four (five prompts 119.5 to 128.4, the long one 119.87), so the chunk stays 8 KiB; batches of 40 and 64 gave the long prompt 120.79 and 120.38 against 120.86 at 48. Also asked of the bench: `movi` of a value other than zero takes a vector pipe (16 in 8 cycles, where zero takes 5), so the float bits the sums start from stay loads. All three suites pass, the verification build included. `matmul.o` 1,964 to 2,660 bytes: 696 bytes for 8 to 10% of a prompt. Image 19,452.
+
+**M8: softmax's largest value four at a time (10 Dec 2026).** Log: `tests/logs/2026-12-10-pi5-softmax-max.log`. `softmax` found its largest value as upstream does, one compare and select after another, each waiting on the last. With no NaN among the values the largest is the same number however it is found, so it is now `fmax` over four at a time; a NaN in the result sends it back to the one-by-one scan, whose order then decides. A zero of the other sign can come out, and `exp(x - max)` is the same bytes for either. It shows where attention is long:
+
+| | Before | Now |
+| --- | --- | --- |
+| 1000-token reply, tok/s (twice each) | 18.26, 18.26 | 18.38, 18.38 |
+| 196 tokens typed at context 1,473 to 1,668, prompt tok/s | 72.56 | 72.88 |
+| 196 tokens typed at 33 to 228 | 120.93 | 121.22 |
+| Five prompts, prompt and decode tok/s | 122.0 to 128.8, 22.8 to 23.3 | 122.2 to 128.8, 22.8 to 23.3 |
+
+The same tokens in every case; the five prompts match the oracle. All three suites pass. `math.o` +52 bytes, image 19,516 (from 19,452).
 

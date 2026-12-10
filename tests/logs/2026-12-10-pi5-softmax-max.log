@@ -1,0 +1,2034 @@
+
+[hw.py: build/rpi5/image.img, crc32 b24a625b, 2026-12-10 13:11:06]
+
+
+asm-llm> /reboot
+
+  0.56 RPi: BOOTSYS release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  0.61 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 861043
+  0.70 AON_RESET: 00000003 PM_RSTS 00000020
+  0.74 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.84 RP1_BOOT chip ID: 0x20001927
+  0.89 PCIEx1: PWR 0 DET_WAKE 0
+  0.89 part 00000000 reset_info 00000000
+  0.93 PMIC reset-event 00000000 rtc 00009ef2 alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  0.06 SDRAM_CONFIG: 1b
+  0.06 Initialising SDRAM rank 2 total-size: 128 Gbit 4267 (0x1b 0x1b)
+  0.11 DDR 4267 1 1 128 152 BL:1
+  2.32 OTP boardrev e04171 bootrom a a
+  2.33 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  2.40 VC-JTAG unlocked
+  2.63 RP1_BOOT chip ID: 0x20001927
+
+  3.98 RP1_BOOT chip ID: 0x20001927
+  3.98 RP1_BOOT: fw size 46888
+  4.36 PCI2 init
+  4.36 PCI2 reset
+  4.81 PCIe scan 00001de4:00000001
+  4.82 RP1_CHIP_INFO 20001927
+
+  4.84 RPi: BOOTLOADER release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  4.91 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 4091748
+  4.01 PCIEx1: PWR 0 DET_WAKE 0
+  4.04 M.2 PCIe HAT not detected.
+  4.28 usb_pd_init status 3
+  4.29 USB_PD CONFIG 0 43
+  4.39 XHCI-STOP
+  4.39 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.50 USBSTS 1
+  4.52 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.57 xHC0 ports 3 slots 64 intrs 4
+  4.69 XHCI-STOP
+  4.69 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.74 USBSTS 1
+  4.76 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.81 xHC1 ports 3 slots 64 intrs 4
+  4.89 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.90 Current 5000 mA
+  4.92 Voltage 5000 mV
+  4.94 USB-PD: src-cap PDO object2 0x0002d12c
+  4.98 Current 3000 mA
+  4.00 Voltage 9000 mV
+  4.03 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.07 Current 2250 mA
+  4.09 Voltage 12000 mV
+  4.11 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.15 Current 1800 mA
+  4.17 Voltage 15000 mV
+  4.19 Boot mode: SD (01) order f4
+  4.37 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.48 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.42 OCR c0ff8000 [292]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.50 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.59 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.68 MBR: 0x00000001, 1325055 type: 0xee
+  4.70 MBR: 0x00000000,       0 type: 0x00
+  4.74 MBR: 0x00000000,       0 type: 0x00
+  4.78 MBR: 0x00000000,       0 type: 0x00
+  4.82 Trying partition: 0
+  4.85 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.95 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.02 Matched GUID bootable-part-idx 0 want partition 0
+  5.07 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.13 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.20 FAT32 clusters 160960
+  5.24 [sdcard] autoboot.txt not found
+  5.25 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.32 Trying partition: 1
+  5.35 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.45 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.52 Matched GUID bootable-part-idx 0 want partition 0
+  5.57 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.64 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.70 FAT32 clusters 160960
+  5.74 Read config.txt bytes      118 hnd 0x265f9
+  5.77 [sdcard] pieeprom.upd not found
+  5.80 usb_max_current_enable default 0 max-current 5000
+  5.91 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+  5.93 dt-match: compatible: raspberrypi,5-model-b match: brcm,bcm2712
+  5.00 dt-match: compatible: brcm,bcm2712 match: brcm,bcm2712
+  5.08 Read /config.txt bytes      118 hnd 0x265f9
+  5.11 Read /config.txt bytes      118 hnd 0x265f9
+  5.17 MESS:00:00:05.117968:0: Initial voltage 800000 temp 33433
+  5.18 MESS:00:00:05.318387:0: avs_2712: AVS pred 8487 848700 temp 33433
+  5.22 MESS:00:00:05.321995:0: vpred 848 mV +0
+  5.30 MESS:00:00:05.330656:0: FB framebuffer_swap 1
+  5.50 MESS:00:00:05.350081:0: Select resolution HDMI0/2 hotplug 0 max_mode 2
+  5.54 MESS:00:00:05.354133:0: Select resolution HDMI1/2 hotplug 0 max_mode 2
+  5.61 Loading 'model.asmbin' to 0x00000000 offset 0x0
+ 32.61 Read model.asmbin bytes 643469504 hnd 0x35
+ 36.89 MESS:00:00:36.889040:0: dtb_file 'bcm2712-rpi-5-b.dtb'
+ 36.91 Loading 'bcm2712-rpi-5-b.dtb' to 0x00000000 offset 0x100
+ 36.33 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+ 36.56  /overlays/overlay_map.dtb 
+ 36.57  /overlays/bcm2712d0.dtbo 
+ 36.87 PCIEx1: PWR 0 DET_WAKE 0
+ 36.99 Read /config.txt bytes      118 hnd 0x265f9
+ 37.66 Read /cmdline.txt bytes       10 hnd 0x265fa
+ 37.22 BMD "armstub8-2712.bin" not found
+ 37.23 fs_open: 'armstub8-2712.bin' 
+ 37.26 Loading 'kernel_2712.img' to 0x00000000 offset 0x200000
+ 37.33 Read kernel_2712.img bytes      456 hnd 0x265f8
+ 37.37 PCI1 reset
+ 37.49 set_reboot_order 0
+ 37.49 set_reboot_arg1 0
+ 37.50 USB-OTG disconnect
+ 37.32 MESS:00:00:37.432671:0: BSC_A no ACK
+ 37.33 MESS:00:00:37.433902:0: BSC_A no ACK
+ 37.37 MESS:00:00:37.437828:0: BSC_A no ACK
+ 37.61 MESS:00:00:37.461762:0: BSC_B no ACK
+ 37.63 MESS:00:00:37.462988:0: BSC_B no ACK
+ 37.66 MESS:00:00:37.466914:0: BSC_B no ACK
+ 37.90 MESS:00:00:37.490687:0: Starting OS 37490 ms
+ 37.96 MESS:00:00:37.496295:0: 00000040: -> 00000480
+ 37.98 MESS:00:00:37.498144:0: 00000030: -> 00100080
+ 37.02 MESS:00:00:37.502857:0: 00000034: -> 00100080
+ 37.07 MESS:00:00:37.507570:0: 00000038: -> 00100080
+ 37.12 MESS:00:00:37.512283:0: 0000003c: -> 00100080
+
+NOTICE:  BL31: v2.6(release):v2.6-240-gfc45bc492
+NOTICE:  BL31: Built : 12:55:13, Dec  4 2024
+
+loader: send
+
+[hw.py: sent 19877 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9405 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+-
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12
+[prefill] 34 tok in 265.35 ms (128.13 tok/s)
+[decode]  64 tok in 2705.03 ms (23.29 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+
+  0.57 RPi: BOOTSYS release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  0.61 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 861480
+  0.71 AON_RESET: 00000003 PM_RSTS 00000020
+  0.75 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.85 RP1_BOOT chip ID: 0x20001927
+  0.89 PCIEx1: PWR 0 DET_WAKE 0
+  0.90 part 00000000 reset_info 00000000
+  0.93 PMIC reset-event 00000000 rtc 00009f20 alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  0.06 SDRAM_CONFIG: 1b
+  0.06 Initialising SDRAM rank 2 total-size: 128 Gbit 4267 (0x1b 0x1b)
+  0.12 DDR 4267 1 1 128 152 BL:1
+  2.37 OTP boardrev e04171 bootrom a a
+  2.39 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  2.46 VC-JTAG unlocked
+  2.69 RP1_BOOT chip ID: 0x20001927
+
+  3.04 RP1_BOOT chip ID: 0x20001927
+  3.04 RP1_BOOT: fw size 46888
+  4.42 PCI2 init
+  4.42 PCI2 reset
+  4.87 PCIe scan 00001de4:00000001
+  4.88 RP1_CHIP_INFO 20001927
+
+  4.90 RPi: BOOTLOADER release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  4.97 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 4097693
+  4.07 PCIEx1: PWR 0 DET_WAKE 0
+  4.10 M.2 PCIe HAT not detected.
+  4.34 usb_pd_init status 3
+  4.35 USB_PD CONFIG 0 43
+  4.45 XHCI-STOP
+  4.45 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.56 USBSTS 1
+  4.58 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.63 xHC0 ports 3 slots 64 intrs 4
+  4.75 XHCI-STOP
+  4.75 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.80 USBSTS 1
+  4.82 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.87 xHC1 ports 3 slots 64 intrs 4
+  4.95 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.96 Current 5000 mA
+  4.98 Voltage 5000 mV
+  4.00 USB-PD: src-cap PDO object2 0x0002d12c
+  4.04 Current 3000 mA
+  4.06 Voltage 9000 mV
+  4.08 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.13 Current 2250 mA
+  4.15 Voltage 12000 mV
+  4.17 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.21 Current 1800 mA
+  4.23 Voltage 15000 mV
+  4.25 Boot mode: SD (01) order f4
+  4.43 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.54 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.48 OCR c0ff8000 [292]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.56 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.65 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.74 MBR: 0x00000001, 1325055 type: 0xee
+  4.76 MBR: 0x00000000,       0 type: 0x00
+  4.80 MBR: 0x00000000,       0 type: 0x00
+  4.84 MBR: 0x00000000,       0 type: 0x00
+  4.88 Trying partition: 0
+  4.91 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.01 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.08 Matched GUID bootable-part-idx 0 want partition 0
+  5.13 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.19 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.26 FAT32 clusters 160960
+  5.30 [sdcard] autoboot.txt not found
+  5.31 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.38 Trying partition: 1
+  5.41 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.51 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.58 Matched GUID bootable-part-idx 0 want partition 0
+  5.63 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.69 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.76 FAT32 clusters 160960
+  5.80 Read config.txt bytes      118 hnd 0x265f9
+  5.83 [sdcard] pieeprom.upd not found
+  5.86 usb_max_current_enable default 0 max-current 5000
+  5.97 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+  5.99 dt-match: compatible: raspberrypi,5-model-b match: brcm,bcm2712
+  5.06 dt-match: compatible: brcm,bcm2712 match: brcm,bcm2712
+  5.14 Read /config.txt bytes      118 hnd 0x265f9
+  5.17 Read /config.txt bytes      118 hnd 0x265f9
+  5.23 MESS:00:00:05.123891:0: Initial voltage 800000 temp 32334
+  5.24 MESS:00:00:05.324025:0: avs_2712: AVS pred 8558 855800 temp 33433
+  5.27 MESS:00:00:05.327633:0: vpred 855 mV +0
+  5.36 MESS:00:00:05.336289:0: FB framebuffer_swap 1
+  5.55 MESS:00:00:05.355714:0: Select resolution HDMI0/2 hotplug 0 max_mode 2
+  5.59 MESS:00:00:05.359766:0: Select resolution HDMI1/2 hotplug 0 max_mode 2
+  5.66 Loading 'model.asmbin' to 0x00000000 offset 0x0
+ 32.66 Read model.asmbin bytes 643469504 hnd 0x35
+ 36.93 MESS:00:00:36.893743:0: dtb_file 'bcm2712-rpi-5-b.dtb'
+ 36.96 Loading 'bcm2712-rpi-5-b.dtb' to 0x00000000 offset 0x100
+ 36.38 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+ 36.61  /overlays/overlay_map.dtb 
+ 36.61  /overlays/bcm2712d0.dtbo 
+ 36.91 PCIEx1: PWR 0 DET_WAKE 0
+ 37.03 Read /config.txt bytes      118 hnd 0x265f9
+ 37.71 Read /cmdline.txt bytes       10 hnd 0x265fa
+ 37.27 BMD "armstub8-2712.bin" not found
+ 37.28 fs_open: 'armstub8-2712.bin' 
+ 37.31 Loading 'kernel_2712.img' to 0x00000000 offset 0x200000
+ 37.37 Read kernel_2712.img bytes      456 hnd 0x265f8
+ 37.41 PCI1 reset
+ 37.53 set_reboot_order 0
+ 37.53 set_reboot_arg1 0
+ 37.55 USB-OTG disconnect
+ 37.37 MESS:00:00:37.437372:0: BSC_A no ACK
+ 37.38 MESS:00:00:37.438604:0: BSC_A no ACK
+ 37.42 MESS:00:00:37.442529:0: BSC_A no ACK
+ 37.66 MESS:00:00:37.466463:0: BSC_B no ACK
+ 37.67 MESS:00:00:37.467690:0: BSC_B no ACK
+ 37.71 MESS:00:00:37.471615:0: BSC_B no ACK
+ 37.95 MESS:00:00:37.495388:0: Starting OS 37495 ms
+ 37.01 MESS:00:00:37.500998:0: 00000040: -> 00000480
+ 37.02 MESS:00:00:37.502847:0: 00000030: -> 00100080
+ 37.07 MESS:00:00:37.507560:0: 00000034: -> 00100080
+ 37.12 MESS:00:00:37.512272:0: 00000038: -> 00100080
+ 37.16 MESS:00:00:37.516985:0: 0000003c: -> 00100080
+
+NOTICE:  BL31: v2.6(release):v2.6-240-gfc45bc492
+NOTICE:  BL31: Built : 12:55:13, Dec  4 2024
+
+loader: send
+
+[hw.py: sent 19842 bytes, bootargs: prompt="Explain how a CPU cache works in 3 concise sentences." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9405 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,840,20772,1246,264,13940,6500,4278,304,220,18,63594,22870,13,151645,198,151644,77091,198,151667,271,151668,271
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+GEN_TOKENS:32,13940,6500,374,264,2613,3311,315,4938,1483,311,3553,13814,24758,821,323,11221,13,1084,8609,4628,705,8692,553,27572,821,429,374,4363,311,387,1483,1549,13,576,6500,374,16645,304,264,1616,429,6147,432,311,6157,17179,821,504,4938,979,4362,13
+[prefill] 25 tok in 198.29 ms (126.08 tok/s)
+[decode]  53 tok in 2264.39 ms (22.96 tok/s, cores=4) ctx=80/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+
+  0.56 RPi: BOOTSYS release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  0.60 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 860885
+  0.70 AON_RESET: 00000003 PM_RSTS 00000020
+  0.74 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.84 RP1_BOOT chip ID: 0x20001927
+  0.89 PCIEx1: PWR 0 DET_WAKE 0
+  0.89 part 00000000 reset_info 00000000
+  0.93 PMIC reset-event 00000000 rtc 00009f4c alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  0.05 SDRAM_CONFIG: 1b
+  0.05 Initialising SDRAM rank 2 total-size: 128 Gbit 4267 (0x1b 0x1b)
+  0.11 DDR 4267 1 1 128 152 BL:1
+  2.31 OTP boardrev e04171 bootrom a a
+  2.32 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  2.40 VC-JTAG unlocked
+  2.62 RP1_BOOT chip ID: 0x20001927
+
+  3.98 RP1_BOOT chip ID: 0x20001927
+  3.98 RP1_BOOT: fw size 46888
+  4.36 PCI2 init
+  4.36 PCI2 reset
+  4.81 PCIe scan 00001de4:00000001
+  4.81 RP1_CHIP_INFO 20001927
+
+  4.84 RPi: BOOTLOADER release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  4.91 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 4091231
+  4.01 PCIEx1: PWR 0 DET_WAKE 0
+  4.04 M.2 PCIe HAT not detected.
+  4.28 usb_pd_init status 3
+  4.28 USB_PD CONFIG 0 43
+  4.39 XHCI-STOP
+  4.39 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.50 USBSTS 1
+  4.52 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.57 xHC0 ports 3 slots 64 intrs 4
+  4.69 XHCI-STOP
+  4.69 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.73 USBSTS 1
+  4.76 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.81 xHC1 ports 3 slots 64 intrs 4
+  4.88 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.90 Current 5000 mA
+  4.92 Voltage 5000 mV
+  4.94 USB-PD: src-cap PDO object2 0x0002d12c
+  4.98 Current 3000 mA
+  4.00 Voltage 9000 mV
+  4.02 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.06 Current 2250 mA
+  4.08 Voltage 12000 mV
+  4.10 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.14 Current 1800 mA
+  4.17 Voltage 15000 mV
+  4.19 Boot mode: SD (01) order f4
+  4.36 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.47 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.42 OCR c0ff8000 [292]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.49 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.58 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.68 MBR: 0x00000001, 1325055 type: 0xee
+  4.70 MBR: 0x00000000,       0 type: 0x00
+  4.74 MBR: 0x00000000,       0 type: 0x00
+  4.77 MBR: 0x00000000,       0 type: 0x00
+  4.81 Trying partition: 0
+  4.84 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.94 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.01 Matched GUID bootable-part-idx 0 want partition 0
+  5.07 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.13 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.19 FAT32 clusters 160960
+  5.23 [sdcard] autoboot.txt not found
+  5.25 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.32 Trying partition: 1
+  5.35 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.45 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.51 Matched GUID bootable-part-idx 0 want partition 0
+  5.57 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.63 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.70 FAT32 clusters 160960
+  5.74 Read config.txt bytes      118 hnd 0x265f9
+  5.77 [sdcard] pieeprom.upd not found
+  5.80 usb_max_current_enable default 0 max-current 5000
+  5.91 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+  5.93 dt-match: compatible: raspberrypi,5-model-b match: brcm,bcm2712
+  5.99 dt-match: compatible: brcm,bcm2712 match: brcm,bcm2712
+  5.08 Read /config.txt bytes      118 hnd 0x265f9
+  5.11 Read /config.txt bytes      118 hnd 0x265f9
+  5.17 MESS:00:00:05.117457:0: Initial voltage 800000 temp 32883
+  5.17 MESS:00:00:05.317581:0: avs_2712: AVS pred 8558 855800 temp 33433
+  5.21 MESS:00:00:05.321189:0: vpred 855 mV +0
+  5.29 MESS:00:00:05.329853:0: FB framebuffer_swap 1
+  5.49 MESS:00:00:05.349278:0: Select resolution HDMI0/2 hotplug 0 max_mode 2
+  5.53 MESS:00:00:05.353328:0: Select resolution HDMI1/2 hotplug 0 max_mode 2
+  5.60 Loading 'model.asmbin' to 0x00000000 offset 0x0
+ 32.61 Read model.asmbin bytes 643469504 hnd 0x35
+ 36.88 MESS:00:00:36.888212:0: dtb_file 'bcm2712-rpi-5-b.dtb'
+ 36.90 Loading 'bcm2712-rpi-5-b.dtb' to 0x00000000 offset 0x100
+ 36.32 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+ 36.55  /overlays/overlay_map.dtb 
+ 36.56  /overlays/bcm2712d0.dtbo 
+ 36.86 PCIEx1: PWR 0 DET_WAKE 0
+ 36.98 Read /config.txt bytes      118 hnd 0x265f9
+ 37.65 Read /cmdline.txt bytes       10 hnd 0x265fa
+ 37.21 BMD "armstub8-2712.bin" not found
+ 37.22 fs_open: 'armstub8-2712.bin' 
+ 37.26 Loading 'kernel_2712.img' to 0x00000000 offset 0x200000
+ 37.32 Read kernel_2712.img bytes      456 hnd 0x265f8
+ 37.36 PCI1 reset
+ 37.48 set_reboot_order 0
+ 37.48 set_reboot_arg1 0
+ 37.50 USB-OTG disconnect
+ 37.31 MESS:00:00:37.431831:0: BSC_A no ACK
+ 37.33 MESS:00:00:37.433062:0: BSC_A no ACK
+ 37.37 MESS:00:00:37.436988:0: BSC_A no ACK
+ 37.60 MESS:00:00:37.460922:0: BSC_B no ACK
+ 37.62 MESS:00:00:37.462148:0: BSC_B no ACK
+ 37.66 MESS:00:00:37.466073:0: BSC_B no ACK
+ 37.89 MESS:00:00:37.489847:0: Starting OS 37489 ms
+ 37.95 MESS:00:00:37.495455:0: 00000040: -> 00000480
+ 37.97 MESS:00:00:37.497305:0: 00000030: -> 00100080
+ 37.02 MESS:00:00:37.502018:0: 00000034: -> 00100080
+ 37.06 MESS:00:00:37.506731:0: 00000038: -> 00100080
+ 37.11 MESS:00:00:37.511443:0: 0000003c: -> 00100080
+
+NOTICE:  BL31: v2.6(release):v2.6-240-gfc45bc492
+NOTICE:  BL31: Built : 12:55:13, Dec  4 2024
+
+loader: send
+
+[hw.py: sent 19914 bytes, bootargs: prompt="Объясни в двух предложениях, как работает стек вызовов в процессоре." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9405 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,73239,33594,127023,22621,5805,132006,142927,10474,11,51670,136533,18362,14949,96666,6715,6715,5805,129644,9062,1504,13,151645,198,151644,77091,198,151667,271,151668,271
+Стек вызовов — это линейная последовательность вызовов, в которой каждый вызов ссылается на предыдущий, создавая цепочку выполнения. Он позволяет процессору эффективно обрабатывать задачи, обеспечивая стабильность и
+GEN_TOKENS:73498,14949,96666,6715,6715,1959,67879,25460,18943,21032,43758,90567,6715,59890,60279,96666,6715,6715,11,5805,132226,132946,96666,6715,94394,67171,13073,56825,4552,6949,42193,43838,11,51224,17753,35397,38133,66024,37338,35252,98296,18492,13,129917,133973,129644,9062,3780,132717,13685,21229,135896,137461,133771,1802,11,137458,26991,35397,18362,37622,66502,60279,7587
+[prefill] 33 tok in 257.48 ms (128.17 tok/s)
+[decode]  64 tok in 2737.81 ms (23.01 tok/s, cores=4) ctx=99/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+
+  0.58 RPi: BOOTSYS release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  0.62 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 862261
+  0.72 AON_RESET: 00000003 PM_RSTS 00000020
+  0.76 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.85 RP1_BOOT chip ID: 0x20001927
+  0.90 PCIEx1: PWR 0 DET_WAKE 0
+  0.90 part 00000000 reset_info 00000000
+  0.94 PMIC reset-event 00000000 rtc 00009f7a alarm 00000000 enabled 0
+  0.00 uSD voltage 3.3V
+  0.07 SDRAM_CONFIG: 1b
+  0.07 Initialising SDRAM rank 2 total-size: 128 Gbit 4267 (0x1b 0x1b)
+  0.12 DDR 4267 1 1 128 152 BL:1
+  2.34 OTP boardrev e04171 bootrom a a
+  2.35 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  2.42 VC-JTAG unlocked
+  2.65 RP1_BOOT chip ID: 0x20001927
+
+  3.00 RP1_BOOT chip ID: 0x20001927
+  3.01 RP1_BOOT: fw size 46888
+  4.39 PCI2 init
+  4.39 PCI2 reset
+  4.83 PCIe scan 00001de4:00000001
+  4.84 RP1_CHIP_INFO 20001927
+
+  4.87 RPi: BOOTLOADER release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  4.94 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 4094099
+  4.04 PCIEx1: PWR 0 DET_WAKE 0
+  4.07 M.2 PCIe HAT not detected.
+  4.31 usb_pd_init status 3
+  4.31 USB_PD CONFIG 0 43
+  4.42 XHCI-STOP
+  4.42 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.53 USBSTS 1
+  4.54 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.59 xHC0 ports 3 slots 64 intrs 4
+  4.71 XHCI-STOP
+  4.71 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.76 USBSTS 1
+  4.78 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.83 xHC1 ports 3 slots 64 intrs 4
+  4.91 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.92 Current 5000 mA
+  4.94 Voltage 5000 mV
+  4.96 USB-PD: src-cap PDO object2 0x0002d12c
+  4.00 Current 3000 mA
+  4.03 Voltage 9000 mV
+  4.05 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.09 Current 2250 mA
+  4.11 Voltage 12000 mV
+  4.13 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.17 Current 1800 mA
+  4.19 Voltage 15000 mV
+  4.21 Boot mode: SD (01) order f4
+  4.39 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.50 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.45 OCR c0ff8000 [292]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.52 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.61 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.71 MBR: 0x00000001, 1325055 type: 0xee
+  4.72 MBR: 0x00000000,       0 type: 0x00
+  4.76 MBR: 0x00000000,       0 type: 0x00
+  4.80 MBR: 0x00000000,       0 type: 0x00
+  4.84 Trying partition: 0
+  4.87 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.97 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.04 Matched GUID bootable-part-idx 0 want partition 0
+  5.09 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.15 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.22 FAT32 clusters 160960
+  5.26 [sdcard] autoboot.txt not found
+  5.28 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.34 Trying partition: 1
+  5.37 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.47 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.54 Matched GUID bootable-part-idx 0 want partition 0
+  5.60 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.66 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.72 FAT32 clusters 160960
+  5.77 Read config.txt bytes      118 hnd 0x265f9
+  5.79 [sdcard] pieeprom.upd not found
+  5.82 usb_max_current_enable default 0 max-current 5000
+  5.93 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+  5.96 dt-match: compatible: raspberrypi,5-model-b match: brcm,bcm2712
+  5.02 dt-match: compatible: brcm,bcm2712 match: brcm,bcm2712
+  5.10 Read /config.txt bytes      118 hnd 0x265f9
+  5.13 Read /config.txt bytes      118 hnd 0x265f9
+  5.20 MESS:00:00:05.120140:0: Initial voltage 800000 temp 32883
+  5.20 MESS:00:00:05.320258:0: avs_2712: AVS pred 8558 855800 temp 32334
+  5.23 MESS:00:00:05.323866:0: vpred 855 mV +0
+  5.32 MESS:00:00:05.332518:0: FB framebuffer_swap 1
+  5.51 MESS:00:00:05.351944:0: Select resolution HDMI0/2 hotplug 0 max_mode 2
+  5.56 MESS:00:00:05.355995:0: Select resolution HDMI1/2 hotplug 0 max_mode 2
+  5.63 Loading 'model.asmbin' to 0x00000000 offset 0x0
+ 32.64 Read model.asmbin bytes 643469504 hnd 0x35
+ 36.91 MESS:00:00:36.891387:0: dtb_file 'bcm2712-rpi-5-b.dtb'
+ 36.94 Loading 'bcm2712-rpi-5-b.dtb' to 0x00000000 offset 0x100
+ 36.35 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+ 36.59  /overlays/overlay_map.dtb 
+ 36.59  /overlays/bcm2712d0.dtbo 
+ 36.89 PCIEx1: PWR 0 DET_WAKE 0
+ 37.01 Read /config.txt bytes      118 hnd 0x265f9
+ 37.68 Read /cmdline.txt bytes       10 hnd 0x265fa
+ 37.24 BMD "armstub8-2712.bin" not found
+ 37.25 fs_open: 'armstub8-2712.bin' 
+ 37.29 Loading 'kernel_2712.img' to 0x00000000 offset 0x200000
+ 37.35 Read kernel_2712.img bytes      456 hnd 0x265f8
+ 37.39 PCI1 reset
+ 37.51 set_reboot_order 0
+ 37.51 set_reboot_arg1 0
+ 37.53 USB-OTG disconnect
+ 37.35 MESS:00:00:37.435023:0: BSC_A no ACK
+ 37.36 MESS:00:00:37.436254:0: BSC_A no ACK
+ 37.40 MESS:00:00:37.440180:0: BSC_A no ACK
+ 37.64 MESS:00:00:37.464114:0: BSC_B no ACK
+ 37.65 MESS:00:00:37.465340:0: BSC_B no ACK
+ 37.69 MESS:00:00:37.469265:0: BSC_B no ACK
+ 37.93 MESS:00:00:37.493039:0: Starting OS 37493 ms
+ 37.98 MESS:00:00:37.498648:0: 00000040: -> 00000480
+ 37.00 MESS:00:00:37.500497:0: 00000030: -> 00100080
+ 37.05 MESS:00:00:37.505210:0: 00000034: -> 00100080
+ 37.09 MESS:00:00:37.509923:0: 00000038: -> 00100080
+ 37.14 MESS:00:00:37.514635:0: 0000003c: -> 00100080
+
+NOTICE:  BL31: v2.6(release):v2.6-240-gfc45bc492
+NOTICE:  BL31: Built : 12:55:13, Dec  4 2024
+
+loader: send
+
+[hw.py: sent 19886 bytes, bootargs: prompt="If Alice has 3 apples and Bob gives her 4 more, then she eats 2, how many apples does Alice have?" max_tokens=96 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9405 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,2679,29405,702,220,18,40676,323,14261,6696,1059,220,19,803,11,1221,1340,49677,220,17,11,1246,1657,40676,1558,29405,614,30,151645,198,151644,77091,198,151667,271,151668,271
+Let's break it down step by step:
+
+- Alice starts with **3 apples**.
+- Bob gives her **4 more apples**, so she now has:
+  $$
+  3 + 4 = 7 \text{ apples}
+  $$
+- Then she eats **2 apples**, so the final number of apples she has is:
+  $$
+  7 - 2 = 5
+  $$
+
+**Answer:** Alice has **5 apples**.
+GEN_TOKENS:10061,594,1438,432,1495,3019,553,3019,1447,12,29405,8471,448,3070,18,40676,334,624,12,14261,6696,1059,3070,19,803,40676,97219,773,1340,1431,702,510,220,400,25046,220,220,18,488,220,19,284,220,22,1124,1318,90,40676,532,220,400,25046,12,5005,1340,49677,3070,17,40676,97219,773,279,1590,1372,315,40676,1340,702,374,510,220,400,25046,220,220,22,481,220,17,284,220,20,198,220,26107,271,334,16141,66963,29405,702,3070,20,40676,334,13
+[prefill] 39 tok in 302.90 ms (128.76 tok/s)
+[decode]  96 tok in 4105.39 ms (23.14 tok/s, cores=4) ctx=137/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+
+  0.58 RPi: BOOTSYS release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  0.62 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 862682
+  0.72 AON_RESET: 00000003 PM_RSTS 00000020
+  0.76 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.86 RP1_BOOT chip ID: 0x20001927
+  0.91 PCIEx1: PWR 0 DET_WAKE 0
+  0.91 part 00000000 reset_info 00000000
+  0.94 PMIC reset-event 00000000 rtc 00009fa8 alarm 00000000 enabled 0
+  0.01 uSD voltage 3.3V
+  0.07 SDRAM_CONFIG: 1b
+  0.07 Initialising SDRAM rank 2 total-size: 128 Gbit 4267 (0x1b 0x1b)
+  0.13 DDR 4267 1 1 128 152 BL:1
+  2.34 OTP boardrev e04171 bootrom a a
+  2.35 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  2.42 VC-JTAG unlocked
+  2.65 RP1_BOOT chip ID: 0x20001927
+
+  3.00 RP1_BOOT chip ID: 0x20001927
+  3.01 RP1_BOOT: fw size 46888
+  4.38 PCI2 init
+  4.38 PCI2 reset
+  4.83 PCIe scan 00001de4:00000001
+  4.84 RP1_CHIP_INFO 20001927
+
+  4.86 RPi: BOOTLOADER release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  4.93 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 4093908
+  4.03 PCIEx1: PWR 0 DET_WAKE 0
+  4.06 M.2 PCIe HAT not detected.
+  4.31 usb_pd_init status 3
+  4.31 USB_PD CONFIG 0 43
+  4.41 XHCI-STOP
+  4.42 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.52 USBSTS 1
+  4.54 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.59 xHC0 ports 3 slots 64 intrs 4
+  4.71 XHCI-STOP
+  4.71 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.76 USBSTS 1
+  4.78 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.83 xHC1 ports 3 slots 64 intrs 4
+  4.91 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.92 Current 5000 mA
+  4.94 Voltage 5000 mV
+  4.96 USB-PD: src-cap PDO object2 0x0002d12c
+  4.00 Current 3000 mA
+  4.03 Voltage 9000 mV
+  4.05 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.09 Current 2250 mA
+  4.11 Voltage 12000 mV
+  4.13 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.17 Current 1800 mA
+  4.19 Voltage 15000 mV
+  4.21 Boot mode: SD (01) order f4
+  4.39 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.50 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.45 OCR c0ff8000 [292]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.52 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.61 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.71 MBR: 0x00000001, 1325055 type: 0xee
+  4.72 MBR: 0x00000000,       0 type: 0x00
+  4.76 MBR: 0x00000000,       0 type: 0x00
+  4.80 MBR: 0x00000000,       0 type: 0x00
+  4.84 Trying partition: 0
+  4.87 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.97 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.04 Matched GUID bootable-part-idx 0 want partition 0
+  5.09 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.15 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.22 FAT32 clusters 160960
+  5.26 [sdcard] autoboot.txt not found
+  5.28 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.34 Trying partition: 1
+  5.37 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.47 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.54 Matched GUID bootable-part-idx 0 want partition 0
+  5.60 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.66 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.72 FAT32 clusters 160960
+  5.77 Read config.txt bytes      118 hnd 0x265f9
+  5.79 [sdcard] pieeprom.upd not found
+  5.82 usb_max_current_enable default 0 max-current 5000
+  5.93 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+  5.96 dt-match: compatible: raspberrypi,5-model-b match: brcm,bcm2712
+  5.02 dt-match: compatible: brcm,bcm2712 match: brcm,bcm2712
+  5.10 Read /config.txt bytes      118 hnd 0x265f9
+  5.13 Read /config.txt bytes      118 hnd 0x265f9
+  5.20 MESS:00:00:05.120104:0: Initial voltage 800000 temp 32334
+  5.20 MESS:00:00:05.320522:0: avs_2712: AVS pred 8595 859500 temp 32883
+  5.24 MESS:00:00:05.324130:0: vpred 859 mV +0
+  5.32 MESS:00:00:05.332791:0: FB framebuffer_swap 1
+  5.52 MESS:00:00:05.352217:0: Select resolution HDMI0/2 hotplug 0 max_mode 2
+  5.56 MESS:00:00:05.356268:0: Select resolution HDMI1/2 hotplug 0 max_mode 2
+  5.63 Loading 'model.asmbin' to 0x00000000 offset 0x0
+ 32.64 Read model.asmbin bytes 643469504 hnd 0x35
+ 36.91 MESS:00:00:36.891566:0: dtb_file 'bcm2712-rpi-5-b.dtb'
+ 36.94 Loading 'bcm2712-rpi-5-b.dtb' to 0x00000000 offset 0x100
+ 36.36 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+ 36.59  /overlays/overlay_map.dtb 
+ 36.59  /overlays/bcm2712d0.dtbo 
+ 36.89 PCIEx1: PWR 0 DET_WAKE 0
+ 37.01 Read /config.txt bytes      118 hnd 0x265f9
+ 37.69 Read /cmdline.txt bytes       10 hnd 0x265fa
+ 37.25 BMD "armstub8-2712.bin" not found
+ 37.25 fs_open: 'armstub8-2712.bin' 
+ 37.29 Loading 'kernel_2712.img' to 0x00000000 offset 0x200000
+ 37.35 Read kernel_2712.img bytes      456 hnd 0x265f8
+ 37.39 PCI1 reset
+ 37.51 set_reboot_order 0
+ 37.51 set_reboot_arg1 0
+ 37.53 USB-OTG disconnect
+ 37.35 MESS:00:00:37.435212:0: BSC_A no ACK
+ 37.36 MESS:00:00:37.436444:0: BSC_A no ACK
+ 37.40 MESS:00:00:37.440369:0: BSC_A no ACK
+ 37.64 MESS:00:00:37.464303:0: BSC_B no ACK
+ 37.65 MESS:00:00:37.465529:0: BSC_B no ACK
+ 37.69 MESS:00:00:37.469455:0: BSC_B no ACK
+ 37.93 MESS:00:00:37.493228:0: Starting OS 37493 ms
+ 37.98 MESS:00:00:37.498837:0: 00000040: -> 00000480
+ 37.00 MESS:00:00:37.500687:0: 00000030: -> 00100080
+ 37.05 MESS:00:00:37.505400:0: 00000034: -> 00100080
+ 37.10 MESS:00:00:37.510112:0: 00000038: -> 00100080
+ 37.14 MESS:00:00:37.514825:0: 0000003c: -> 00100080
+
+NOTICE:  BL31: v2.6(release):v2.6-240-gfc45bc492
+NOTICE:  BL31: Built : 12:55:13, Dec  4 2024
+
+loader: send
+
+[hw.py: sent 19806 bytes, bootargs: prompt="What is 17 * 23?" max_tokens=192 think=1 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9405 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,3838,374,220,16,22,353,220,17,18,30,151645,198,151644,77091,198
+<think>
+Okay, so I need to figure out what 17 multiplied by 23 is. Hmm, let me think. I remember that when you multiply two numbers, you can break them down into smaller parts to make it easier. Let me try that approach.
+
+First, maybe I can split 17 into 10 and 7. Then 23 into 20 and 3. So, 17*23 would be (10*20) + (7*3). Let me calculate each part separately. 
+
+10*20 is straightforward. 10 times 20 is 200. Then 7*3 is 21. Adding those together, 200 + 21 equals 221. Wait, so is the answer 221? Let me check if that makes sense.
+
+Alternatively, maybe I can use another method.
+GEN_TOKENS:151667,198,32313,11,773,358,1184,311,7071,700,1128,220,16,22,54916,553,220,17,18,374,13,88190,11,1077,752,1744,13,358,6099,429,979,498,30270,1378,5109,11,498,646,1438,1105,1495,1119,9155,5479,311,1281,432,8661,13,6771,752,1430,429,5486,382,5338,11,7196,358,646,6718,220,16,22,1119,220,16,15,323,220,22,13,5005,220,17,18,1119,220,17,15,323,220,18,13,2055,11,220,16,22,9,17,18,1035,387,320,16,15,9,17,15,8,488,320,22,9,18,568,6771,752,11047,1817,949,25156,13,4710,16,15,9,17,15,374,30339,13,220,16,15,3039,220,17,15,374,220,17,15,15,13,5005,220,22,9,18,374,220,17,16,13,30370,1846,3786,11,220,17,15,15,488,220,17,16,16819,220,17,17,16,13,13824,11,773,374,279,4226,220,17,17,16,30,6771,752,1779,421,429,3643,5530,382,92014,11,7196,358,646,990,2441,1714,13
+[prefill] 18 tok in 147.34 ms (122.17 tok/s)
+[decode]  192 tok in 8378.38 ms (22.80 tok/s, cores=4) ctx=212/2048
+
+asm-llm> 
+[hw.py: smax-long crc32 b24a625b typed prompt of 927 bytes]
+
+
+asm-llm> /reboot
+
+  0.56 RPi: BOOTSYS release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  0.61 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 861008
+  0.70 AON_RESET: 00000003 PM_RSTS 00000020
+  0.74 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.84 RP1_BOOT chip ID: 0x20001927
+  0.89 PCIEx1: PWR 0 DET_WAKE 0
+  0.89 part 00000000 reset_info 00000000
+  0.93 PMIC reset-event 00000000 rtc 00009fdb alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  0.05 SDRAM_CONFIG: 1b
+  0.06 Initialising SDRAM rank 2 total-size: 128 Gbit 4267 (0x1b 0x1b)
+  0.11 DDR 4267 1 1 128 152 BL:1
+  2.32 OTP boardrev e04171 bootrom a a
+  2.33 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  2.40 VC-JTAG unlocked
+  2.63 RP1_BOOT chip ID: 0x20001927
+
+  3.98 RP1_BOOT chip ID: 0x20001927
+  3.98 RP1_BOOT: fw size 46888
+  4.36 PCI2 init
+  4.36 PCI2 reset
+  4.81 PCIe scan 00001de4:00000001
+  4.82 RP1_CHIP_INFO 20001927
+
+  4.84 RPi: BOOTLOADER release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  4.91 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 4091823
+  4.01 PCIEx1: PWR 0 DET_WAKE 0
+  4.04 M.2 PCIe HAT not detected.
+  4.28 usb_pd_init status 3
+  4.29 USB_PD CONFIG 0 43
+  4.39 XHCI-STOP
+  4.39 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.50 USBSTS 1
+  4.52 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.57 xHC0 ports 3 slots 64 intrs 4
+  4.69 XHCI-STOP
+  4.69 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.74 USBSTS 1
+  4.76 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.81 xHC1 ports 3 slots 64 intrs 4
+  4.89 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.90 Current 5000 mA
+  4.92 Voltage 5000 mV
+  4.94 USB-PD: src-cap PDO object2 0x0002d12c
+  4.98 Current 3000 mA
+  4.00 Voltage 9000 mV
+  4.03 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.07 Current 2250 mA
+  4.09 Voltage 12000 mV
+  4.11 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.15 Current 1800 mA
+  4.17 Voltage 15000 mV
+  4.19 Boot mode: SD (01) order f4
+  4.37 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.48 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.43 OCR c0ff8000 [292]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.50 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.59 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.68 MBR: 0x00000001, 1325055 type: 0xee
+  4.70 MBR: 0x00000000,       0 type: 0x00
+  4.74 MBR: 0x00000000,       0 type: 0x00
+  4.78 MBR: 0x00000000,       0 type: 0x00
+  4.82 Trying partition: 0
+  4.85 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.95 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.02 Matched GUID bootable-part-idx 0 want partition 0
+  5.07 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.13 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.20 FAT32 clusters 160960
+  5.24 [sdcard] autoboot.txt not found
+  5.26 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.32 Trying partition: 1
+  5.35 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.45 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.52 Matched GUID bootable-part-idx 0 want partition 0
+  5.58 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.64 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.70 FAT32 clusters 160960
+  5.74 Read config.txt bytes      118 hnd 0x265f9
+  5.77 [sdcard] pieeprom.upd not found
+  5.80 usb_max_current_enable default 0 max-current 5000
+  5.91 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+  5.94 dt-match: compatible: raspberrypi,5-model-b match: brcm,bcm2712
+  5.00 dt-match: compatible: brcm,bcm2712 match: brcm,bcm2712
+  5.08 Read /config.txt bytes      118 hnd 0x265f9
+  5.11 Read /config.txt bytes      118 hnd 0x265f9
+  5.18 MESS:00:00:05.118030:0: Initial voltage 800000 temp 33433
+  5.18 MESS:00:00:05.318456:0: avs_2712: AVS pred 8648 864800 temp 33433
+  5.22 MESS:00:00:05.322064:0: vpred 864 mV +0
+  5.30 MESS:00:00:05.330728:0: FB framebuffer_swap 1
+  5.50 MESS:00:00:05.350156:0: Select resolution HDMI0/2 hotplug 0 max_mode 2
+  5.54 MESS:00:00:05.354208:0: Select resolution HDMI1/2 hotplug 0 max_mode 2
+  5.61 Loading 'model.asmbin' to 0x00000000 offset 0x0
+ 32.62 Read model.asmbin bytes 643469504 hnd 0x35
+ 36.89 MESS:00:00:36.889295:0: dtb_file 'bcm2712-rpi-5-b.dtb'
+ 36.91 Loading 'bcm2712-rpi-5-b.dtb' to 0x00000000 offset 0x100
+ 36.33 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+ 36.57  /overlays/overlay_map.dtb 
+ 36.57  /overlays/bcm2712d0.dtbo 
+ 36.87 PCIEx1: PWR 0 DET_WAKE 0
+ 36.99 Read /config.txt bytes      118 hnd 0x265f9
+ 37.66 Read /cmdline.txt bytes       10 hnd 0x265fa
+ 37.22 BMD "armstub8-2712.bin" not found
+ 37.23 fs_open: 'armstub8-2712.bin' 
+ 37.27 Loading 'kernel_2712.img' to 0x00000000 offset 0x200000
+ 37.33 Read kernel_2712.img bytes      456 hnd 0x265f8
+ 37.37 PCI1 reset
+ 37.49 set_reboot_order 0
+ 37.49 set_reboot_arg1 0
+ 37.51 USB-OTG disconnect
+ 37.32 MESS:00:00:37.432919:0: BSC_A no ACK
+ 37.34 MESS:00:00:37.434150:0: BSC_A no ACK
+ 37.38 MESS:00:00:37.438076:0: BSC_A no ACK
+ 37.62 MESS:00:00:37.462010:0: BSC_B no ACK
+ 37.63 MESS:00:00:37.463236:0: BSC_B no ACK
+ 37.67 MESS:00:00:37.467162:0: BSC_B no ACK
+ 37.90 MESS:00:00:37.490935:0: Starting OS 37490 ms
+ 37.96 MESS:00:00:37.496543:0: 00000040: -> 00000480
+ 37.98 MESS:00:00:37.498392:0: 00000030: -> 00100080
+ 37.03 MESS:00:00:37.503105:0: 00000034: -> 00100080
+ 37.07 MESS:00:00:37.507818:0: 00000038: -> 00100080
+ 37.12 MESS:00:00:37.512531:0: 0000003c: -> 00100080
+
+NOTICE:  BL31: v2.6(release):v2.6-240-gfc45bc492
+NOTICE:  BL31: Built : 12:55:13, Dec  4 2024
+
+loader: send
+
+[hw.py: sent 19788 bytes, bootargs: prompt=hi max_tokens=8 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9405 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,6023,151645,198,151644,77091,198,151667,271,151668,271
+Hello! How can I assist you today
+GEN_TOKENS:9707,0,2585,646,358,7789,498,3351
+[prefill] 13 tok in 109.37 ms (118.86 tok/s)
+[decode]  8 tok in 290.24 ms (24.12 tok/s, cores=4) ctx=23/2048
+
+asm-llm> The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills.
+PROMPT_TOKENS:151644,872,198,785,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,151645,198,151644,77091,198,151667,271,151668,271
+The scene is beautiful! It's a
+GEN_TOKENS:785,6109,374,6233,0,1084,594,264
+[prefill] 196 tok in 1616.85 ms (121.22 tok/s)
+[decode]  8 tok in 330.12 ms (21.20 tok/s, cores=4) ctx=229/2048
+
+asm-llm> 
+[hw.py: smax-after-800 crc32 b24a625b typed prompt of 927 bytes]
+
+
+asm-llm> /reboot
+
+  0.57 RPi: BOOTSYS release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  0.61 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 861292
+  0.71 AON_RESET: 00000003 PM_RSTS 00000020
+  0.75 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.84 RP1_BOOT chip ID: 0x20001927
+  0.89 PCIEx1: PWR 0 DET_WAKE 0
+  0.90 part 00000000 reset_info 00000000
+  0.93 PMIC reset-event 00000000 rtc 0000a00e alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  0.06 SDRAM_CONFIG: 1b
+  0.06 Initialising SDRAM rank 2 total-size: 128 Gbit 4267 (0x1b 0x1b)
+  0.11 DDR 4267 1 1 128 152 BL:1
+  2.33 OTP boardrev e04171 bootrom a a
+  2.34 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  2.41 VC-JTAG unlocked
+  2.64 RP1_BOOT chip ID: 0x20001927
+
+  3.99 RP1_BOOT chip ID: 0x20001927
+  3.00 RP1_BOOT: fw size 46888
+  4.38 PCI2 init
+  4.38 PCI2 reset
+  4.82 PCIe scan 00001de4:00000001
+  4.83 RP1_CHIP_INFO 20001927
+
+  4.85 RPi: BOOTLOADER release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  4.93 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 4093062
+  4.03 PCIEx1: PWR 0 DET_WAKE 0
+  4.05 M.2 PCIe HAT not detected.
+  4.30 usb_pd_init status 3
+  4.30 USB_PD CONFIG 0 43
+  4.41 XHCI-STOP
+  4.41 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.52 USBSTS 1
+  4.54 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.58 xHC0 ports 3 slots 64 intrs 4
+  4.70 XHCI-STOP
+  4.70 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.75 USBSTS 1
+  4.78 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.82 xHC1 ports 3 slots 64 intrs 4
+  4.90 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.91 Current 5000 mA
+  4.93 Voltage 5000 mV
+  4.96 USB-PD: src-cap PDO object2 0x0002d12c
+  4.00 Current 3000 mA
+  4.02 Voltage 9000 mV
+  4.04 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.08 Current 2250 mA
+  4.10 Voltage 12000 mV
+  4.12 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.16 Current 1800 mA
+  4.18 Voltage 15000 mV
+  4.21 Boot mode: SD (01) order f4
+  4.38 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.49 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.44 OCR c0ff8000 [292]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.51 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.60 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.70 MBR: 0x00000001, 1325055 type: 0xee
+  4.72 MBR: 0x00000000,       0 type: 0x00
+  4.75 MBR: 0x00000000,       0 type: 0x00
+  4.79 MBR: 0x00000000,       0 type: 0x00
+  4.83 Trying partition: 0
+  4.86 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.96 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.03 Matched GUID bootable-part-idx 0 want partition 0
+  5.08 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.14 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.21 FAT32 clusters 160960
+  5.25 [sdcard] autoboot.txt not found
+  5.27 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.34 Trying partition: 1
+  5.36 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.46 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.53 Matched GUID bootable-part-idx 0 want partition 0
+  5.59 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.65 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.71 FAT32 clusters 160960
+  5.76 Read config.txt bytes      118 hnd 0x265f9
+  5.78 [sdcard] pieeprom.upd not found
+  5.82 usb_max_current_enable default 0 max-current 5000
+  5.92 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+  5.95 dt-match: compatible: raspberrypi,5-model-b match: brcm,bcm2712
+  5.01 dt-match: compatible: brcm,bcm2712 match: brcm,bcm2712
+  5.10 Read /config.txt bytes      118 hnd 0x265f9
+  5.12 Read /config.txt bytes      118 hnd 0x265f9
+  5.19 MESS:00:00:05.119279:0: Initial voltage 800000 temp 32883
+  5.19 MESS:00:00:05.319710:0: avs_2712: AVS pred 8487 848700 temp 32883
+  5.23 MESS:00:00:05.323318:0: vpred 848 mV +0
+  5.32 MESS:00:00:05.331980:0: FB framebuffer_swap 1
+  5.51 MESS:00:00:05.351408:0: Select resolution HDMI0/2 hotplug 0 max_mode 2
+  5.55 MESS:00:00:05.355459:0: Select resolution HDMI1/2 hotplug 0 max_mode 2
+  5.62 Loading 'model.asmbin' to 0x00000000 offset 0x0
+ 32.63 Read model.asmbin bytes 643469504 hnd 0x35
+ 36.90 MESS:00:00:36.890379:0: dtb_file 'bcm2712-rpi-5-b.dtb'
+ 36.93 Loading 'bcm2712-rpi-5-b.dtb' to 0x00000000 offset 0x100
+ 36.34 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+ 36.58  /overlays/overlay_map.dtb 
+ 36.58  /overlays/bcm2712d0.dtbo 
+ 36.88 PCIEx1: PWR 0 DET_WAKE 0
+ 37.00 Read /config.txt bytes      118 hnd 0x265f9
+ 37.67 Read /cmdline.txt bytes       10 hnd 0x265fa
+ 37.23 BMD "armstub8-2712.bin" not found
+ 37.24 fs_open: 'armstub8-2712.bin' 
+ 37.28 Loading 'kernel_2712.img' to 0x00000000 offset 0x200000
+ 37.34 Read kernel_2712.img bytes      456 hnd 0x265f8
+ 37.38 PCI1 reset
+ 37.50 set_reboot_order 0
+ 37.50 set_reboot_arg1 0
+ 37.52 USB-OTG disconnect
+ 37.34 MESS:00:00:37.434023:0: BSC_A no ACK
+ 37.35 MESS:00:00:37.435254:0: BSC_A no ACK
+ 37.39 MESS:00:00:37.439180:0: BSC_A no ACK
+ 37.63 MESS:00:00:37.463114:0: BSC_B no ACK
+ 37.64 MESS:00:00:37.464340:0: BSC_B no ACK
+ 37.68 MESS:00:00:37.468265:0: BSC_B no ACK
+ 37.92 MESS:00:00:37.492038:0: Starting OS 37492 ms
+ 37.97 MESS:00:00:37.497648:0: 00000040: -> 00000480
+ 37.99 MESS:00:00:37.499498:0: 00000030: -> 00100080
+ 37.04 MESS:00:00:37.504210:0: 00000034: -> 00100080
+ 37.08 MESS:00:00:37.508923:0: 00000038: -> 00100080
+ 37.13 MESS:00:00:37.513636:0: 0000003c: -> 00100080
+
+NOTICE:  BL31: v2.6(release):v2.6-240-gfc45bc492
+NOTICE:  BL31: Built : 12:55:13, Dec  4 2024
+
+loader: send
+
+[hw.py: sent 19862 bytes, bootargs: prompt="Write a very long, detailed story about a lighthouse keeper and the sea." max_tokens=800 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9405 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1602,1293,11,11682,3364,911,264,326,57909,53416,323,279,9396,13,151645,198,151644,77091,198,151667,271,151668,271
+**The Lighthouse Keeper’s Tale: A Tale of Light and the Sea**
+
+In the heart of the coastal town of **Whaleshale**, where the sea whispered secrets to the cliffs and the sky painted the horizon in hues of blue and gold, there lived a man named **Ethan Marlowe**. Ethan was a lighthouse keeper, a man whose life was intertwined with the sea and the stars. He had spent his life guarding the lighthouse that stood at the edge of the town, a structure that had been built in the 19th century to protect the town from the ever-shifting tides and the dangers of the open sea.
+
+Ethan had grown up in a small coastal village, where the sea was both a friend and a foe. He had always felt a deep connection to the water, and he believed that the lighthouse was his greatest gift. It was said that the lighthouse was built to keep the town safe from the stormy waters, and Ethan had dedicated his life to ensuring that the lighthouse remained a beacon of hope and safety.
+
+Ethan’s story began when he was just ten years old. He had been told that the lighthouse was his only home, and he had spent his childhood watching the sea from the lighthouse’s windows. He had learned to read the stars, to listen to the waves, and to understand the rhythm of the sea. He had even started to dream of becoming a lighthouse keeper, believing that his life would be filled with the same wonder and purpose.
+
+As he grew older, Ethan became more confident in his role as a lighthouse keeper. He worked tirelessly, checking the lighthouse’s towers, ensuring that the lights were steady, and keeping the sea clear of any dangers. He was known for his dedication, his kindness, and his ability to make the lighthouse a place of safety and comfort.
+
+One day, Ethan was called to the lighthouse to check the lights. He arrived at the lighthouse, and there was a sense of calm and purpose in the air. The lighthouse was in perfect condition, and the sea was clear. He was excited to see the sea and the stars, and he felt a sense of fulfillment in his work.
+
+As he worked, Ethan began to notice something unusual. The sea was not always calm, and there were moments when the waves rose and fell in a way that seemed to be in harmony with the lighthouse. He had always believed that the lighthouse was a beacon of hope, but he had not expected to see the sea in such a way.
+
+One evening, as Ethan worked on the lighthouse, he noticed a strange pattern in the waves. The sea was rising and falling in a way that seemed to be in perfect balance with the lighthouse. He felt a sense of wonder and awe. He had always thought that the lighthouse was a symbol of stability, but now he understood that the sea was also a part of that balance.
+
+Ethan spent the rest of the evening watching the sea, and he felt a deep connection to the water. He began to see the sea not just as a danger, but as a part of the natural world that had always been there. He felt a sense of peace and purpose in his work, and he knew that his life was not just about keeping the lighthouse safe, but about protecting the sea and its people.
+
+As the sun set over the horizon, Ethan stood at the lighthouse, watching the sea and the stars. He felt a sense of peace and purpose, and he knew that his work was not just about keeping the lighthouse safe, but about protecting the sea and its people.
+
+In the years that followed, Ethan continued to work at the lighthouse, and he became a legend among the townspeople. He was known for his kindness, his dedication, and his ability to make the lighthouse a place of safety and comfort. He was also known for his ability to
+GEN_TOKENS:334,785,444,57909,81627,748,54348,25,362,54348,315,8658,323,279,15029,56177,641,279,4746,315,279,34235,6290,315,3070,1639,3831,71,1574,97219,1380,279,9396,57266,23594,311,279,85849,323,279,12884,23983,279,34074,304,81657,315,6303,323,6623,11,1052,12163,264,883,6941,3070,36,53795,2876,10303,68,334,13,62164,572,264,326,57909,53416,11,264,883,6693,2272,572,98792,448,279,9396,323,279,9759,13,1260,1030,7391,806,2272,79500,279,326,57909,429,14638,518,279,6821,315,279,6290,11,264,5944,429,1030,1012,5798,304,279,220,16,24,339,9294,311,6016,279,6290,504,279,3512,7514,17680,259,3341,323,279,35964,315,279,1787,9396,382,36,53795,1030,14700,705,304,264,2613,34235,14126,11,1380,279,9396,572,2176,264,4238,323,264,51977,13,1260,1030,2677,6476,264,5538,3633,311,279,3015,11,323,566,11585,429,279,326,57909,572,806,12196,8189,13,1084,572,1053,429,279,326,57909,572,5798,311,2506,279,6290,6092,504,279,13458,88,20520,11,323,62164,1030,12235,806,2272,311,22573,429,279,326,57909,14616,264,51302,315,3900,323,7149,382,36,53795,748,3364,6009,979,566,572,1101,5779,1635,2310,13,1260,1030,1012,3229,429,279,326,57909,572,806,1172,2114,11,323,566,1030,7391,806,19990,10099,279,9396,504,279,326,57909,748,11030,13,1260,1030,9498,311,1349,279,9759,11,311,8844,311,279,16876,11,323,311,3535,279,36290,315,279,9396,13,1260,1030,1496,3855,311,7904,315,10454,264,326,57909,53416,11,33990,429,806,2272,1035,387,10199,448,279,1852,5775,323,7428,382,2121,566,13938,9014,11,62164,6116,803,16506,304,806,3476,438,264,326,57909,53416,13,1260,6439,98129,11,13295,279,326,57909,748,39725,11,22573,429,279,12711,1033,24020,11,323,10282,279,9396,2797,315,894,35964,13,1260,572,3881,369,806,38855,11,806,44872,11,323,806,5726,311,1281,279,326,57909,264,1992,315,7149,323,6838,382,3966,1899,11,62164,572,2598,311,279,326,57909,311,1779,279,12711,13,1260,11465,518,279,326,57909,11,323,1052,572,264,5530,315,19300,323,7428,304,279,3720,13,576,326,57909,572,304,4727,2971,11,323,279,9396,572,2797,13,1260,572,12035,311,1490,279,9396,323,279,9759,11,323,566,6476,264,5530,315,56283,304,806,975,382,2121,566,6439,11,62164,6009,311,5293,2494,18511,13,576,9396,572,537,2677,19300,11,323,1052,1033,13943,979,279,16876,16009,323,11052,304,264,1616,429,9324,311,387,304,25281,448,279,326,57909,13,1260,1030,2677,11585,429,279,326,57909,572,264,51302,315,3900,11,714,566,1030,537,3601,311,1490,279,9396,304,1741,264,1616,382,3966,11458,11,438,62164,6439,389,279,326,57909,11,566,13686,264,14888,5383,304,279,16876,13,576,9396,572,16062,323,15679,304,264,1616,429,9324,311,387,304,4727,8172,448,279,326,57909,13,1260,6476,264,5530,315,5775,323,50417,13,1260,1030,2677,3381,429,279,326,57909,572,264,7735,315,19753,11,714,1431,566,15985,429,279,9396,572,1083,264,949,315,429,8172,382,36,53795,7391,279,2732,315,279,11458,10099,279,9396,11,323,566,6476,264,5538,3633,311,279,3015,13,1260,6009,311,1490,279,9396,537,1101,438,264,7978,11,714,438,264,949,315,279,5810,1879,429,1030,2677,1012,1052,13,1260,6476,264,5530,315,8919,323,7428,304,806,975,11,323,566,6876,429,806,2272,572,537,1101,911,10282,279,326,57909,6092,11,714,911,22184,279,9396,323,1181,1251,382,2121,279,7015,738,916,279,34074,11,62164,14638,518,279,326,57909,11,10099,279,9396,323,279,9759,13,1260,6476,264,5530,315,8919,323,7428,11,323,566,6876,429,806,975,572,537,1101,911,10282,279,326,57909,6092,11,714,911,22184,279,9396,323,1181,1251,382,641,279,1635,429,8110,11,62164,8570,311,975,518,279,326,57909,11,323,566,6116,264,13016,4221,279,24824,16069,13,1260,572,3881,369,806,44872,11,806,38855,11,323,806,5726,311,1281,279,326,57909,264,1992,315,7149,323,6838,13,1260,572,1083,3881,369,806,5726,311
+[prefill] 28 tok in 222.49 ms (125.85 tok/s)
+[decode]  800 tok in 42058.48 ms (19.00 tok/s, cores=4) ctx=830/2048
+
+asm-llm> The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills.
+PROMPT_TOKENS:151644,872,198,785,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,151645,198,151644,77091,198,151667,271,151668,271
+**The Quick Brown Fox and the Sun Setting**
+
+The night sky was a canvas of deep blue and gold, and the world was quiet. The sun had just begun to dip below the horizon, casting a warm glow over the hills and the distant mountains. The sky was peaceful, and the wind carried the scent of the sea, which was just beginning to stir.
+
+It was near the river bank that the story began. A quick brown fox, known for his quick wit and agility, was running along the shore. He had been following a path that led to a small, quiet village nestled between the hills and the river. The fox was not a man, but a creature of the land, and he had always been a part of the natural world.
+
+As the fox ran, he noticed something unusual. The river was calm, and the water was clear. The fox was not afraid of the water, and he had always been a creature of the sea. He had spent his life learning to navigate the river, and he had always believed that the river was a place of safety and peace.
+
+The fox paused, and he looked around. The village was quiet, and the trees were tall and tall. The fox was not afraid of the village, and he had always been a part of it. He had spent his life learning to live with the land, and he had always believed that the river was a part of his life.
+
+As the fox ran, he noticed something else. The river was not always calm, and there were moments when the water rose and fell in a way that seemed to be in harmony with the fox. He had always believed that the river was a part of the natural world, and he had always been a part of it.
+
+The fox continued running, and he felt a sense of peace and purpose in his work. He had always believed that the river was a part of his life, and he had always been a part of it. He had spent his life learning to live with the land, and he had always believed that the river was a part of his life.
+
+As the sun began to set, the fox paused once more, and he looked at the sky. The sky was now a deep blue, and the sun was beginning to set. The fox felt a sense of peace and purpose in his work, and he knew that his life was not just about keeping the river safe, but about protecting the land and its people.
+
+In the quiet moments of the night, the fox felt a deep connection to the world around him. He had spent his life learning to live with the land, and he had always believed that the river was a part of his life. He had always been a part of the natural world, and he had always believed that the river was a part of his life.
+
+As the sun dipped below the horizon, the fox felt a sense of peace and purpose in his work. He had spent his life learning to live with the land, and he had always believed that the river was a part of his life. He had always been a part of the natural world, and he had always believed that the river was a part of his life.
+GEN_TOKENS:334,785,17251,10471,13282,323,279,8059,20037,56177,785,3729,12884,572,264,10041,315,5538,6303,323,6623,11,323,279,1879,572,11340,13,576,7015,1030,1101,21376,311,23604,3685,279,34074,11,24172,264,8205,35966,916,279,34131,323,279,28727,23501,13,576,12884,572,25650,11,323,279,9956,11691,279,40366,315,279,9396,11,892,572,1101,7167,311,23065,382,2132,572,3143,279,14796,6073,429,279,3364,6009,13,362,3974,13876,38835,11,3881,369,806,3974,37367,323,66641,11,572,4303,3156,279,30184,13,1260,1030,1012,2701,264,1815,429,6069,311,264,2613,11,11340,14126,88677,1948,279,34131,323,279,14796,13,576,38835,572,537,264,883,11,714,264,17218,315,279,4268,11,323,566,1030,2677,1012,264,949,315,279,5810,1879,382,2121,279,38835,10613,11,566,13686,2494,18511,13,576,14796,572,19300,11,323,279,3015,572,2797,13,576,38835,572,537,16575,315,279,3015,11,323,566,1030,2677,1012,264,17218,315,279,9396,13,1260,1030,7391,806,2272,6832,311,20876,279,14796,11,323,566,1030,2677,11585,429,279,14796,572,264,1992,315,7149,323,8919,382,785,38835,34495,11,323,566,6966,2163,13,576,14126,572,11340,11,323,279,12408,1033,16217,323,16217,13,576,38835,572,537,16575,315,279,14126,11,323,566,1030,2677,1012,264,949,315,432,13,1260,1030,7391,806,2272,6832,311,3887,448,279,4268,11,323,566,1030,2677,11585,429,279,14796,572,264,949,315,806,2272,382,2121,279,38835,10613,11,566,13686,2494,770,13,576,14796,572,537,2677,19300,11,323,1052,1033,13943,979,279,3015,16009,323,11052,304,264,1616,429,9324,311,387,304,25281,448,279,38835,13,1260,1030,2677,11585,429,279,14796,572,264,949,315,279,5810,1879,11,323,566,1030,2677,1012,264,949,315,432,382,785,38835,8570,4303,11,323,566,6476,264,5530,315,8919,323,7428,304,806,975,13,1260,1030,2677,11585,429,279,14796,572,264,949,315,806,2272,11,323,566,1030,2677,1012,264,949,315,432,13,1260,1030,7391,806,2272,6832,311,3887,448,279,4268,11,323,566,1030,2677,11585,429,279,14796,572,264,949,315,806,2272,382,2121,279,7015,6009,311,738,11,279,38835,34495,3055,803,11,323,566,6966,518,279,12884,13,576,12884,572,1431,264,5538,6303,11,323,279,7015,572,7167,311,738,13,576,38835,6476,264,5530,315,8919,323,7428,304,806,975,11,323,566,6876,429,806,2272,572,537,1101,911,10282,279,14796,6092,11,714,911,22184,279,4268,323,1181,1251,382,641,279,11340,13943,315,279,3729,11,279,38835,6476,264,5538,3633,311,279,1879,2163,1435,13,1260,1030,7391,806,2272,6832,311,3887,448,279,4268,11,323,566,1030,2677,11585,429,279,14796,572,264,949,315,806,2272,13,1260,1030,2677,1012,264,949,315,279,5810,1879,11,323,566,1030,2677,11585,429,279,14796,572,264,949,315,806,2272,382,2121,279,7015,72207,3685,279,34074,11,279,38835,6476,264,5530,315,8919,323,7428,304,806,975,13,1260,1030,7391,806,2272,6832,311,3887,448,279,4268,11,323,566,1030,2677,11585,429,279,14796,572,264,949,315,806,2272,13,1260,1030,2677,1012,264,949,315,279,5810,1879,11,323,566,1030,2677,11585,429,279,14796,572,264,949,315,806,2272,13
+[prefill] 196 tok in 2689.19 ms (72.88 tok/s)
+[decode]  641 tok in 47883.63 ms (13.37 tok/s, cores=4) ctx=1669/2048
+
+asm-llm> 
+[hw.py: pair-after-800 crc32 e2d7b16b typed prompt of 927 bytes]
+
+
+asm-llm> /reboot
+
+  0.57 RPi: BOOTSYS release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  0.61 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 861172
+  0.71 AON_RESET: 00000003 PM_RSTS 00000020
+  0.75 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.84 RP1_BOOT chip ID: 0x20001927
+  0.89 PCIEx1: PWR 0 DET_WAKE 0
+  0.89 part 00000000 reset_info 00000000
+  0.93 PMIC reset-event 00000000 rtc 0000a09c alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  0.06 SDRAM_CONFIG: 1b
+  0.06 Initialising SDRAM rank 2 total-size: 128 Gbit 4267 (0x1b 0x1b)
+  0.11 DDR 4267 1 1 128 152 BL:1
+  2.11 OTP boardrev e04171 bootrom a a
+  2.13 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  2.20 VC-JTAG unlocked
+  2.43 RP1_BOOT chip ID: 0x20001927
+
+  3.78 RP1_BOOT chip ID: 0x20001927
+  3.78 RP1_BOOT: fw size 46888
+  4.16 PCI2 init
+  4.16 PCI2 reset
+  4.61 PCIe scan 00001de4:00000001
+  4.62 RP1_CHIP_INFO 20001927
+
+  4.64 RPi: BOOTLOADER release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  4.71 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 4071733
+  4.81 PCIEx1: PWR 0 DET_WAKE 0
+  4.84 M.2 PCIe HAT not detected.
+  4.08 usb_pd_init status 3
+  4.09 USB_PD CONFIG 0 43
+  4.19 XHCI-STOP
+  4.19 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.30 USBSTS 1
+  4.32 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.37 xHC0 ports 3 slots 64 intrs 4
+  4.49 XHCI-STOP
+  4.49 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.54 USBSTS 1
+  4.56 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.61 xHC1 ports 3 slots 64 intrs 4
+  4.69 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.70 Current 5000 mA
+  4.72 Voltage 5000 mV
+  4.74 USB-PD: src-cap PDO object2 0x0002d12c
+  4.78 Current 3000 mA
+  4.80 Voltage 9000 mV
+  4.82 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.87 Current 2250 mA
+  4.89 Voltage 12000 mV
+  4.91 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.95 Current 1800 mA
+  4.97 Voltage 15000 mV
+  4.99 Boot mode: SD (01) order f4
+  4.17 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.28 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.22 OCR c0ff8000 [292]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.30 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.39 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.48 MBR: 0x00000001, 1325055 type: 0xee
+  4.50 MBR: 0x00000000,       0 type: 0x00
+  4.54 MBR: 0x00000000,       0 type: 0x00
+  4.58 MBR: 0x00000000,       0 type: 0x00
+  4.62 Trying partition: 0
+  4.65 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  4.75 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  4.82 Matched GUID bootable-part-idx 0 want partition 0
+  4.87 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  4.93 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.00 FAT32 clusters 160960
+  5.04 [sdcard] autoboot.txt not found
+  5.05 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.12 Trying partition: 1
+  5.15 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.25 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.32 Matched GUID bootable-part-idx 0 want partition 0
+  5.37 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.43 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.50 FAT32 clusters 160960
+  5.54 Read config.txt bytes      118 hnd 0x265f9
+  5.57 [sdcard] pieeprom.upd not found
+  5.60 usb_max_current_enable default 0 max-current 5000
+  5.71 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+  5.73 dt-match: compatible: raspberrypi,5-model-b match: brcm,bcm2712
+  5.80 dt-match: compatible: brcm,bcm2712 match: brcm,bcm2712
+  5.88 Read /config.txt bytes      118 hnd 0x265f9
+  5.91 Read /config.txt bytes      118 hnd 0x265f9
+  5.97 MESS:00:00:05.097932:0: Initial voltage 800000 temp 39478
+  5.98 MESS:00:00:05.298364:0: avs_2712: AVS pred 8595 859500 temp 39478
+  5.01 MESS:00:00:05.301972:0: vpred 859 mV +0
+  5.10 MESS:00:00:05.310641:0: FB framebuffer_swap 1
+  5.30 MESS:00:00:05.330065:0: Select resolution HDMI0/2 hotplug 0 max_mode 2
+  5.34 MESS:00:00:05.334117:0: Select resolution HDMI1/2 hotplug 0 max_mode 2
+  5.41 Loading 'model.asmbin' to 0x00000000 offset 0x0
+ 32.40 Read model.asmbin bytes 643469504 hnd 0x35
+ 36.68 MESS:00:00:36.868019:0: dtb_file 'bcm2712-rpi-5-b.dtb'
+ 36.70 Loading 'bcm2712-rpi-5-b.dtb' to 0x00000000 offset 0x100
+ 36.12 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+ 36.35  /overlays/overlay_map.dtb 
+ 36.36  /overlays/bcm2712d0.dtbo 
+ 36.66 PCIEx1: PWR 0 DET_WAKE 0
+ 36.78 Read /config.txt bytes      118 hnd 0x265f9
+ 37.45 Read /cmdline.txt bytes       10 hnd 0x265fa
+ 37.01 BMD "armstub8-2712.bin" not found
+ 37.02 fs_open: 'armstub8-2712.bin' 
+ 37.05 Loading 'kernel_2712.img' to 0x00000000 offset 0x200000
+ 37.12 Read kernel_2712.img bytes      456 hnd 0x265f8
+ 37.16 PCI1 reset
+ 37.28 set_reboot_order 0
+ 37.28 set_reboot_arg1 0
+ 37.29 USB-OTG disconnect
+ 37.11 MESS:00:00:37.411668:0: BSC_A no ACK
+ 37.12 MESS:00:00:37.412900:0: BSC_A no ACK
+ 37.16 MESS:00:00:37.416825:0: BSC_A no ACK
+ 37.40 MESS:00:00:37.440759:0: BSC_B no ACK
+ 37.41 MESS:00:00:37.441986:0: BSC_B no ACK
+ 37.45 MESS:00:00:37.445911:0: BSC_B no ACK
+ 37.69 MESS:00:00:37.469683:0: Starting OS 37469 ms
+ 37.75 MESS:00:00:37.475291:0: 00000040: -> 00000480
+ 37.77 MESS:00:00:37.477140:0: 00000030: -> 00100080
+ 37.81 MESS:00:00:37.481853:0: 00000034: -> 00100080
+ 37.86 MESS:00:00:37.486566:0: 00000038: -> 00100080
+ 37.91 MESS:00:00:37.491279:0: 0000003c: -> 00100080
+
+NOTICE:  BL31: v2.6(release):v2.6-240-gfc45bc492
+NOTICE:  BL31: Built : 12:55:13, Dec  4 2024
+
+loader: send
+
+[hw.py: sent 19798 bytes, bootargs: prompt="Write a very long, detailed story about a lighthouse keeper and the sea." max_tokens=800 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9405 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1602,1293,11,11682,3364,911,264,326,57909,53416,323,279,9396,13,151645,198,151644,77091,198,151667,271,151668,271
+**The Lighthouse Keeper’s Tale: A Tale of Light and the Sea**
+
+In the heart of the coastal town of **Whaleshale**, where the sea whispered secrets to the cliffs and the sky painted the horizon in hues of blue and gold, there lived a man named **Ethan Marlowe**. Ethan was a lighthouse keeper, a man whose life was intertwined with the sea and the stars. He had spent his life guarding the lighthouse that stood at the edge of the town, a structure that had been built in the 19th century to protect the town from the ever-shifting tides and the dangers of the open sea.
+
+Ethan had grown up in a small coastal village, where the sea was both a friend and a foe. He had always felt a deep connection to the water, and he believed that the lighthouse was his greatest gift. It was said that the lighthouse was built to keep the town safe from the stormy waters, and Ethan had dedicated his life to ensuring that the lighthouse remained a beacon of hope and safety.
+
+Ethan’s story began when he was just ten years old. He had been told that the lighthouse was his only home, and he had spent his childhood watching the sea from the lighthouse’s windows. He had learned to read the stars, to listen to the waves, and to understand the rhythm of the sea. He had even started to dream of becoming a lighthouse keeper, believing that his life would be filled with the same wonder and purpose.
+
+As he grew older, Ethan became more confident in his role as a lighthouse keeper. He worked tirelessly, checking the lighthouse’s towers, ensuring that the lights were steady, and keeping the sea clear of any dangers. He was known for his dedication, his kindness, and his ability to make the lighthouse a place of safety and comfort.
+
+One day, Ethan was called to the lighthouse to check the lights. He arrived at the lighthouse, and there was a sense of calm and purpose in the air. The lighthouse was in perfect condition, and the sea was clear. He was excited to see the sea and the stars, and he felt a sense of fulfillment in his work.
+
+As he worked, Ethan began to notice something unusual. The sea was not always calm, and there were moments when the waves rose and fell in a way that seemed to be in harmony with the lighthouse. He had always believed that the lighthouse was a beacon of hope, but he had not expected to see the sea in such a way.
+
+One evening, as Ethan worked on the lighthouse, he noticed a strange pattern in the waves. The sea was rising and falling in a way that seemed to be in perfect balance with the lighthouse. He felt a sense of wonder and awe. He had always thought that the lighthouse was a symbol of stability, but now he understood that the sea was also a part of that balance.
+
+Ethan spent the rest of the evening watching the sea, and he felt a deep connection to the water. He began to see the sea not just as a danger, but as a part of the natural world that had always been there. He felt a sense of peace and purpose in his work, and he knew that his life was not just about keeping the lighthouse safe, but about protecting the sea and its people.
+
+As the sun set over the horizon, Ethan stood at the lighthouse, watching the sea and the stars. He felt a sense of peace and purpose, and he knew that his work was not just about keeping the lighthouse safe, but about protecting the sea and its people.
+
+In the years that followed, Ethan continued to work at the lighthouse, and he became a legend among the townspeople. He was known for his kindness, his dedication, and his ability to make the lighthouse a place of safety and comfort. He was also known for his ability to
+GEN_TOKENS:334,785,444,57909,81627,748,54348,25,362,54348,315,8658,323,279,15029,56177,641,279,4746,315,279,34235,6290,315,3070,1639,3831,71,1574,97219,1380,279,9396,57266,23594,311,279,85849,323,279,12884,23983,279,34074,304,81657,315,6303,323,6623,11,1052,12163,264,883,6941,3070,36,53795,2876,10303,68,334,13,62164,572,264,326,57909,53416,11,264,883,6693,2272,572,98792,448,279,9396,323,279,9759,13,1260,1030,7391,806,2272,79500,279,326,57909,429,14638,518,279,6821,315,279,6290,11,264,5944,429,1030,1012,5798,304,279,220,16,24,339,9294,311,6016,279,6290,504,279,3512,7514,17680,259,3341,323,279,35964,315,279,1787,9396,382,36,53795,1030,14700,705,304,264,2613,34235,14126,11,1380,279,9396,572,2176,264,4238,323,264,51977,13,1260,1030,2677,6476,264,5538,3633,311,279,3015,11,323,566,11585,429,279,326,57909,572,806,12196,8189,13,1084,572,1053,429,279,326,57909,572,5798,311,2506,279,6290,6092,504,279,13458,88,20520,11,323,62164,1030,12235,806,2272,311,22573,429,279,326,57909,14616,264,51302,315,3900,323,7149,382,36,53795,748,3364,6009,979,566,572,1101,5779,1635,2310,13,1260,1030,1012,3229,429,279,326,57909,572,806,1172,2114,11,323,566,1030,7391,806,19990,10099,279,9396,504,279,326,57909,748,11030,13,1260,1030,9498,311,1349,279,9759,11,311,8844,311,279,16876,11,323,311,3535,279,36290,315,279,9396,13,1260,1030,1496,3855,311,7904,315,10454,264,326,57909,53416,11,33990,429,806,2272,1035,387,10199,448,279,1852,5775,323,7428,382,2121,566,13938,9014,11,62164,6116,803,16506,304,806,3476,438,264,326,57909,53416,13,1260,6439,98129,11,13295,279,326,57909,748,39725,11,22573,429,279,12711,1033,24020,11,323,10282,279,9396,2797,315,894,35964,13,1260,572,3881,369,806,38855,11,806,44872,11,323,806,5726,311,1281,279,326,57909,264,1992,315,7149,323,6838,382,3966,1899,11,62164,572,2598,311,279,326,57909,311,1779,279,12711,13,1260,11465,518,279,326,57909,11,323,1052,572,264,5530,315,19300,323,7428,304,279,3720,13,576,326,57909,572,304,4727,2971,11,323,279,9396,572,2797,13,1260,572,12035,311,1490,279,9396,323,279,9759,11,323,566,6476,264,5530,315,56283,304,806,975,382,2121,566,6439,11,62164,6009,311,5293,2494,18511,13,576,9396,572,537,2677,19300,11,323,1052,1033,13943,979,279,16876,16009,323,11052,304,264,1616,429,9324,311,387,304,25281,448,279,326,57909,13,1260,1030,2677,11585,429,279,326,57909,572,264,51302,315,3900,11,714,566,1030,537,3601,311,1490,279,9396,304,1741,264,1616,382,3966,11458,11,438,62164,6439,389,279,326,57909,11,566,13686,264,14888,5383,304,279,16876,13,576,9396,572,16062,323,15679,304,264,1616,429,9324,311,387,304,4727,8172,448,279,326,57909,13,1260,6476,264,5530,315,5775,323,50417,13,1260,1030,2677,3381,429,279,326,57909,572,264,7735,315,19753,11,714,1431,566,15985,429,279,9396,572,1083,264,949,315,429,8172,382,36,53795,7391,279,2732,315,279,11458,10099,279,9396,11,323,566,6476,264,5538,3633,311,279,3015,13,1260,6009,311,1490,279,9396,537,1101,438,264,7978,11,714,438,264,949,315,279,5810,1879,429,1030,2677,1012,1052,13,1260,6476,264,5530,315,8919,323,7428,304,806,975,11,323,566,6876,429,806,2272,572,537,1101,911,10282,279,326,57909,6092,11,714,911,22184,279,9396,323,1181,1251,382,2121,279,7015,738,916,279,34074,11,62164,14638,518,279,326,57909,11,10099,279,9396,323,279,9759,13,1260,6476,264,5530,315,8919,323,7428,11,323,566,6876,429,806,975,572,537,1101,911,10282,279,326,57909,6092,11,714,911,22184,279,9396,323,1181,1251,382,641,279,1635,429,8110,11,62164,8570,311,975,518,279,326,57909,11,323,566,6116,264,13016,4221,279,24824,16069,13,1260,572,3881,369,806,44872,11,806,38855,11,323,806,5726,311,1281,279,326,57909,264,1992,315,7149,323,6838,13,1260,572,1083,3881,369,806,5726,311
+[prefill] 28 tok in 223.95 ms (125.03 tok/s)
+[decode]  800 tok in 42373.70 ms (18.86 tok/s, cores=4) ctx=830/2048
+
+asm-llm> The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills. The quick brown fox jumps over the lazy dog near the river bank while the sun sets slowly behind the distant hills.
+PROMPT_TOKENS:151644,872,198,785,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,576,3974,13876,38835,34208,916,279,15678,5562,3143,279,14796,6073,1393,279,7015,7289,13970,4815,279,28727,34131,13,151645,198,151644,77091,198,151667,271,151668,271
+**The Quick Brown Fox and the Sun Setting**
+
+The night sky was a canvas of deep blue and gold, and the world was quiet. The sun had just begun to dip below the horizon, casting a warm glow over the hills and the distant mountains. The sky was peaceful, and the wind carried the scent of the sea, which was just beginning to stir.
+
+It was near the river bank that the story began. A quick brown fox, known for his quick wit and agility, was running along the shore. He had been following a path that led to a small, quiet village nestled between the hills and the river. The fox was not a man, but a creature of the land, and he had always been a part of the natural world.
+
+As the fox ran, he noticed something unusual. The river was calm, and the water was clear. The fox was not afraid of the water, and he had always been a creature of the sea. He had spent his life learning to navigate the river, and he had always believed that the river was a place of safety and peace.
+
+The fox paused, and he looked around. The village was quiet, and the trees were tall and tall. The fox was not afraid of the village, and he had always been a part of it. He had spent his life learning to live with the land, and he had always believed that the river was a part of his life.
+
+As the fox ran, he noticed something else. The river was not always calm, and there were moments when the water rose and fell in a way that seemed to be in harmony with the fox. He had always believed that the river was a part of the natural world, and he had always been a part of it.
+
+The fox continued running, and he felt a sense of peace and purpose in his work. He had always believed that the river was a part of his life, and he had always been a part of it. He had spent his life learning to live with the land, and he had always believed that the river was a part of his life.
+
+As the sun began to set, the fox paused once more, and he looked at the sky. The sky was now a deep blue, and the sun was beginning to set. The fox felt a sense of peace and purpose in his work, and he knew that his life was not just about keeping the river safe, but about protecting the land and its people.
+
+In the quiet moments of the night, the fox felt a deep connection to the world around him. He had spent his life learning to live with the land, and he had always believed that the river was a part of his life. He had always been a part of the natural world, and he had always believed that the river was a part of his life.
+
+As the sun dipped below the horizon, the fox felt a sense of peace and purpose in his work. He had spent his life learning to live with the land, and he had always believed that the river was a part of his life. He had always been a part of the natural world, and he had always believed that the river was a part of his life.
+GEN_TOKENS:334,785,17251,10471,13282,323,279,8059,20037,56177,785,3729,12884,572,264,10041,315,5538,6303,323,6623,11,323,279,1879,572,11340,13,576,7015,1030,1101,21376,311,23604,3685,279,34074,11,24172,264,8205,35966,916,279,34131,323,279,28727,23501,13,576,12884,572,25650,11,323,279,9956,11691,279,40366,315,279,9396,11,892,572,1101,7167,311,23065,382,2132,572,3143,279,14796,6073,429,279,3364,6009,13,362,3974,13876,38835,11,3881,369,806,3974,37367,323,66641,11,572,4303,3156,279,30184,13,1260,1030,1012,2701,264,1815,429,6069,311,264,2613,11,11340,14126,88677,1948,279,34131,323,279,14796,13,576,38835,572,537,264,883,11,714,264,17218,315,279,4268,11,323,566,1030,2677,1012,264,949,315,279,5810,1879,382,2121,279,38835,10613,11,566,13686,2494,18511,13,576,14796,572,19300,11,323,279,3015,572,2797,13,576,38835,572,537,16575,315,279,3015,11,323,566,1030,2677,1012,264,17218,315,279,9396,13,1260,1030,7391,806,2272,6832,311,20876,279,14796,11,323,566,1030,2677,11585,429,279,14796,572,264,1992,315,7149,323,8919,382,785,38835,34495,11,323,566,6966,2163,13,576,14126,572,11340,11,323,279,12408,1033,16217,323,16217,13,576,38835,572,537,16575,315,279,14126,11,323,566,1030,2677,1012,264,949,315,432,13,1260,1030,7391,806,2272,6832,311,3887,448,279,4268,11,323,566,1030,2677,11585,429,279,14796,572,264,949,315,806,2272,382,2121,279,38835,10613,11,566,13686,2494,770,13,576,14796,572,537,2677,19300,11,323,1052,1033,13943,979,279,3015,16009,323,11052,304,264,1616,429,9324,311,387,304,25281,448,279,38835,13,1260,1030,2677,11585,429,279,14796,572,264,949,315,279,5810,1879,11,323,566,1030,2677,1012,264,949,315,432,382,785,38835,8570,4303,11,323,566,6476,264,5530,315,8919,323,7428,304,806,975,13,1260,1030,2677,11585,429,279,14796,572,264,949,315,806,2272,11,323,566,1030,2677,1012,264,949,315,432,13,1260,1030,7391,806,2272,6832,311,3887,448,279,4268,11,323,566,1030,2677,11585,429,279,14796,572,264,949,315,806,2272,382,2121,279,7015,6009,311,738,11,279,38835,34495,3055,803,11,323,566,6966,518,279,12884,13,576,12884,572,1431,264,5538,6303,11,323,279,7015,572,7167,311,738,13,576,38835,6476,264,5530,315,8919,323,7428,304,806,975,11,323,566,6876,429,806,2272,572,537,1101,911,10282,279,14796,6092,11,714,911,22184,279,4268,323,1181,1251,382,641,279,11340,13943,315,279,3729,11,279,38835,6476,264,5538,3633,311,279,1879,2163,1435,13,1260,1030,7391,806,2272,6832,311,3887,448,279,4268,11,323,566,1030,2677,11585,429,279,14796,572,264,949,315,806,2272,13,1260,1030,2677,1012,264,949,315,279,5810,1879,11,323,566,1030,2677,11585,429,279,14796,572,264,949,315,806,2272,382,2121,279,7015,72207,3685,279,34074,11,279,38835,6476,264,5530,315,8919,323,7428,304,806,975,13,1260,1030,7391,806,2272,6832,311,3887,448,279,4268,11,323,566,1030,2677,11585,429,279,14796,572,264,949,315,806,2272,13,1260,1030,2677,1012,264,949,315,279,5810,1879,11,323,566,1030,2677,11585,429,279,14796,572,264,949,315,806,2272,13
+[prefill] 196 tok in 2701.38 ms (72.56 tok/s)
+[decode]  641 tok in 48467.93 ms (13.20 tok/s, cores=4) ctx=1669/2048
+
+asm-llm> 
+[hw.py: /tmp/claude-1000/s/352080694220/scratchpad/smax.img crc32 b24a625b long run 1000 tokens]
+
+
+asm-llm> /reboot
+
+  0.57 RPi: BOOTSYS release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  0.61 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 861977
+  0.71 AON_RESET: 00000003 PM_RSTS 00000020
+  0.75 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.85 RP1_BOOT chip ID: 0x20001927
+  0.90 PCIEx1: PWR 0 DET_WAKE 0
+  0.90 part 00000000 reset_info 00000000
+  0.94 PMIC reset-event 00000000 rtc 0000a12f alarm 00000000 enabled 0
+  0.00 uSD voltage 3.3V
+  0.06 SDRAM_CONFIG: 1b
+  0.06 Initialising SDRAM rank 2 total-size: 128 Gbit 4267 (0x1b 0x1b)
+  0.12 DDR 4267 1 1 128 152 BL:1
+  2.39 OTP boardrev e04171 bootrom a a
+  2.40 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  2.47 VC-JTAG unlocked
+  2.70 RP1_BOOT chip ID: 0x20001927
+
+  3.05 RP1_BOOT chip ID: 0x20001927
+  3.06 RP1_BOOT: fw size 46888
+  4.44 PCI2 init
+  4.44 PCI2 reset
+  4.88 PCIe scan 00001de4:00000001
+  4.89 RP1_CHIP_INFO 20001927
+
+  4.91 RPi: BOOTLOADER release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  4.99 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 4099060
+  4.09 PCIEx1: PWR 0 DET_WAKE 0
+  4.11 M.2 PCIe HAT not detected.
+  4.36 usb_pd_init status 3
+  4.36 USB_PD CONFIG 0 43
+  4.47 XHCI-STOP
+  4.47 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.58 USBSTS 1
+  4.60 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.64 xHC0 ports 3 slots 64 intrs 4
+  4.76 XHCI-STOP
+  4.76 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.81 USBSTS 1
+  4.83 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.88 xHC1 ports 3 slots 64 intrs 4
+  4.96 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.97 Current 5000 mA
+  4.99 Voltage 5000 mV
+  4.02 USB-PD: src-cap PDO object2 0x0002d12c
+  4.06 Current 3000 mA
+  4.08 Voltage 9000 mV
+  4.10 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.14 Current 2250 mA
+  4.16 Voltage 12000 mV
+  4.18 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.22 Current 1800 mA
+  4.24 Voltage 15000 mV
+  4.27 Boot mode: SD (01) order f4
+  4.44 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.55 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.50 OCR c0ff8000 [292]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.57 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.66 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.76 MBR: 0x00000001, 1325055 type: 0xee
+  4.78 MBR: 0x00000000,       0 type: 0x00
+  4.81 MBR: 0x00000000,       0 type: 0x00
+  4.85 MBR: 0x00000000,       0 type: 0x00
+  4.89 Trying partition: 0
+  4.92 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.02 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.09 Matched GUID bootable-part-idx 0 want partition 0
+  5.14 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.20 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.27 FAT32 clusters 160960
+  5.31 [sdcard] autoboot.txt not found
+  5.33 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.39 Trying partition: 1
+  5.42 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.52 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.59 Matched GUID bootable-part-idx 0 want partition 0
+  5.65 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.71 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.77 FAT32 clusters 160960
+  5.82 Read config.txt bytes      118 hnd 0x265f9
+  5.84 [sdcard] pieeprom.upd not found
+  5.88 usb_max_current_enable default 0 max-current 5000
+  5.98 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+  5.01 dt-match: compatible: raspberrypi,5-model-b match: brcm,bcm2712
+  5.07 dt-match: compatible: brcm,bcm2712 match: brcm,bcm2712
+  5.15 Read /config.txt bytes      118 hnd 0x265f9
+  5.18 Read /config.txt bytes      118 hnd 0x265f9
+  5.25 MESS:00:00:05.125241:0: Initial voltage 800000 temp 41127
+  5.25 MESS:00:00:05.325671:0: avs_2712: AVS pred 8595 859500 temp 41676
+  5.29 MESS:00:00:05.329278:0: vpred 859 mV +0
+  5.37 MESS:00:00:05.337940:0: FB framebuffer_swap 1
+  5.57 MESS:00:00:05.357366:0: Select resolution HDMI0/2 hotplug 0 max_mode 2
+  5.61 MESS:00:00:05.361417:0: Select resolution HDMI1/2 hotplug 0 max_mode 2
+  5.68 Loading 'model.asmbin' to 0x00000000 offset 0x0
+ 32.68 Read model.asmbin bytes 643469504 hnd 0x35
+ 36.95 MESS:00:00:36.895362:0: dtb_file 'bcm2712-rpi-5-b.dtb'
+ 36.98 Loading 'bcm2712-rpi-5-b.dtb' to 0x00000000 offset 0x100
+ 36.39 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+ 36.63  /overlays/overlay_map.dtb 
+ 36.63  /overlays/bcm2712d0.dtbo 
+ 36.93 PCIEx1: PWR 0 DET_WAKE 0
+ 37.05 Read /config.txt bytes      118 hnd 0x265f9
+ 37.72 Read /cmdline.txt bytes       10 hnd 0x265fa
+ 37.28 BMD "armstub8-2712.bin" not found
+ 37.29 fs_open: 'armstub8-2712.bin' 
+ 37.33 Loading 'kernel_2712.img' to 0x00000000 offset 0x200000
+ 37.39 Read kernel_2712.img bytes      456 hnd 0x265f8
+ 37.43 PCI1 reset
+ 37.55 set_reboot_order 0
+ 37.55 set_reboot_arg1 0
+ 37.57 USB-OTG disconnect
+ 37.39 MESS:00:00:37.439004:0: BSC_A no ACK
+ 37.40 MESS:00:00:37.440236:0: BSC_A no ACK
+ 37.44 MESS:00:00:37.444161:0: BSC_A no ACK
+ 37.68 MESS:00:00:37.468095:0: BSC_B no ACK
+ 37.69 MESS:00:00:37.469321:0: BSC_B no ACK
+ 37.73 MESS:00:00:37.473247:0: BSC_B no ACK
+ 37.97 MESS:00:00:37.497020:0: Starting OS 37497 ms
+ 37.02 MESS:00:00:37.502629:0: 00000040: -> 00000480
+ 37.04 MESS:00:00:37.504479:0: 00000030: -> 00100080
+ 37.09 MESS:00:00:37.509191:0: 00000034: -> 00100080
+ 37.13 MESS:00:00:37.513905:0: 00000038: -> 00100080
+ 37.18 MESS:00:00:37.518618:0: 0000003c: -> 00100080
+
+NOTICE:  BL31: v2.6(release):v2.6-240-gfc45bc492
+NOTICE:  BL31: Built : 12:55:13, Dec  4 2024
+
+loader: send
+
+[hw.py: sent 19863 bytes, bootargs: prompt="Write a very long, detailed story about a lighthouse keeper and the sea." max_tokens=1000 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9405 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1602,1293,11,11682,3364,911,264,326,57909,53416,323,279,9396,13,151645,198,151644,77091,198,151667,271,151668,271
+**The Lighthouse Keeper’s Tale: A Tale of Light and the Sea**
+
+In the heart of the coastal town of **Whaleshale**, where the sea whispered secrets to the cliffs and the sky painted the horizon in hues of blue and gold, there lived a man named **Ethan Marlowe**. Ethan was a lighthouse keeper, a man whose life was intertwined with the sea and the stars. He had spent his life guarding the lighthouse that stood at the edge of the town, a structure that had been built in the 19th century to protect the town from the ever-shifting tides and the dangers of the open sea.
+
+Ethan had grown up in a small coastal village, where the sea was both a friend and a foe. He had always felt a deep connection to the water, and he believed that the lighthouse was his greatest gift. It was said that the lighthouse was built to keep the town safe from the stormy waters, and Ethan had dedicated his life to ensuring that the lighthouse remained a beacon of hope and safety.
+
+Ethan’s story began when he was just ten years old. He had been told that the lighthouse was his only home, and he had spent his childhood watching the sea from the lighthouse’s windows. He had learned to read the stars, to listen to the waves, and to understand the rhythm of the sea. He had even started to dream of becoming a lighthouse keeper, believing that his life would be filled with the same wonder and purpose.
+
+As he grew older, Ethan became more confident in his role as a lighthouse keeper. He worked tirelessly, checking the lighthouse’s towers, ensuring that the lights were steady, and keeping the sea clear of any dangers. He was known for his dedication, his kindness, and his ability to make the lighthouse a place of safety and comfort.
+
+One day, Ethan was called to the lighthouse to check the lights. He arrived at the lighthouse, and there was a sense of calm and purpose in the air. The lighthouse was in perfect condition, and the sea was clear. He was excited to see the sea and the stars, and he felt a sense of fulfillment in his work.
+
+As he worked, Ethan began to notice something unusual. The sea was not always calm, and there were moments when the waves rose and fell in a way that seemed to be in harmony with the lighthouse. He had always believed that the lighthouse was a beacon of hope, but he had not expected to see the sea in such a way.
+
+One evening, as Ethan worked on the lighthouse, he noticed a strange pattern in the waves. The sea was rising and falling in a way that seemed to be in perfect balance with the lighthouse. He felt a sense of wonder and awe. He had always thought that the lighthouse was a symbol of stability, but now he understood that the sea was also a part of that balance.
+
+Ethan spent the rest of the evening watching the sea, and he felt a deep connection to the water. He began to see the sea not just as a danger, but as a part of the natural world that had always been there. He felt a sense of peace and purpose in his work, and he knew that his life was not just about keeping the lighthouse safe, but about protecting the sea and its people.
+
+As the sun set over the horizon, Ethan stood at the lighthouse, watching the sea and the stars. He felt a sense of peace and purpose, and he knew that his work was not just about keeping the lighthouse safe, but about protecting the sea and its people.
+
+In the years that followed, Ethan continued to work at the lighthouse, and he became a legend among the townspeople. He was known for his kindness, his dedication, and his ability to make the lighthouse a place of safety and comfort. He was also known for his ability to listen to the sea and to understand its rhythms.
+
+Ethan’s story is one of hope, of connection, and of the power of the sea. He was a man who believed that the lighthouse was more than just a structure; it was a part of the natural world, and he believed that the sea was a part of that world as well.
+
+In the end, Ethan Marlowe became a legend, and his story is remembered in the hearts of the people of Whaleshale. He was a man who believed in the power of the sea, and he believed in the importance of the lighthouse. And in that belief, he found peace and purpose in his life.
+GEN_TOKENS:334,785,444,57909,81627,748,54348,25,362,54348,315,8658,323,279,15029,56177,641,279,4746,315,279,34235,6290,315,3070,1639,3831,71,1574,97219,1380,279,9396,57266,23594,311,279,85849,323,279,12884,23983,279,34074,304,81657,315,6303,323,6623,11,1052,12163,264,883,6941,3070,36,53795,2876,10303,68,334,13,62164,572,264,326,57909,53416,11,264,883,6693,2272,572,98792,448,279,9396,323,279,9759,13,1260,1030,7391,806,2272,79500,279,326,57909,429,14638,518,279,6821,315,279,6290,11,264,5944,429,1030,1012,5798,304,279,220,16,24,339,9294,311,6016,279,6290,504,279,3512,7514,17680,259,3341,323,279,35964,315,279,1787,9396,382,36,53795,1030,14700,705,304,264,2613,34235,14126,11,1380,279,9396,572,2176,264,4238,323,264,51977,13,1260,1030,2677,6476,264,5538,3633,311,279,3015,11,323,566,11585,429,279,326,57909,572,806,12196,8189,13,1084,572,1053,429,279,326,57909,572,5798,311,2506,279,6290,6092,504,279,13458,88,20520,11,323,62164,1030,12235,806,2272,311,22573,429,279,326,57909,14616,264,51302,315,3900,323,7149,382,36,53795,748,3364,6009,979,566,572,1101,5779,1635,2310,13,1260,1030,1012,3229,429,279,326,57909,572,806,1172,2114,11,323,566,1030,7391,806,19990,10099,279,9396,504,279,326,57909,748,11030,13,1260,1030,9498,311,1349,279,9759,11,311,8844,311,279,16876,11,323,311,3535,279,36290,315,279,9396,13,1260,1030,1496,3855,311,7904,315,10454,264,326,57909,53416,11,33990,429,806,2272,1035,387,10199,448,279,1852,5775,323,7428,382,2121,566,13938,9014,11,62164,6116,803,16506,304,806,3476,438,264,326,57909,53416,13,1260,6439,98129,11,13295,279,326,57909,748,39725,11,22573,429,279,12711,1033,24020,11,323,10282,279,9396,2797,315,894,35964,13,1260,572,3881,369,806,38855,11,806,44872,11,323,806,5726,311,1281,279,326,57909,264,1992,315,7149,323,6838,382,3966,1899,11,62164,572,2598,311,279,326,57909,311,1779,279,12711,13,1260,11465,518,279,326,57909,11,323,1052,572,264,5530,315,19300,323,7428,304,279,3720,13,576,326,57909,572,304,4727,2971,11,323,279,9396,572,2797,13,1260,572,12035,311,1490,279,9396,323,279,9759,11,323,566,6476,264,5530,315,56283,304,806,975,382,2121,566,6439,11,62164,6009,311,5293,2494,18511,13,576,9396,572,537,2677,19300,11,323,1052,1033,13943,979,279,16876,16009,323,11052,304,264,1616,429,9324,311,387,304,25281,448,279,326,57909,13,1260,1030,2677,11585,429,279,326,57909,572,264,51302,315,3900,11,714,566,1030,537,3601,311,1490,279,9396,304,1741,264,1616,382,3966,11458,11,438,62164,6439,389,279,326,57909,11,566,13686,264,14888,5383,304,279,16876,13,576,9396,572,16062,323,15679,304,264,1616,429,9324,311,387,304,4727,8172,448,279,326,57909,13,1260,6476,264,5530,315,5775,323,50417,13,1260,1030,2677,3381,429,279,326,57909,572,264,7735,315,19753,11,714,1431,566,15985,429,279,9396,572,1083,264,949,315,429,8172,382,36,53795,7391,279,2732,315,279,11458,10099,279,9396,11,323,566,6476,264,5538,3633,311,279,3015,13,1260,6009,311,1490,279,9396,537,1101,438,264,7978,11,714,438,264,949,315,279,5810,1879,429,1030,2677,1012,1052,13,1260,6476,264,5530,315,8919,323,7428,304,806,975,11,323,566,6876,429,806,2272,572,537,1101,911,10282,279,326,57909,6092,11,714,911,22184,279,9396,323,1181,1251,382,2121,279,7015,738,916,279,34074,11,62164,14638,518,279,326,57909,11,10099,279,9396,323,279,9759,13,1260,6476,264,5530,315,8919,323,7428,11,323,566,6876,429,806,975,572,537,1101,911,10282,279,326,57909,6092,11,714,911,22184,279,9396,323,1181,1251,382,641,279,1635,429,8110,11,62164,8570,311,975,518,279,326,57909,11,323,566,6116,264,13016,4221,279,24824,16069,13,1260,572,3881,369,806,44872,11,806,38855,11,323,806,5726,311,1281,279,326,57909,264,1992,315,7149,323,6838,13,1260,572,1083,3881,369,806,5726,311,8844,311,279,9396,323,311,3535,1181,80721,382,36,53795,748,3364,374,825,315,3900,11,315,3633,11,323,315,279,2355,315,279,9396,13,1260,572,264,883,879,11585,429,279,326,57909,572,803,1091,1101,264,5944,26,432,572,264,949,315,279,5810,1879,11,323,566,11585,429,279,9396,572,264,949,315,429,1879,438,1632,382,641,279,835,11,62164,2876,10303,68,6116,264,13016,11,323,806,3364,374,26471,304,279,22662,315,279,1251,315,1232,3831,71,1574,13,1260,572,264,883,879,11585,304,279,2355,315,279,9396,11,323,566,11585,304,279,12650,315,279,326,57909,13,1597,304,429,16396,11,566,1730,8919,323,7428,304,806,2272,13
+[prefill] 28 tok in 223.83 ms (125.09 tok/s)
+[decode]  938 tok in 50988.29 ms (18.38 tok/s, cores=4) ctx=968/2048
+
+asm-llm> 
+[hw.py: /tmp/claude-1000/s/352080694220/scratchpad/pair.img crc32 e2d7b16b long run 1000 tokens]
+
+
+asm-llm> /reboot
+
+  0.57 RPi: BOOTSYS release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  0.61 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 861472
+  0.71 AON_RESET: 00000003 PM_RSTS 00000020
+  0.75 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.85 RP1_BOOT chip ID: 0x20001927
+  0.89 PCIEx1: PWR 0 DET_WAKE 0
+  0.90 part 00000000 reset_info 00000000
+  0.93 PMIC reset-event 00000000 rtc 0000a18d alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  0.06 SDRAM_CONFIG: 1b
+  0.06 Initialising SDRAM rank 2 total-size: 128 Gbit 4267 (0x1b 0x1b)
+  0.12 DDR 4267 1 1 128 152 BL:1
+  2.40 OTP boardrev e04171 bootrom a a
+  2.42 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  2.49 VC-JTAG unlocked
+  2.72 RP1_BOOT chip ID: 0x20001927
+
+  3.07 RP1_BOOT chip ID: 0x20001927
+  3.07 RP1_BOOT: fw size 46888
+  4.45 PCI2 init
+  4.45 PCI2 reset
+  4.90 PCIe scan 00001de4:00000001
+  4.90 RP1_CHIP_INFO 20001927
+
+  4.93 RPi: BOOTLOADER release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  4.00 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 4100598
+  4.10 PCIEx1: PWR 0 DET_WAKE 0
+  4.13 M.2 PCIe HAT not detected.
+  4.37 usb_pd_init status 3
+  4.37 USB_PD CONFIG 0 43
+  4.48 XHCI-STOP
+  4.48 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.59 USBSTS 1
+  4.61 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.66 xHC0 ports 3 slots 64 intrs 4
+  4.78 XHCI-STOP
+  4.78 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.83 USBSTS 1
+  4.85 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.90 xHC1 ports 3 slots 64 intrs 4
+  4.98 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.99 Current 5000 mA
+  4.01 Voltage 5000 mV
+  4.03 USB-PD: src-cap PDO object2 0x0002d12c
+  4.07 Current 3000 mA
+  4.09 Voltage 9000 mV
+  4.11 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.15 Current 2250 mA
+  4.18 Voltage 12000 mV
+  4.20 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.24 Current 1800 mA
+  4.26 Voltage 15000 mV
+  4.28 Boot mode: SD (01) order f4
+  4.46 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.57 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.51 OCR c0ff8000 [292]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.59 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.68 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.77 MBR: 0x00000001, 1325055 type: 0xee
+  4.79 MBR: 0x00000000,       0 type: 0x00
+  4.83 MBR: 0x00000000,       0 type: 0x00
+  4.87 MBR: 0x00000000,       0 type: 0x00
+  4.91 Trying partition: 0
+  4.94 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.04 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.10 Matched GUID bootable-part-idx 0 want partition 0
+  5.16 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.22 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.29 FAT32 clusters 160960
+  5.33 [sdcard] autoboot.txt not found
+  5.34 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.41 Trying partition: 1
+  5.44 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.54 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.61 Matched GUID bootable-part-idx 0 want partition 0
+  5.66 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.72 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.79 FAT32 clusters 160960
+  5.83 Read config.txt bytes      118 hnd 0x265f9
+  5.86 [sdcard] pieeprom.upd not found
+  5.89 usb_max_current_enable default 0 max-current 5000
+  5.00 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+  5.02 dt-match: compatible: raspberrypi,5-model-b match: brcm,bcm2712
+  5.09 dt-match: compatible: brcm,bcm2712 match: brcm,bcm2712
+  5.17 Read /config.txt bytes      118 hnd 0x265f9
+  5.20 Read /config.txt bytes      118 hnd 0x265f9
+  5.26 MESS:00:00:05.126804:0: Initial voltage 800000 temp 41676
+  5.27 MESS:00:00:05.327244:0: avs_2712: AVS pred 8487 848700 temp 41127
+  5.30 MESS:00:00:05.330852:0: vpred 848 mV +0
+  5.39 MESS:00:00:05.339516:0: FB framebuffer_swap 1
+  5.58 MESS:00:00:05.358939:0: Select resolution HDMI0/2 hotplug 0 max_mode 2
+  5.63 MESS:00:00:05.362989:0: Select resolution HDMI1/2 hotplug 0 max_mode 2
+  5.70 Loading 'model.asmbin' to 0x00000000 offset 0x0
+ 32.70 Read model.asmbin bytes 643469504 hnd 0x35
+ 36.97 MESS:00:00:36.897004:0: dtb_file 'bcm2712-rpi-5-b.dtb'
+ 36.99 Loading 'bcm2712-rpi-5-b.dtb' to 0x00000000 offset 0x100
+ 36.41 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+ 36.64  /overlays/overlay_map.dtb 
+ 36.65  /overlays/bcm2712d0.dtbo 
+ 36.95 PCIEx1: PWR 0 DET_WAKE 0
+ 37.07 Read /config.txt bytes      118 hnd 0x265f9
+ 37.74 Read /cmdline.txt bytes       10 hnd 0x265fa
+ 37.30 BMD "armstub8-2712.bin" not found
+ 37.31 fs_open: 'armstub8-2712.bin' 
+ 37.34 Loading 'kernel_2712.img' to 0x00000000 offset 0x200000
+ 37.41 Read kernel_2712.img bytes      456 hnd 0x265f8
+ 37.45 PCI1 reset
+ 37.57 set_reboot_order 0
+ 37.57 set_reboot_arg1 0
+ 37.58 USB-OTG disconnect
+ 37.40 MESS:00:00:37.440636:0: BSC_A no ACK
+ 37.41 MESS:00:00:37.441868:0: BSC_A no ACK
+ 37.45 MESS:00:00:37.445793:0: BSC_A no ACK
+ 37.69 MESS:00:00:37.469727:0: BSC_B no ACK
+ 37.70 MESS:00:00:37.470954:0: BSC_B no ACK
+ 37.74 MESS:00:00:37.474879:0: BSC_B no ACK
+ 37.98 MESS:00:00:37.498651:0: Starting OS 37498 ms
+ 37.04 MESS:00:00:37.504260:0: 00000040: -> 00000480
+ 37.06 MESS:00:00:37.506109:0: 00000030: -> 00100080
+ 37.10 MESS:00:00:37.510822:0: 00000034: -> 00100080
+ 37.15 MESS:00:00:37.515535:0: 00000038: -> 00100080
+ 37.20 MESS:00:00:37.520248:0: 0000003c: -> 00100080
+
+NOTICE:  BL31: v2.6(release):v2.6-240-gfc45bc492
+NOTICE:  BL31: Built : 12:55:13, Dec  4 2024
+
+loader: send
+
+[hw.py: sent 19799 bytes, bootargs: prompt="Write a very long, detailed story about a lighthouse keeper and the sea." max_tokens=1000 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9405 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1602,1293,11,11682,3364,911,264,326,57909,53416,323,279,9396,13,151645,198,151644,77091,198,151667,271,151668,271
+**The Lighthouse Keeper’s Tale: A Tale of Light and the Sea**
+
+In the heart of the coastal town of **Whaleshale**, where the sea whispered secrets to the cliffs and the sky painted the horizon in hues of blue and gold, there lived a man named **Ethan Marlowe**. Ethan was a lighthouse keeper, a man whose life was intertwined with the sea and the stars. He had spent his life guarding the lighthouse that stood at the edge of the town, a structure that had been built in the 19th century to protect the town from the ever-shifting tides and the dangers of the open sea.
+
+Ethan had grown up in a small coastal village, where the sea was both a friend and a foe. He had always felt a deep connection to the water, and he believed that the lighthouse was his greatest gift. It was said that the lighthouse was built to keep the town safe from the stormy waters, and Ethan had dedicated his life to ensuring that the lighthouse remained a beacon of hope and safety.
+
+Ethan’s story began when he was just ten years old. He had been told that the lighthouse was his only home, and he had spent his childhood watching the sea from the lighthouse’s windows. He had learned to read the stars, to listen to the waves, and to understand the rhythm of the sea. He had even started to dream of becoming a lighthouse keeper, believing that his life would be filled with the same wonder and purpose.
+
+As he grew older, Ethan became more confident in his role as a lighthouse keeper. He worked tirelessly, checking the lighthouse’s towers, ensuring that the lights were steady, and keeping the sea clear of any dangers. He was known for his dedication, his kindness, and his ability to make the lighthouse a place of safety and comfort.
+
+One day, Ethan was called to the lighthouse to check the lights. He arrived at the lighthouse, and there was a sense of calm and purpose in the air. The lighthouse was in perfect condition, and the sea was clear. He was excited to see the sea and the stars, and he felt a sense of fulfillment in his work.
+
+As he worked, Ethan began to notice something unusual. The sea was not always calm, and there were moments when the waves rose and fell in a way that seemed to be in harmony with the lighthouse. He had always believed that the lighthouse was a beacon of hope, but he had not expected to see the sea in such a way.
+
+One evening, as Ethan worked on the lighthouse, he noticed a strange pattern in the waves. The sea was rising and falling in a way that seemed to be in perfect balance with the lighthouse. He felt a sense of wonder and awe. He had always thought that the lighthouse was a symbol of stability, but now he understood that the sea was also a part of that balance.
+
+Ethan spent the rest of the evening watching the sea, and he felt a deep connection to the water. He began to see the sea not just as a danger, but as a part of the natural world that had always been there. He felt a sense of peace and purpose in his work, and he knew that his life was not just about keeping the lighthouse safe, but about protecting the sea and its people.
+
+As the sun set over the horizon, Ethan stood at the lighthouse, watching the sea and the stars. He felt a sense of peace and purpose, and he knew that his work was not just about keeping the lighthouse safe, but about protecting the sea and its people.
+
+In the years that followed, Ethan continued to work at the lighthouse, and he became a legend among the townspeople. He was known for his kindness, his dedication, and his ability to make the lighthouse a place of safety and comfort. He was also known for his ability to listen to the sea and to understand its rhythms.
+
+Ethan’s story is one of hope, of connection, and of the power of the sea. He was a man who believed that the lighthouse was more than just a structure; it was a part of the natural world, and he believed that the sea was a part of that world as well.
+
+In the end, Ethan Marlowe became a legend, and his story is remembered in the hearts of the people of Whaleshale. He was a man who believed in the power of the sea, and he believed in the importance of the lighthouse. And in that belief, he found peace and purpose in his life.
+GEN_TOKENS:334,785,444,57909,81627,748,54348,25,362,54348,315,8658,323,279,15029,56177,641,279,4746,315,279,34235,6290,315,3070,1639,3831,71,1574,97219,1380,279,9396,57266,23594,311,279,85849,323,279,12884,23983,279,34074,304,81657,315,6303,323,6623,11,1052,12163,264,883,6941,3070,36,53795,2876,10303,68,334,13,62164,572,264,326,57909,53416,11,264,883,6693,2272,572,98792,448,279,9396,323,279,9759,13,1260,1030,7391,806,2272,79500,279,326,57909,429,14638,518,279,6821,315,279,6290,11,264,5944,429,1030,1012,5798,304,279,220,16,24,339,9294,311,6016,279,6290,504,279,3512,7514,17680,259,3341,323,279,35964,315,279,1787,9396,382,36,53795,1030,14700,705,304,264,2613,34235,14126,11,1380,279,9396,572,2176,264,4238,323,264,51977,13,1260,1030,2677,6476,264,5538,3633,311,279,3015,11,323,566,11585,429,279,326,57909,572,806,12196,8189,13,1084,572,1053,429,279,326,57909,572,5798,311,2506,279,6290,6092,504,279,13458,88,20520,11,323,62164,1030,12235,806,2272,311,22573,429,279,326,57909,14616,264,51302,315,3900,323,7149,382,36,53795,748,3364,6009,979,566,572,1101,5779,1635,2310,13,1260,1030,1012,3229,429,279,326,57909,572,806,1172,2114,11,323,566,1030,7391,806,19990,10099,279,9396,504,279,326,57909,748,11030,13,1260,1030,9498,311,1349,279,9759,11,311,8844,311,279,16876,11,323,311,3535,279,36290,315,279,9396,13,1260,1030,1496,3855,311,7904,315,10454,264,326,57909,53416,11,33990,429,806,2272,1035,387,10199,448,279,1852,5775,323,7428,382,2121,566,13938,9014,11,62164,6116,803,16506,304,806,3476,438,264,326,57909,53416,13,1260,6439,98129,11,13295,279,326,57909,748,39725,11,22573,429,279,12711,1033,24020,11,323,10282,279,9396,2797,315,894,35964,13,1260,572,3881,369,806,38855,11,806,44872,11,323,806,5726,311,1281,279,326,57909,264,1992,315,7149,323,6838,382,3966,1899,11,62164,572,2598,311,279,326,57909,311,1779,279,12711,13,1260,11465,518,279,326,57909,11,323,1052,572,264,5530,315,19300,323,7428,304,279,3720,13,576,326,57909,572,304,4727,2971,11,323,279,9396,572,2797,13,1260,572,12035,311,1490,279,9396,323,279,9759,11,323,566,6476,264,5530,315,56283,304,806,975,382,2121,566,6439,11,62164,6009,311,5293,2494,18511,13,576,9396,572,537,2677,19300,11,323,1052,1033,13943,979,279,16876,16009,323,11052,304,264,1616,429,9324,311,387,304,25281,448,279,326,57909,13,1260,1030,2677,11585,429,279,326,57909,572,264,51302,315,3900,11,714,566,1030,537,3601,311,1490,279,9396,304,1741,264,1616,382,3966,11458,11,438,62164,6439,389,279,326,57909,11,566,13686,264,14888,5383,304,279,16876,13,576,9396,572,16062,323,15679,304,264,1616,429,9324,311,387,304,4727,8172,448,279,326,57909,13,1260,6476,264,5530,315,5775,323,50417,13,1260,1030,2677,3381,429,279,326,57909,572,264,7735,315,19753,11,714,1431,566,15985,429,279,9396,572,1083,264,949,315,429,8172,382,36,53795,7391,279,2732,315,279,11458,10099,279,9396,11,323,566,6476,264,5538,3633,311,279,3015,13,1260,6009,311,1490,279,9396,537,1101,438,264,7978,11,714,438,264,949,315,279,5810,1879,429,1030,2677,1012,1052,13,1260,6476,264,5530,315,8919,323,7428,304,806,975,11,323,566,6876,429,806,2272,572,537,1101,911,10282,279,326,57909,6092,11,714,911,22184,279,9396,323,1181,1251,382,2121,279,7015,738,916,279,34074,11,62164,14638,518,279,326,57909,11,10099,279,9396,323,279,9759,13,1260,6476,264,5530,315,8919,323,7428,11,323,566,6876,429,806,975,572,537,1101,911,10282,279,326,57909,6092,11,714,911,22184,279,9396,323,1181,1251,382,641,279,1635,429,8110,11,62164,8570,311,975,518,279,326,57909,11,323,566,6116,264,13016,4221,279,24824,16069,13,1260,572,3881,369,806,44872,11,806,38855,11,323,806,5726,311,1281,279,326,57909,264,1992,315,7149,323,6838,13,1260,572,1083,3881,369,806,5726,311,8844,311,279,9396,323,311,3535,1181,80721,382,36,53795,748,3364,374,825,315,3900,11,315,3633,11,323,315,279,2355,315,279,9396,13,1260,572,264,883,879,11585,429,279,326,57909,572,803,1091,1101,264,5944,26,432,572,264,949,315,279,5810,1879,11,323,566,11585,429,279,9396,572,264,949,315,429,1879,438,1632,382,641,279,835,11,62164,2876,10303,68,6116,264,13016,11,323,806,3364,374,26471,304,279,22662,315,279,1251,315,1232,3831,71,1574,13,1260,572,264,883,879,11585,304,279,2355,315,279,9396,11,323,566,11585,304,279,12650,315,279,326,57909,13,1597,304,429,16396,11,566,1730,8919,323,7428,304,806,2272,13
+[prefill] 28 tok in 223.95 ms (125.03 tok/s)
+[decode]  938 tok in 51312.25 ms (18.26 tok/s, cores=4) ctx=968/2048
+
+asm-llm> 
+[hw.py: /tmp/claude-1000/s/352080694220/scratchpad/pair.img crc32 e2d7b16b long run 1000 tokens]
+
+
+asm-llm> /reboot
+
+  0.58 RPi: BOOTSYS release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  0.62 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 862135
+  0.72 AON_RESET: 00000003 PM_RSTS 00000020
+  0.76 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.85 RP1_BOOT chip ID: 0x20001927
+  0.90 PCIEx1: PWR 0 DET_WAKE 0
+  0.90 part 00000000 reset_info 00000000
+  0.94 PMIC reset-event 00000000 rtc 0000a1f1 alarm 00000000 enabled 0
+  0.00 uSD voltage 3.3V
+  0.07 SDRAM_CONFIG: 1b
+  0.07 Initialising SDRAM rank 2 total-size: 128 Gbit 4267 (0x1b 0x1b)
+  0.12 DDR 4267 1 1 128 152 BL:1
+  2.37 OTP boardrev e04171 bootrom a a
+  2.38 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  2.45 VC-JTAG unlocked
+  2.68 RP1_BOOT chip ID: 0x20001927
+
+  3.03 RP1_BOOT chip ID: 0x20001927
+  3.04 RP1_BOOT: fw size 46888
+  4.41 PCI2 init
+  4.41 PCI2 reset
+  4.86 PCIe scan 00001de4:00000001
+  4.87 RP1_CHIP_INFO 20001927
+
+  4.89 RPi: BOOTLOADER release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  4.96 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 4096913
+  4.06 PCIEx1: PWR 0 DET_WAKE 0
+  4.09 M.2 PCIe HAT not detected.
+  4.34 usb_pd_init status 3
+  4.34 USB_PD CONFIG 0 43
+  4.44 XHCI-STOP
+  4.45 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.56 USBSTS 1
+  4.57 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.62 xHC0 ports 3 slots 64 intrs 4
+  4.74 XHCI-STOP
+  4.74 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.79 USBSTS 1
+  4.81 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.86 xHC1 ports 3 slots 64 intrs 4
+  4.94 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.95 Current 5000 mA
+  4.97 Voltage 5000 mV
+  4.99 USB-PD: src-cap PDO object2 0x0002d12c
+  4.03 Current 3000 mA
+  4.06 Voltage 9000 mV
+  4.08 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.12 Current 2250 mA
+  4.14 Voltage 12000 mV
+  4.16 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.20 Current 1800 mA
+  4.22 Voltage 15000 mV
+  4.24 Boot mode: SD (01) order f4
+  4.42 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.53 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.48 OCR c0ff8000 [292]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.55 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.64 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.74 MBR: 0x00000001, 1325055 type: 0xee
+  4.75 MBR: 0x00000000,       0 type: 0x00
+  4.79 MBR: 0x00000000,       0 type: 0x00
+  4.83 MBR: 0x00000000,       0 type: 0x00
+  4.87 Trying partition: 0
+  4.90 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.00 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.07 Matched GUID bootable-part-idx 0 want partition 0
+  5.12 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.18 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.25 FAT32 clusters 160960
+  5.29 [sdcard] autoboot.txt not found
+  5.31 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.37 Trying partition: 1
+  5.40 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.50 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.57 Matched GUID bootable-part-idx 0 want partition 0
+  5.63 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.69 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.75 FAT32 clusters 160960
+  5.80 Read config.txt bytes      118 hnd 0x265f9
+  5.82 [sdcard] pieeprom.upd not found
+  5.85 usb_max_current_enable default 0 max-current 5000
+  5.96 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+  5.99 dt-match: compatible: raspberrypi,5-model-b match: brcm,bcm2712
+  5.05 dt-match: compatible: brcm,bcm2712 match: brcm,bcm2712
+  5.13 Read /config.txt bytes      118 hnd 0x265f9
+  5.16 Read /config.txt bytes      118 hnd 0x265f9
+  5.23 MESS:00:00:05.123131:0: Initial voltage 800000 temp 40577
+  5.23 MESS:00:00:05.323550:0: avs_2712: AVS pred 8595 859500 temp 40028
+  5.27 MESS:00:00:05.327158:0: vpred 859 mV +0
+  5.35 MESS:00:00:05.335817:0: FB framebuffer_swap 1
+  5.55 MESS:00:00:05.355244:0: Select resolution HDMI0/2 hotplug 0 max_mode 2
+  5.59 MESS:00:00:05.359295:0: Select resolution HDMI1/2 hotplug 0 max_mode 2
+  5.66 Loading 'model.asmbin' to 0x00000000 offset 0x0
+ 32.66 Read model.asmbin bytes 643469504 hnd 0x35
+ 36.93 MESS:00:00:36.893600:0: dtb_file 'bcm2712-rpi-5-b.dtb'
+ 36.96 Loading 'bcm2712-rpi-5-b.dtb' to 0x00000000 offset 0x100
+ 36.38 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+ 36.61  /overlays/overlay_map.dtb 
+ 36.61  /overlays/bcm2712d0.dtbo 
+ 36.91 PCIEx1: PWR 0 DET_WAKE 0
+ 37.03 Read /config.txt bytes      118 hnd 0x265f9
+ 37.71 Read /cmdline.txt bytes       10 hnd 0x265fa
+ 37.27 BMD "armstub8-2712.bin" not found
+ 37.27 fs_open: 'armstub8-2712.bin' 
+ 37.31 Loading 'kernel_2712.img' to 0x00000000 offset 0x200000
+ 37.37 Read kernel_2712.img bytes      456 hnd 0x265f8
+ 37.41 PCI1 reset
+ 37.53 set_reboot_order 0
+ 37.53 set_reboot_arg1 0
+ 37.55 USB-OTG disconnect
+ 37.37 MESS:00:00:37.437231:0: BSC_A no ACK
+ 37.38 MESS:00:00:37.438463:0: BSC_A no ACK
+ 37.42 MESS:00:00:37.442388:0: BSC_A no ACK
+ 37.66 MESS:00:00:37.466322:0: BSC_B no ACK
+ 37.67 MESS:00:00:37.467548:0: BSC_B no ACK
+ 37.71 MESS:00:00:37.471474:0: BSC_B no ACK
+ 37.95 MESS:00:00:37.495246:0: Starting OS 37495 ms
+ 37.00 MESS:00:00:37.500856:0: 00000040: -> 00000480
+ 37.02 MESS:00:00:37.502705:0: 00000030: -> 00100080
+ 37.07 MESS:00:00:37.507418:0: 00000034: -> 00100080
+ 37.12 MESS:00:00:37.512131:0: 00000038: -> 00100080
+ 37.16 MESS:00:00:37.516844:0: 0000003c: -> 00100080
+
+NOTICE:  BL31: v2.6(release):v2.6-240-gfc45bc492
+NOTICE:  BL31: Built : 12:55:13, Dec  4 2024
+
+loader: send
+
+[hw.py: sent 19799 bytes, bootargs: prompt="Write a very long, detailed story about a lighthouse keeper and the sea." max_tokens=1000 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9405 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1602,1293,11,11682,3364,911,264,326,57909,53416,323,279,9396,13,151645,198,151644,77091,198,151667,271,151668,271
+**The Lighthouse Keeper’s Tale: A Tale of Light and the Sea**
+
+In the heart of the coastal town of **Whaleshale**, where the sea whispered secrets to the cliffs and the sky painted the horizon in hues of blue and gold, there lived a man named **Ethan Marlowe**. Ethan was a lighthouse keeper, a man whose life was intertwined with the sea and the stars. He had spent his life guarding the lighthouse that stood at the edge of the town, a structure that had been built in the 19th century to protect the town from the ever-shifting tides and the dangers of the open sea.
+
+Ethan had grown up in a small coastal village, where the sea was both a friend and a foe. He had always felt a deep connection to the water, and he believed that the lighthouse was his greatest gift. It was said that the lighthouse was built to keep the town safe from the stormy waters, and Ethan had dedicated his life to ensuring that the lighthouse remained a beacon of hope and safety.
+
+Ethan’s story began when he was just ten years old. He had been told that the lighthouse was his only home, and he had spent his childhood watching the sea from the lighthouse’s windows. He had learned to read the stars, to listen to the waves, and to understand the rhythm of the sea. He had even started to dream of becoming a lighthouse keeper, believing that his life would be filled with the same wonder and purpose.
+
+As he grew older, Ethan became more confident in his role as a lighthouse keeper. He worked tirelessly, checking the lighthouse’s towers, ensuring that the lights were steady, and keeping the sea clear of any dangers. He was known for his dedication, his kindness, and his ability to make the lighthouse a place of safety and comfort.
+
+One day, Ethan was called to the lighthouse to check the lights. He arrived at the lighthouse, and there was a sense of calm and purpose in the air. The lighthouse was in perfect condition, and the sea was clear. He was excited to see the sea and the stars, and he felt a sense of fulfillment in his work.
+
+As he worked, Ethan began to notice something unusual. The sea was not always calm, and there were moments when the waves rose and fell in a way that seemed to be in harmony with the lighthouse. He had always believed that the lighthouse was a beacon of hope, but he had not expected to see the sea in such a way.
+
+One evening, as Ethan worked on the lighthouse, he noticed a strange pattern in the waves. The sea was rising and falling in a way that seemed to be in perfect balance with the lighthouse. He felt a sense of wonder and awe. He had always thought that the lighthouse was a symbol of stability, but now he understood that the sea was also a part of that balance.
+
+Ethan spent the rest of the evening watching the sea, and he felt a deep connection to the water. He began to see the sea not just as a danger, but as a part of the natural world that had always been there. He felt a sense of peace and purpose in his work, and he knew that his life was not just about keeping the lighthouse safe, but about protecting the sea and its people.
+
+As the sun set over the horizon, Ethan stood at the lighthouse, watching the sea and the stars. He felt a sense of peace and purpose, and he knew that his work was not just about keeping the lighthouse safe, but about protecting the sea and its people.
+
+In the years that followed, Ethan continued to work at the lighthouse, and he became a legend among the townspeople. He was known for his kindness, his dedication, and his ability to make the lighthouse a place of safety and comfort. He was also known for his ability to listen to the sea and to understand its rhythms.
+
+Ethan’s story is one of hope, of connection, and of the power of the sea. He was a man who believed that the lighthouse was more than just a structure; it was a part of the natural world, and he believed that the sea was a part of that world as well.
+
+In the end, Ethan Marlowe became a legend, and his story is remembered in the hearts of the people of Whaleshale. He was a man who believed in the power of the sea, and he believed in the importance of the lighthouse. And in that belief, he found peace and purpose in his life.
+GEN_TOKENS:334,785,444,57909,81627,748,54348,25,362,54348,315,8658,323,279,15029,56177,641,279,4746,315,279,34235,6290,315,3070,1639,3831,71,1574,97219,1380,279,9396,57266,23594,311,279,85849,323,279,12884,23983,279,34074,304,81657,315,6303,323,6623,11,1052,12163,264,883,6941,3070,36,53795,2876,10303,68,334,13,62164,572,264,326,57909,53416,11,264,883,6693,2272,572,98792,448,279,9396,323,279,9759,13,1260,1030,7391,806,2272,79500,279,326,57909,429,14638,518,279,6821,315,279,6290,11,264,5944,429,1030,1012,5798,304,279,220,16,24,339,9294,311,6016,279,6290,504,279,3512,7514,17680,259,3341,323,279,35964,315,279,1787,9396,382,36,53795,1030,14700,705,304,264,2613,34235,14126,11,1380,279,9396,572,2176,264,4238,323,264,51977,13,1260,1030,2677,6476,264,5538,3633,311,279,3015,11,323,566,11585,429,279,326,57909,572,806,12196,8189,13,1084,572,1053,429,279,326,57909,572,5798,311,2506,279,6290,6092,504,279,13458,88,20520,11,323,62164,1030,12235,806,2272,311,22573,429,279,326,57909,14616,264,51302,315,3900,323,7149,382,36,53795,748,3364,6009,979,566,572,1101,5779,1635,2310,13,1260,1030,1012,3229,429,279,326,57909,572,806,1172,2114,11,323,566,1030,7391,806,19990,10099,279,9396,504,279,326,57909,748,11030,13,1260,1030,9498,311,1349,279,9759,11,311,8844,311,279,16876,11,323,311,3535,279,36290,315,279,9396,13,1260,1030,1496,3855,311,7904,315,10454,264,326,57909,53416,11,33990,429,806,2272,1035,387,10199,448,279,1852,5775,323,7428,382,2121,566,13938,9014,11,62164,6116,803,16506,304,806,3476,438,264,326,57909,53416,13,1260,6439,98129,11,13295,279,326,57909,748,39725,11,22573,429,279,12711,1033,24020,11,323,10282,279,9396,2797,315,894,35964,13,1260,572,3881,369,806,38855,11,806,44872,11,323,806,5726,311,1281,279,326,57909,264,1992,315,7149,323,6838,382,3966,1899,11,62164,572,2598,311,279,326,57909,311,1779,279,12711,13,1260,11465,518,279,326,57909,11,323,1052,572,264,5530,315,19300,323,7428,304,279,3720,13,576,326,57909,572,304,4727,2971,11,323,279,9396,572,2797,13,1260,572,12035,311,1490,279,9396,323,279,9759,11,323,566,6476,264,5530,315,56283,304,806,975,382,2121,566,6439,11,62164,6009,311,5293,2494,18511,13,576,9396,572,537,2677,19300,11,323,1052,1033,13943,979,279,16876,16009,323,11052,304,264,1616,429,9324,311,387,304,25281,448,279,326,57909,13,1260,1030,2677,11585,429,279,326,57909,572,264,51302,315,3900,11,714,566,1030,537,3601,311,1490,279,9396,304,1741,264,1616,382,3966,11458,11,438,62164,6439,389,279,326,57909,11,566,13686,264,14888,5383,304,279,16876,13,576,9396,572,16062,323,15679,304,264,1616,429,9324,311,387,304,4727,8172,448,279,326,57909,13,1260,6476,264,5530,315,5775,323,50417,13,1260,1030,2677,3381,429,279,326,57909,572,264,7735,315,19753,11,714,1431,566,15985,429,279,9396,572,1083,264,949,315,429,8172,382,36,53795,7391,279,2732,315,279,11458,10099,279,9396,11,323,566,6476,264,5538,3633,311,279,3015,13,1260,6009,311,1490,279,9396,537,1101,438,264,7978,11,714,438,264,949,315,279,5810,1879,429,1030,2677,1012,1052,13,1260,6476,264,5530,315,8919,323,7428,304,806,975,11,323,566,6876,429,806,2272,572,537,1101,911,10282,279,326,57909,6092,11,714,911,22184,279,9396,323,1181,1251,382,2121,279,7015,738,916,279,34074,11,62164,14638,518,279,326,57909,11,10099,279,9396,323,279,9759,13,1260,6476,264,5530,315,8919,323,7428,11,323,566,6876,429,806,975,572,537,1101,911,10282,279,326,57909,6092,11,714,911,22184,279,9396,323,1181,1251,382,641,279,1635,429,8110,11,62164,8570,311,975,518,279,326,57909,11,323,566,6116,264,13016,4221,279,24824,16069,13,1260,572,3881,369,806,44872,11,806,38855,11,323,806,5726,311,1281,279,326,57909,264,1992,315,7149,323,6838,13,1260,572,1083,3881,369,806,5726,311,8844,311,279,9396,323,311,3535,1181,80721,382,36,53795,748,3364,374,825,315,3900,11,315,3633,11,323,315,279,2355,315,279,9396,13,1260,572,264,883,879,11585,429,279,326,57909,572,803,1091,1101,264,5944,26,432,572,264,949,315,279,5810,1879,11,323,566,11585,429,279,9396,572,264,949,315,429,1879,438,1632,382,641,279,835,11,62164,2876,10303,68,6116,264,13016,11,323,806,3364,374,26471,304,279,22662,315,279,1251,315,1232,3831,71,1574,13,1260,572,264,883,879,11585,304,279,2355,315,279,9396,11,323,566,11585,304,279,12650,315,279,326,57909,13,1597,304,429,16396,11,566,1730,8919,323,7428,304,806,2272,13
+[prefill] 28 tok in 223.78 ms (125.12 tok/s)
+[decode]  938 tok in 51313.92 ms (18.26 tok/s, cores=4) ctx=968/2048
+
+asm-llm> 
+[hw.py: /tmp/claude-1000/s/352080694220/scratchpad/smax.img crc32 b24a625b long run 1000 tokens]
+
+
+asm-llm> /reboot
+
+  0.56 RPi: BOOTSYS release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  0.60 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 860292
+  0.70 AON_RESET: 00000003 PM_RSTS 00000020
+  0.74 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.83 RP1_BOOT chip ID: 0x20001927
+  0.88 PCIEx1: PWR 0 DET_WAKE 0
+  0.89 part 00000000 reset_info 00000000
+  0.92 PMIC reset-event 00000000 rtc 0000a24f alarm 00000000 enabled 0
+  0.98 uSD voltage 3.3V
+  0.05 SDRAM_CONFIG: 1b
+  0.05 Initialising SDRAM rank 2 total-size: 128 Gbit 4267 (0x1b 0x1b)
+  0.10 DDR 4267 1 1 128 152 BL:1
+  2.39 OTP boardrev e04171 bootrom a a
+  2.40 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  2.47 VC-JTAG unlocked
+  2.70 RP1_BOOT chip ID: 0x20001927
+
+  3.05 RP1_BOOT chip ID: 0x20001927
+  3.06 RP1_BOOT: fw size 46888
+  4.43 PCI2 init
+  4.44 PCI2 reset
+  4.88 PCIe scan 00001de4:00000001
+  4.89 RP1_CHIP_INFO 20001927
+
+  4.91 RPi: BOOTLOADER release VERSION:2bb2ae64 DATE: 2025/03/10 TIME: 17:10:37
+  4.98 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1741626637 serial 00000000 boardrev e04171 stc 4098973
+  4.09 PCIEx1: PWR 0 DET_WAKE 0
+  4.11 M.2 PCIe HAT not detected.
+  4.36 usb_pd_init status 3
+  4.36 USB_PD CONFIG 0 43
+  4.47 XHCI-STOP
+  4.47 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.58 USBSTS 1
+  4.59 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.64 xHC0 ports 3 slots 64 intrs 4
+  4.76 XHCI-STOP
+  4.76 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.81 USBSTS 1
+  4.83 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.88 xHC1 ports 3 slots 64 intrs 4
+  4.96 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.97 Current 5000 mA
+  4.99 Voltage 5000 mV
+  4.01 USB-PD: src-cap PDO object2 0x0002d12c
+  4.06 Current 3000 mA
+  4.08 Voltage 9000 mV
+  4.10 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.14 Current 2250 mA
+  4.16 Voltage 12000 mV
+  4.18 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.22 Current 1800 mA
+  4.24 Voltage 15000 mV
+  4.26 Boot mode: SD (01) order f4
+  4.44 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.55 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.50 OCR c0ff8000 [292]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  4.57 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  4.66 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  4.76 MBR: 0x00000001, 1325055 type: 0xee
+  4.78 MBR: 0x00000000,       0 type: 0x00
+  4.81 MBR: 0x00000000,       0 type: 0x00
+  4.85 MBR: 0x00000000,       0 type: 0x00
+  4.89 Trying partition: 0
+  4.92 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.02 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.09 Matched GUID bootable-part-idx 0 want partition 0
+  5.14 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.20 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.27 FAT32 clusters 160960
+  5.31 [sdcard] autoboot.txt not found
+  5.33 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.39 Trying partition: 1
+  5.42 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.52 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.59 Matched GUID bootable-part-idx 0 want partition 0
+  5.65 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.71 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.77 FAT32 clusters 160960
+  5.82 Read config.txt bytes      118 hnd 0x265f9
+  5.84 [sdcard] pieeprom.upd not found
+  5.88 usb_max_current_enable default 0 max-current 5000
+  5.98 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+  5.01 dt-match: compatible: raspberrypi,5-model-b match: brcm,bcm2712
+  5.07 dt-match: compatible: brcm,bcm2712 match: brcm,bcm2712
+  5.15 Read /config.txt bytes      118 hnd 0x265f9
+  5.18 Read /config.txt bytes      118 hnd 0x265f9
+  5.25 MESS:00:00:05.125217:0: Initial voltage 800000 temp 40577
+  5.25 MESS:00:00:05.325649:0: avs_2712: AVS pred 8595 859500 temp 40577
+  5.29 MESS:00:00:05.329257:0: vpred 859 mV +0
+  5.37 MESS:00:00:05.337918:0: FB framebuffer_swap 1
+  5.57 MESS:00:00:05.357347:0: Select resolution HDMI0/2 hotplug 0 max_mode 2
+  5.61 MESS:00:00:05.361398:0: Select resolution HDMI1/2 hotplug 0 max_mode 2
+  5.68 Loading 'model.asmbin' to 0x00000000 offset 0x0
+ 32.67 Read model.asmbin bytes 643469504 hnd 0x35
+ 36.94 MESS:00:00:36.894811:0: dtb_file 'bcm2712-rpi-5-b.dtb'
+ 36.97 Loading 'bcm2712-rpi-5-b.dtb' to 0x00000000 offset 0x100
+ 36.39 Read bcm2712-rpi-5-b.dtb bytes    79532 hnd 0x265fb
+ 36.62  /overlays/overlay_map.dtb 
+ 36.63  /overlays/bcm2712d0.dtbo 
+ 36.92 PCIEx1: PWR 0 DET_WAKE 0
+ 37.04 Read /config.txt bytes      118 hnd 0x265f9
+ 37.72 Read /cmdline.txt bytes       10 hnd 0x265fa
+ 37.28 BMD "armstub8-2712.bin" not found
+ 37.29 fs_open: 'armstub8-2712.bin' 
+ 37.32 Loading 'kernel_2712.img' to 0x00000000 offset 0x200000
+ 37.38 Read kernel_2712.img bytes      456 hnd 0x265f8
+ 37.43 PCI1 reset
+ 37.54 set_reboot_order 0
+ 37.54 set_reboot_arg1 0
+ 37.56 USB-OTG disconnect
+ 37.38 MESS:00:00:37.438450:0: BSC_A no ACK
+ 37.39 MESS:00:00:37.439681:0: BSC_A no ACK
+ 37.43 MESS:00:00:37.443607:0: BSC_A no ACK
+ 37.67 MESS:00:00:37.467541:0: BSC_B no ACK
+ 37.68 MESS:00:00:37.468767:0: BSC_B no ACK
+ 37.72 MESS:00:00:37.472692:0: BSC_B no ACK
+ 37.96 MESS:00:00:37.496465:0: Starting OS 37496 ms
+ 37.02 MESS:00:00:37.502074:0: 00000040: -> 00000480
+ 37.03 MESS:00:00:37.503923:0: 00000030: -> 00100080
+ 37.08 MESS:00:00:37.508635:0: 00000034: -> 00100080
+ 37.13 MESS:00:00:37.513348:0: 00000038: -> 00100080
+ 37.18 MESS:00:00:37.518061:0: 0000003c: -> 00100080
+
+NOTICE:  BL31: v2.6(release):v2.6-240-gfc45bc492
+NOTICE:  BL31: Built : 12:55:13, Dec  4 2024
+
+loader: send
+
+[hw.py: sent 19863 bytes, bootargs: prompt="Write a very long, detailed story about a lighthouse keeper and the sea." max_tokens=1000 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9405 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1602,1293,11,11682,3364,911,264,326,57909,53416,323,279,9396,13,151645,198,151644,77091,198,151667,271,151668,271
+**The Lighthouse Keeper’s Tale: A Tale of Light and the Sea**
+
+In the heart of the coastal town of **Whaleshale**, where the sea whispered secrets to the cliffs and the sky painted the horizon in hues of blue and gold, there lived a man named **Ethan Marlowe**. Ethan was a lighthouse keeper, a man whose life was intertwined with the sea and the stars. He had spent his life guarding the lighthouse that stood at the edge of the town, a structure that had been built in the 19th century to protect the town from the ever-shifting tides and the dangers of the open sea.
+
+Ethan had grown up in a small coastal village, where the sea was both a friend and a foe. He had always felt a deep connection to the water, and he believed that the lighthouse was his greatest gift. It was said that the lighthouse was built to keep the town safe from the stormy waters, and Ethan had dedicated his life to ensuring that the lighthouse remained a beacon of hope and safety.
+
+Ethan’s story began when he was just ten years old. He had been told that the lighthouse was his only home, and he had spent his childhood watching the sea from the lighthouse’s windows. He had learned to read the stars, to listen to the waves, and to understand the rhythm of the sea. He had even started to dream of becoming a lighthouse keeper, believing that his life would be filled with the same wonder and purpose.
+
+As he grew older, Ethan became more confident in his role as a lighthouse keeper. He worked tirelessly, checking the lighthouse’s towers, ensuring that the lights were steady, and keeping the sea clear of any dangers. He was known for his dedication, his kindness, and his ability to make the lighthouse a place of safety and comfort.
+
+One day, Ethan was called to the lighthouse to check the lights. He arrived at the lighthouse, and there was a sense of calm and purpose in the air. The lighthouse was in perfect condition, and the sea was clear. He was excited to see the sea and the stars, and he felt a sense of fulfillment in his work.
+
+As he worked, Ethan began to notice something unusual. The sea was not always calm, and there were moments when the waves rose and fell in a way that seemed to be in harmony with the lighthouse. He had always believed that the lighthouse was a beacon of hope, but he had not expected to see the sea in such a way.
+
+One evening, as Ethan worked on the lighthouse, he noticed a strange pattern in the waves. The sea was rising and falling in a way that seemed to be in perfect balance with the lighthouse. He felt a sense of wonder and awe. He had always thought that the lighthouse was a symbol of stability, but now he understood that the sea was also a part of that balance.
+
+Ethan spent the rest of the evening watching the sea, and he felt a deep connection to the water. He began to see the sea not just as a danger, but as a part of the natural world that had always been there. He felt a sense of peace and purpose in his work, and he knew that his life was not just about keeping the lighthouse safe, but about protecting the sea and its people.
+
+As the sun set over the horizon, Ethan stood at the lighthouse, watching the sea and the stars. He felt a sense of peace and purpose, and he knew that his work was not just about keeping the lighthouse safe, but about protecting the sea and its people.
+
+In the years that followed, Ethan continued to work at the lighthouse, and he became a legend among the townspeople. He was known for his kindness, his dedication, and his ability to make the lighthouse a place of safety and comfort. He was also known for his ability to listen to the sea and to understand its rhythms.
+
+Ethan’s story is one of hope, of connection, and of the power of the sea. He was a man who believed that the lighthouse was more than just a structure; it was a part of the natural world, and he believed that the sea was a part of that world as well.
+
+In the end, Ethan Marlowe became a legend, and his story is remembered in the hearts of the people of Whaleshale. He was a man who believed in the power of the sea, and he believed in the importance of the lighthouse. And in that belief, he found peace and purpose in his life.
+GEN_TOKENS:334,785,444,57909,81627,748,54348,25,362,54348,315,8658,323,279,15029,56177,641,279,4746,315,279,34235,6290,315,3070,1639,3831,71,1574,97219,1380,279,9396,57266,23594,311,279,85849,323,279,12884,23983,279,34074,304,81657,315,6303,323,6623,11,1052,12163,264,883,6941,3070,36,53795,2876,10303,68,334,13,62164,572,264,326,57909,53416,11,264,883,6693,2272,572,98792,448,279,9396,323,279,9759,13,1260,1030,7391,806,2272,79500,279,326,57909,429,14638,518,279,6821,315,279,6290,11,264,5944,429,1030,1012,5798,304,279,220,16,24,339,9294,311,6016,279,6290,504,279,3512,7514,17680,259,3341,323,279,35964,315,279,1787,9396,382,36,53795,1030,14700,705,304,264,2613,34235,14126,11,1380,279,9396,572,2176,264,4238,323,264,51977,13,1260,1030,2677,6476,264,5538,3633,311,279,3015,11,323,566,11585,429,279,326,57909,572,806,12196,8189,13,1084,572,1053,429,279,326,57909,572,5798,311,2506,279,6290,6092,504,279,13458,88,20520,11,323,62164,1030,12235,806,2272,311,22573,429,279,326,57909,14616,264,51302,315,3900,323,7149,382,36,53795,748,3364,6009,979,566,572,1101,5779,1635,2310,13,1260,1030,1012,3229,429,279,326,57909,572,806,1172,2114,11,323,566,1030,7391,806,19990,10099,279,9396,504,279,326,57909,748,11030,13,1260,1030,9498,311,1349,279,9759,11,311,8844,311,279,16876,11,323,311,3535,279,36290,315,279,9396,13,1260,1030,1496,3855,311,7904,315,10454,264,326,57909,53416,11,33990,429,806,2272,1035,387,10199,448,279,1852,5775,323,7428,382,2121,566,13938,9014,11,62164,6116,803,16506,304,806,3476,438,264,326,57909,53416,13,1260,6439,98129,11,13295,279,326,57909,748,39725,11,22573,429,279,12711,1033,24020,11,323,10282,279,9396,2797,315,894,35964,13,1260,572,3881,369,806,38855,11,806,44872,11,323,806,5726,311,1281,279,326,57909,264,1992,315,7149,323,6838,382,3966,1899,11,62164,572,2598,311,279,326,57909,311,1779,279,12711,13,1260,11465,518,279,326,57909,11,323,1052,572,264,5530,315,19300,323,7428,304,279,3720,13,576,326,57909,572,304,4727,2971,11,323,279,9396,572,2797,13,1260,572,12035,311,1490,279,9396,323,279,9759,11,323,566,6476,264,5530,315,56283,304,806,975,382,2121,566,6439,11,62164,6009,311,5293,2494,18511,13,576,9396,572,537,2677,19300,11,323,1052,1033,13943,979,279,16876,16009,323,11052,304,264,1616,429,9324,311,387,304,25281,448,279,326,57909,13,1260,1030,2677,11585,429,279,326,57909,572,264,51302,315,3900,11,714,566,1030,537,3601,311,1490,279,9396,304,1741,264,1616,382,3966,11458,11,438,62164,6439,389,279,326,57909,11,566,13686,264,14888,5383,304,279,16876,13,576,9396,572,16062,323,15679,304,264,1616,429,9324,311,387,304,4727,8172,448,279,326,57909,13,1260,6476,264,5530,315,5775,323,50417,13,1260,1030,2677,3381,429,279,326,57909,572,264,7735,315,19753,11,714,1431,566,15985,429,279,9396,572,1083,264,949,315,429,8172,382,36,53795,7391,279,2732,315,279,11458,10099,279,9396,11,323,566,6476,264,5538,3633,311,279,3015,13,1260,6009,311,1490,279,9396,537,1101,438,264,7978,11,714,438,264,949,315,279,5810,1879,429,1030,2677,1012,1052,13,1260,6476,264,5530,315,8919,323,7428,304,806,975,11,323,566,6876,429,806,2272,572,537,1101,911,10282,279,326,57909,6092,11,714,911,22184,279,9396,323,1181,1251,382,2121,279,7015,738,916,279,34074,11,62164,14638,518,279,326,57909,11,10099,279,9396,323,279,9759,13,1260,6476,264,5530,315,8919,323,7428,11,323,566,6876,429,806,975,572,537,1101,911,10282,279,326,57909,6092,11,714,911,22184,279,9396,323,1181,1251,382,641,279,1635,429,8110,11,62164,8570,311,975,518,279,326,57909,11,323,566,6116,264,13016,4221,279,24824,16069,13,1260,572,3881,369,806,44872,11,806,38855,11,323,806,5726,311,1281,279,326,57909,264,1992,315,7149,323,6838,13,1260,572,1083,3881,369,806,5726,311,8844,311,279,9396,323,311,3535,1181,80721,382,36,53795,748,3364,374,825,315,3900,11,315,3633,11,323,315,279,2355,315,279,9396,13,1260,572,264,883,879,11585,429,279,326,57909,572,803,1091,1101,264,5944,26,432,572,264,949,315,279,5810,1879,11,323,566,11585,429,279,9396,572,264,949,315,429,1879,438,1632,382,641,279,835,11,62164,2876,10303,68,6116,264,13016,11,323,806,3364,374,26471,304,279,22662,315,279,1251,315,1232,3831,71,1574,13,1260,572,264,883,879,11585,304,279,2355,315,279,9396,11,323,566,11585,304,279,12650,315,279,326,57909,13,1597,304,429,16396,11,566,1730,8919,323,7428,304,806,2272,13
+[prefill] 28 tok in 223.47 ms (125.29 tok/s)
+[decode]  938 tok in 50986.95 ms (18.38 tok/s, cores=4) ctx=968/2048
+
+asm-llm> 
