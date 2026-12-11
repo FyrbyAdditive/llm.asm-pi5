@@ -18,17 +18,21 @@ def tool(*args, **kw):
     return r.stdout
 
 
-def blank(path, table, fat, spc, megabytes, entries_at=2):
+STARTS = {}                                     # an image's partition, where it is not at 2048
+
+
+def blank(path, table, fat, spc, megabytes, entries_at=2, start=2048):
     """a partitioned, formatted image; returns the partition's first sector"""
     with open(path, "wb") as f:
         f.truncate(megabytes << 20)
     if table == "mbr":
-        tool("sfdisk", "-q", path, input=b"start=2048, type=c\n")
+        tool("sfdisk", "-q", path, input=b"start=%d, type=c\n" % start)
     else:
-        tool("sgdisk", "-j", str(entries_at), "-n", "1:2048:0", "-t", "1:0700", path)
-    kb = ((megabytes << 20) - (2048 + 64) * SECTOR) // 1024
-    tool("mkfs.vfat", "-F", str(fat), "-s", str(spc), "--offset=2048", "--invariant", path, str(kb))
-    return 2048
+        tool("sgdisk", "-j", str(entries_at), "-n", "1:%d:0" % start, "-t", "1:0700", path)
+    kb = ((megabytes << 20) - (start + 64) * SECTOR) // 1024
+    tool("mkfs.vfat", "-F", str(fat), "-s", str(spc), "--offset=%d" % start, "--invariant", path, str(kb))
+    STARTS[path] = start
+    return start
 
 
 def short_sum(short):
@@ -141,6 +145,13 @@ def cases(tmp):
     v.close()
     yield "mbr, one piece", p, 8 << 20, model, 5
 
+    p = path("sold")                            # as a 32 GB card is sold: an MBR, the
+    v = Volume(p, blank(p, "mbr", 32, 64, 100, start=8192))     # partition at 4 MiB, 32 KiB clusters
+    v.add(*other, [2 + 1])
+    v.add(NAME, b"MODEL~1 ASM", model, list(range(5, 15)))
+    v.close()
+    yield "mbr, as a card is sold", p, 8 << 20, model, 5
+
     p = path("gpt")                             # a GPT; in three pieces, out of order
     v = Volume(p, blank(p, "gpt", 32, 2, 80))
     v.add(*other, [3])
@@ -216,7 +227,7 @@ def main():
             if want is not None:                # what was put in must be a sound volume
                 part = os.path.join(tmp, "part")
                 with open(image, "rb") as f, open(part, "wb") as g:
-                    f.seek(2048 * SECTOR)
+                    f.seek(STARTS.get(image, 2048) * SECTOR)
                     g.write(f.read())
                 r = subprocess.run(["fsck.vfat", "-n", part], capture_output=True)
                 if r.returncode:
