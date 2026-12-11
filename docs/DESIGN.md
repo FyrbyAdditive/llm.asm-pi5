@@ -193,7 +193,7 @@ Total for the Pi: about 1.07 GiB without the copies, as the plan estimates. A 2 
 | Per-core done flags | 64 x 64 bytes |
 | Quantised activation buffer (`q8_xq`, `q8_xs`) | 16 KiB + 2 KiB |
 | Context struct, option values, line buffer, frame buffers | about 12 KiB |
-| Framebuffer shadow cells (M7) | 4 KiB |
+| The screen's characters (M7) | 2 KiB |
 
 About 1.1 MiB of BSS, none of it stored in the image file. (Upstream's is 2.1 MiB, for the same reason: stacks for 64 cores.)
 
@@ -327,7 +327,7 @@ The exact body must reproduce upstream's floating-point order instruction for in
 
 The console is the debug UART for input and output, mirrored to the framebuffer from M7. `con_putc` writes to both; nothing above `drivers.s` knows how many sinks there are.
 
-The screen (M7, `fbcon.s`) is 80 x 25 characters of 8 x 16 pixels, each row of the 8 x 8 glyph drawn twice, all of it twice the size from 1280 x 800 up, in the middle of the display, grey on black. The Pi 5's firmware picks the display's size and gives 16-bit pixels, so that is the one format drawn. A newline starts the next line, a full line does when another character comes, backspace steps back; at the bottom the text moves up a line, and only the cells whose character changed are painted. The first byte of a UTF-8 character shows as `?`. What is written is cleaned out of the cache, a character's cell as it is drawn and all of the text once when it has moved up, because the map has the frame buffer as cached RAM and the display is read from memory. With no display when the board starts there is no screen and `fb_putc` returns at once. Left behind from upstream's console: colours, word wrap, the Cyrillic transliteration, 24- and 32-bit pixels. There is no cursor.
+The screen (M7, `fbcon.s`) is 80 x 25 characters of 8 x 16 pixels, each row of the 8 x 8 glyph drawn twice, all of it twice the size from 1280 x 800 up, in the middle of the display, grey on black. The Pi 5's firmware picks the display's size and gives 16-bit pixels, so that is the one format drawn. A newline starts the next line, a full line does when another character comes, backspace steps back; at the bottom the text moves up a line and all of it is painted again, a pixel row at a time from left to right: stores in memory order cost less than half of what painting the changed cells one by one did (measured on the Pi, `docs/RPI5.md`, 11 Dec 2026). The first byte of a UTF-8 character shows as `?`. What is written is cleaned out of the cache, a character's cell as it is drawn and all of the text once when it has moved up, because the map has the frame buffer as cached RAM and the display is read from memory. With no display when the board starts there is no screen and `fb_putc` returns at once. Left behind from upstream's console: its second buffer of what is on the screen and the repaint of changed cells only, colours, word wrap, the Cyrillic transliteration, 24- and 32-bit pixels. There is no cursor.
 
 REPL commands, as the plan lists them: `/clear`, `/new`, `/reset` (all three reset the conversation), `/think`, `/nothink`, `/bench`, `/help`, `/reboot`, `/halt`.
 
@@ -461,7 +461,7 @@ Stripped bytes of `.text` plus `.rodata`. The estimates were made before the cod
 | `boot.s` | 1,500 | |
 | `fdt.s` | 900 | |
 | `drivers.s` | 1,600 | |
-| `fbcon.s` + font | 2,100 | Font is 96 glyphs x 8 bytes. Written 10 Dec 2026: measured, 1,444 with 95 glyphs, and 120 for `fb_init` in `drivers.s` |
+| `fbcon.s` + font | 2,100 | Font is 96 glyphs x 8 bytes. Written 10 Dec 2026: measured, 1,500 with 95 glyphs (11 Dec 2026), and 120 for `fb_init` in `drivers.s` |
 | `runtime.s` | 1,800 | jpr5's string and number helpers are 880 |
 | `smp.s` | 1,100 | |
 | `kernel.s` | 6,000 | Upstream's largest file; mostly strings and option parsing |
