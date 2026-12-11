@@ -10,8 +10,9 @@
 
         .ifdef  BOARD_RPI5
         .equ    UART_CON, 0x107d001000          // debug connector PL011 (its divisor is the firmware's: 24 for 115200)
-        .equ    UART_LLM, 0x1c00030000          // RP1 UART0, header pins 8 and 10, where the firmware
-                                                // maps RP1 (pciex4_reset=0); Linux moves it to 0x1f...
+        .equ    RP1, 0x1c00000000               // where the firmware maps RP1 (pciex4_reset=0); Linux
+                                                // moves it to 0x1f...
+        .equ    UART_LLM, RP1 + 0x30000         // RP1 UART0, header pins 8 and 10
         .equ    UART_LLM_CLK, 50000000          // its clock in Hz (the firmware's divisor: 27 8/64 for 115200)
         .equ    MBOX, 0x107c013880              // the firmware's mailbox
         .equ    MAP_RAM_LO, 0                   // RAM below 0x10_0000_0000

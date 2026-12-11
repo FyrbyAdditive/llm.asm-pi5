@@ -1,0 +1,862 @@
+
+===== stress-d0-2400: the firmware's voltage, 2.4 GHz =====
+
+[hw.py: stress /tmp/claude-1000/s/352080694220/scratchpad/fan/r2400/build/rpi5/image.img crc32 5504bb0c, 2026-12-11 19:34:20]
+
+/reboot
+r
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 23201 bytes, bootargs: prompt="Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade." max_tokens=1900 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9536 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1293,11,11682,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,11,13212,553,13212,11,448,279,1376,23595,11,5110,323,6708,315,1817,13212,13,151645,198,151644,77091,198,151667,271,151668,271
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+- **Key Chip:** IBM 704
+- **Company:** IBM
+- **Technological Idea:** The microprocessor was designed to be a compact, single-chip computer that could perform complex calculations and control tasks.
+
+### **1972 – 1980: The Early Microprocessor Era**
+
+- **1972: IBM 704A**  
+  The IBM 704A was the first microprocessor to be mass-produced and used in the IBM PC. It was a 16-bit processor that could handle basic tasks like arithmetic and control.
+
+- **1973: IBM 704D**  
+  The IBM 704D was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1974: IBM 704E**  
+  The IBM 704E was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1975: IBM 704F**  
+  The IBM 704F was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1976: IBM 704G**  
+  The IBM 704G was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1977: IBM 704H**  
+  The IBM 704H was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1978: IBM 704I**  
+  The IBM 704I was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1979: IBM 704J**  
+  The IBM 704J was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1980: IBM 704K**  
+  The IBM 704K was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+---
+
+## **1981 – 1990: The Rise of Microprocessors in the 1980s**
+
+### **1981: The IBM 704K**  
+- **Key Chip:** IBM 704K  
+- **Company:** IBM  
+- **Technological Idea:** The 704K was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+### **1982 – 1990: The IBM 704L and 704M**  
+- **1982: IBM 704L**  
+  The IBM 704L was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1983: IBM 704M**  
+  The IBM 704M was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1984: IBM 704N**  
+  The IBM 704N was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1985: IBM 704O**  
+  The IBM 704O was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1986: IBM 704P**  
+  The IBM 704P was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1987: IBM 704Q**  
+  The IBM 704Q was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1988: IBM 704R**  
+  The IBM 704R was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1989: IBM 704S**  
+  The IBM 704S was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1990: IBM 704T**  
+  The IBM 704T was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+---
+
+## **1991 – 2000: The Microprocessor Revolution**
+
+### **1991: The IBM 704T**  
+- **Key Chip:** IBM 704T  
+- **Company:** IBM  
+- **Technological Idea:** The 704T was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+### **1992 – 1999: The IBM 704U and 704V**  
+- **1992: IBM 704U**  
+  The IBM 704U was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1993: IBM 704V**  
+  The IBM 704V was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1994: IBM 704W**  
+  The IBM 704W was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1995: IBM 704X**  
+  The IBM 704X was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1996: IBM 704Y**  
+  The IBM 704Y was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1997: IBM 704Z**  
+  The IBM 704Z was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1998: IBM 704A**  
+  The IBM 704A was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1999: IBM 704B**  
+  The IBM 704B was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+---
+
+## **2000 – 2010: The Microprocessor Era**
+
+### **2000: The IBM 704C**  
+- **Key
+GEN_TOKENS:95456,0,5692,594,264,3070,67,10111,323,1293,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,97219,448,264,5244,389,1817,13212,11,1376,23595,11,5110,11,323,29016,6708,13,1096,24808,44295,916,220,20,15,1635,323,14521,279,15379,504,279,1156,8003,81748,311,6481,1550,57474,24231,5942,382,44364,565,3070,16,24,22,16,1365,220,16,24,23,15,25,576,35027,315,18157,81748,56177,14374,3070,16,24,22,16,25,576,35027,315,279,18157,29474,56177,785,1156,8003,29474,572,7881,553,3070,67738,334,304,220,16,24,22,16,13,1084,572,264,3070,16,21,15257,17654,334,429,1410,2736,6770,34784,323,2524,9079,13,576,27922,220,22,15,19,572,279,1156,8003,29474,311,387,3072,83461,11,323,432,12864,279,7167,315,279,8003,29474,11385,382,12,3070,1592,30913,66963,27922,220,22,15,19,198,12,3070,14491,66963,27922,198,12,3070,28256,5729,51001,66963,576,8003,29474,572,6188,311,387,264,16830,11,3175,11582,573,6366,429,1410,2736,6351,28117,323,2524,9079,382,14374,3070,16,24,22,17,1365,220,16,24,23,15,25,576,22752,18157,29474,47588,56177,12,3070,16,24,22,17,25,27922,220,22,15,19,32,334,2303,220,576,27922,220,22,15,19,32,572,279,1156,8003,29474,311,387,3072,83461,323,1483,304,279,27922,6673,13,1084,572,264,220,16,21,15257,17654,429,1410,3705,6770,9079,1075,34784,323,2524,382,12,3070,16,24,22,18,25,27922,220,22,15,19,35,334,2303,220,576,27922,220,22,15,19,35,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,19,25,27922,220,22,15,19,36,334,2303,220,576,27922,220,22,15,19,36,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,20,25,27922,220,22,15,19,37,334,2303,220,576,27922,220,22,15,19,37,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,21,25,27922,220,22,15,19,38,334,2303,220,576,27922,220,22,15,19,38,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,22,25,27922,220,22,15,19,39,334,2303,220,576,27922,220,22,15,19,39,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,23,25,27922,220,22,15,19,40,334,2303,220,576,27922,220,22,15,19,40,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,24,25,27922,220,22,15,19,41,334,2303,220,576,27922,220,22,15,19,41,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,15,25,27922,220,22,15,19,42,334,2303,220,576,27922,220,22,15,19,42,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,44364,565,3070,16,24,23,16,1365,220,16,24,24,15,25,576,42677,315,18157,81748,304,279,220,16,24,23,15,82,56177,14374,3070,16,24,23,16,25,576,27922,220,22,15,19,42,334,2303,12,3070,1592,30913,66963,27922,220,22,15,19,42,2303,12,3070,14491,66963,27922,2303,12,3070,28256,5729,51001,66963,576,220,22,15,19,42,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,14374,3070,16,24,23,17,1365,220,16,24,24,15,25,576,27922,220,22,15,19,43,323,220,22,15,19,44,334,2303,12,3070,16,24,23,17,25,27922,220,22,15,19,43,334,2303,220,576,27922,220,22,15,19,43,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,18,25,27922,220,22,15,19,44,334,2303,220,576,27922,220,22,15,19,44,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,19,25,27922,220,22,15,19,45,334,2303,220,576,27922,220,22,15,19,45,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,20,25,27922,220,22,15,19,46,334,2303,220,576,27922,220,22,15,19,46,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,21,25,27922,220,22,15,19,47,334,2303,220,576,27922,220,22,15,19,47,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,22,25,27922,220,22,15,19,48,334,2303,220,576,27922,220,22,15,19,48,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,23,25,27922,220,22,15,19,49,334,2303,220,576,27922,220,22,15,19,49,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,24,25,27922,220,22,15,19,50,334,2303,220,576,27922,220,22,15,19,50,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,15,25,27922,220,22,15,19,51,334,2303,220,576,27922,220,22,15,19,51,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,44364,565,3070,16,24,24,16,1365,220,17,15,15,15,25,576,18157,29474,22126,56177,14374,3070,16,24,24,16,25,576,27922,220,22,15,19,51,334,2303,12,3070,1592,30913,66963,27922,220,22,15,19,51,2303,12,3070,14491,66963,27922,2303,12,3070,28256,5729,51001,66963,576,220,22,15,19,51,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,14374,3070,16,24,24,17,1365,220,16,24,24,24,25,576,27922,220,22,15,19,52,323,220,22,15,19,53,334,2303,12,3070,16,24,24,17,25,27922,220,22,15,19,52,334,2303,220,576,27922,220,22,15,19,52,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,18,25,27922,220,22,15,19,53,334,2303,220,576,27922,220,22,15,19,53,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,19,25,27922,220,22,15,19,54,334,2303,220,576,27922,220,22,15,19,54,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,20,25,27922,220,22,15,19,55,334,2303,220,576,27922,220,22,15,19,55,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,21,25,27922,220,22,15,19,56,334,2303,220,576,27922,220,22,15,19,56,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,22,25,27922,220,22,15,19,57,334,2303,220,576,27922,220,22,15,19,57,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,23,25,27922,220,22,15,19,32,334,2303,220,576,27922,220,22,15,19,32,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,24,25,27922,220,22,15,19,33,334,2303,220,576,27922,220,22,15,19,33,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,44364,565,3070,17,15,15,15,1365,220,17,15,16,15,25,576,18157,29474,47588,56177,14374,3070,17,15,15,15,25,576,27922,220,22,15,19,34,334,2303,12,3070,1592
+[prefill] 47 tok in 364.79 ms (128.84 tok/s)
+[decode]  1900 tok in 126017.24 ms (15.07 tok/s, cores=4) ctx=1949/2048
+
+asm-llm> 
+===== stress-d0-2800: 2.8 GHz =====
+
+[hw.py: stress /tmp/claude-1000/s/352080694220/scratchpad/fan/r2800/build/rpi5/image.img crc32 5f1bf780, 2026-12-11 19:38:14]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 23201 bytes, bootargs: prompt="Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade." max_tokens=1900 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2800 MHz
+  arena : 9536 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1293,11,11682,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,11,13212,553,13212,11,448,279,1376,23595,11,5110,323,6708,315,1817,13212,13,151645,198,151644,77091,198,151667,271,151668,271
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+- **Key Chip:** IBM 704
+- **Company:** IBM
+- **Technological Idea:** The microprocessor was designed to be a compact, single-chip computer that could perform complex calculations and control tasks.
+
+### **1972 – 1980: The Early Microprocessor Era**
+
+- **1972: IBM 704A**  
+  The IBM 704A was the first microprocessor to be mass-produced and used in the IBM PC. It was a 16-bit processor that could handle basic tasks like arithmetic and control.
+
+- **1973: IBM 704D**  
+  The IBM 704D was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1974: IBM 704E**  
+  The IBM 704E was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1975: IBM 704F**  
+  The IBM 704F was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1976: IBM 704G**  
+  The IBM 704G was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1977: IBM 704H**  
+  The IBM 704H was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1978: IBM 704I**  
+  The IBM 704I was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1979: IBM 704J**  
+  The IBM 704J was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1980: IBM 704K**  
+  The IBM 704K was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+---
+
+## **1981 – 1990: The Rise of Microprocessors in the 1980s**
+
+### **1981: The IBM 704K**  
+- **Key Chip:** IBM 704K  
+- **Company:** IBM  
+- **Technological Idea:** The 704K was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+### **1982 – 1990: The IBM 704L and 704M**  
+- **1982: IBM 704L**  
+  The IBM 704L was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1983: IBM 704M**  
+  The IBM 704M was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1984: IBM 704N**  
+  The IBM 704N was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1985: IBM 704O**  
+  The IBM 704O was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1986: IBM 704P**  
+  The IBM 704P was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1987: IBM 704Q**  
+  The IBM 704Q was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1988: IBM 704R**  
+  The IBM 704R was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1989: IBM 704S**  
+  The IBM 704S was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1990: IBM 704T**  
+  The IBM 704T was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+---
+
+## **1991 – 2000: The Microprocessor Revolution**
+
+### **1991: The IBM 704T**  
+- **Key Chip:** IBM 704T  
+- **Company:** IBM  
+- **Technological Idea:** The 704T was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+### **1992 – 1999: The IBM 704U and 704V**  
+- **1992: IBM 704U**  
+  The IBM 704U was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1993: IBM 704V**  
+  The IBM 704V was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1994: IBM 704W**  
+  The IBM 704W was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1995: IBM 704X**  
+  The IBM 704X was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1996: IBM 704Y**  
+  The IBM 704Y was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1997: IBM 704Z**  
+  The IBM 704Z was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1998: IBM 704A**  
+  The IBM 704A was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1999: IBM 704B**  
+  The IBM 704B was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+---
+
+## **2000 – 2010: The Microprocessor Era**
+
+### **2000: The IBM 704C**  
+- **Key
+GEN_TOKENS:95456,0,5692,594,264,3070,67,10111,323,1293,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,97219,448,264,5244,389,1817,13212,11,1376,23595,11,5110,11,323,29016,6708,13,1096,24808,44295,916,220,20,15,1635,323,14521,279,15379,504,279,1156,8003,81748,311,6481,1550,57474,24231,5942,382,44364,565,3070,16,24,22,16,1365,220,16,24,23,15,25,576,35027,315,18157,81748,56177,14374,3070,16,24,22,16,25,576,35027,315,279,18157,29474,56177,785,1156,8003,29474,572,7881,553,3070,67738,334,304,220,16,24,22,16,13,1084,572,264,3070,16,21,15257,17654,334,429,1410,2736,6770,34784,323,2524,9079,13,576,27922,220,22,15,19,572,279,1156,8003,29474,311,387,3072,83461,11,323,432,12864,279,7167,315,279,8003,29474,11385,382,12,3070,1592,30913,66963,27922,220,22,15,19,198,12,3070,14491,66963,27922,198,12,3070,28256,5729,51001,66963,576,8003,29474,572,6188,311,387,264,16830,11,3175,11582,573,6366,429,1410,2736,6351,28117,323,2524,9079,382,14374,3070,16,24,22,17,1365,220,16,24,23,15,25,576,22752,18157,29474,47588,56177,12,3070,16,24,22,17,25,27922,220,22,15,19,32,334,2303,220,576,27922,220,22,15,19,32,572,279,1156,8003,29474,311,387,3072,83461,323,1483,304,279,27922,6673,13,1084,572,264,220,16,21,15257,17654,429,1410,3705,6770,9079,1075,34784,323,2524,382,12,3070,16,24,22,18,25,27922,220,22,15,19,35,334,2303,220,576,27922,220,22,15,19,35,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,19,25,27922,220,22,15,19,36,334,2303,220,576,27922,220,22,15,19,36,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,20,25,27922,220,22,15,19,37,334,2303,220,576,27922,220,22,15,19,37,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,21,25,27922,220,22,15,19,38,334,2303,220,576,27922,220,22,15,19,38,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,22,25,27922,220,22,15,19,39,334,2303,220,576,27922,220,22,15,19,39,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,23,25,27922,220,22,15,19,40,334,2303,220,576,27922,220,22,15,19,40,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,24,25,27922,220,22,15,19,41,334,2303,220,576,27922,220,22,15,19,41,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,15,25,27922,220,22,15,19,42,334,2303,220,576,27922,220,22,15,19,42,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,44364,565,3070,16,24,23,16,1365,220,16,24,24,15,25,576,42677,315,18157,81748,304,279,220,16,24,23,15,82,56177,14374,3070,16,24,23,16,25,576,27922,220,22,15,19,42,334,2303,12,3070,1592,30913,66963,27922,220,22,15,19,42,2303,12,3070,14491,66963,27922,2303,12,3070,28256,5729,51001,66963,576,220,22,15,19,42,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,14374,3070,16,24,23,17,1365,220,16,24,24,15,25,576,27922,220,22,15,19,43,323,220,22,15,19,44,334,2303,12,3070,16,24,23,17,25,27922,220,22,15,19,43,334,2303,220,576,27922,220,22,15,19,43,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,18,25,27922,220,22,15,19,44,334,2303,220,576,27922,220,22,15,19,44,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,19,25,27922,220,22,15,19,45,334,2303,220,576,27922,220,22,15,19,45,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,20,25,27922,220,22,15,19,46,334,2303,220,576,27922,220,22,15,19,46,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,21,25,27922,220,22,15,19,47,334,2303,220,576,27922,220,22,15,19,47,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,22,25,27922,220,22,15,19,48,334,2303,220,576,27922,220,22,15,19,48,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,23,25,27922,220,22,15,19,49,334,2303,220,576,27922,220,22,15,19,49,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,24,25,27922,220,22,15,19,50,334,2303,220,576,27922,220,22,15,19,50,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,15,25,27922,220,22,15,19,51,334,2303,220,576,27922,220,22,15,19,51,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,44364,565,3070,16,24,24,16,1365,220,17,15,15,15,25,576,18157,29474,22126,56177,14374,3070,16,24,24,16,25,576,27922,220,22,15,19,51,334,2303,12,3070,1592,30913,66963,27922,220,22,15,19,51,2303,12,3070,14491,66963,27922,2303,12,3070,28256,5729,51001,66963,576,220,22,15,19,51,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,14374,3070,16,24,24,17,1365,220,16,24,24,24,25,576,27922,220,22,15,19,52,323,220,22,15,19,53,334,2303,12,3070,16,24,24,17,25,27922,220,22,15,19,52,334,2303,220,576,27922,220,22,15,19,52,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,18,25,27922,220,22,15,19,53,334,2303,220,576,27922,220,22,15,19,53,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,19,25,27922,220,22,15,19,54,334,2303,220,576,27922,220,22,15,19,54,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,20,25,27922,220,22,15,19,55,334,2303,220,576,27922,220,22,15,19,55,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,21,25,27922,220,22,15,19,56,334,2303,220,576,27922,220,22,15,19,56,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,22,25,27922,220,22,15,19,57,334,2303,220,576,27922,220,22,15,19,57,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,23,25,27922,220,22,15,19,32,334,2303,220,576,27922,220,22,15,19,32,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,24,25,27922,220,22,15,19,33,334,2303,220,576,27922,220,22,15,19,33,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,44364,565,3070,17,15,15,15,1365,220,17,15,16,15,25,576,18157,29474,47588,56177,14374,3070,17,15,15,15,25,576,27922,220,22,15,19,34,334,2303,12,3070,1592
+[prefill] 47 tok in 326.26 ms (144.06 tok/s)
+[decode]  1900 tok in 115144.19 ms (16.49 tok/s, cores=4) ctx=1949/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 23201 bytes, bootargs: prompt="Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade." max_tokens=1900 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2800 MHz
+  arena : 9536 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1293,11,11682,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,11,13212,553,13212,11,448,279,1376,23595,11,5110,323,6708,315,1817,13212,13,151645,198,151644,77091,198,151667,271,151668,271
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+- **Key Chip:** IBM 704
+- **Company:** IBM
+- **Technological Idea:** The microprocessor was designed to be a compact, single-chip computer that could perform complex calculations and control tasks.
+
+### **1972 – 1980: The Early Microprocessor Era**
+
+- **1972: IBM 704A**  
+  The IBM 704A was the first microprocessor to be mass-produced and used in the IBM PC. It was a 16-bit processor that could handle basic tasks like arithmetic and control.
+
+- **1973: IBM 704D**  
+  The IBM 704D was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1974: IBM 704E**  
+  The IBM 704E was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1975: IBM 704F**  
+  The IBM 704F was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1976: IBM 704G**  
+  The IBM 704G was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1977: IBM 704H**  
+  The IBM 704H was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1978: IBM 704I**  
+  The IBM 704I was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1979: IBM 704J**  
+  The IBM 704J was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1980: IBM 704K**  
+  The IBM 704K was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+---
+
+## **1981 – 1990: The Rise of Microprocessors in the 1980s**
+
+### **1981: The IBM 704K**  
+- **Key Chip:** IBM 704K  
+- **Company:** IBM  
+- **Technological Idea:** The 704K was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+### **1982 – 1990: The IBM 704L and 704M**  
+- **1982: IBM 704L**  
+  The IBM 704L was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1983: IBM 704M**  
+  The IBM 704M was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1984: IBM 704N**  
+  The IBM 704N was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1985: IBM 704O**  
+  The IBM 704O was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1986: IBM 704P**  
+  The IBM 704P was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1987: IBM 704Q**  
+  The IBM 704Q was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1988: IBM 704R**  
+  The IBM 704R was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1989: IBM 704S**  
+  The IBM 704S was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1990: IBM 704T**  
+  The IBM 704T was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+---
+
+## **1991 – 2000: The Microprocessor Revolution**
+
+### **1991: The IBM 704T**  
+- **Key Chip:** IBM 704T  
+- **Company:** IBM  
+- **Technological Idea:** The 704T was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+### **1992 – 1999: The IBM 704U and 704V**  
+- **1992: IBM 704U**  
+  The IBM 704U was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1993: IBM 704V**  
+  The IBM 704V was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1994: IBM 704W**  
+  The IBM 704W was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1995: IBM 704X**  
+  The IBM 704X was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1996: IBM 704Y**  
+  The IBM 704Y was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1997: IBM 704Z**  
+  The IBM 704Z was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1998: IBM 704A**  
+  The IBM 704A was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1999: IBM 704B**  
+  The IBM 704B was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+---
+
+## **2000 – 2010: The Microprocessor Era**
+
+### **2000: The IBM 704C**  
+- **Key
+GEN_TOKENS:95456,0,5692,594,264,3070,67,10111,323,1293,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,97219,448,264,5244,389,1817,13212,11,1376,23595,11,5110,11,323,29016,6708,13,1096,24808,44295,916,220,20,15,1635,323,14521,279,15379,504,279,1156,8003,81748,311,6481,1550,57474,24231,5942,382,44364,565,3070,16,24,22,16,1365,220,16,24,23,15,25,576,35027,315,18157,81748,56177,14374,3070,16,24,22,16,25,576,35027,315,279,18157,29474,56177,785,1156,8003,29474,572,7881,553,3070,67738,334,304,220,16,24,22,16,13,1084,572,264,3070,16,21,15257,17654,334,429,1410,2736,6770,34784,323,2524,9079,13,576,27922,220,22,15,19,572,279,1156,8003,29474,311,387,3072,83461,11,323,432,12864,279,7167,315,279,8003,29474,11385,382,12,3070,1592,30913,66963,27922,220,22,15,19,198,12,3070,14491,66963,27922,198,12,3070,28256,5729,51001,66963,576,8003,29474,572,6188,311,387,264,16830,11,3175,11582,573,6366,429,1410,2736,6351,28117,323,2524,9079,382,14374,3070,16,24,22,17,1365,220,16,24,23,15,25,576,22752,18157,29474,47588,56177,12,3070,16,24,22,17,25,27922,220,22,15,19,32,334,2303,220,576,27922,220,22,15,19,32,572,279,1156,8003,29474,311,387,3072,83461,323,1483,304,279,27922,6673,13,1084,572,264,220,16,21,15257,17654,429,1410,3705,6770,9079,1075,34784,323,2524,382,12,3070,16,24,22,18,25,27922,220,22,15,19,35,334,2303,220,576,27922,220,22,15,19,35,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,19,25,27922,220,22,15,19,36,334,2303,220,576,27922,220,22,15,19,36,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,20,25,27922,220,22,15,19,37,334,2303,220,576,27922,220,22,15,19,37,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,21,25,27922,220,22,15,19,38,334,2303,220,576,27922,220,22,15,19,38,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,22,25,27922,220,22,15,19,39,334,2303,220,576,27922,220,22,15,19,39,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,23,25,27922,220,22,15,19,40,334,2303,220,576,27922,220,22,15,19,40,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,24,25,27922,220,22,15,19,41,334,2303,220,576,27922,220,22,15,19,41,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,15,25,27922,220,22,15,19,42,334,2303,220,576,27922,220,22,15,19,42,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,44364,565,3070,16,24,23,16,1365,220,16,24,24,15,25,576,42677,315,18157,81748,304,279,220,16,24,23,15,82,56177,14374,3070,16,24,23,16,25,576,27922,220,22,15,19,42,334,2303,12,3070,1592,30913,66963,27922,220,22,15,19,42,2303,12,3070,14491,66963,27922,2303,12,3070,28256,5729,51001,66963,576,220,22,15,19,42,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,14374,3070,16,24,23,17,1365,220,16,24,24,15,25,576,27922,220,22,15,19,43,323,220,22,15,19,44,334,2303,12,3070,16,24,23,17,25,27922,220,22,15,19,43,334,2303,220,576,27922,220,22,15,19,43,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,18,25,27922,220,22,15,19,44,334,2303,220,576,27922,220,22,15,19,44,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,19,25,27922,220,22,15,19,45,334,2303,220,576,27922,220,22,15,19,45,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,20,25,27922,220,22,15,19,46,334,2303,220,576,27922,220,22,15,19,46,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,21,25,27922,220,22,15,19,47,334,2303,220,576,27922,220,22,15,19,47,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,22,25,27922,220,22,15,19,48,334,2303,220,576,27922,220,22,15,19,48,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,23,25,27922,220,22,15,19,49,334,2303,220,576,27922,220,22,15,19,49,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,24,25,27922,220,22,15,19,50,334,2303,220,576,27922,220,22,15,19,50,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,15,25,27922,220,22,15,19,51,334,2303,220,576,27922,220,22,15,19,51,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,44364,565,3070,16,24,24,16,1365,220,17,15,15,15,25,576,18157,29474,22126,56177,14374,3070,16,24,24,16,25,576,27922,220,22,15,19,51,334,2303,12,3070,1592,30913,66963,27922,220,22,15,19,51,2303,12,3070,14491,66963,27922,2303,12,3070,28256,5729,51001,66963,576,220,22,15,19,51,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,14374,3070,16,24,24,17,1365,220,16,24,24,24,25,576,27922,220,22,15,19,52,323,220,22,15,19,53,334,2303,12,3070,16,24,24,17,25,27922,220,22,15,19,52,334,2303,220,576,27922,220,22,15,19,52,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,18,25,27922,220,22,15,19,53,334,2303,220,576,27922,220,22,15,19,53,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,19,25,27922,220,22,15,19,54,334,2303,220,576,27922,220,22,15,19,54,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,20,25,27922,220,22,15,19,55,334,2303,220,576,27922,220,22,15,19,55,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,21,25,27922,220,22,15,19,56,334,2303,220,576,27922,220,22,15,19,56,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,22,25,27922,220,22,15,19,57,334,2303,220,576,27922,220,22,15,19,57,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,23,25,27922,220,22,15,19,32,334,2303,220,576,27922,220,22,15,19,32,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,24,25,27922,220,22,15,19,33,334,2303,220,576,27922,220,22,15,19,33,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,44364,565,3070,17,15,15,15,1365,220,17,15,16,15,25,576,18157,29474,47588,56177,14374,3070,17,15,15,15,25,576,27922,220,22,15,19,34,334,2303,12,3070,1592
+[prefill] 47 tok in 326.01 ms (144.17 tok/s)
+[decode]  1900 tok in 115140.05 ms (16.49 tok/s, cores=4) ctx=1949/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 23201 bytes, bootargs: prompt="Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade." max_tokens=1900 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2800 MHz
+  arena : 9536 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1293,11,11682,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,11,13212,553,13212,11,448,279,1376,23595,11,5110,323,6708,315,1817,13212,13,151645,198,151644,77091,198,151667,271,151668,271
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+- **Key Chip:** IBM 704
+- **Company:** IBM
+- **Technological Idea:** The microprocessor was designed to be a compact, single-chip computer that could perform complex calculations and control tasks.
+
+### **1972 – 1980: The Early Microprocessor Era**
+
+- **1972: IBM 704A**  
+  The IBM 704A was the first microprocessor to be mass-produced and used in the IBM PC. It was a 16-bit processor that could handle basic tasks like arithmetic and control.
+
+- **1973: IBM 704D**  
+  The IBM 704D was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1974: IBM 704E**  
+  The IBM 704E was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1975: IBM 704F**  
+  The IBM 704F was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1976: IBM 704G**  
+  The IBM 704G was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1977: IBM 704H**  
+  The IBM 704H was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1978: IBM 704I**  
+  The IBM 704I was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1979: IBM 704J**  
+  The IBM 704J was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1980: IBM 704K**  
+  The IBM 704K was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+---
+
+## **1981 – 1990: The Rise of Microprocessors in the 1980s**
+
+### **1981: The IBM 704K**  
+- **Key Chip:** IBM 704K  
+- **Company:** IBM  
+- **Technological Idea:** The 704K was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+### **1982 – 1990: The IBM 704L and 704M**  
+- **1982: IBM 704L**  
+  The IBM 704L was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1983: IBM 704M**  
+  The IBM 704M was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1984: IBM 704N**  
+  The IBM 704N was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1985: IBM 704O**  
+  The IBM 704O was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1986: IBM 704P**  
+  The IBM 704P was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1987: IBM 704Q**  
+  The IBM 704Q was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1988: IBM 704R**  
+  The IBM 704R was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1989: IBM 704S**  
+  The IBM 704S was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1990: IBM 704T**  
+  The IBM 704T was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+---
+
+## **1991 – 2000: The Microprocessor Revolution**
+
+### **1991: The IBM 704T**  
+- **Key Chip:** IBM 704T  
+- **Company:** IBM  
+- **Technological Idea:** The 704T was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+### **1992 – 1999: The IBM 704U and 704V**  
+- **1992: IBM 704U**  
+  The IBM 704U was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1993: IBM 704V**  
+  The IBM 704V was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1994: IBM 704W**  
+  The IBM 704W was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1995: IBM 704X**  
+  The IBM 704X was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1996: IBM 704Y**  
+  The IBM 704Y was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1997: IBM 704Z**  
+  The IBM 704Z was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1998: IBM 704A**  
+  The IBM 704A was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1999: IBM 704B**  
+  The IBM 704B was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+---
+
+## **2000 – 2010: The Microprocessor Era**
+
+### **2000: The IBM 704C**  
+- **Key
+GEN_TOKENS:95456,0,5692,594,264,3070,67,10111,323,1293,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,97219,448,264,5244,389,1817,13212,11,1376,23595,11,5110,11,323,29016,6708,13,1096,24808,44295,916,220,20,15,1635,323,14521,279,15379,504,279,1156,8003,81748,311,6481,1550,57474,24231,5942,382,44364,565,3070,16,24,22,16,1365,220,16,24,23,15,25,576,35027,315,18157,81748,56177,14374,3070,16,24,22,16,25,576,35027,315,279,18157,29474,56177,785,1156,8003,29474,572,7881,553,3070,67738,334,304,220,16,24,22,16,13,1084,572,264,3070,16,21,15257,17654,334,429,1410,2736,6770,34784,323,2524,9079,13,576,27922,220,22,15,19,572,279,1156,8003,29474,311,387,3072,83461,11,323,432,12864,279,7167,315,279,8003,29474,11385,382,12,3070,1592,30913,66963,27922,220,22,15,19,198,12,3070,14491,66963,27922,198,12,3070,28256,5729,51001,66963,576,8003,29474,572,6188,311,387,264,16830,11,3175,11582,573,6366,429,1410,2736,6351,28117,323,2524,9079,382,14374,3070,16,24,22,17,1365,220,16,24,23,15,25,576,22752,18157,29474,47588,56177,12,3070,16,24,22,17,25,27922,220,22,15,19,32,334,2303,220,576,27922,220,22,15,19,32,572,279,1156,8003,29474,311,387,3072,83461,323,1483,304,279,27922,6673,13,1084,572,264,220,16,21,15257,17654,429,1410,3705,6770,9079,1075,34784,323,2524,382,12,3070,16,24,22,18,25,27922,220,22,15,19,35,334,2303,220,576,27922,220,22,15,19,35,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,19,25,27922,220,22,15,19,36,334,2303,220,576,27922,220,22,15,19,36,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,20,25,27922,220,22,15,19,37,334,2303,220,576,27922,220,22,15,19,37,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,21,25,27922,220,22,15,19,38,334,2303,220,576,27922,220,22,15,19,38,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,22,25,27922,220,22,15,19,39,334,2303,220,576,27922,220,22,15,19,39,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,23,25,27922,220,22,15,19,40,334,2303,220,576,27922,220,22,15,19,40,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,24,25,27922,220,22,15,19,41,334,2303,220,576,27922,220,22,15,19,41,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,15,25,27922,220,22,15,19,42,334,2303,220,576,27922,220,22,15,19,42,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,44364,565,3070,16,24,23,16,1365,220,16,24,24,15,25,576,42677,315,18157,81748,304,279,220,16,24,23,15,82,56177,14374,3070,16,24,23,16,25,576,27922,220,22,15,19,42,334,2303,12,3070,1592,30913,66963,27922,220,22,15,19,42,2303,12,3070,14491,66963,27922,2303,12,3070,28256,5729,51001,66963,576,220,22,15,19,42,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,14374,3070,16,24,23,17,1365,220,16,24,24,15,25,576,27922,220,22,15,19,43,323,220,22,15,19,44,334,2303,12,3070,16,24,23,17,25,27922,220,22,15,19,43,334,2303,220,576,27922,220,22,15,19,43,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,18,25,27922,220,22,15,19,44,334,2303,220,576,27922,220,22,15,19,44,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,19,25,27922,220,22,15,19,45,334,2303,220,576,27922,220,22,15,19,45,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,20,25,27922,220,22,15,19,46,334,2303,220,576,27922,220,22,15,19,46,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,21,25,27922,220,22,15,19,47,334,2303,220,576,27922,220,22,15,19,47,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,22,25,27922,220,22,15,19,48,334,2303,220,576,27922,220,22,15,19,48,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,23,25,27922,220,22,15,19,49,334,2303,220,576,27922,220,22,15,19,49,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,24,25,27922,220,22,15,19,50,334,2303,220,576,27922,220,22,15,19,50,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,15,25,27922,220,22,15,19,51,334,2303,220,576,27922,220,22,15,19,51,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,44364,565,3070,16,24,24,16,1365,220,17,15,15,15,25,576,18157,29474,22126,56177,14374,3070,16,24,24,16,25,576,27922,220,22,15,19,51,334,2303,12,3070,1592,30913,66963,27922,220,22,15,19,51,2303,12,3070,14491,66963,27922,2303,12,3070,28256,5729,51001,66963,576,220,22,15,19,51,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,14374,3070,16,24,24,17,1365,220,16,24,24,24,25,576,27922,220,22,15,19,52,323,220,22,15,19,53,334,2303,12,3070,16,24,24,17,25,27922,220,22,15,19,52,334,2303,220,576,27922,220,22,15,19,52,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,18,25,27922,220,22,15,19,53,334,2303,220,576,27922,220,22,15,19,53,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,19,25,27922,220,22,15,19,54,334,2303,220,576,27922,220,22,15,19,54,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,20,25,27922,220,22,15,19,55,334,2303,220,576,27922,220,22,15,19,55,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,21,25,27922,220,22,15,19,56,334,2303,220,576,27922,220,22,15,19,56,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,22,25,27922,220,22,15,19,57,334,2303,220,576,27922,220,22,15,19,57,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,23,25,27922,220,22,15,19,32,334,2303,220,576,27922,220,22,15,19,32,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,24,25,27922,220,22,15,19,33,334,2303,220,576,27922,220,22,15,19,33,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,44364,565,3070,17,15,15,15,1365,220,17,15,16,15,25,576,18157,29474,47588,56177,14374,3070,17,15,15,15,25,576,27922,220,22,15,19,34,334,2303,12,3070,1592
+[prefill] 47 tok in 327.21 ms (143.64 tok/s)
+[decode]  1900 tok in 115141.94 ms (16.49 tok/s, cores=4) ctx=1949/2048
+
+asm-llm> 
+===== stress-d0-2900: 2.9 GHz =====
+
+[hw.py: stress /tmp/claude-1000/s/352080694220/scratchpad/fan/r2900/build/rpi5/image.img crc32 55337866, 2026-12-11 19:44:53]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 23201 bytes, bootargs: prompt="Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade." max_tokens=1900 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9536 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1293,11,11682,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,11,13212,553,13212,11,448,279,1376,23595,11,5110,323,6708,315,1817,13212,13,151645,198,151644,77091,198,151667,271,151668,271
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of the Microprocessor**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it was used in early computers like the IBM PC.
+
+- **Key Chip:** IBM 704
+- **Company:** IBM
+- **Technological Idea:** The microprocessor was designed to be a **single-chip processor** that could handle a wide range of tasks, marking the beginning of personal computers.
+
+---
+
+## **1980 – 1990: The Rise of Microprocessors in the Personal Computer Era**
+
+### **1980: The IBM PC and the Microprocessor Revolution**
+
+- **IBM PC 8016** (1980) was the first microprocessor-based personal computer. It was a 16-bit processor that could run basic applications.
+- **Key Chip:** IBM 704
+- **Company:** IBM
+
+### **1985: The IBM 80486**
+
+- **IBM 80486** was the first microprocessor to be mass-produced in the 1980s. It was a 16-bit processor that could handle more complex tasks.
+- **Key Chip:** IBM 80486
+- **Company:** IBM
+
+### **1986: The IBM 80486 and the IBM PC**
+
+- The IBM 80486 was the first microprocessor to be used in a personal computer. It was a 16-bit processor that could run applications and handle basic tasks.
+- **Key Chip:** IBM 80486
+
+---
+
+## **1990 – 2000: The Microprocessor Revolution**
+
+### **1990: The IBM 80486 and the Rise of Microprocessors**
+
+- The IBM 80486 was the first microprocessor to be used in a personal computer. It was a 16-bit processor that could handle more complex tasks.
+- **Key Chip:** IBM 80486
+
+### **1995: The IBM 80486 and the IBM PC**
+
+- The IBM 80486 was the first microprocessor to be used in a personal computer. It was a 16-bit processor that could run applications and handle basic tasks.
+- **Key Chip:** IBM 80486
+
+---
+
+## **2000 – 2010: The Microprocessor Era**
+
+### **2000: The IBM 80486 and the Rise of Microprocessors**
+
+- The IBM 80486 was the first microprocessor to be used in a personal computer. It was a 16-bit processor that could handle more complex tasks.
+- **Key Chip:** IBM 80486
+
+### **2005: The IBM 80486 and the Rise of Microprocessors**
+
+- The IBM 80486 was the first microprocessor to be used in a personal computer. It was a 16-bit processor that could run applications and handle basic tasks.
+- **Key Chip:** IBM 80486
+
+---
+
+## **2010 – 2020: The Microprocessor Revolution**
+
+### **2010: The IBM 80486 and the Rise of Microprocessors**
+
+- The IBM 80486 was the first microprocessor to be used in a personal computer. It was a 16-bit processor that could handle more complex tasks.
+- **Key Chip:** IBM 80486
+
+### **2015: The IBM 80486 and the Rise of Microprocessors**
+
+- The IBM 80486 was the first microprocessor to be used in a personal computer. It was a 16-bit processor that could run applications and handle basic tasks.
+- **Key Chip:** IBM 80486
+
+---
+
+## **2020 – Present: The Microprocessor Revolution**
+
+### **2020: The IBM 80486 and the Rise of Microprocessors**
+
+- The IBM 80486 was the first microprocessor to be used in a personal computer. It was a 16-bit processor that could run applications and handle basic tasks.
+- **Key Chip:** IBM 80486
+
+### **2025: The IBM 80486 and the Rise of Microprocessors**
+
+- The IBM 80486 was the first microprocessor to be used in a personal computer. It was a 16-bit processor that could run applications and handle basic tasks.
+- **Key Chip:** IBM 80486
+
+---
+
+## **Key Chips and Companies in Each Decade**
+
+| Decade | Key Chip | Company | Technological Idea |
+|--------|----------|---------|---------------------|
+| 1971–1980 | IBM 704 | IBM | Single-chip processor |
+| 1980–1990 | IBM 80486 | IBM | 16-bit processor |
+| 1990–2000 | IBM 80486 | IBM | 16-bit processor |
+| 2000–2010 | IBM 80486 | IBM | 16-bit processor |
+| 2010–2020 | IBM 80486 | IBM | 16-bit processor |
+| 2020–Present | IBM 80486 | IBM | 16-bit processor |
+
+---
+
+## **Conclusion**
+
+The microprocessor revolution began in the 1970s with the IBM 704 and evolved into a powerful 16-bit processor by the 1980s. By the 1990s, the IBM 80486 marked the rise of personal computers, and by the 2000s, microprocessors became the backbone of modern computing. Today, the IBM 80486 remains a key component in personal and enterprise computing, continuing the legacy of microprocessors.
+
+Let me know if you'd like a visual summary or a specific section expanded!
+GEN_TOKENS:95456,0,5692,594,264,3070,67,10111,323,1293,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,97219,448,264,5244,389,1817,13212,11,1376,23595,11,5110,11,323,29016,6708,13,1096,24808,44295,916,220,20,15,1635,323,14521,279,15379,504,279,1156,8003,81748,311,6481,1550,57474,24231,5942,382,44364,565,3070,16,24,22,16,1365,220,16,24,23,15,25,576,35027,315,279,18157,29474,56177,14374,3070,16,24,22,16,25,576,35027,315,279,18157,29474,56177,785,1156,8003,29474,572,7881,553,3070,67738,334,304,220,16,24,22,16,13,1084,572,264,3070,16,21,15257,17654,334,429,1410,2736,6770,34784,323,2524,9079,13,576,27922,220,22,15,19,572,279,1156,8003,29474,311,387,3072,83461,11,323,432,572,1483,304,4124,18495,1075,279,27922,6673,382,12,3070,1592,30913,66963,27922,220,22,15,19,198,12,3070,14491,66963,27922,198,12,3070,28256,5729,51001,66963,576,8003,29474,572,6188,311,387,264,3070,15338,11582,573,17654,334,429,1410,3705,264,6884,2088,315,9079,11,34924,279,7167,315,4345,18495,382,44364,565,3070,16,24,23,15,1365,220,16,24,24,15,25,576,42677,315,18157,81748,304,279,19207,17407,47588,56177,14374,3070,16,24,23,15,25,576,27922,6673,323,279,18157,29474,22126,56177,12,3070,67738,6673,220,23,15,16,21,334,320,16,24,23,15,8,572,279,1156,8003,29474,5980,4345,6366,13,1084,572,264,220,16,21,15257,17654,429,1410,1598,6770,8357,624,12,3070,1592,30913,66963,27922,220,22,15,19,198,12,3070,14491,66963,27922,271,14374,3070,16,24,23,20,25,576,27922,220,23,15,19,23,21,56177,12,3070,67738,220,23,15,19,23,21,334,572,279,1156,8003,29474,311,387,3072,83461,304,279,220,16,24,23,15,82,13,1084,572,264,220,16,21,15257,17654,429,1410,3705,803,6351,9079,624,12,3070,1592,30913,66963,27922,220,23,15,19,23,21,198,12,3070,14491,66963,27922,271,14374,3070,16,24,23,21,25,576,27922,220,23,15,19,23,21,323,279,27922,6673,56177,12,576,27922,220,23,15,19,23,21,572,279,1156,8003,29474,311,387,1483,304,264,4345,6366,13,1084,572,264,220,16,21,15257,17654,429,1410,1598,8357,323,3705,6770,9079,624,12,3070,1592,30913,66963,27922,220,23,15,19,23,21,271,44364,565,3070,16,24,24,15,1365,220,17,15,15,15,25,576,18157,29474,22126,56177,14374,3070,16,24,24,15,25,576,27922,220,23,15,19,23,21,323,279,42677,315,18157,81748,56177,12,576,27922,220,23,15,19,23,21,572,279,1156,8003,29474,311,387,1483,304,264,4345,6366,13,1084,572,264,220,16,21,15257,17654,429,1410,3705,803,6351,9079,624,12,3070,1592,30913,66963,27922,220,23,15,19,23,21,271,14374,3070,16,24,24,20,25,576,27922,220,23,15,19,23,21,323,279,27922,6673,56177,12,576,27922,220,23,15,19,23,21,572,279,1156,8003,29474,311,387,1483,304,264,4345,6366,13,1084,572,264,220,16,21,15257,17654,429,1410,1598,8357,323,3705,6770,9079,624,12,3070,1592,30913,66963,27922,220,23,15,19,23,21,271,44364,565,3070,17,15,15,15,1365,220,17,15,16,15,25,576,18157,29474,47588,56177,14374,3070,17,15,15,15,25,576,27922,220,23,15,19,23,21,323,279,42677,315,18157,81748,56177,12,576,27922,220,23,15,19,23,21,572,279,1156,8003,29474,311,387,1483,304,264,4345,6366,13,1084,572,264,220,16,21,15257,17654,429,1410,3705,803,6351,9079,624,12,3070,1592,30913,66963,27922,220,23,15,19,23,21,271,14374,3070,17,15,15,20,25,576,27922,220,23,15,19,23,21,323,279,42677,315,18157,81748,56177,12,576,27922,220,23,15,19,23,21,572,279,1156,8003,29474,311,387,1483,304,264,4345,6366,13,1084,572,264,220,16,21,15257,17654,429,1410,1598,8357,323,3705,6770,9079,624,12,3070,1592,30913,66963,27922,220,23,15,19,23,21,271,44364,565,3070,17,15,16,15,1365,220,17,15,17,15,25,576,18157,29474,22126,56177,14374,3070,17,15,16,15,25,576,27922,220,23,15,19,23,21,323,279,42677,315,18157,81748,56177,12,576,27922,220,23,15,19,23,21,572,279,1156,8003,29474,311,387,1483,304,264,4345,6366,13,1084,572,264,220,16,21,15257,17654,429,1410,3705,803,6351,9079,624,12,3070,1592,30913,66963,27922,220,23,15,19,23,21,271,14374,3070,17,15,16,20,25,576,27922,220,23,15,19,23,21,323,279,42677,315,18157,81748,56177,12,576,27922,220,23,15,19,23,21,572,279,1156,8003,29474,311,387,1483,304,264,4345,6366,13,1084,572,264,220,16,21,15257,17654,429,1410,1598,8357,323,3705,6770,9079,624,12,3070,1592,30913,66963,27922,220,23,15,19,23,21,271,44364,565,3070,17,15,17,15,1365,26642,25,576,18157,29474,22126,56177,14374,3070,17,15,17,15,25,576,27922,220,23,15,19,23,21,323,279,42677,315,18157,81748,56177,12,576,27922,220,23,15,19,23,21,572,279,1156,8003,29474,311,387,1483,304,264,4345,6366,13,1084,572,264,220,16,21,15257,17654,429,1410,1598,8357,323,3705,6770,9079,624,12,3070,1592,30913,66963,27922,220,23,15,19,23,21,271,14374,3070,17,15,17,20,25,576,27922,220,23,15,19,23,21,323,279,42677,315,18157,81748,56177,12,576,27922,220,23,15,19,23,21,572,279,1156,8003,29474,311,387,1483,304,264,4345,6366,13,1084,572,264,220,16,21,15257,17654,429,1410,1598,8357,323,3705,6770,9079,624,12,3070,1592,30913,66963,27922,220,23,15,19,23,21,271,44364,565,3070,1592,86668,323,31786,304,8886,3714,1021,56177,91,3714,1021,760,5309,30913,760,8188,760,7001,5729,51001,9248,91,513,91,15340,91,22738,91,771,15081,7360,91,220,16,24,22,16,4142,16,24,23,15,760,27922,220,22,15,19,760,27922,760,11327,11582,573,17654,9248,91,220,16,24,23,15,4142,16,24,24,15,760,27922,220,23,15,19,23,21,760,27922,760,220,16,21,15257,17654,9248,91,220,16,24,24,15,4142,17,15,15,15,760,27922,220,23,15,19,23,21,760,27922,760,220,16,21,15257,17654,9248,91,220,17,15,15,15,4142,17,15,16,15,760,27922,220,23,15,19,23,21,760,27922,760,220,16,21,15257,17654,9248,91,220,17,15,16,15,4142,17,15,17,15,760,27922,220,23,15,19,23,21,760,27922,760,220,16,21,15257,17654,9248,91,220,17,15,17,15,4142,21195,760,27922,220,23,15,19,23,21,760,27922,760,220,16,21,15257,17654,35721,44364,565,3070,43434,56177,785,8003,29474,13791,6009,304,279,220,16,24,22,15,82,448,279,27922,220,22,15,19,323,27895,1119,264,7988,220,16,21,15257,17654,553,279,220,16,24,23,15,82,13,3216,279,220,16,24,24,15,82,11,279,27922,220,23,15,19,23,21,12864,279,10000,315,4345,18495,11,323,553,279,220,17,15,15,15,82,11,8003,81748,6116,279,55427,315,6481,24231,13,11201,11,279,27922,220,23,15,19,23,21,8458,264,1376,3692,304,4345,323,20179,24231,11,14354,279,19588,315,8003,81748,382,10061,752,1414,421,498,4172,1075,264,9124,12126,476,264,3151,3772,17183,0
+[prefill] 47 tok in 318.96 ms (147.35 tok/s)
+[decode]  1445 tok in 79615.22 ms (18.14 tok/s, cores=4) ctx=1494/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 23201 bytes, bootargs: prompt="Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade." max_tokens=1900 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9536 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1293,11,11682,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,11,13212,553,13212,11,448,279,1376,23595,11,5110,323,6708,315,1817,13212,13,151645,198,151644,77091,198,151667,271,151668,271
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+- **Key Chip:** IBM 704
+- **Company:** IBM
+- **Technological Idea:** The microprocessor was designed to be a compact, single-chip computer that could perform complex calculations and control tasks.
+
+### **1972 – 1980: The Early Microprocessor Era**
+
+- **1972: IBM 704A**  
+  The IBM 704A was the first microprocessor to be mass-produced and used in the IBM PC. It was a 16-bit processor that could handle basic tasks like arithmetic and control.
+
+- **1973: IBM 704D**  
+  The IBM 704D was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1974: IBM 704E**  
+  The IBM 704E was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1975: IBM 704F**  
+  The IBM 704F was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1976: IBM 704G**  
+  The IBM 704G was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1977: IBM 704H**  
+  The IBM 704H was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1978: IBM 704I**  
+  The IBM 704I was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1979: IBM 704J**  
+  The IBM 704J was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1980: IBM 704K**  
+  The IBM 704K was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+---
+
+## **1981 – 1990: The Rise of Microprocessors in the 1980s**
+
+### **1981: The IBM 704K**  
+- **Key Chip:** IBM 704K  
+- **Company:** IBM  
+- **Technological Idea:** The 704K was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+### **1982 – 1990: The IBM 704L and 704M**  
+- **1982: IBM 704L**  
+  The IBM 704L was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1983: IBM 704M**  
+  The IBM 704M was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1984: IBM 704N**  
+  The IBM 704N was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1985: IBM 704O**  
+  The IBM 704O was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1986: IBM 704P**  
+  The IBM 704P was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1987: IBM 704Q**  
+  The IBM 704Q was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1988: IBM 704R**  
+  The IBM 704R was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1989: IBM 704S**  
+  The IBM 704S was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1990: IBM 704T**  
+  The IBM 704T was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+---
+
+## **1991 – 2000: The Microprocessor Revolution**
+
+### **1991: The IBM 704T**  
+- **Key Chip:** IBM 704T  
+- **Company:** IBM  
+- **Technological Idea:** The 704T was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+### **1992 – 1999: The IBM 704U and 704V**  
+- **1992: IBM 704U**  
+  The IBM 704U was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1993: IBM 704V**  
+  The IBM 704V was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1994: IBM 704W**  
+  The IBM 704W was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1995: IBM 704X**  
+  The IBM 704X was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1996: IBM 704Y**  
+  The IBM 704Y was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1997: IBM 704Z**  
+  The IBM 704Z was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1998: IBM 704A**  
+  The IBM 704A was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+- **1999: IBM 704B**  
+  The IBM 704B was the first microprocessor to be mass-produced in the U.S. It was a 16-bit processor that was used in the IBM PC.
+
+---
+
+## **2000 – 2010: The Microprocessor Era**
+
+### **2000: The IBM 704C**  
+- **Key
+GEN_TOKENS:95456,0,5692,594,264,3070,67,10111,323,1293,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,97219,448,264,5244,389,1817,13212,11,1376,23595,11,5110,11,323,29016,6708,13,1096,24808,44295,916,220,20,15,1635,323,14521,279,15379,504,279,1156,8003,81748,311,6481,1550,57474,24231,5942,382,44364,565,3070,16,24,22,16,1365,220,16,24,23,15,25,576,35027,315,18157,81748,56177,14374,3070,16,24,22,16,25,576,35027,315,279,18157,29474,56177,785,1156,8003,29474,572,7881,553,3070,67738,334,304,220,16,24,22,16,13,1084,572,264,3070,16,21,15257,17654,334,429,1410,2736,6770,34784,323,2524,9079,13,576,27922,220,22,15,19,572,279,1156,8003,29474,311,387,3072,83461,11,323,432,12864,279,7167,315,279,8003,29474,11385,382,12,3070,1592,30913,66963,27922,220,22,15,19,198,12,3070,14491,66963,27922,198,12,3070,28256,5729,51001,66963,576,8003,29474,572,6188,311,387,264,16830,11,3175,11582,573,6366,429,1410,2736,6351,28117,323,2524,9079,382,14374,3070,16,24,22,17,1365,220,16,24,23,15,25,576,22752,18157,29474,47588,56177,12,3070,16,24,22,17,25,27922,220,22,15,19,32,334,2303,220,576,27922,220,22,15,19,32,572,279,1156,8003,29474,311,387,3072,83461,323,1483,304,279,27922,6673,13,1084,572,264,220,16,21,15257,17654,429,1410,3705,6770,9079,1075,34784,323,2524,382,12,3070,16,24,22,18,25,27922,220,22,15,19,35,334,2303,220,576,27922,220,22,15,19,35,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,19,25,27922,220,22,15,19,36,334,2303,220,576,27922,220,22,15,19,36,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,20,25,27922,220,22,15,19,37,334,2303,220,576,27922,220,22,15,19,37,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,21,25,27922,220,22,15,19,38,334,2303,220,576,27922,220,22,15,19,38,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,22,25,27922,220,22,15,19,39,334,2303,220,576,27922,220,22,15,19,39,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,23,25,27922,220,22,15,19,40,334,2303,220,576,27922,220,22,15,19,40,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,22,24,25,27922,220,22,15,19,41,334,2303,220,576,27922,220,22,15,19,41,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,15,25,27922,220,22,15,19,42,334,2303,220,576,27922,220,22,15,19,42,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,44364,565,3070,16,24,23,16,1365,220,16,24,24,15,25,576,42677,315,18157,81748,304,279,220,16,24,23,15,82,56177,14374,3070,16,24,23,16,25,576,27922,220,22,15,19,42,334,2303,12,3070,1592,30913,66963,27922,220,22,15,19,42,2303,12,3070,14491,66963,27922,2303,12,3070,28256,5729,51001,66963,576,220,22,15,19,42,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,14374,3070,16,24,23,17,1365,220,16,24,24,15,25,576,27922,220,22,15,19,43,323,220,22,15,19,44,334,2303,12,3070,16,24,23,17,25,27922,220,22,15,19,43,334,2303,220,576,27922,220,22,15,19,43,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,18,25,27922,220,22,15,19,44,334,2303,220,576,27922,220,22,15,19,44,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,19,25,27922,220,22,15,19,45,334,2303,220,576,27922,220,22,15,19,45,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,20,25,27922,220,22,15,19,46,334,2303,220,576,27922,220,22,15,19,46,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,21,25,27922,220,22,15,19,47,334,2303,220,576,27922,220,22,15,19,47,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,22,25,27922,220,22,15,19,48,334,2303,220,576,27922,220,22,15,19,48,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,23,25,27922,220,22,15,19,49,334,2303,220,576,27922,220,22,15,19,49,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,23,24,25,27922,220,22,15,19,50,334,2303,220,576,27922,220,22,15,19,50,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,15,25,27922,220,22,15,19,51,334,2303,220,576,27922,220,22,15,19,51,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,44364,565,3070,16,24,24,16,1365,220,17,15,15,15,25,576,18157,29474,22126,56177,14374,3070,16,24,24,16,25,576,27922,220,22,15,19,51,334,2303,12,3070,1592,30913,66963,27922,220,22,15,19,51,2303,12,3070,14491,66963,27922,2303,12,3070,28256,5729,51001,66963,576,220,22,15,19,51,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,14374,3070,16,24,24,17,1365,220,16,24,24,24,25,576,27922,220,22,15,19,52,323,220,22,15,19,53,334,2303,12,3070,16,24,24,17,25,27922,220,22,15,19,52,334,2303,220,576,27922,220,22,15,19,52,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,18,25,27922,220,22,15,19,53,334,2303,220,576,27922,220,22,15,19,53,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,19,25,27922,220,22,15,19,54,334,2303,220,576,27922,220,22,15,19,54,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,20,25,27922,220,22,15,19,55,334,2303,220,576,27922,220,22,15,19,55,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,21,25,27922,220,22,15,19,56,334,2303,220,576,27922,220,22,15,19,56,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,22,25,27922,220,22,15,19,57,334,2303,220,576,27922,220,22,15,19,57,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,23,25,27922,220,22,15,19,32,334,2303,220,576,27922,220,22,15,19,32,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,12,3070,16,24,24,24,25,27922,220,22,15,19,33,334,2303,220,576,27922,220,22,15,19,33,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084,572,264,220,16,21,15257,17654,429,572,1483,304,279,27922,6673,382,44364,565,3070,17,15,15,15,1365,220,17,15,16,15,25,576,18157,29474,47588,56177,14374,3070,17,15,15,15,25,576,27922,220,22,15,19,34,334,2303,12,3070,1592
+[prefill] 47 tok in 319.06 ms (147.31 tok/s)
+[decode]  1900 tok in 114811.48 ms (16.54 tok/s, cores=4) ctx=1949/2048
+
+asm-llm> 

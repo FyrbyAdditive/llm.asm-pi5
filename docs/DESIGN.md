@@ -26,6 +26,7 @@ These are the places where this design departs from the plan, or where the plan 
 | D12 | The output layer is the largest matmul of a decode step, 165 MB read for one number, and decode on the Pi is held by memory alone (one core reads as fast as four). May the image hold a second, coarse copy of that one matrix and a second inner loop to read it? (Added 10 Dec 2026.) | Yes, for a greedy pick only (`engine/head2.s`, from the Radxa fork, where it was decided on 8 Dec). Tim Ellis, 10 Dec 2026: "actually yes do 2 stage output layer". | Decode 19.4 to 20.2 tok/s becomes 21.5 to 22.2 and every reply keeps the oracle's tokens: the rows that could hold the largest logit are recomputed by the one kernel, so rule 8 is untouched. It is an exception to rule 3's "one matmul kernel": the first pass is a loop of its own. Each core's share of the copy lies in the 2 GiB its copy of the weights is in (D11), in room `mem_copies` keeps after each: 87 MiB used, four times that set aside. 3.7 KB of image. |
 | D13 | Rule 3 says one matmul kernel in the shipped image. A prompt is held by that kernel (89% of its time), and two vectors can share each load of the weights. May `matmul.s` hold a second loop that takes a batch's vectors two at a time? (Added 10 Dec 2026.) | Yes, on Tim Ellis's word of 10 Dec 2026 for the list that named it: "do the in software stuff, ignoring the end-of-turn one, apply proved gains". He was not asked about rule 3 by name then; asked on 11 Dec 2026, he kept it ("ok keep D13"). The tag `one-row-loop` is the commit before it. | Prompts 113.7 to 117.3 tok/s become 122.0 to 128.8 for 696 bytes. The arithmetic stays one: `rows2` does for each of its two vectors exactly what `rows` does, same operations, same order, same bytes, and the verification build has the pair loop too. `rows` remains for a single vector (decode), an odd one out and a K not in whole 128s. |
 | D14 | Gate G1 was decided for option A: the firmware loads the model as an initramfs. It does, at 23 MiB/s, and that is 31 of the 37 s from power to the image's first instruction (27 reading, 4 more before the firmware goes on). May the image read the file itself (option B)? (Added 10 Dec 2026.) | Yes, on Tim Ellis's word of 10 Dec 2026: "do the sd driver". The tag `firmware-load` is the commit before it. | `sd.s` takes the card to 1.8 V and SDR104 and reads at 92 MiB/s; `fat.s` finds `model.asmbin`. 6.7 s for the 614 MiB on the bench card, for 1,344 bytes of image. The card holds what it held (rule 1), less a line of `config.txt`. No rule is bent: the plan's gate said B would not be written if A worked, and this reverses that for the time it saves. `virt` keeps the initrd. |
+| D15 | Rule 3 says no run-time feature selection. Tim Ellis, 11 Dec 2026: "cpu voltage and overclock. make sure the fan works. even nicer if there is fan control. if we can detect the fan overclocking should automatically be on, else off." May the image choose the cores' rate at start by whether a fan turns? (Added 11 Dec 2026.) | Yes, on Tim Ellis's word of 11 Dec 2026, asked about rule 3 by name: "ok to both". The tag `one-clock` is the commit before it. | One look, after the model's load: a fan that turns gets the ARM clock's limit, which `arm_freq` in `config.txt` sets; none gets the board's own 2.4 GHz. The limit is 3.0 GHz with `over_voltage_delta=50000`, his choice of three put to him ("2"). Prompts at 123.2 to 128.2 tok/s become 142.0 to 150.6 and decode at 22.7 to 23.3 becomes 25.3 to 25.9, for 256 bytes (`fan.s` 220). The fan is the switch: the image has no option and no setting for it, and an overclock is not run without the cooling it was measured with. The rate is this board's: at the same voltage 3.1 GHz gives wrong tokens (`docs/RPI5.md`). |
 
 ## 2. Rules
 
@@ -116,6 +117,7 @@ A file may define a macro of its own for a kernel body that is repeated with dif
 | `serial.s` | LLM port: COBS, CRC, frame receive and send, request handling | Ours; no reference |
 | `sd.s` | The Pi's card slot, polled: the card to 1.8 V and SDR104, blocks read through the host's buffer. Never writes (D14) | Ours; facts from the SD host and physical layer specifications; the BCM2712's two settings from Linux's `sdhci-brcmstb.c`, read as a reference |
 | `fat.s` | `model.asmbin` from the root directory of the card's first partition: MBR or GPT, FAT32, the long-name entry, cluster chains read a run at a time; all of it once more if the first try gives nothing (the card is then at 50 MHz) | Ours; facts from Microsoft's FAT specification |
+| `fan.s` | The Pi's fan connector: the fan started through RP1's second PWM block, its speed read back, and set once a second from the chip's temperature (D15) | Ours; facts from Raspberry Pi's device tree and Linux's `pwm-rp1.c`, `clk-rp1.c`, `pinctrl-rp1.c` and `pwm-fan.c`, read as a reference |
 | `board.inc` | Assemble-time constants for `BOARD=rpi5` or `BOARD=virt` | Ours |
 | `macros.inc` | The macros above | Ours |
 | `engine/constants.inc` | `.asmbin` header, tokenizer and context struct offsets | Upstream `shared/constants.inc` |
@@ -443,6 +445,7 @@ Everything that differs between the two targets and is not in the device tree is
 | LLM UART base and clock | `0x1C_0003_0000`, 50 MHz: RP1 where the firmware maps it and as it clocks it (read on the board, 10 Dec 2026; Linux moves RP1 to `0x1F_...`) | none in QEMU 8.2.2 (D8) |
 | First device entry, first RAM entry of the translation table | 64, 0 | 0, 1 |
 | Mailbox base | `0x10_7C01_3880` (confirmed on the board) | none |
+| RP1 | `0x1C_0000_0000`. The fan's registers in it: PWM1's clock at `0x18084`, the PWM block at `0x9C000` (channel 3; the fan's turns a minute at `+0x3c`), GPIO 45's function at `0xD805C` (Linux's sources; each used on the board, 11 Dec 2026) | none |
 | SD controller base | `0x10_00FF_F000`, its SoC block at `+0x400`; the pads' supply is bit 3 of the GPIO word at `0x10_7D51_7C04` (device tree; all three used on the board) | none |
 | Model source | `model.asmbin` on the card, read by `sd.s` and `fat.s` (gate G1, option B since D14) | initrd |
 
@@ -450,7 +453,7 @@ The Pi addresses are the plan's claims, not yet confirmed on hardware. M5 confir
 
 A UART whose base is 0 is absent: `drivers.s` drops writes to it and reads nothing from it, with one test at run time and no conditional assembly. This is also how D8 is met. `BOARD=virt-llm` is the `virt` image with the two bases swapped, so that QEMU's one UART is the LLM port and there is no console; the protocol tests run on that image.
 
-Code that exists only for the Pi (mailbox, framebuffer, `sd.s`, `fat.s`) is assembled out of the `virt` image with `.if BOARD_RPI5` at the call site and the file level; the two card files are whole files, which the Makefile links for `rpi5` alone. These are the only uses of conditional assembly outside `EXACT`.
+Code that exists only for the Pi (mailbox, framebuffer, `sd.s`, `fat.s`, `fan.s`) is assembled out of the `virt` image with `.if BOARD_RPI5` at the call site and the file level; the two card files and `fan.s` are whole files, which the Makefile links for `rpi5` alone. These are the only uses of conditional assembly outside `EXACT`.
 
 ## 11. Size
 
@@ -467,12 +470,13 @@ Stripped bytes of `.text` plus `.rodata`. The estimates were made before the cod
 | `kernel.s` | 6,000 | Upstream's largest file; mostly strings and option parsing |
 | `serial.s` | 1,400 | |
 | `sd.s` | 2,800 | With the FAT32 reader. Written 10 Dec 2026 (D14); measured, 828 and `fat.s` 492 |
+| `fan.s` | 220 | Added 11 Dec 2026 (D15); measured |
 | `engine/math.s` | 3,400 | jpr5: 4,360 including the Qwen3.5 routines |
 | `engine/matmul.s` | 1,400 | jpr5 exact build: 4,116 including Q4 |
 | `engine/tokenizer.s` | 800 | jpr5: 764 |
 | `engine/transformer.s` | 4,500 | jpr5: 7,076 including v3 and Qwen3.5 |
 | `engine/head2.s` | 3,000 | Added 10 Dec 2026 (D12); measured, 2,952 |
-| **Total** | **32,300** | |
+| **Total** | **32,520** | |
 
 For scale: upstream's x86 image is 27,164 bytes, and jpr5's Linux engine alone is 53,680. Until 9 Dec 2026 the total had a budget of 40,000 and each file's estimate was a line to stay under. Tim Ellis replaced that with the rule as it now stands: "as minimal as possible to enable optimum performance without losing quality". What is asked of a change is that it says what its bytes buy.
 
@@ -489,6 +493,7 @@ All test code is in `tests/` and none of it is linked into the image.
 | Protocol (`make test-serial`, `make test-serial-a76`) | On the `virt-llm` image through `tools/llmserial.py`: every message, every error code, cancel in prefill and decode, corrupted frames and resynchronisation, every single-bit flip of a frame, fuzz, a 1,000-request soak on the real model, `llm_port=text` and `off` | M4 |
 | Two-stage output layer (`tests/head2.py`, in `make test`) | On 126 random cases (matrix shapes, outliers, a zero vector, one clear winner, shares of 1, 3 and 4): what `engine/head2.s` leaves in the logits has the kernel's largest logit in the same place; every row is the kernel's float bit for bit or an upper limit of it below the largest. With the shipped and the verification kernel, natively and on an emulated Cortex-A76. The parity runs above take this path too | M8 |
 | The model's file (`tests/fat.py`, in `make test`) | `fat.s` as a Linux program (`tests/card.s`), a file for the card. Images partitioned by `sfdisk` and `sgdisk` and formatted by `mkfs.vfat`, the files put in cluster by cluster and the result passed by `fsck.vfat`: MBR and GPT, an MBR card as sold (the partition at 4 MiB, 32 KiB clusters), a file in one piece and in three out of order, a directory in pieces with the file's two entries either side of a join, a deleted file of the name first; no such file, no room, a FAT16 volume and no partition table give nothing, after two tries. With the driver failing calls: one failure anywhere still gives the model, the card started again; failures in both tries give nothing, with no third try. Natively and on an emulated Cortex-A76. `sd.s` has no double in QEMU: it is proved on the board, by the CRC-32 of what it read | M8 |
+| The fan (`tests/fan.py`, in `make test`) | `fan.s` as a Linux program (`tests/rp1.s`), RAM where RP1's registers are, with stand-ins for the timer and the firmware. The registers after `fan_init`; the speed read back; the duty for each temperature, at both ends of the ramp and at 2,000 looks at random; the firmware asked once a second and for the temperature only; every register the three routines have to keep. 11 cases, natively and under `qemu-aarch64 -cpu cortex-a76` | M8 |
 | Hardware | The same scripts over real serial ports, with logs saved under `tests/logs/` | M5 onward |
 
 The full 614 MiB model runs natively in `make test`. Under `qemu-aarch64 -cpu cortex-a76` the five prompts take about five minutes at 4 threads, so that run is its own target, `make test-a76`, and no synthetic model is needed.

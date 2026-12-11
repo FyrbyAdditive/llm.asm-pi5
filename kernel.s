@@ -86,6 +86,9 @@
         .text
 
 fn kernel_main
+        .ifdef  BOARD_RPI5
+        bl      fan_init                        // the fan has the model's load to get going
+        .endif
         bl      fdt_scan
         mov     x0, #0                          // nothing at or below the image is free
         adrl    x1, __bss_end
@@ -100,6 +103,22 @@ fn kernel_main
         add     x1, x19, x0
         adrl    x9, g_initrd
         stp     x19, x1, [x9]
+        bl      fan_rpm                         // the cores' rate is ours to ask
+        mov     w2, #0x1800                     // for (initial_turbo=0). No fan
+        movk    w2, #0x8f0d, lsl #16            // turns: 2.4 GHz, the board's own.
+        cbz     x0, 1f                          // One does: the ARM clock's limit,
+        mov     w0, #0x0004                     // which arm_freq in config.txt
+        movk    w0, #3, lsl #16                 // raises. The firmware sets the
+        mov     w1, #3                          // voltage to match
+        mov     w2, #0
+        bl      mbox
+        mov     w2, w1
+1:      mov     w0, #0x8002
+        movk    w0, #3, lsl #16
+        mov     w1, #3
+        bl      mbox
+        adrl    x9, g_opt
+        str     x1, [x9, #O_CLOCK]
         .endif
         adrl    x9, g_initrd
         ldp     x0, x1, [x9]
@@ -137,17 +156,6 @@ fn kernel_main
         stp     x9, x10, [x25, #O_LLM]
         bl      options
         .ifdef  BOARD_RPI5
-        mov     w0, #0x0004                     // the firmware keeps the cores at
-        movk    w0, #3, lsl #16                 // their top rate for a minute and
-        mov     w1, #3                          // then leaves 1.5 GHz to an OS that
-        mov     w2, #0                          // would ask for more. Ask: the ARM
-        bl      mbox                            // clock's limit, then set it
-        mov     w2, w1
-        mov     w0, #0x8002
-        movk    w0, #3, lsl #16
-        mov     w1, #3
-        bl      mbox
-        str     x1, [x25, #O_CLOCK]
         bl      fb_init                         // and the screen, if there is one
         .endif
 
@@ -192,7 +200,11 @@ fn kernel_main
 
 repl:   adr     x0, s_prompt
         bl      con_puts
-1:      ldr     x9, [x25, #O_POLL]              // wait for a line, serving the
+1:
+        .ifdef  BOARD_RPI5
+        bl      fan_poll
+        .endif
+        ldr     x9, [x25, #O_POLL]              // wait for a line, serving the
         cbz     x9, 2f                          // LLM port meanwhile
         bl      serial_idle
 2:      bl      con_line
@@ -614,8 +626,15 @@ fn generate
         ldp     x29, x30, [sp], #144
         ret
 
-// poll: x0 = non-zero if the turn's poll routine says to stop.
-poll:   ldr     x9, [x29, #F_POLL]
+// poll: x0 = non-zero if the turn's poll routine says to stop. On the Pi the
+// fan is looked after here too.
+poll:
+        .ifdef  BOARD_RPI5
+        mov     x16, x30
+        bl      fan_poll
+        mov     x30, x16
+        .endif
+        ldr     x9, [x29, #F_POLL]
         mov     x0, #0
         cbz     x9, 1f
         br      x9
