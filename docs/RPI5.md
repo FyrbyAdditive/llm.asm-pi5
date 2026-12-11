@@ -48,7 +48,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 - On the Raspberry Pi 5: nothing has been sent or received on the header UART's pins, so the LLM port's protocol has not run there. Since boot loader 2026/12/02 the firmware may also print its own start-up lines on those pins before the image runs (`enable_rp1_uart=1`); not looked at. The console session, sampling and the failure paths have only run in QEMU.
 - More than 7 cores, and a core that fails to start.
 - The screen on anything but the bench's monitor (1920 x 1080, HDMI0, behind a KVM switch): the size without doubling (below 1280 x 800) has only run in the host test, HDMI1 not at all. A display has to be there when the board starts; one that comes later is not looked for. The time from power to the prompt with a display. Why a display costs 1.5% of decode (measured, 11 Dec 2026; the cause is not).
-- The card reader (`sd.s`, `fat.s`) on any card but the bench's (64 GB, UHS-I, a GPT), with no card, and after a read error.
+- The card reader (`sd.s`, `fat.s`) on cards other than the two tried (both 64 GB, UHS-I: a GPT, and an MBR laid out as cards are sold, 11 Dec 2026); a card of 32 GB or less has only been read in the host test. A card put in after the slot was empty is not read until a reset (11 Dec 2026): the host takes the card's bus power away and `sd.s` does not give it back. Nothing in the image waits for a card, so nothing was added. After a read error `fat_load` tries once more (11 Dec 2026): seen on the board with reads cut short by hand, not with an error of the card's own.
 - The exception handler's output in a test (it printed correctly once, for a bug during M4).
 - Two UARTs at once: QEMU 8.2.2 has one, so the console and the LLM port have only run in separate images. `llm_baud=` sets divisors that QEMU ignores. The Pi's LLM UART (RP1) will also need its pins and clock set up in M5.
 - Serial bytes lost on a real wire: QEMU never drops one.
@@ -750,3 +750,73 @@ The cost comes with each move of the text, about a millisecond, whatever the ins
 *With no monitor there is nothing to switch off.* The scaler (at 0x107c580000, version 0x2454) with no display at the start: the control registers of all three of its channels read 0 and each status reads empty. The firmware leaves it off; the 1.5% a display costs is not being paid without one. Nothing changed.
 
 *Found on the way: where the engine's code lands is worth half a percent.* The image of this commit with no display, the four questions: 5,615, 5,734, 5,694 and 1,467.8 ms of decode, against 5,649, 5,759, 5,721 and 1,474.8 for the commit before (five runs within 0.2%). No engine instruction differs. `fbcon.o` is linked ahead of the engine and grew, so the engine's routines sit 32 to 40 bytes further on (`matmul_range` at 0x2f5c, from 0x2f34). The scratch images say the same: the last row's image, drawing off, 5,619, 5,729, 5,690 and 1,466.9, the first row's 5,650, 5,760, 5,721 and 1,474.7. The exact build moved more: 16.2 to 16.5 tok/s decode on the parity prompts, from 15.7 to 16.0. Nothing in the tree fixes where the hot loops fall, so the next change to a file linked before the engine can take this back. Not acted on.
+
+**M8: the card reader's edge cases, what the board does (11 Dec 2026).** On Tim Ellis's word ("try and prepare the card reader edge cases"), with nobody at the bench. Log: `tests/logs/2026-12-11-pi5-card-edges.log`. Nothing in the image is changed by this entry.
+
+*How.* The tree's probe with commands for the card (not kept): `sd_init`, `sd_read` with a CRC-32 of what came, `fat_load`, and the two pins of the card's supply. The probe's watchdog was set before each, so a hang would have ended in a reset; none did. The first 32 MiB of the partition are CRC-32 `105624f6` every time they are read below.
+
+| What | Result |
+| --- | --- |
+| The slot's pins as the firmware leaves them (the word at `0x107d517c04`) | `0x4257`: bit 3, the pads at 1.8 V, clear; bit 4, the card's supply, set; bit 5, no card, clear. `0x425f` after `sd_init` |
+| `sd_init` a second time, the card not powered off between | 0 after 20 ms. The card does not offer 1.8 V again (it is there already), so the mode is 50 MHz: 32 MiB in 1.39 s, 23 MiB/s, right. The whole model would be 28 s |
+| A block past the card's end asked for | `sd_read` gives up after 0.95 s: 2^24 looks at the host's status, no block came. A read after that fails at once (the host reports a command error) |
+| `sd_init` straight after that failure, then a read | 0 after 20 ms; 32 MiB right, at 23 MiB/s. Twice in a row the same |
+| The tuned sampling point switched off at 200 MHz | Reads still right, 0.353 s: no error to be had that way |
+| The 50 MHz mode clocked at 200 MHz | Right, 1.39 s: nor that way |
+| The card's supply off (as near to an empty slot as the bench gets with no hand) | `sd_init` fails after 1.4 ms, at CMD8: the host's status `0xc8001`, a broken answer. The card's lines read low; in an empty slot they are pulled high and the host should report no answer at all, which ends the same way. Not seen |
+| The supply on again | `sd_init` 244 ms, SDR104 again, 32 MiB in 0.353 s |
+
+So a card that fails once can be read on a second try, and how: after a failure `sd_init` alone gives the slow mode, a power cycle of the card the fast one. A failing read costs a second before it is given up. A data error in the middle of a block (a CRC error) could not be made on this card and host.
+
+*Tests.* `tests/fat.py` gained a card laid out as 32 GB cards are sold: an MBR, the partition at sector 8192, 64 sectors to a cluster (13 cases, natively and under `-cpu cortex-a76`).
+
+*Not done: they need a hand.* An MBR card in the board. The card taken out with the image or the probe waiting. The image's "fatal: no model" on the Pi: it halts there. Each is a few minutes with the probe above.
+
+*Since.* The second try in `fat_load` (the next entry) was put to Tim Ellis as a new path in the image, and he took it.
+
+**M8: a second try for the card (11 Dec 2026). Built on the branch `card-retry` and merged the same day on Tim Ellis's word ("merge card retry").** Logs: `tests/logs/2026-12-11-pi5-card-retry.log`, `-pi5-card-retry-parity.log`, `-pi5-card-retry-parity-exact.log`.
+
+*The change.* `fat_load` is its old self called twice: if the first try gives nothing, whatever the reason, everything is done once more. The second `sd_init` finds the card at 1.8 V already, so that try runs at 50 MHz (the entry above): the mode a card that fails at 200 MHz needs. Where there is nothing to find (no card, no file, no room) the second try is over in milliseconds and the image says "no model" as before. `sd.s` is unchanged.
+
+*On the board,* through the probe, with `sd_read` made to give up after the first block of a chosen read (a scratch change, not kept), the card powered off and on before each line:
+
+| What | `fat_load` |
+| --- | --- |
+| Nothing wrong | 6.74 s, 643,469,504 bytes, CRC-32 `2e1495b4` |
+| The first read (sector 0) cut short | 26.9 s, the same bytes |
+| The twelfth read cut short, in the middle of the model, the card still sending | 28.6 s, the same bytes |
+| Nothing wrong, after those | 6.91 s (0.17 of it the card's power coming up) |
+| The card's supply off | Nothing, after 2.9 ms |
+
+The image: the five parity prompts match in both builds (123.2 to 128.2 tok/s prompt, 22.7 to 23.3 decode; the verification build 16.2 to 16.5). The four questions of the display entries, no display: 5,605 to 5,624, 5,728 to 5,734, 5,691 to 5,695 and 1,467.8 ms, as before the change.
+
+*Tests.* The host driver (`tests/card.s`) can fail any of its calls and then refuses to read until the card is started again. `tests/fat.py`, 22 cases, natively and under `-cpu cortex-a76`: each of the six calls of a load failing once still gives the model, with two starts; failures in both tries give nothing and there is no third; where there is nothing to find the card is started twice and read at most twice. A version with one try and one with three were both caught. `make test` 170 ok, `make test-qemu` 14.
+
+*What it costs.* 32 bytes: `fat.s` 492, from 460. The image is 22,524 as before (padding ahead of the next file took them up), and the engine sits 32 bytes further on. Per file otherwise as in the M7 entry above.
+
+*What it does not do.* It says nothing while the slow try runs: some 20 s more of an empty console. A card that fails at 50 MHz too ends in "no model". Powering the card off and on for a second try at full speed works (the entry above) and was not taken: a card that failed at 200 MHz is better served slower, and one path is one path.
+
+**M8: the card reader's edge cases, with a hand (11 Dec 2026).** Logs: `tests/logs/2026-12-11-pi5-card-hands.log`, `-pi5-mbr-card-parity.log`. The image is the one with the second try, 22,524 bytes, CRC-32 `cf05ca0c`.
+
+*The slot empty.* The probe of the entries above waiting under its watchdog, the bench card taken out with the power on.
+
+| What | Result |
+| --- | --- |
+| The slot's pins (the word at `0x107d517c04`) | `0x427f`: bit 5, no card, set |
+| The host | It has noticed: no card in its state word (`0x1ffa0001`), and it has taken the card's bus power away itself (the power byte `0x0e`, from `0x0f`) |
+| `sd_init` | Gives up after 1.5 s at its first command, which never leaves the host: 2^24 looks. Twice the same |
+| `sd_read` | The same, 1.5 s |
+| The card put back, no reset | The pins say a card (`0x425f`), and `sd_init` gives up as before: the bus power is still off, and `sd.s` never sets it (the firmware does, at start) |
+| After a reset, the card in | `sd_init` 72 ms, 32 MiB right in 0.352 s |
+| The image sent with the slot empty | `fatal: no model (model.asmbin on the card)`, 5.1 s after the send began: the send, then two tries of 1.5 s. It halts there, as written |
+
+So an empty slot ends cleanly and nothing hangs. A card put in afterwards is not read without a reset. No code for that: the image reads the card once, at start, and with the image on the card there is no start without one.
+
+*An MBR card.* A second 64 GB card, erased at Tim Ellis's word ("overwrite the card") and given an MBR, one FAT32 partition at sector 8192 and 32 KiB clusters (as cards of 32 GB are sold), by this machine's disk service; the loader, the device tree, the two text files and the model copied with `tools/mksd.sh` and the model compared after a remount. The Pi started from it.
+
+| What | Result |
+| --- | --- |
+| The five parity prompts | All match: 123.1 to 128.2 tok/s prompt, 22.6 to 23.3 decode |
+| `fat_load` through the probe | 6.82 s, 643,469,504 bytes, CRC-32 `2e1495b4` (the bench card: 6.74 s), at 200 MHz |
+
+*Still not done.* A card of 32 GB or less (SDHC). A read error of a card's own making.

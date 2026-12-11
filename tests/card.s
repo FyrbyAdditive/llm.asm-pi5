@@ -2,14 +2,16 @@
 // tests/card.s -- fat.s as a Linux program, a file for the card (test-time
 // only).
 //
-//   card IMAGE ROOM
+//   card IMAGE ROOM [FIRST COUNT]
 //
 // fat_load with ROOM bytes of room (filled with 0xff first). What it loaded
-// goes to stdout; the number of sd_read calls, eight bytes, to stderr. Exit
-// status 0, or 1 if fat_load returned 0.
+// goes to stdout; the numbers of sd_read and of sd_init calls, eight bytes
+// each, to stderr. Exit status 0, or 1 if fat_load returned 0.
 //
 // This file supplies sd.s's two routines: sd_read copies from the mapped
 // image and fails past its end. Both spoil every register sd.s may use.
+// Counting the calls of both from 1, the COUNT calls from FIRST on fail; and
+// once a call has failed, sd_read fails until sd_init has been called again.
 // ============================================================================
 
         .arch   armv8.2-a+dotprod
@@ -23,9 +25,19 @@
 
         .text
         .global _start
-_start: ldr     x9, [sp]
+_start: adrl    x19, g_card
+        ldr     x9, [sp]
         cmp     x9, #3
+        b.eq    0f
+        cmp     x9, #5
         b.ne    fail
+        ldr     x9, [sp, #32]                   // the calls that fail
+        bl      number
+        str     x0, [x19, #32]
+        ldr     x9, [sp, #40]
+        bl      number
+        str     x0, [x19, #40]
+0:
         mov     x0, #-100                       // map the image
         ldr     x1, [sp, #16]
         mov     x2, #0
@@ -36,7 +48,6 @@ _start: ldr     x9, [sp]
         adrl    x1, g_stat
         mov     x8, #SYS_FSTAT
         svc     #0
-        adrl    x19, g_card
         ldr     x1, [x19, #g_stat + 48 - g_card]        // st_size
         str     x1, [x19, #8]
         mov     x0, #0
@@ -50,14 +61,9 @@ _start: ldr     x9, [sp]
         str     x0, [x19]
 
         ldr     x9, [sp, #24]                   // the room
-        mov     x20, #0
-        mov     x10, #10
-1:      ldrb    w11, [x9], #1
-        subs    w11, w11, #'0'
-        b.lo    2f
-        madd    x20, x20, x10, x11
-        b       1b
-2:      mov     x0, #0
+        bl      number
+        mov     x20, x0
+        mov     x0, #0
         mov     x1, x20
         mov     x2, #3                          // PROT_READ | PROT_WRITE
         mov     x3, #0x22                       // MAP_PRIVATE | MAP_ANONYMOUS
@@ -81,7 +87,7 @@ _start: ldr     x9, [sp]
         mov     x22, x0
         mov     x0, #2
         add     x1, x19, #16
-        mov     x2, #8
+        mov     x2, #16
         bl      write
         mov     x0, #1
         mov     x1, x21
@@ -107,15 +113,32 @@ write:  mov     x9, x0
         b       1b
 2:      ret
 
+// number: x0 = the decimal number at x9. Uses x10, x11.
+number: mov     x0, #0
+        mov     x10, #10
+1:      ldrb    w11, [x9], #1
+        subs    w11, w11, #'0'
+        b.lo    2f
+        madd    x0, x0, x10, x11
+        b       1b
+2:      ret
+
 fn sd_read
         adrl    x9, g_card
-        ldp     x10, x11, [x9]
-        ldr     x12, [x9, #16]
+        ldp     x12, x13, [x9, #16]
         add     x12, x12, #1
         str     x12, [x9, #16]
+        add     x12, x12, x13                   // this call's number: is it one
+        ldp     x13, x14, [x9, #32]             // that fails?
+        sub     x12, x12, x13
+        cmp     x12, x14
+        b.lo    broke
+        ldr     x12, [x9, #48]                  // or one after a failure
+        cbnz    x12, broke
+        ldp     x10, x11, [x9]
         add     x12, x0, x2
         cmp     x11, x12, lsl #9
-        b.lo    spoil                           // past the card's end: x0 is not 0
+        b.lo    broke                           // past the card's end
         add     x10, x10, x0, lsl #9
         lsl     x2, x2, #9
 1:      cbz     x2, 2f
@@ -123,9 +146,24 @@ fn sd_read
         strb    w12, [x1], #1
         sub     x2, x2, #1
         b       1b
-2:
+2:      mov     x0, #0
+        b       spoil
 fn sd_init
+        adrl    x9, g_card
+        ldp     x12, x13, [x9, #16]
+        add     x13, x13, #1
+        str     x13, [x9, #24]
+        add     x12, x12, x13
+        ldp     x13, x14, [x9, #32]
+        sub     x12, x12, x13
+        cmp     x12, x14
+        b.lo    broke
+        str     xzr, [x9, #48]
         mov     x0, #0
+        b       spoil
+broke:  mov     x12, #1
+        str     x12, [x9, #48]
+        mov     x0, #1
 spoil:  mov     x1, #-1
         mov     x2, #-1
         mov     x3, #-1
@@ -143,5 +181,6 @@ spoil:  mov     x1, #-1
 
         .bss
         .balign 8
-g_card: .space  24                              // the image, its size, sd_read calls
+g_card: .space  56                              // the image, its size, sd_read calls, sd_init calls,
+                                                // the first call that fails, how many, a call has failed
 g_stat: .space  128

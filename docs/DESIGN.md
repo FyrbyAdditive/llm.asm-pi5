@@ -115,7 +115,7 @@ A file may define a macro of its own for a kernel body that is repeated with dif
 | `kernel.s` | Banner, REPL, slash commands, chat loop, generation loop shared by both ports | Upstream `kernel.asm` |
 | `serial.s` | LLM port: COBS, CRC, frame receive and send, request handling | Ours; no reference |
 | `sd.s` | The Pi's card slot, polled: the card to 1.8 V and SDR104, blocks read through the host's buffer. Never writes (D14) | Ours; facts from the SD host and physical layer specifications; the BCM2712's two settings from Linux's `sdhci-brcmstb.c`, read as a reference |
-| `fat.s` | `model.asmbin` from the root directory of the card's first partition: MBR or GPT, FAT32, the long-name entry, cluster chains read a run at a time | Ours; facts from Microsoft's FAT specification |
+| `fat.s` | `model.asmbin` from the root directory of the card's first partition: MBR or GPT, FAT32, the long-name entry, cluster chains read a run at a time; all of it once more if the first try gives nothing (the card is then at 50 MHz) | Ours; facts from Microsoft's FAT specification |
 | `board.inc` | Assemble-time constants for `BOARD=rpi5` or `BOARD=virt` | Ours |
 | `macros.inc` | The macros above | Ours |
 | `engine/constants.inc` | `.asmbin` header, tokenizer and context struct offsets | Upstream `shared/constants.inc` |
@@ -466,7 +466,7 @@ Stripped bytes of `.text` plus `.rodata`. The estimates were made before the cod
 | `smp.s` | 1,100 | |
 | `kernel.s` | 6,000 | Upstream's largest file; mostly strings and option parsing |
 | `serial.s` | 1,400 | |
-| `sd.s` | 2,800 | With the FAT32 reader. Written 10 Dec 2026 (D14); measured, 828 and `fat.s` 460 |
+| `sd.s` | 2,800 | With the FAT32 reader. Written 10 Dec 2026 (D14); measured, 828 and `fat.s` 492 |
 | `engine/math.s` | 3,400 | jpr5: 4,360 including the Qwen3.5 routines |
 | `engine/matmul.s` | 1,400 | jpr5 exact build: 4,116 including Q4 |
 | `engine/tokenizer.s` | 800 | jpr5: 764 |
@@ -488,7 +488,7 @@ All test code is in `tests/` and none of it is linked into the image.
 | QEMU boot (`make test-qemu`, `make test-qemu-a76`) | Under KVM at 1, 4 and 7 cores: the five prompts as batch boots, and a console session typed at the prompt (two reference prompts, `/clear`, `/think`, `/nothink`, a follow-up turn, `/halt`); boots that must stop with a message. Under an emulated Cortex-A76 entered at EL1 and at EL2, 1 and 4 cores: batch boots | M3 |
 | Protocol (`make test-serial`, `make test-serial-a76`) | On the `virt-llm` image through `tools/llmserial.py`: every message, every error code, cancel in prefill and decode, corrupted frames and resynchronisation, every single-bit flip of a frame, fuzz, a 1,000-request soak on the real model, `llm_port=text` and `off` | M4 |
 | Two-stage output layer (`tests/head2.py`, in `make test`) | On 126 random cases (matrix shapes, outliers, a zero vector, one clear winner, shares of 1, 3 and 4): what `engine/head2.s` leaves in the logits has the kernel's largest logit in the same place; every row is the kernel's float bit for bit or an upper limit of it below the largest. With the shipped and the verification kernel, natively and on an emulated Cortex-A76. The parity runs above take this path too | M8 |
-| The model's file (`tests/fat.py`, in `make test`) | `fat.s` as a Linux program (`tests/card.s`), a file for the card. Images partitioned by `sfdisk` and `sgdisk` and formatted by `mkfs.vfat`, the files put in cluster by cluster and the result passed by `fsck.vfat`: MBR and GPT, an MBR card as sold (the partition at 4 MiB, 32 KiB clusters), a file in one piece and in three out of order, a directory in pieces with the file's two entries either side of a join, a deleted file of the name first; no such file, no room, a FAT16 volume and no partition table give nothing. Natively and on an emulated Cortex-A76. `sd.s` has no double in QEMU: it is proved on the board, by the CRC-32 of what it read | M8 |
+| The model's file (`tests/fat.py`, in `make test`) | `fat.s` as a Linux program (`tests/card.s`), a file for the card. Images partitioned by `sfdisk` and `sgdisk` and formatted by `mkfs.vfat`, the files put in cluster by cluster and the result passed by `fsck.vfat`: MBR and GPT, an MBR card as sold (the partition at 4 MiB, 32 KiB clusters), a file in one piece and in three out of order, a directory in pieces with the file's two entries either side of a join, a deleted file of the name first; no such file, no room, a FAT16 volume and no partition table give nothing, after two tries. With the driver failing calls: one failure anywhere still gives the model, the card started again; failures in both tries give nothing, with no third try. Natively and on an emulated Cortex-A76. `sd.s` has no double in QEMU: it is proved on the board, by the CRC-32 of what it read | M8 |
 | Hardware | The same scripts over real serial ports, with logs saved under `tests/logs/` | M5 onward |
 
 The full 614 MiB model runs natively in `make test`. Under `qemu-aarch64 -cpu cortex-a76` the five prompts take about five minutes at 4 threads, so that run is its own target, `make test-a76`, and no synthetic model is needed.
