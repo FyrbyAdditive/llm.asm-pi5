@@ -4,7 +4,12 @@
 Each image is partitioned by sfdisk (MBR) or sgdisk (GPT) and formatted by mkfs.vfat; this file then puts the
 files in, choosing every cluster itself so that files and the root directory are in pieces where a case wants
 them, and fsck.vfat must find the result sound. The driver has to give back the model's bytes, or nothing where
-there is nothing to find, and never read the card more often than the pieces need."""
+there is nothing to find, and never read the card more often than the pieces need.
+
+fat_load tries twice. Where there is nothing to find it has started the card twice and read at most twice what
+one try needs. With the driver failing calls of sd_init and sd_read (a first call and a count): one failure
+anywhere still gives the model, with the card started again; failures in both tries give nothing, and there is
+no third."""
 import argparse, os, struct, subprocess, sys, tempfile
 
 SECTOR = 512
@@ -133,7 +138,8 @@ def filler(v, count, first):
 
 
 def cases(tmp):
-    """(name, image, room, the bytes expected or None, the most sd_read calls)"""
+    """(name, image, room, the bytes expected or None, the most sd_read calls of one try[, the first call
+    that fails, how many])"""
     model = noise(300000, 7)
     path = lambda n: os.path.join(tmp, n + ".img")
     other = ("readme.txt", b"README  TXT", b"hello\n")
@@ -215,6 +221,12 @@ def cases(tmp):
         f.write(noise(1 << 20, 3))
     yield "no partition table", p, 8 << 20, None, 4
 
+    for n in range(1, 7):                       # sd_init and the five reads of "mbr, one piece"
+        yield "call %d fails" % n, path("mbr"), 8 << 20, model, 5, n, 1
+    yield "the last read and all after", path("mbr"), 8 << 20, None, 5, 6, 1000
+    yield "every call fails", path("mbr"), 8 << 20, None, 5, 1, 1000
+    yield "every call from the third", path("gpt"), 8 << 20, None, 9, 3, 1000
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -223,7 +235,7 @@ def main():
     args = ap.parse_args()
     failed = False
     with tempfile.TemporaryDirectory() as tmp:
-        for name, image, room, want, reads in cases(tmp):
+        for name, image, room, want, reads, *fault in cases(tmp):
             if want is not None:                # what was put in must be a sound volume
                 part = os.path.join(tmp, "part")
                 with open(image, "rb") as f, open(part, "wb") as g:
@@ -232,15 +244,18 @@ def main():
                 r = subprocess.run(["fsck.vfat", "-n", part], capture_output=True)
                 if r.returncode:
                     sys.exit("fsck.vfat on %s: %s" % (image, r.stdout.decode()))
-            r = subprocess.run(args.run.split() + [args.driver, image, str(room)], capture_output=True)
-            calls = struct.unpack("<Q", r.stderr)[0] if len(r.stderr) == 8 else -1
-            if want is None:
-                bad = r.returncode != 1 or r.stdout != b""
+            r = subprocess.run(args.run.split() + [args.driver, image, str(room)] + [str(n) for n in fault],
+                               capture_output=True)
+            calls, starts = struct.unpack("<QQ", r.stderr) if len(r.stderr) == 16 else (-1, -1)
+            if want is None:                    # nothing: two tries, and no more
+                bad = r.returncode != 1 or r.stdout != b"" or starts != 2 or calls > 2 * reads
+            elif fault:                         # one failure: what the first try read up to it, and a whole try
+                bad = r.returncode != 0 or r.stdout != want or starts != 2 or calls > reads + fault[0] - 1
             else:
-                bad = r.returncode != 0 or r.stdout != want
-            bad |= not 0 <= calls <= reads
+                bad = r.returncode != 0 or r.stdout != want or starts != 1 or calls > reads
             failed |= bad
-            print(f"  {'FAIL' if bad else 'ok  '}  {name:28s} status {r.returncode}, {len(r.stdout)} bytes, {calls} reads")
+            print(f"  {'FAIL' if bad else 'ok  '}  {name:28s} status {r.returncode}, {len(r.stdout)} bytes, "
+                  f"{calls} reads, {starts} starts")
     return int(failed)
 
 

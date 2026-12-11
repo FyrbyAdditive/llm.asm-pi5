@@ -7,6 +7,10 @@
 // to `to`. x0 = its size in bytes, or 0: no card, no such file, or no room
 // for it below `end`. The partition table is an MBR or a GPT.
 //
+// Whatever goes wrong, it is all done once more: sd_init on a card it has
+// already taken to 1.8 V leaves the card at 50 MHz, a quarter of the speed,
+// and that is the second try a card that fails at 200 MHz needs.
+//
 // The whole file allocation table is read once, to the end of the room, and
 // the file after it: a chain of clusters is read a run at a time, a run being
 // clusters next to one another on the card, so a file written to an empty
@@ -27,10 +31,20 @@
 
         .text
 
+fn fat_load
+        stp     x29, x30, [sp, #-32]!
+        stp     x0, x1, [sp, #16]
+        bl      load
+        cbnz    x0, 1f
+        ldp     x0, x1, [sp, #16]
+        bl      load
+1:      ldp     x29, x30, [sp], #32
+        ret
+
+// load: fat_load, one try.
 // x19 to, x20 the table, x21 the sector cluster 0 would start at, x22 sectors
 // to a cluster, x23 entries in the table, x24 a cluster, then the size.
-fn fat_load
-        stp     x29, x30, [sp, #-96]!
+load:   stp     x29, x30, [sp, #-96]!
         stp     x19, x20, [sp, #16]
         stp     x21, x22, [sp, #32]
         stp     x23, x24, [sp, #48]
