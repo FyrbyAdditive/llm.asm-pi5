@@ -90,7 +90,14 @@ $(T)/fb: tests/fb.s fbcon.s font8x8.inc macros.inc
 	$(AS) $(ASFLAGS) fbcon.s -o $(T)/fbcon.o
 	ld -static $(T)/fb.o $(T)/fbcon.o -o $@
 
-test: $(T)/kt $(T)/kt-exact $(T)/run $(T)/run-exact $(T)/card $(T)/fb
+# rp1: fan.s with RAM for RP1's registers.
+$(T)/rp1: tests/rp1.s fan.s macros.inc board.inc
+	@mkdir -p $(T)
+	$(AS) $(ASFLAGS) tests/rp1.s -o $(T)/rp1.o
+	$(AS) $(ASFLAGS) --defsym BOARD_RPI5=1 fan.s -o $(T)/fan.o
+	ld -static $(T)/rp1.o $(T)/fan.o -o $@
+
+test: $(T)/kt $(T)/kt-exact $(T)/run $(T)/run-exact $(T)/card $(T)/fb $(T)/rp1
 	@echo "== kernel vectors, native"
 	@python3 tests/kernels.py --driver $(T)/kt --sdot
 	@echo "== kernel vectors, $(A76)"
@@ -108,6 +115,9 @@ test: $(T)/kt $(T)/kt-exact $(T)/run $(T)/run-exact $(T)/card $(T)/fb
 	@echo "== the screen's pixels (fbcon.s), native and $(A76)"
 	@python3 tests/fbcon.py --driver $(T)/fb
 	@python3 tests/fbcon.py --driver $(T)/fb --run "$(A76)"
+	@echo "== the fan's speed (fan.s), native and $(A76)"
+	@python3 tests/fan.py --driver $(T)/rp1
+	@python3 tests/fan.py --driver $(T)/rp1 --run "$(A76)"
 	@sh tests/checks.sh $(BUILD)
 	@echo "== parity with the oracle, verification build (EXACT=1)"
 	@python3 tests/parity.py --run $(T)/run-exact --model $(MODEL) --threads 1,4
@@ -125,7 +135,7 @@ test-a76: $(T)/run $(T)/run-exact
 # kernel. Every platform file is also assembled with clang and compared.
 BOARD    ?= virt
 EXACT    ?= 0
-PLATFORM := boot fdt drivers runtime smp kernel serial $(if $(filter rpi5,$(BOARD)),sd fat fbcon)
+PLATFORM := boot fdt drivers runtime smp kernel serial $(if $(filter rpi5,$(BOARD)),sd fat fbcon fan)
 I        := $(BUILD)/$(BOARD)$(if $(filter 1,$(EXACT)),-exact)
 BOARDSYM := $(if $(filter rpi5,$(BOARD)),BOARD_RPI5,$(if $(filter virt-llm,$(BOARD)),BOARD_VIRT_LLM,BOARD_VIRT))
 IMAGE_O  := $(PLATFORM:%=$(I)/%.o) $(ENGINE:%=$(I)/%.o)

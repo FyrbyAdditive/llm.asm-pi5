@@ -15,7 +15,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M4 | LLM serial port in QEMU | Done, awaiting review |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs (changed in M8: the image reads the card), the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 122 to 129 tok/s prompt (a 196-token one 121), 22.8 to 23.3 decode (from 14.9 and 10.9); the model read from the card in 6.7 s, where the firmware took 31: a reset to the prompt in about 12.3 s, from 38, and power to the prompt 12.4 s with the board's boot loader settings of `docs/CARD.md`, step 4 (about 18 s without) |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 122 to 129 tok/s prompt (a 196-token one 121), 22.8 to 23.3 decode (from 14.9 and 10.9); the model read from the card in 6.7 s, where the firmware took 31: a reset to the prompt in about 12.3 s, from 38, and power to the prompt 12.4 s with the board's boot loader settings of `docs/CARD.md`, step 4 (about 18 s without). With a fan (11 Dec 2026) the cores run at 3.0 GHz: 150 tok/s prompt and 25.9 decode on the first parity prompt, where 2.4 GHz gives 128 and 23.3 |
 | M7 | HDMI console | Done (10 Dec 2026): the banner and a chat turn on a 1920 x 1080 monitor, photographed; text moving up, photographed. Done after M8 was started, at Tim Ellis's word. The drawing rewritten 11 Dec 2026 (all the text painted again in memory order when it moves up), and seen on the monitor |
 | M9 | Release | Not started |
 
@@ -45,6 +45,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 
 ## Not verified
 
+- The fan and the clock above 2.4 GHz on any board, fan or supply but the bench's. 3.0 GHz is what this board's chip holds with 0.05 V added; another may not, and what goes wrong is wrong tokens with nothing to show it (11 Dec 2026). The longest run is an hour, in a room at about 20 C in the open air. A fan that stops while the image runs is not noticed: the rate was chosen at the start.
 - On the Raspberry Pi 5: nothing has been sent or received on the header UART's pins, so the LLM port's protocol has not run there. Since boot loader 2026/12/02 the firmware may also print its own start-up lines on those pins before the image runs (`enable_rp1_uart=1`); not looked at. The console session, sampling and the failure paths have only run in QEMU.
 - More than 7 cores, and a core that fails to start.
 - The screen on anything but the bench's monitor (1920 x 1080, HDMI0, behind a KVM switch): the size without doubling (below 1280 x 800) has only run in the host test, HDMI1 not at all. A display has to be there when the board starts; one that comes later is not looked for. The time from power to the prompt with a display. Why a display costs 1.5% of decode (measured, 11 Dec 2026; the cause is not).
@@ -77,7 +78,7 @@ The estimates are the design's, made before the code; they are not limits (rule 
 
 ## Speed
 
-On the Pi 5, 4 cores at 2,400 MHz (10 Dec 2026; the log entries below have each step): 122 to 129 tok/s for a prompt, 22.8 to 23.3 decode, 18.4 over a 1000-token reply. For orientation only, the image under KVM on the development machine decodes at roughly 90 to 115 tok/s on 4 cores and 23 tok/s on 1.
+On the Pi 5, 4 cores at 2,400 MHz (10 Dec 2026; the log entries below have each step): 122 to 129 tok/s for a prompt, 22.8 to 23.3 decode, 18.4 over a 1000-token reply. With a fan on the board's connector the image asks for 3,000 MHz (11 Dec 2026; D15): the first parity prompt goes from 128 tok/s prompt and 23.3 decode to 150 and 25.9. For orientation only, the image under KVM on the development machine decodes at roughly 90 to 115 tok/s on 4 cores and 23 tok/s on 1.
 
 ### Possible later improvements that may affect quality
 
@@ -820,3 +821,60 @@ So an empty slot ends cleanly and nothing hangs. A card put in afterwards is not
 | `fat_load` through the probe | 6.82 s, 643,469,504 bytes, CRC-32 `2e1495b4` (the bench card: 6.74 s), at 200 MHz |
 
 *Still not done.* A card of 32 GB or less (SDHC). A read error of a card's own making.
+
+**M8: the fan, and the clock above 2.4 GHz (11 Dec 2026).** Decision D15 (`docs/DESIGN.md`); the tag `one-clock` is the commit before. Logs: `tests/logs/2026-12-11-pi5-fan-probe.log`, `-oc-probe.log`, `-oc-3000-d0-parity.log`, `-oc-old-image-3000.log`, `-oc-long-d0.log`, `-oc-long-d50.log` (with `-oc-long.prompt` and `.gen_tok`, what was asked and the host's tokens), `-oc3000-parity.log`, `-oc3000-parity-exact.log`, `-oc3000-soak.log`, `-nofan-parity.log`, `-nofan-parity-2.log`, `-fan-back-parity.log`.
+
+*What Tim Ellis asked for:* "cpu voltage and overclock. make sure the fan works. even nicer if there is fan control. if we can detect the fan overclocking should automatically be on, else off."
+
+*The fan,* through the probe. RP1 is at `0x1C_0000_0000` (at Linux's `0x1F_...` every read is `0xdeaddead`).
+
+| What | Result |
+| --- | --- |
+| As the firmware leaves it | The fan's control pin, RP1's GPIO 45, is an output held high (function 5; its bit set in the pins' output and enable words), and the fan stands still. PWM1 is not running and its clock is off (`0x01000000`) |
+| The pin driven low | The fan turns: the register at `+0x3c` of PWM1 reads its turns a minute, 6,650 two seconds after the start and 8,400 to 9,000 at rest; 0 when it stands. RP1 measures this itself |
+| The pin given to PWM1's channel 3, low for its duty, 24 kHz from the 50 MHz crystal | 30%: 3,300 turns a minute. 50%: 5,050. 100%: 8,400. 0: it stops |
+| The chip, idle | 31.8 C with the fan still, 28.5 C at full |
+
+*The clock,* through the probe's mailbox requests.
+
+| What | Result |
+| --- | --- |
+| The ARM clock's limit | 2.4 GHz; 2.6 GHz asked for is answered with 2.4. `arm_freq=3000` in `config.txt` makes it 3.0 GHz, `arm_freq=3200` 3.2 |
+| The core's voltage | The firmware's, by the rate asked for: 0.750 V at 1.5 GHz, 0.866 at 2.4, 0.893 at 2.6, 0.921 at 2.8, 0.948 at 3.0 (some 0.007 more with the chip 5 C warmer). A request to set it is answered and not obeyed. `over_voltage_delta=50000` adds 0.05 V at every rate but 1.5 GHz's: 0.920 at 2.4, 0.974 at 2.8, 1.002 at 3.0, 1.016 at 3.1, 1.030 at 3.2 |
+| The first minute after a start | The cores are at the limit whatever is asked (2.4 GHz asked, 3.0 measured), then at what was asked last. With `initial_turbo=0` they start at 1.5 GHz and a request holds at once |
+| `fat_load` at 1.5, 2.4 and 3.0 GHz | 6.7395, 6.7394 and 6.7395 s: the card's time, not the cores' |
+
+*Which rate is right.* One generation of 1,900 tokens for each boot, every token compared with the host's run of the same engine (the five parity prompts are 3 to 8 s of work, this is 115 s). The fan at full or by the image.
+
+| Rate | The firmware's voltage | With 0.05 V added |
+| --- | --- | --- |
+| 2.4 GHz | right, 1 of 1 | |
+| 2.8 GHz | right, 3 of 3 | |
+| 2.9 GHz | wrong, 1 of 2 (81 tokens agree) | |
+| 3.0 GHz | the parity prompts: wrong in 2 of 5, and with the image of before in 4 and 2 of 5 | right, 2 of 2 |
+| 3.1 GHz | | wrong, 2 of 2 (81 and 26 tokens agree) |
+| 3.2 GHz | | the reply turns to one character over and over, then the image stops and only the power brings the board back |
+
+So a rate too high gives wrong tokens long before it gives a crash, and the parity prompts are what shows it. 0.05 V moves the edge up by 200 MHz. Put to Tim Ellis as three choices (2.8 GHz with 0.05 V, 300 MHz under the first rate that fails; 3.0 GHz with 0.05 V, 100 MHz under it; 2.7 GHz at the firmware's voltage): he took 3.0 GHz with 0.05 V.
+
+*What was built.* `fan.s`: `fan_init` at the image's first instruction (the clock, the channel at full, the pin), so the fan has the model's 6.7 s to get going; `fan_rpm`; `fan_poll`, called where a line is waited for and once for each token or batch, which once a second asks the firmware for the temperature and sets the duty: 30% up to 49.8 C, full from 72.8 C, a straight line between, never less than 30% so the fan does not stop. `kernel.s`, after the load: a fan that turns, and the ARM clock's limit is asked for and set; none, 2.4 GHz. `sdcard/config.txt`: `arm_freq=3000`, `initial_turbo=0`, `over_voltage_delta=50000`. Without `initial_turbo=0` a board with no fan would run its first minute at 3.0 GHz.
+
+*On the board,* the image as built (22,780 bytes, CRC-32 `7f6015ed`; the verification build `74475394`), the fan in:
+
+| The first parity prompt, 34 tokens in and 64 out | 2.4 GHz | 3.0 GHz |
+| --- | --- | --- |
+| Prompt | 128 tok/s (266 ms) | 150 tok/s (226 ms) |
+| Decode | 23.3 tok/s (2,707 ms) | 25.9 tok/s (2,436 ms) |
+| The same, verification build | 74.6 and 16.5 | 90.4 and 19.8 |
+
+The five parity prompts match in both builds at 3.0 GHz; the other four: 146.6, 149.6, 150.6 and 142.0 tok/s prompt, 25.5, 25.5, 25.7 and 25.3 decode. The long generation: 151 tok/s prompt and 16.57 decode, from 129 and 15.07 (decode waits for memory, and gains nothing above 2.8 GHz: 16.49 there).
+
+*The soak.* 30 boots of the long generation at 3.0 GHz, an hour: all 57,000 tokens right, 150.5 to 151.9 tok/s prompt and 16.56 decode in every one. Two more straight after, with the temperature printed: the hottest look 57.1 and 57.6 C, the fan at 4,200 to 4,600 turns a minute (about half). The firmware begins to slow the cores at 80 C.
+
+*No fan.* The fan's plug pulled: five boots, each `clock : 2400 MHz`, the five parity prompts match, 127.5 tok/s prompt and 23.0 decode on the first; the same a second time. The plug back in: five boots at `clock : 3000 MHz`, the prompts match, 150 and 25.9.
+
+*Tests.* `tests/fan.py` with `tests/rp1.s` (in `make test`): `fan.s` as a Linux program with RAM where RP1's registers are and stand-ins for the timer and the firmware; 11 cases, natively and under `-cpu cortex-a76`. Seventeen faults put into `fan.s` one at a time (the slope, the floor, the range, the second, a register spoiled, the wrong channel, the clock's other bits lost, the pin left an output and others) were each caught. `tests/soak.py` is the long generation above, for the board. `make test` 192 ok, `make test-qemu` 14.
+
+*What it costs.* 256 bytes: the image is 22,780, from 22,524 (`fan.s` 220, 44 more in `kernel.s`, 8 less of padding). Per file: `boot.s` 900, `fdt.s` 1,053, `drivers.s` 864, `runtime.s` 1,108, `smp.s` 1,084, `kernel.s` 3,430, `serial.s` 828, `sd.s` 828, `fat.s` 492, `fbcon.s` 1,500, `fan.s` 220, `math.s` 2,220, `matmul.s` 2,660, `head2.s` 2,952, `tokenizer.s` 436, `transformer.s` 2,140. At 3.0 GHz the core has 1.00 V where 2.4 GHz has 0.87, and a board with no fan runs its 2.4 GHz at 0.92 V, because the 0.05 V is added at every rate.
+
+*Not done.* More than an hour. A warm room, or a case. Any other board: the rate is this chip's. A voltage between: 0.05 V was the only step tried.

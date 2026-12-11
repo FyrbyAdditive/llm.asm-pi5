@@ -7,6 +7,7 @@ What the steps do and what was measured: [RPI5.md](RPI5.md).
 - A Raspberry Pi 5 with its 27 W supply and a heat sink (the bench board: 16 GB). Tested on boot loader release 2026/12/02; 2025/03/10 behaves the same.
 - A microSD card of 1 GB or more, formatted FAT32 (one partition).
 - A Raspberry Pi Debug Probe, or any 3.3 V serial adapter that fits the 3-pin debug connector.
+- Optional: a four-wire fan on the Pi's fan connector, such as Raspberry Pi's Active Cooler. With one the cores run at 3.0 GHz, without at 2.4 GHz; the banner's `clock :` line says which.
 - Optional: a monitor on HDMI0, the socket next to USB-C power (tested at 1920 x 1080).
 - A 64-bit Arm computer with Linux, `make` and `binutils`.
 - `model.asmbin`: Qwen3-0.6B Q8_0 written by llm.asm's `scripts/export_weights.py`, 643,469,504 bytes, SHA-256 `14dc92c18dfd4182be6627558f716b9e7c5ebf9bc657b0ff700304e5a6502796`.
@@ -21,7 +22,7 @@ make BOARD=rpi5
 It ends with:
 
 ```text
-22524 build/rpi5/image.img
+22780 build/rpi5/image.img
 ```
 
 ## 2. Copy the files
@@ -80,4 +81,5 @@ What you give up: holding Shift at power-on to install an operating system over 
 | Nothing at all | Probe on the 3-pin connector, not the 40-pin header? `ls /dev/ttyACM* /dev/ttyUSB*` shows its name. |
 | Raspberry Pi's boot text, then nothing; or nothing at all after step 4 | `kernel_2712.img` and `bcm2712-rpi-5-b.dtb` on the card, in the first partition? After step 4 the Pi prints nothing of its own: set `BOOT_UART=1` to see its text. |
 | Text on the serial line, a black screen | The monitor was not there when the Pi was powered (a KVM switch pointing elsewhere counts as not there). Power the Pi again with the monitor on its input. |
+| With a fan: replies that turn to nonsense or stop part-way | This Pi does not hold 3.0 GHz. On the card, in `config.txt`, make it `arm_freq=2800`. If that does not help, delete the `arm_freq`, `initial_turbo` and `over_voltage_delta` lines. |
 | `fatal: no model (model.asmbin on the card)` | The file is missing, misnamed, or the partition is not FAT32. Copy it again. |
