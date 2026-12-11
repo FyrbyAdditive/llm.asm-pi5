@@ -210,7 +210,7 @@ Accept: all five parity prompts are byte-identical to the references in the exac
 
 - Allocate a framebuffer through the mailbox. Write `fbcon.s` after upstream's: shadow cell buffer, repaint of changed cells only, 8x16 cells from the 8x8 font, 2x scale from 1280x800 up.
 - Mirror console output to the screen; with no display, stay serial-only.
-- (Done 10 Dec 2026. The Pi 5's firmware picks the display's size and gives 16-bit pixels only; `docs/RPI5.md` has the entry.)
+- (Done 10 Dec 2026. The Pi 5's firmware picks the display's size and gives 16-bit pixels only; `docs/RPI5.md` has the entry. Changed 11 Dec 2026: no shadow buffer and no repaint of changed cells only; text that moves up is painted again whole, in memory order, which measured less than half the cost on the Pi.)
 
 Accept: a photo shows the boot banner and a chat turn on screen.
 

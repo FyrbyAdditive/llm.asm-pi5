@@ -25,7 +25,8 @@
         .equ    IN_MAX, 1 << 20
         .equ    FB_MAX, 12 << 20
 
-// every register fb_putc keeps but x0: its number, under a mark
+// every register fb_putc keeps but x0: its number, under a mark. The vector
+// registers too, all of them, both halves.
         .macro  kept op
         .irp    n, 1, 2, 3, 4, 5, 6, 7, 8, 11, 13, 14, 15, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29
         \op     \n
@@ -39,6 +40,26 @@
         mov     x9, #\n
         movk    x9, #0xa5a5, lsl #48
         cmp     x\n, x9
+        b.ne    spoiled
+        .endm
+        .macro  vectors op
+        .irp    n, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31
+        \op     \n
+        .endr
+        .endm
+        .macro  vmark n
+        mov     x9, #\n
+        movk    x9, #0x5a5a, lsl #48
+        dup     v\n\().2d, x9
+        .endm
+        .macro  vcheck n
+        mov     x9, #\n
+        movk    x9, #0x5a5a, lsl #48
+        mov     x10, v\n\().d[0]
+        cmp     x10, x9
+        b.ne    spoiled
+        mov     x10, v\n\().d[1]
+        cmp     x10, x9
         b.ne    spoiled
         .endm
 
@@ -93,9 +114,11 @@ _start: adrl    x19, g_in                       // the script
         stp     x27, x28, [x9, #16]
         mov     x10, sp
         stp     x10, x0, [x9, #32]
+        vectors vmark
         kept    mark
         bl      fb_putc
         kept    check
+        vectors vcheck
         adrl    x9, g_keep
         ldp     x10, x12, [x9, #32]
         cmp     x0, x12

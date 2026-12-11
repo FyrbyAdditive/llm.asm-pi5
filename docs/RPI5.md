@@ -16,7 +16,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs (changed in M8: the image reads the card), the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
 | M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 122 to 129 tok/s prompt (a 196-token one 121), 22.8 to 23.3 decode (from 14.9 and 10.9); the model read from the card in 6.7 s, where the firmware took 31: a reset to the prompt in about 12.3 s, from 38, and power to the prompt 12.4 s with the board's boot loader settings of `docs/CARD.md`, step 4 (about 18 s without) |
-| M7 | HDMI console | Done (10 Dec 2026): the banner and a chat turn on a 1920 x 1080 monitor, photographed; text moving up, photographed. Done after M8 was started, at Tim Ellis's word |
+| M7 | HDMI console | Done (10 Dec 2026): the banner and a chat turn on a 1920 x 1080 monitor, photographed; text moving up, photographed. Done after M8 was started, at Tim Ellis's word. The drawing rewritten 11 Dec 2026 (all the text painted again in memory order when it moves up), and seen on the monitor |
 | M9 | Release | Not started |
 
 ## Verified
@@ -722,3 +722,31 @@ The 1.5% is not ours to remove with the drawing, and its cause is not establishe
 
 **The bench board's boot loader settings back to the four lines (11 Dec 2026).** On Tim Ellis's word. Log: `tests/logs/2026-12-11-pi5-eeprom-restore.log`. The sections of the SDRAM bank layout test are gone from the board: `BOOT_UART=0`, `BOOT_ORDER=0xf461`, `NET_INSTALL_AT_POWER_ON=0`, `NET_INSTALL_ENABLED=0`, release 2026/12/02, read back after the update (update-time 1796934396). The card no longer holds `pieeprom.upd` and `pieeprom.sig`. A reset reaches the loader in 4.91 to 4.92 s, as before the test.
 
+**M7: all of the text painted again, in memory order, when it moves up (11 Dec 2026).** On Tim Ellis's word ("do 2 and 3": faster drawing, and the display's hardware off when there is no monitor; the drawing stays on). Logs: `tests/logs/2026-12-11-pi5-fbcon-stream-bench.log`, `-pi5-fbcon-stream-insitu.log`, `-pi5-m7-rows-display.log`, `-pi5-m7-rows-parity.log` and `-exact.log` (the first try), `-pi5-m7-stream-parity.log` and `-exact.log` (what is in the tree), `-pi5-hvs-nodisplay.log`.
+
+*The first try, and why it gained nothing.* A cell's glyph row written with one 16-byte store (two at twice the size) where a loop wrote pixel by pixel. On the bench (a full screen, 40 lines of 79 characters at the bottom, no display, 2,400 MHz) a line took 0.43 ms, from 1.03. In a chat on the display it took what the old code took: the four questions of the entry above gave the same decode times to 0.05% (Tim Ellis, looking at the screen: "looks good"). So the cost in a chat is not the instructions.
+
+*Where the cost is.* A scratch image with the screen on the RAM at 0x3f800000 and no display, `/help` turning the drawing off and on: the drawing costs there what it costs on the display, so it can be measured without the KVM switch. Decode with the drawing, less decode without, ms, for the four questions:
+
+| Drawing | Bill | Story | Ten facts | Two sentences |
+| --- | --- | --- | --- | --- |
+| The first try: changed cells, a cell at a time | 16.6 | 11.2 | 11.1 | 3.0 |
+| The same, a character's cell not cleaned out of the cache | 15.2 | 9.1 | 11.1 | 2.2 |
+| The same, nothing cleaned out of the cache | 21.2 | 16.2 | 15.2 | 3.7 |
+| All of the text, a pixel row at a time | 7.8 | 3.4 | 5.1 | 0.9 |
+| The same and the margins too | 7.9 | 4.4 | 5.1 | 1.2 |
+| **What is in the tree** | **6.7** | **5.0** | **4.5** | **1.4** |
+
+The cost comes with each move of the text, about a millisecond, whatever the instruction count. The reading that fits (not proved): memory the cache does not hold is fetched to be written in pieces, cell after cell down the screen, and the engine's own lines are pushed out on the way. Stores that run through memory in order, each line written whole, cost less than half. Leaving the cache uncleaned costs more, not less.
+
+*The change.* `fbcon.s` keeps the characters only. A character paints its cell. Text that has moved up is painted again, all 2,000 cells, a pixel row at a time from left to right (`paint`), and then cleaned out of the cache once. The second array, of what is on the screen, is gone with the comparing. This departs from the plan's "repaint of changed cells only", which was upstream's way and right for a frame buffer that is slow to write; here writing in order is what counts. Drawing is now about 0.1% of decode, from 0.2 to 0.3. On the bench: 0.36 ms a line, a character 1.8 us, the clear at the start 0.9 ms.
+
+*Tests.* 23 cases on a host, natively and under `-cpu cortex-a76`. The stray pixel that had to outlast a move is replaced by two cases: a character paints its own cell and nothing else, and a move paints the text and leaves the margins. `fb_putc` now uses four vector registers and keeps them; `tests/fb.s` checks all 32, both halves. Seven faults put in by hand were caught (a vector register not restored, 79 cells a line, the doubled pixels' halves swapped, the last line not emptied, a character painting two cells, half of the ink, a glyph row on one pixel row). `make test` and `make test-qemu` pass. On the board the five parity prompts match in both builds (image crc32 `429ba3fb`); the drawing itself has run there on the RAM at 0x3f800000, in the scratch image of the table's last row.
+
+*On the monitor* (log: `tests/logs/2026-12-11-pi5-m7-stream-display.log`). The image of this entry, sent to the board after a power-on with the display, the four questions twice, so some hundred moves of the text: the screen was the 25 lines the Python screen makes of the serial log (Tim Ellis, looking: "looks good"). Decode on the second pass 5,710, 5,826, 5,785 and 1,491.0 ms, where the code before gave 5,751, 5,857, 5,818 and 1,499.7 on the display: 0.5 to 0.7% less, the drawing and where the engine's code landed together, one run.
+
+*Size.* 64 bytes: the image is 22,524, from 22,460; `fbcon.s` 1,500, from 1,444, of which 760 are the glyphs. BSS 2,032 bytes, from 4,032. They buy the 0.1 to 0.2% of decode. Per file: `boot.s` 900, `fdt.s` 1,053, `drivers.s` 864, `runtime.s` 1,108, `smp.s` 1,084, `kernel.s` 3,386, `serial.s` 828, `sd.s` 828, `fat.s` 460, `fbcon.s` 1,500, `engine/math.s` 2,220, `matmul.s` 2,660, `head2.s` 2,952, `tokenizer.s` 436, `transformer.s` 2,140.
+
+*With no monitor there is nothing to switch off.* The scaler (at 0x107c580000, version 0x2454) with no display at the start: the control registers of all three of its channels read 0 and each status reads empty. The firmware leaves it off; the 1.5% a display costs is not being paid without one. Nothing changed.
+
+*Found on the way: where the engine's code lands is worth half a percent.* The image of this commit with no display, the four questions: 5,615, 5,734, 5,694 and 1,467.8 ms of decode, against 5,649, 5,759, 5,721 and 1,474.8 for the commit before (five runs within 0.2%). No engine instruction differs. `fbcon.o` is linked ahead of the engine and grew, so the engine's routines sit 32 to 40 bytes further on (`matmul_range` at 0x2f5c, from 0x2f34). The scratch images say the same: the last row's image, drawing off, 5,619, 5,729, 5,690 and 1,466.9, the first row's 5,650, 5,760, 5,721 and 1,474.7. The exact build moved more: 16.2 to 16.5 tok/s decode on the parity prompts, from 15.7 to 16.0. Nothing in the tree fixes where the hot loops fall, so the next change to a file linked before the engine can take this back. Not acted on.

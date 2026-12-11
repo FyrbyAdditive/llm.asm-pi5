@@ -4,8 +4,9 @@
 Each case is a frame buffer's size and the console's bytes. The driver (tests/fb.s) gives back the frame buffer
 and 4096 bytes either side of it; every byte has to be what the screen below makes of the same input: 80 x 25
 characters, 8 x 16 pixels of 16 bits each from font8x8.inc, twice the size from 1280 x 800 up, in the middle,
-grey on black. A pixel inverted behind the console's back (byte 1, an offset) has to stay until its cell changes, which
-shows that moving the text up paints only the cells that changed."""
+grey on black. A pixel inverted behind the console's back (byte 1, an offset) has to stay until its cell is drawn or
+the text moves up, and for good in the margin: a character paints its cell and no more, a move all of the text
+and nothing outside it."""
 import argparse, os, random, re, struct, subprocess, sys
 
 COLS, ROWS, GUARD = 80, 25, 4096
@@ -32,11 +33,11 @@ class Screen:
         self.x0, self.y0 = (width - 8 * COLS * s) // 2, (height - 16 * ROWS * s) // 2
         self.rows = [[b"".join((INK if g >> x & 1 else bytes(2)) * s for x in range(8)) for g in glyph]
                      for glyph in glyphs]
-        self.cells, self.shown = bytearray(COLS * ROWS), bytearray(COLS * ROWS)
+        self.cells = bytearray(COLS * ROWS)
         self.col = self.row = 0
 
     def paint(self, i):
-        c = self.shown[i] = self.cells[i]
+        c = self.cells[i]
         s, (r, k) = self.scale, divmod(i, COLS)
         at = (self.y0 + r * 16 * s) * self.pitch + (self.x0 + k * 8 * s) * 2
         for line in self.rows[c - 0x20 if 0x20 <= c <= 0x7e else 0]:
@@ -50,8 +51,7 @@ class Screen:
             self.row = ROWS - 1
             self.cells = self.cells[COLS:] + bytearray(COLS)
             for i in range(COLS * ROWS):
-                if self.cells[i] != self.shown[i]:
-                    self.paint(i)
+                self.paint(i)
 
     def put(self, c):
         if not self.on:
@@ -110,13 +110,15 @@ def cases():
     yield "noise, 720x576", 720, 576, 1440, noise[::-1]
     for w, h in ((320, 200), (639, 480), (640, 399), (0, 0)):
         yield "%dx%d, no screen" % (w, h), w, h, w * 2, b"nothing\n" * 30
-    # text moving up: a cell that stays as it is keeps a stray pixel, a cell that changes loses it
+    # a stray pixel in a cell stays while other cells are drawn, and goes when the text moves up; one in the
+    # margin stays
     for w, h, pitch in ((640, 480, 1280), (1920, 1080, 3840)):
         s = 2 if w >= 1280 else 1
         y0 = (h - 16 * ROWS * s) // 2
-        same, changed = invert(w, pitch, s, 3, 1)(y0), invert(w, pitch, s, 4, 0)(y0)
-        text = b"".join(b"same\n" if n != 5 else b"other\n" for n in range(24)) + b"same"
-        yield "%dx%d, only changed cells painted" % (w, h), w, h, pitch, text + same + changed + b"\nx"
+        in_text, margin = invert(w, pitch, s, 3, 1)(y0), b"\x01" + struct.pack("<I", 5 * pitch + 6)
+        text = b"same\n" * 24 + b"same"
+        yield "%dx%d, a character paints its cell only" % (w, h), w, h, pitch, text[:60] + in_text + b"more\b\bxy\n", 1
+        yield "%dx%d, a move paints the text only" % (w, h), w, h, pitch, text + in_text + margin + b"\nx", 1
 
 
 def main():
@@ -125,13 +127,13 @@ def main():
     ap.add_argument("--run", default="")
     a = ap.parse_args()
     glyphs, bad = font(), 0
-    for name, w, h, pitch, script in cases():
+    for name, w, h, pitch, script, *stray in cases():
         screen = Screen(glyphs, w, h, pitch)
         want = b"\x5a" * GUARD + screen.run(script) + b"\x5a" * GUARD
-        if "only changed" in name:                      # the case is what it says: one stray pixel is left
+        if stray:                                       # the case is what it says: one stray pixel is left
             clean = Screen(glyphs, w, h, pitch).run(re.sub(rb"\x01....", b"", script, flags=re.S))
             diff = [i for i in range(0, len(clean), 2) if clean[i:i + 2] != want[GUARD + i:GUARD + i + 2]]
-            assert len(diff) == 1, diff
+            assert len(diff) == stray[0], diff
         r = subprocess.run(a.run.split() + [a.driver], input=struct.pack("<III", w, h, pitch) + script,
                            capture_output=True)
         got, why = r.stdout, ""
