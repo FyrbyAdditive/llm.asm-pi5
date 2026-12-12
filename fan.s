@@ -1,14 +1,17 @@
 // ============================================================================
 // fan.s -- the Pi 5's fan connector: a four-wire fan, its speed set through
-// RP1's second PWM block and read back from it.
+// RP1's second PWM block and read back from it, and the cores' rate, which
+// goes by whether the fan turns.
 //
 //   void fan_init(void)    the fan to full speed
-//   u64  fan_rpm(void)     its turns a minute; 0: none turns, or none is there
-//   void fan_poll(void)    once a second: the speed the chip's temperature
-//                          asks for
+//   u64  fan_poll(void)    once a second: the speed the chip's temperature
+//                          asks for, and the cores' rate if the fan has
+//                          stopped or started. Returns the rate in Hz when
+//                          it has just set one, else 0; the first call sets
+//                          one
 //
-// fan_init and fan_rpm use x9-x11 (and x0, what fan_rpm returns); fan_poll
-// uses x0-x2 and x9-x15 (it asks the time and the firmware). No stack.
+// fan_init uses x9-x11; fan_poll uses x0-x2 and x9-x15 (it asks the time and
+// the firmware). No stack.
 //
 // The firmware leaves the fan's control pin (RP1's GPIO 45) an output held
 // high, and the fan stands still: an operating system is to drive it. Low is
@@ -22,6 +25,11 @@
 // thousandth of a degree, full from 72.8 C. Never less than FLOOR, so the fan
 // does not stop and need no start. On the bench's fan FLOOR is 3,300 turns a
 // minute and full 8,400 to 9,000.
+//
+// The cores' rate is ours to ask the firmware for (initial_turbo=0 in
+// config.txt). No fan turns: 2.4 GHz, the board's own. One does: the ARM
+// clock's limit, which arm_freq in config.txt raises. The firmware sets the
+// voltage to match (docs/DESIGN.md, D15).
 //
 // Facts: Raspberry Pi's device tree (the fan's node, rp1.dtsi) and Linux's
 // pwm-rp1.c, clk-rp1.c, pinctrl-rp1.c and pwm-fan.c, read as a reference;
@@ -69,19 +77,13 @@ fn fan_init
         str     w11, [x10, #PIN45]
         ret
 
-fn fan_rpm
-        mov     x9, #RP1
-        add     x9, x9, #PWM1
-        ldr     w0, [x9, #P_RPM]
-        ret
-
 fn fan_poll
         mov     x15, x30
         bl      timer_ns
         adrl    x10, g_fan
         ldr     x11, [x10]
         cmp     x0, x11
-        b.lo    1f
+        b.lo    3f
         mov     x11, #0xca00                    // a second
         movk    x11, #0x3b9a, lsl #16
         add     x0, x0, x11
@@ -106,8 +108,34 @@ fn fan_poll
         mov     w10, #8
         movk    w10, #0x8000, lsl #16
         str     w10, [x9, #P_GLOBAL]
-1:      ret     x15
+        ldr     w1, [x9, #P_RPM]                // the fan: 1 it stands still, or
+        cmp     w1, #0                          // none is there; 2 it turns
+        mov     w13, #1
+        cinc    w13, w13, ne
+        adrl    x10, g_fan
+        ldr     w14, [x10, #8]
+        cmp     w13, w14                        // as at the last look: the rate
+        b.eq    3f                              // stays
+        str     w13, [x10, #8]
+        mov     w2, #0x1800                     // 2.4 GHz
+        movk    w2, #0x8f0d, lsl #16
+        cbz     w1, 2f
+        mov     w0, #0x0004                     // the ARM clock's limit
+        movk    w0, #3, lsl #16
+        mov     w1, #3
+        mov     w2, #0
+        bl      mbox
+        mov     w2, w1
+2:      mov     w0, #0x8002                     // the ARM clock's rate
+        movk    w0, #3, lsl #16
+        mov     w1, #3
+        bl      mbox
+        mov     x0, x1
+        ret     x15
+3:      mov     x0, #0
+        ret     x15
 
         .bss
         .balign 8
-g_fan:  .space  8                               // the time of the next look, ns
+g_fan:  .space  8                               // the time of the next look, ns;
+        .space  8                               // the fan at the last: 0 not looked yet

@@ -8,19 +8,23 @@
 // board.inc puts them and hold what the firmware leaves there. fan_init is
 // called. Then SCRIPT's records, 16 bytes each: the time in ns (8), the
 // temperature the firmware is to give, in thousandths of a degree (4), and
-// the turns a minute for RP1's register (4); for each, fan_rpm and fan_poll.
+// the turns a minute for RP1's register (4); for each, fan_poll.
 //
 // ANSWERS, words of four bytes. After fan_init: PWM1's clock control, the PWM
 // block's first register, channel 3's control, range and duty, GPIO 45's
-// function. For each record: what fan_rpm gave, channel 3's duty, the block's
-// first register (0 before each fan_poll), how often the firmware has been
-// asked.
+// function. For each record: channel 3's duty, the block's first register (0
+// before each fan_poll), how often the firmware has been asked for the
+// temperature, how often for the ARM clock's limit, how often to set its
+// rate, the rate last asked for, and what fan_poll returned (two words).
 //
 // timer_ns and mbox are here, and spoil every register the real ones may.
+// The firmware's limit is LIMIT and a thousand more each time it is asked,
+// and it sets seven more than the rate it is asked for.
 //
 // Exit status 0; 1 for a script that cannot be, or no page where RP1 is; 2 if
 // a routine changed a register it has to keep, or sp; 3 if the firmware was
-// asked for anything but the temperature.
+// asked for anything but the temperature, the ARM clock's limit or to set the
+// ARM clock's rate.
 // ============================================================================
 
         .arch   armv8.2-a+dotprod
@@ -32,12 +36,13 @@
         .equ    SYS_MMAP, 222
 
         .equ    IN_MAX, 1 << 16
+        .equ    LIMIT, 3000000000
         .equ    RP1, 0x1c00000000
         .equ    CLOCKS, RP1 + 0x18000
         .equ    PWM1, RP1 + 0x9c000
         .equ    PINS2, RP1 + 0xd8000
 
-// what all three keep; what fan_init and fan_rpm keep besides
+// what both keep; what fan_init keeps besides
         .macro  kept op
         .irp    n, 3, 4, 5, 6, 7, 8, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29
         \op     \n
@@ -140,24 +145,28 @@ _start: adrl    x19, g_in                       // the script
         adrl    x9, g_keep
         stp     x27, x28, [x9]
         kept    mark
-        kept2   mark
-        bl      fan_rpm
-        kept    check
-        kept2   check
-        bl      out
         bl      fan_poll
         kept    check
         bl      same_sp
         adrl    x9, g_keep
         ldp     x27, x28, [x9]
+        mov     x26, x0
         ldr     x9, t_pages + 8
         ldr     w0, [x9, #0x50]
         bl      out
         ldr     x9, t_pages + 8
         ldr     w0, [x9]
         bl      out
-        adrl    x9, g_now
-        ldr     w0, [x9, #12]
+        mov     x25, #12                        // the four counts
+5:      adrl    x9, g_now
+        ldr     w0, [x9, x25]
+        bl      out
+        add     x25, x25, #4
+        cmp     x25, #28
+        b.lo    5b
+        mov     w0, w26
+        bl      out
+        lsr     x0, x26, #32
         bl      out
         b       4b
 
@@ -209,24 +218,49 @@ fn timer_ns
         spoil   9, 13
         ret
 
-// The firmware, as drivers.s asks it: the temperature only. x0-x2 its answer,
-// x9-x14 its own.
+// The firmware, as drivers.s asks it: the temperature, the ARM clock's limit,
+// and to set the ARM clock's rate. x0-x2 its answer, x9-x14 its own.
 fn mbox
-        mov     w9, #0x0006
-        movk    w9, #3, lsl #16
-        cmp     w0, w9
-        ccmp    w1, #0, #0, eq
-        ccmp    w2, #0, #0, eq
-        b.ne    asked
         adrl    x9, g_now
+        mov     w10, #0x0006
+        movk    w10, #3, lsl #16
+        cmp     w0, w10
+        b.ne    1f
+        orr     w10, w1, w2                     // the temperature: of sensor 0
+        cbnz    w10, asked
         ldr     w10, [x9, #12]
         add     w10, w10, #1
         str     w10, [x9, #12]
         ldr     w1, [x9, #8]
-        mov     x0, #0
+        b       3f
+1:      cmp     w1, #3                          // the ARM clock is number 3
+        b.ne    asked
+        mov     w10, #0x0004
+        movk    w10, #3, lsl #16
+        cmp     w0, w10
+        b.ne    2f
+        cbnz    w2, asked                       // its limit
+        ldr     w10, [x9, #16]
+        mov     w11, #1000
+        ldr     w1, k_limit
+        madd    w1, w10, w11, w1
+        add     w10, w10, #1
+        str     w10, [x9, #16]
+        b       3f
+2:      mov     w10, #0x8002
+        movk    w10, #3, lsl #16
+        cmp     w0, w10
+        b.ne    asked
+        ldr     w10, [x9, #20]                  // its rate
+        add     w10, w10, #1
+        stp     w10, w2, [x9, #20]
+        add     w1, w2, #7
+3:      mov     x0, #3
         mov     x2, #0x80000000
         spoil   9, 14
         ret
+k_limit:
+        .long   LIMIT
 
         .balign 8
 t_pages:
@@ -236,6 +270,7 @@ t_init: .quad   CLOCKS + 0x84, PWM1, PWM1 + 0x44, PWM1 + 0x48, PWM1 + 0x50, PINS
         .bss
         .balign 8
 g_keep: .space  40                              // x27, x28, sp, the script, its length
-g_now:  .space  16                              // the time; the temperature; times asked
-g_out:  .space  8 + 4 * (6 + IN_MAX / 4)        // bytes so far, the words
+g_now:  .space  32                              // the time; the temperature; times asked for
+                                                // it, for the limit, to set; the rate
+g_out:  .space  8 + 4 * (6 + 8 * IN_MAX / 16)   // bytes so far, the words
 g_in:   .space  IN_MAX
