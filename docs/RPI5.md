@@ -15,7 +15,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M4 | LLM serial port in QEMU | Done, awaiting review |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs (changed in M8: the image reads the card), the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 122 to 129 tok/s prompt (a 196-token one 121), 22.8 to 23.3 decode (from 14.9 and 10.9); the model read from the card in 6.7 s, where the firmware took 31: a reset to the prompt in about 12.3 s, from 38, and power to the prompt 12.4 s with the board's boot loader settings of `docs/CARD.md`, step 4 (about 18 s without). With a fan (11 Dec 2026) the cores run at 3.0 GHz: 150 tok/s prompt and 25.9 decode on the first parity prompt, where 2.4 GHz gives 128 and 23.3 |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 122 to 129 tok/s prompt (a 196-token one 121), 22.8 to 23.3 decode (from 14.9 and 10.9); the model read from the card in 6.7 s, where the firmware took 31: a reset to the prompt in about 12.3 s, from 38, and power to the prompt 12.4 s with the board's boot loader settings of `docs/CARD.md`, step 4 (about 18 s without). With a fan (11 Dec 2026) the cores run at 3.0 GHz: 150 tok/s prompt and 25.9 decode on the first parity prompt, where 2.4 GHz gives 128 and 23.3; with the vector and the arena at fixed addresses (12 Dec 2026) 150 and 26.3 |
 | M7 | HDMI console | Done (10 Dec 2026): the banner and a chat turn on a 1920 x 1080 monitor, photographed; text moving up, photographed. Done after M8 was started, at Tim Ellis's word. The drawing rewritten 11 Dec 2026 (all the text painted again in memory order when it moves up), and seen on the monitor |
 | M9 | Release | Not started |
 
@@ -45,7 +45,8 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 
 ## Not verified
 
-- The fan and the clock above 2.4 GHz on any board, fan or supply but the bench's. 3.0 GHz is what this board's chip holds with 0.05 V added; another may not, and what goes wrong is wrong tokens with nothing to show it (11 Dec 2026). The longest run is an hour, in a room at about 20 C in the open air. A fan that stops while the image runs is not noticed: the rate was chosen at the start.
+- The fan and the clock above 2.4 GHz on any board, fan or supply but the bench's. 3.0 GHz is what this board's chip holds with 0.05 V added; another may not, and what goes wrong is wrong tokens with nothing to show it (11 Dec 2026). The longest run is an hour, in a room at about 20 C in the open air. A fan that stops while the image runs is not noticed: the rate was chosen at the start. One hang at this setting, cause not known: the image of 11 Dec stopped in the middle of a generation after some 90 boots at 3.0 GHz, the hour's soak among them, and only the power brought it back (12 Dec 2026; `tests/logs/2026-12-11-pi5-place-hang.log`).
+- The addresses of `g_xq` and of the arena's start (12 Dec 2026) on any board but the bench's, at any rate but 3.0 and 2.4 GHz, and for a reply longer than 320 tokens. They were found by measuring, on a 16 GB board; why they are the fast ones is not known.
 - On the Raspberry Pi 5: nothing has been sent or received on the header UART's pins, so the LLM port's protocol has not run there. Since boot loader 2026/12/02 the firmware may also print its own start-up lines on those pins before the image runs (`enable_rp1_uart=1`); not looked at. The console session, sampling and the failure paths have only run in QEMU.
 - More than 7 cores, and a core that fails to start.
 - The screen on anything but the bench's monitor (1920 x 1080, HDMI0, behind a KVM switch): the size without doubling (below 1280 x 800) has only run in the host test, HDMI1 not at all. A display has to be there when the board starts; one that comes later is not looked for. The time from power to the prompt with a display. Why a display costs 1.5% of decode (measured, 11 Dec 2026; the cause is not).
@@ -78,7 +79,7 @@ The estimates are the design's, made before the code; they are not limits (rule 
 
 ## Speed
 
-On the Pi 5, 4 cores at 2,400 MHz (10 Dec 2026; the log entries below have each step): 122 to 129 tok/s for a prompt, 22.8 to 23.3 decode, 18.4 over a 1000-token reply. With a fan on the board's connector the image asks for 3,000 MHz (11 Dec 2026; D15): the first parity prompt goes from 128 tok/s prompt and 23.3 decode to 150 and 25.9. For orientation only, the image under KVM on the development machine decodes at roughly 90 to 115 tok/s on 4 cores and 23 tok/s on 1.
+On the Pi 5, 4 cores at 2,400 MHz (10 Dec 2026; the log entries below have each step): 122 to 129 tok/s for a prompt, 22.8 to 23.3 decode, 18.4 over a 1000-token reply. With a fan on the board's connector the image asks for 3,000 MHz (11 Dec 2026; D15): the first parity prompt goes from 128 tok/s prompt and 23.3 decode to 150 and 25.9. With `g_xq` and the arena's start at fixed addresses (12 Dec 2026): 150 and 26.3. For orientation only, the image under KVM on the development machine decodes at roughly 90 to 115 tok/s on 4 cores and 23 tok/s on 1.
 
 ### Possible later improvements that may affect quality
 
@@ -750,7 +751,7 @@ The cost comes with each move of the text, about a millisecond, whatever the ins
 
 *With no monitor there is nothing to switch off.* The scaler (at 0x107c580000, version 0x2454) with no display at the start: the control registers of all three of its channels read 0 and each status reads empty. The firmware leaves it off; the 1.5% a display costs is not being paid without one. Nothing changed.
 
-*Found on the way: where the engine's code lands is worth half a percent.* The image of this commit with no display, the four questions: 5,615, 5,734, 5,694 and 1,467.8 ms of decode, against 5,649, 5,759, 5,721 and 1,474.8 for the commit before (five runs within 0.2%). No engine instruction differs. `fbcon.o` is linked ahead of the engine and grew, so the engine's routines sit 32 to 40 bytes further on (`matmul_range` at 0x2f5c, from 0x2f34). The scratch images say the same: the last row's image, drawing off, 5,619, 5,729, 5,690 and 1,466.9, the first row's 5,650, 5,760, 5,721 and 1,474.7. The exact build moved more: 16.2 to 16.5 tok/s decode on the parity prompts, from 15.7 to 16.0. Nothing in the tree fixes where the hot loops fall, so the next change to a file linked before the engine can take this back. Not acted on.
+*Found on the way: where the engine's code lands is worth half a percent.* The image of this commit with no display, the four questions: 5,615, 5,734, 5,694 and 1,467.8 ms of decode, against 5,649, 5,759, 5,721 and 1,474.8 for the commit before (five runs within 0.2%). No engine instruction differs. `fbcon.o` is linked ahead of the engine and grew, so the engine's routines sit 32 to 40 bytes further on (`matmul_range` at 0x2f5c, from 0x2f34). The scratch images say the same: the last row's image, drawing off, 5,619, 5,729, 5,690 and 1,466.9, the first row's 5,650, 5,760, 5,721 and 1,474.7. The exact build moved more: 16.2 to 16.5 tok/s decode on the parity prompts, from 15.7 to 16.0. Nothing in the tree fixes where the hot loops fall, so the next change to a file linked before the engine can take this back. Not acted on. (12 Dec 2026: it was not the code. `fbcon.s`'s BSS shrank by 2,000 bytes in that commit and `g_xq` moved with it; see the entry of that date, which fixes its address.)
 
 **M8: the card reader's edge cases, what the board does (11 Dec 2026).** On Tim Ellis's word ("try and prepare the card reader edge cases"), with nobody at the bench. Log: `tests/logs/2026-12-11-pi5-card-edges.log`. Nothing in the image is changed by this entry.
 
@@ -878,3 +879,31 @@ The five parity prompts match in both builds at 3.0 GHz; the other four: 146.6, 
 *What it costs.* 256 bytes: the image is 22,780, from 22,524 (`fan.s` 220, 44 more in `kernel.s`, 8 less of padding). Per file: `boot.s` 900, `fdt.s` 1,053, `drivers.s` 864, `runtime.s` 1,108, `smp.s` 1,084, `kernel.s` 3,430, `serial.s` 828, `sd.s` 828, `fat.s` 492, `fbcon.s` 1,500, `fan.s` 220, `math.s` 2,220, `matmul.s` 2,660, `head2.s` 2,952, `tokenizer.s` 436, `transformer.s` 2,140. At 3.0 GHz the core has 1.00 V where 2.4 GHz has 0.87, and a board with no fan runs its 2.4 GHz at 0.92 V, because the 0.05 V is added at every rate.
 
 *Not done.* More than an hour. A warm room, or a case. Any other board: the rate is this chip's. A voltage between: 0.05 V was the only step tried.
+
+**M8: `g_xq` and the arena's start at fixed addresses (12 Dec 2026).** On Tim Ellis's word ("number 1 please": pin the hot loops' placement). Logs: `tests/logs/2026-12-11-pi5-place-code.log`, `2026-12-12-pi5-place-sweeps.log`, `-place-counters.log`, `-place-measure.log`, `-place-parity.log`, `-place-parity-exact.log`, `-fan-speed.log`.
+
+*How.* One boot a figure: a 47-token prompt and 320 tokens generated, decode in ms, the board warm, 3.0 GHz. The image of 11 Dec gives 13,462.0 to 13,462.9 on seven boots through the day (with the watchdog added, 13,463.4 to 13,465.4 on fifteen), and every reply below is the same 320 tokens. Scratch images (not kept) moved one thing at a time: `nop`s in the code, bytes of `.bss` ahead of one buffer and as many taken off after it, bytes taken from the arena before the engine's buffers. From the fourth run on they carried the probe's watchdog.
+
+*What does not move decode.* The engine's code, 4 to 64 bytes on: 13,455.8 to 13,485.0, 0.2% between best and worst (at 2.4 GHz 15,024.4 to 15,050.3). The code 4 KiB or 64 KiB on, the stacks, the small globals, the model with its copies, the output layer's buffers, each alone: within 4 ms.
+
+*What does.* The address of `g_xq`, the quantised vector a matmul multiplies by: with nothing else moved, 13,237 to 13,615 over 28 places up to 96 KiB on, 2.8% between best and worst, and 1 KiB can be the whole of it (78, 79 and 80 KiB on: 13,571, 13,320, 13,287). With `g_xq` where it was, the arena's start: 13,356 to 13,501 over five places. The two are not independent: with `g_xq` 0x740 after a multiple of 128 KiB the arena 0 to 112 KiB on gives 13,227 to 13,238 in all eight places, and what is left is where in a 4 KiB page the arena starts: 13,185 to 13,287 over sixteen places 256 bytes apart. Any `.bss` added ahead of the engine moved both; that is the half a percent the entry of 11 Dec put down to the code.
+
+*Why, as far as it is known.* A decoded token's matmuls run on one core, which takes the weights from memory as fast as it comes. The core's counters over the 320 tokens (cache refills at each level, bus accesses, stalled cycles, instructions; `-place-counters.log`) at a fast, the old and a slow place for `g_xq`: the refills at each level are within 1.3% of one another, the slow place has 8% more bus accesses, and the stalled cycles are 0.24 s fewer at the fast place and 0.14 s more at the slow one, which is the whole difference in time. So at the fast place the same lines are fetched and arrive sooner: the prefetching, not what the caches hold. Which addresses it likes was measured, not explained.
+
+*What was done.* `engine/matmul.s`: `g_xq` 0x740 after a multiple of 128 KiB (`.balign` and `.space` in `.bss`). `runtime.s`: `arena_init` starts the arena 0xd00 into a page, where it rounded up to 64 bytes. Neither now moves when something else in the image grows.
+
+| | 11 Dec | Now |
+| --- | --- | --- |
+| The first parity prompt, 34 tokens in and 64 out: prompt | 150 tok/s (226.8 ms) | 150 tok/s (227.4 ms) |
+| The same: decode | 25.9 tok/s (2,435 ms) | 26.3 tok/s (2,400 ms) |
+| The same, verification build | 90.4 and 19.8 | 90.6 and 19.9 |
+| 320 tokens, 3.0 GHz, two boots each in turn | 13,462.4 and 13,462.4 ms | 13,179.5 and 13,179.2 ms |
+| 320 tokens, 2.4 GHz (as with no fan), two boots each in turn | 15,032.4 and 15,032.6 ms | 14,879.3 and 14,879.5 ms |
+
+2.1% of decode at 3.0 GHz, 1.0% at 2.4 GHz, where the places were not looked for. The five parity prompts match in both builds (image crc32 `d6195f02`, verification build `f65a3c3a`); the other four: 147.9, 150.0, 150.8 and 141.7 tok/s prompt, 25.8, 25.9, 26.2 and 25.8 decode. `make test` (192) and `make test-qemu` pass.
+
+*What it costs.* 4 bytes in `runtime.s` (1,112, from 1,108), taken up by padding: the image is 22,780 bytes still. `.bss` ends 216 KiB later (0x22eb40, from 0x1f8b40), of which nothing is in the image. Per file: `boot.s` 900, `fdt.s` 1,053, `drivers.s` 864, `runtime.s` 1,112, `smp.s` 1,084, `kernel.s` 3,430, `serial.s` 828, `sd.s` 828, `fat.s` 492, `fbcon.s` 1,500, `fan.s` 220, `math.s` 2,220, `matmul.s` 2,660, `head2.s` 2,952, `tokenizer.s` 436, `transformer.s` 2,140.
+
+*Seen on the way.* The image of 11 Dec stopped in the middle of a generation, at 3.0 GHz with 0.05 V added, after some 90 boots at that setting: nothing more on the serial port until Tim Ellis took the power off and on (`tests/logs/2026-12-11-pi5-place-hang.log`). Once; cause not known. Straight after that power-on the same image decoded the 320 tokens in 13,284 ms, 1.3% less than ever before, and was back at 13,463 thirteen minutes later. The fan held at full for six boots and at 30% for six gives the same figure (13,463.5 to 13,464.4): it is not the chip's heat as the fan changes it. Not explained.
+
+*Not done.* The places for 2.4 GHz. A second board. Why.

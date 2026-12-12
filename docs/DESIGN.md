@@ -184,6 +184,8 @@ Allocation is a bump pointer. Nothing is ever freed. In order:
 1. **Model**: on the Pi, 614 MiB read from the card (D14) to the longest free stretch of the first RAM range, before the arena is chosen: low, so that its copies (D11) fit in the ranges after it on a board with less RAM. The file allocation table is read to the end of that stretch and is not kept. On QEMU the model is the initrd, used where the loader put it. Either way it takes no arena space.
 2. **Engine buffers**: scratch vectors, RoPE tables, logits, and the KV cache. Upstream reports 449 MiB at the default context of 2,048.
 
+Two addresses are fixed because decode on the Pi is up to 2.8% slower elsewhere (measured, `docs/RPI5.md`, 12 Dec 2026): `g_xq`, the quantised vector in `engine/matmul.s`'s BSS, lies 0x740 after a multiple of 128 KiB, and the arena starts 0xd00 into a 4 KiB page. Neither depends on what else the image holds.
+
 Total for the Pi: about 1.07 GiB without the copies, as the plan estimates. A 2 GB board has two usable ranges in practice (firmware reserves memory near the top of the first gigabyte); if neither is large enough alone, the model and the buffers go in different ranges. That is the one case where the arena needs a second range, and it is decided in M5 from the real device tree.
 
 ### Stacks and BSS

@@ -639,6 +639,11 @@ k_inv127:       .word   0x3c010204              // 1/127
         .balign 64
 k_magic:        .fill   16, 4, 0x4b400000       // 1.5 x 2^23, for four registers
 
+// g_xq's address is fixed, 0x740 after a multiple of 128 KiB: a decoded
+// token's matmuls take their weights from memory on one core, and how fast
+// they come depends on where the vector they are multiplied by lies. Not on
+// what lies around it (docs/RPI5.md, 12 Dec 2026).
         .bss
-        .balign 64
+        .balign 131072
+        .space  0x740
 g_xq:   .space  XQ_ROW * BATCH                  // per vector: K values, K/32 scales

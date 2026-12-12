@@ -187,8 +187,9 @@ fn arena_init
         cmp     x2, x3
         b.lo    2b
         b       1b
-6:      add     x9, x12, #63
-        and     x9, x9, #~63
+6:      add     x9, x12, #4095                  // from 0xd00 into a page: the
+        and     x9, x9, #~4095                  // engine's buffers are fastest
+        add     x9, x9, #0xd00                  // there (docs/RPI5.md, 12 Dec 2026)
         add     x10, x12, x13
         adrl    x11, g_arena
         stp     x9, x10, [x11]
