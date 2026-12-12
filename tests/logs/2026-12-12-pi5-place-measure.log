@@ -1,0 +1,369 @@
+
+[hw.py: measure /tmp/claude-1000/s/352080694220/scratchpad/place/base/build/rpi5/image.img crc32 7f6015ed, 2026-12-12 00:59:04]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 23200 bytes, bootargs: prompt="Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade." max_tokens=320 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 3000 MHz
+  arena : 9536 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1293,11,11682,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,11,13212,553,13212,11,448,279,1376,23595,11,5110,323,6708,315,1817,13212,13,151645,198,151644,77091,198,151667,271,151668,271
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+- **Key Chip:** IBM 704
+- **Company:** IBM
+- **Technological Idea:** The microprocessor was designed to be a compact, single-chip computer that could perform complex calculations and control tasks.
+
+### **1972 – 1980: The Early Microprocessor Era**
+
+- **1972: IBM 704A**  
+  The IBM 704A was the first microprocessor to be mass-produced and used in the IBM PC. It was a 16-bit processor that could handle basic tasks like arithmetic and control.
+
+- **1973: IBM 704D**  
+  The IBM 704D was the first microprocessor to be mass-produced in the U.S. It
+GEN_TOKENS:95456,0,5692,594,264,3070,67,10111,323,1293,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,97219,448,264,5244,389,1817,13212,11,1376,23595,11,5110,11,323,29016,6708,13,1096,24808,44295,916,220,20,15,1635,323,14521,279,15379,504,279,1156,8003,81748,311,6481,1550,57474,24231,5942,382,44364,565,3070,16,24,22,16,1365,220,16,24,23,15,25,576,35027,315,18157,81748,56177,14374,3070,16,24,22,16,25,576,35027,315,279,18157,29474,56177,785,1156,8003,29474,572,7881,553,3070,67738,334,304,220,16,24,22,16,13,1084,572,264,3070,16,21,15257,17654,334,429,1410,2736,6770,34784,323,2524,9079,13,576,27922,220,22,15,19,572,279,1156,8003,29474,311,387,3072,83461,11,323,432,12864,279,7167,315,279,8003,29474,11385,382,12,3070,1592,30913,66963,27922,220,22,15,19,198,12,3070,14491,66963,27922,198,12,3070,28256,5729,51001,66963,576,8003,29474,572,6188,311,387,264,16830,11,3175,11582,573,6366,429,1410,2736,6351,28117,323,2524,9079,382,14374,3070,16,24,22,17,1365,220,16,24,23,15,25,576,22752,18157,29474,47588,56177,12,3070,16,24,22,17,25,27922,220,22,15,19,32,334,2303,220,576,27922,220,22,15,19,32,572,279,1156,8003,29474,311,387,3072,83461,323,1483,304,279,27922,6673,13,1084,572,264,220,16,21,15257,17654,429,1410,3705,6770,9079,1075,34784,323,2524,382,12,3070,16,24,22,18,25,27922,220,22,15,19,35,334,2303,220,576,27922,220,22,15,19,35,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084
+[prefill] 47 tok in 310.15 ms (151.54 tok/s)
+[decode]  320 tok in 13462.44 ms (23.70 tok/s, cores=4) ctx=369/2048
+
+asm-llm> 
+[hw.py: measure build/rpi5/image.img crc32 d6195f02, 2026-12-12 00:59:35]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 23200 bytes, bootargs: prompt="Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade." max_tokens=320 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 3000 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1293,11,11682,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,11,13212,553,13212,11,448,279,1376,23595,11,5110,323,6708,315,1817,13212,13,151645,198,151644,77091,198,151667,271,151668,271
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+- **Key Chip:** IBM 704
+- **Company:** IBM
+- **Technological Idea:** The microprocessor was designed to be a compact, single-chip computer that could perform complex calculations and control tasks.
+
+### **1972 – 1980: The Early Microprocessor Era**
+
+- **1972: IBM 704A**  
+  The IBM 704A was the first microprocessor to be mass-produced and used in the IBM PC. It was a 16-bit processor that could handle basic tasks like arithmetic and control.
+
+- **1973: IBM 704D**  
+  The IBM 704D was the first microprocessor to be mass-produced in the U.S. It
+GEN_TOKENS:95456,0,5692,594,264,3070,67,10111,323,1293,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,97219,448,264,5244,389,1817,13212,11,1376,23595,11,5110,11,323,29016,6708,13,1096,24808,44295,916,220,20,15,1635,323,14521,279,15379,504,279,1156,8003,81748,311,6481,1550,57474,24231,5942,382,44364,565,3070,16,24,22,16,1365,220,16,24,23,15,25,576,35027,315,18157,81748,56177,14374,3070,16,24,22,16,25,576,35027,315,279,18157,29474,56177,785,1156,8003,29474,572,7881,553,3070,67738,334,304,220,16,24,22,16,13,1084,572,264,3070,16,21,15257,17654,334,429,1410,2736,6770,34784,323,2524,9079,13,576,27922,220,22,15,19,572,279,1156,8003,29474,311,387,3072,83461,11,323,432,12864,279,7167,315,279,8003,29474,11385,382,12,3070,1592,30913,66963,27922,220,22,15,19,198,12,3070,14491,66963,27922,198,12,3070,28256,5729,51001,66963,576,8003,29474,572,6188,311,387,264,16830,11,3175,11582,573,6366,429,1410,2736,6351,28117,323,2524,9079,382,14374,3070,16,24,22,17,1365,220,16,24,23,15,25,576,22752,18157,29474,47588,56177,12,3070,16,24,22,17,25,27922,220,22,15,19,32,334,2303,220,576,27922,220,22,15,19,32,572,279,1156,8003,29474,311,387,3072,83461,323,1483,304,279,27922,6673,13,1084,572,264,220,16,21,15257,17654,429,1410,3705,6770,9079,1075,34784,323,2524,382,12,3070,16,24,22,18,25,27922,220,22,15,19,35,334,2303,220,576,27922,220,22,15,19,35,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084
+[prefill] 47 tok in 310.07 ms (151.58 tok/s)
+[decode]  320 tok in 13179.55 ms (24.20 tok/s, cores=4) ctx=369/2048
+
+asm-llm> 
+[hw.py: measure /tmp/claude-1000/s/352080694220/scratchpad/place/base/build/rpi5/image.img crc32 7f6015ed, 2026-12-12 01:00:06]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 23200 bytes, bootargs: prompt="Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade." max_tokens=320 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 3000 MHz
+  arena : 9536 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1293,11,11682,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,11,13212,553,13212,11,448,279,1376,23595,11,5110,323,6708,315,1817,13212,13,151645,198,151644,77091,198,151667,271,151668,271
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+- **Key Chip:** IBM 704
+- **Company:** IBM
+- **Technological Idea:** The microprocessor was designed to be a compact, single-chip computer that could perform complex calculations and control tasks.
+
+### **1972 – 1980: The Early Microprocessor Era**
+
+- **1972: IBM 704A**  
+  The IBM 704A was the first microprocessor to be mass-produced and used in the IBM PC. It was a 16-bit processor that could handle basic tasks like arithmetic and control.
+
+- **1973: IBM 704D**  
+  The IBM 704D was the first microprocessor to be mass-produced in the U.S. It
+GEN_TOKENS:95456,0,5692,594,264,3070,67,10111,323,1293,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,97219,448,264,5244,389,1817,13212,11,1376,23595,11,5110,11,323,29016,6708,13,1096,24808,44295,916,220,20,15,1635,323,14521,279,15379,504,279,1156,8003,81748,311,6481,1550,57474,24231,5942,382,44364,565,3070,16,24,22,16,1365,220,16,24,23,15,25,576,35027,315,18157,81748,56177,14374,3070,16,24,22,16,25,576,35027,315,279,18157,29474,56177,785,1156,8003,29474,572,7881,553,3070,67738,334,304,220,16,24,22,16,13,1084,572,264,3070,16,21,15257,17654,334,429,1410,2736,6770,34784,323,2524,9079,13,576,27922,220,22,15,19,572,279,1156,8003,29474,311,387,3072,83461,11,323,432,12864,279,7167,315,279,8003,29474,11385,382,12,3070,1592,30913,66963,27922,220,22,15,19,198,12,3070,14491,66963,27922,198,12,3070,28256,5729,51001,66963,576,8003,29474,572,6188,311,387,264,16830,11,3175,11582,573,6366,429,1410,2736,6351,28117,323,2524,9079,382,14374,3070,16,24,22,17,1365,220,16,24,23,15,25,576,22752,18157,29474,47588,56177,12,3070,16,24,22,17,25,27922,220,22,15,19,32,334,2303,220,576,27922,220,22,15,19,32,572,279,1156,8003,29474,311,387,3072,83461,323,1483,304,279,27922,6673,13,1084,572,264,220,16,21,15257,17654,429,1410,3705,6770,9079,1075,34784,323,2524,382,12,3070,16,24,22,18,25,27922,220,22,15,19,35,334,2303,220,576,27922,220,22,15,19,35,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084
+[prefill] 47 tok in 311.84 ms (150.72 tok/s)
+[decode]  320 tok in 13462.39 ms (23.70 tok/s, cores=4) ctx=369/2048
+
+asm-llm> 
+[hw.py: measure build/rpi5/image.img crc32 d6195f02, 2026-12-12 01:00:36]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 23200 bytes, bootargs: prompt="Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade." max_tokens=320 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 3000 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1293,11,11682,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,11,13212,553,13212,11,448,279,1376,23595,11,5110,323,6708,315,1817,13212,13,151645,198,151644,77091,198,151667,271,151668,271
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+- **Key Chip:** IBM 704
+- **Company:** IBM
+- **Technological Idea:** The microprocessor was designed to be a compact, single-chip computer that could perform complex calculations and control tasks.
+
+### **1972 – 1980: The Early Microprocessor Era**
+
+- **1972: IBM 704A**  
+  The IBM 704A was the first microprocessor to be mass-produced and used in the IBM PC. It was a 16-bit processor that could handle basic tasks like arithmetic and control.
+
+- **1973: IBM 704D**  
+  The IBM 704D was the first microprocessor to be mass-produced in the U.S. It
+GEN_TOKENS:95456,0,5692,594,264,3070,67,10111,323,1293,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,97219,448,264,5244,389,1817,13212,11,1376,23595,11,5110,11,323,29016,6708,13,1096,24808,44295,916,220,20,15,1635,323,14521,279,15379,504,279,1156,8003,81748,311,6481,1550,57474,24231,5942,382,44364,565,3070,16,24,22,16,1365,220,16,24,23,15,25,576,35027,315,18157,81748,56177,14374,3070,16,24,22,16,25,576,35027,315,279,18157,29474,56177,785,1156,8003,29474,572,7881,553,3070,67738,334,304,220,16,24,22,16,13,1084,572,264,3070,16,21,15257,17654,334,429,1410,2736,6770,34784,323,2524,9079,13,576,27922,220,22,15,19,572,279,1156,8003,29474,311,387,3072,83461,11,323,432,12864,279,7167,315,279,8003,29474,11385,382,12,3070,1592,30913,66963,27922,220,22,15,19,198,12,3070,14491,66963,27922,198,12,3070,28256,5729,51001,66963,576,8003,29474,572,6188,311,387,264,16830,11,3175,11582,573,6366,429,1410,2736,6351,28117,323,2524,9079,382,14374,3070,16,24,22,17,1365,220,16,24,23,15,25,576,22752,18157,29474,47588,56177,12,3070,16,24,22,17,25,27922,220,22,15,19,32,334,2303,220,576,27922,220,22,15,19,32,572,279,1156,8003,29474,311,387,3072,83461,323,1483,304,279,27922,6673,13,1084,572,264,220,16,21,15257,17654,429,1410,3705,6770,9079,1075,34784,323,2524,382,12,3070,16,24,22,18,25,27922,220,22,15,19,35,334,2303,220,576,27922,220,22,15,19,35,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084
+[prefill] 47 tok in 310.73 ms (151.25 tok/s)
+[decode]  320 tok in 13179.25 ms (24.20 tok/s, cores=4) ctx=369/2048
+
+asm-llm> 
+[hw.py: measure /tmp/claude-1000/s/352080694220/scratchpad/place/h0/build/rpi5/image.img crc32 bdb9c101, 2026-12-12 01:01:07]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 23200 bytes, bootargs: prompt="Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade." max_tokens=320 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9536 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1293,11,11682,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,11,13212,553,13212,11,448,279,1376,23595,11,5110,323,6708,315,1817,13212,13,151645,198,151644,77091,198,151667,271,151668,271
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+- **Key Chip:** IBM 704
+- **Company:** IBM
+- **Technological Idea:** The microprocessor was designed to be a compact, single-chip computer that could perform complex calculations and control tasks.
+
+### **1972 – 1980: The Early Microprocessor Era**
+
+- **1972: IBM 704A**  
+  The IBM 704A was the first microprocessor to be mass-produced and used in the IBM PC. It was a 16-bit processor that could handle basic tasks like arithmetic and control.
+
+- **1973: IBM 704D**  
+  The IBM 704D was the first microprocessor to be mass-produced in the U.S. It
+GEN_TOKENS:95456,0,5692,594,264,3070,67,10111,323,1293,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,97219,448,264,5244,389,1817,13212,11,1376,23595,11,5110,11,323,29016,6708,13,1096,24808,44295,916,220,20,15,1635,323,14521,279,15379,504,279,1156,8003,81748,311,6481,1550,57474,24231,5942,382,44364,565,3070,16,24,22,16,1365,220,16,24,23,15,25,576,35027,315,18157,81748,56177,14374,3070,16,24,22,16,25,576,35027,315,279,18157,29474,56177,785,1156,8003,29474,572,7881,553,3070,67738,334,304,220,16,24,22,16,13,1084,572,264,3070,16,21,15257,17654,334,429,1410,2736,6770,34784,323,2524,9079,13,576,27922,220,22,15,19,572,279,1156,8003,29474,311,387,3072,83461,11,323,432,12864,279,7167,315,279,8003,29474,11385,382,12,3070,1592,30913,66963,27922,220,22,15,19,198,12,3070,14491,66963,27922,198,12,3070,28256,5729,51001,66963,576,8003,29474,572,6188,311,387,264,16830,11,3175,11582,573,6366,429,1410,2736,6351,28117,323,2524,9079,382,14374,3070,16,24,22,17,1365,220,16,24,23,15,25,576,22752,18157,29474,47588,56177,12,3070,16,24,22,17,25,27922,220,22,15,19,32,334,2303,220,576,27922,220,22,15,19,32,572,279,1156,8003,29474,311,387,3072,83461,323,1483,304,279,27922,6673,13,1084,572,264,220,16,21,15257,17654,429,1410,3705,6770,9079,1075,34784,323,2524,382,12,3070,16,24,22,18,25,27922,220,22,15,19,35,334,2303,220,576,27922,220,22,15,19,35,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084
+[prefill] 47 tok in 366.37 ms (128.29 tok/s)
+[decode]  320 tok in 15032.35 ms (21.22 tok/s, cores=4) ctx=369/2048
+
+asm-llm> 
+[hw.py: measure /tmp/claude-1000/s/352080694220/scratchpad/place/n24/build/rpi5/image.img crc32 14c08bee, 2026-12-12 01:01:39]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 23200 bytes, bootargs: prompt="Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade." max_tokens=320 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1293,11,11682,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,11,13212,553,13212,11,448,279,1376,23595,11,5110,323,6708,315,1817,13212,13,151645,198,151644,77091,198,151667,271,151668,271
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+- **Key Chip:** IBM 704
+- **Company:** IBM
+- **Technological Idea:** The microprocessor was designed to be a compact, single-chip computer that could perform complex calculations and control tasks.
+
+### **1972 – 1980: The Early Microprocessor Era**
+
+- **1972: IBM 704A**  
+  The IBM 704A was the first microprocessor to be mass-produced and used in the IBM PC. It was a 16-bit processor that could handle basic tasks like arithmetic and control.
+
+- **1973: IBM 704D**  
+  The IBM 704D was the first microprocessor to be mass-produced in the U.S. It
+GEN_TOKENS:95456,0,5692,594,264,3070,67,10111,323,1293,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,97219,448,264,5244,389,1817,13212,11,1376,23595,11,5110,11,323,29016,6708,13,1096,24808,44295,916,220,20,15,1635,323,14521,279,15379,504,279,1156,8003,81748,311,6481,1550,57474,24231,5942,382,44364,565,3070,16,24,22,16,1365,220,16,24,23,15,25,576,35027,315,18157,81748,56177,14374,3070,16,24,22,16,25,576,35027,315,279,18157,29474,56177,785,1156,8003,29474,572,7881,553,3070,67738,334,304,220,16,24,22,16,13,1084,572,264,3070,16,21,15257,17654,334,429,1410,2736,6770,34784,323,2524,9079,13,576,27922,220,22,15,19,572,279,1156,8003,29474,311,387,3072,83461,11,323,432,12864,279,7167,315,279,8003,29474,11385,382,12,3070,1592,30913,66963,27922,220,22,15,19,198,12,3070,14491,66963,27922,198,12,3070,28256,5729,51001,66963,576,8003,29474,572,6188,311,387,264,16830,11,3175,11582,573,6366,429,1410,2736,6351,28117,323,2524,9079,382,14374,3070,16,24,22,17,1365,220,16,24,23,15,25,576,22752,18157,29474,47588,56177,12,3070,16,24,22,17,25,27922,220,22,15,19,32,334,2303,220,576,27922,220,22,15,19,32,572,279,1156,8003,29474,311,387,3072,83461,323,1483,304,279,27922,6673,13,1084,572,264,220,16,21,15257,17654,429,1410,3705,6770,9079,1075,34784,323,2524,382,12,3070,16,24,22,18,25,27922,220,22,15,19,35,334,2303,220,576,27922,220,22,15,19,35,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084
+[prefill] 47 tok in 365.70 ms (128.52 tok/s)
+[decode]  320 tok in 14879.32 ms (21.44 tok/s, cores=4) ctx=369/2048
+
+asm-llm> 
+[hw.py: measure /tmp/claude-1000/s/352080694220/scratchpad/place/h0/build/rpi5/image.img crc32 bdb9c101, 2026-12-12 01:02:12]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 23200 bytes, bootargs: prompt="Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade." max_tokens=320 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9536 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1293,11,11682,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,11,13212,553,13212,11,448,279,1376,23595,11,5110,323,6708,315,1817,13212,13,151645,198,151644,77091,198,151667,271,151668,271
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+- **Key Chip:** IBM 704
+- **Company:** IBM
+- **Technological Idea:** The microprocessor was designed to be a compact, single-chip computer that could perform complex calculations and control tasks.
+
+### **1972 – 1980: The Early Microprocessor Era**
+
+- **1972: IBM 704A**  
+  The IBM 704A was the first microprocessor to be mass-produced and used in the IBM PC. It was a 16-bit processor that could handle basic tasks like arithmetic and control.
+
+- **1973: IBM 704D**  
+  The IBM 704D was the first microprocessor to be mass-produced in the U.S. It
+GEN_TOKENS:95456,0,5692,594,264,3070,67,10111,323,1293,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,97219,448,264,5244,389,1817,13212,11,1376,23595,11,5110,11,323,29016,6708,13,1096,24808,44295,916,220,20,15,1635,323,14521,279,15379,504,279,1156,8003,81748,311,6481,1550,57474,24231,5942,382,44364,565,3070,16,24,22,16,1365,220,16,24,23,15,25,576,35027,315,18157,81748,56177,14374,3070,16,24,22,16,25,576,35027,315,279,18157,29474,56177,785,1156,8003,29474,572,7881,553,3070,67738,334,304,220,16,24,22,16,13,1084,572,264,3070,16,21,15257,17654,334,429,1410,2736,6770,34784,323,2524,9079,13,576,27922,220,22,15,19,572,279,1156,8003,29474,311,387,3072,83461,11,323,432,12864,279,7167,315,279,8003,29474,11385,382,12,3070,1592,30913,66963,27922,220,22,15,19,198,12,3070,14491,66963,27922,198,12,3070,28256,5729,51001,66963,576,8003,29474,572,6188,311,387,264,16830,11,3175,11582,573,6366,429,1410,2736,6351,28117,323,2524,9079,382,14374,3070,16,24,22,17,1365,220,16,24,23,15,25,576,22752,18157,29474,47588,56177,12,3070,16,24,22,17,25,27922,220,22,15,19,32,334,2303,220,576,27922,220,22,15,19,32,572,279,1156,8003,29474,311,387,3072,83461,323,1483,304,279,27922,6673,13,1084,572,264,220,16,21,15257,17654,429,1410,3705,6770,9079,1075,34784,323,2524,382,12,3070,16,24,22,18,25,27922,220,22,15,19,35,334,2303,220,576,27922,220,22,15,19,35,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084
+[prefill] 47 tok in 365.93 ms (128.44 tok/s)
+[decode]  320 tok in 15032.57 ms (21.22 tok/s, cores=4) ctx=369/2048
+
+asm-llm> 
+[hw.py: measure /tmp/claude-1000/s/352080694220/scratchpad/place/n24/build/rpi5/image.img crc32 14c08bee, 2026-12-12 01:02:44]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 23200 bytes, bootargs: prompt="Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade." max_tokens=320 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2400 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,7985,264,1293,11,11682,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,11,13212,553,13212,11,448,279,1376,23595,11,5110,323,6708,315,1817,13212,13,151645,198,151644,77091,198,151667,271,151668,271
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+- **Key Chip:** IBM 704
+- **Company:** IBM
+- **Technological Idea:** The microprocessor was designed to be a compact, single-chip computer that could perform complex calculations and control tasks.
+
+### **1972 – 1980: The Early Microprocessor Era**
+
+- **1972: IBM 704A**  
+  The IBM 704A was the first microprocessor to be mass-produced and used in the IBM PC. It was a 16-bit processor that could handle basic tasks like arithmetic and control.
+
+- **1973: IBM 704D**  
+  The IBM 704D was the first microprocessor to be mass-produced in the U.S. It
+GEN_TOKENS:95456,0,5692,594,264,3070,67,10111,323,1293,3840,315,279,8003,29474,504,220,16,24,22,16,311,3351,97219,448,264,5244,389,1817,13212,11,1376,23595,11,5110,11,323,29016,6708,13,1096,24808,44295,916,220,20,15,1635,323,14521,279,15379,504,279,1156,8003,81748,311,6481,1550,57474,24231,5942,382,44364,565,3070,16,24,22,16,1365,220,16,24,23,15,25,576,35027,315,18157,81748,56177,14374,3070,16,24,22,16,25,576,35027,315,279,18157,29474,56177,785,1156,8003,29474,572,7881,553,3070,67738,334,304,220,16,24,22,16,13,1084,572,264,3070,16,21,15257,17654,334,429,1410,2736,6770,34784,323,2524,9079,13,576,27922,220,22,15,19,572,279,1156,8003,29474,311,387,3072,83461,11,323,432,12864,279,7167,315,279,8003,29474,11385,382,12,3070,1592,30913,66963,27922,220,22,15,19,198,12,3070,14491,66963,27922,198,12,3070,28256,5729,51001,66963,576,8003,29474,572,6188,311,387,264,16830,11,3175,11582,573,6366,429,1410,2736,6351,28117,323,2524,9079,382,14374,3070,16,24,22,17,1365,220,16,24,23,15,25,576,22752,18157,29474,47588,56177,12,3070,16,24,22,17,25,27922,220,22,15,19,32,334,2303,220,576,27922,220,22,15,19,32,572,279,1156,8003,29474,311,387,3072,83461,323,1483,304,279,27922,6673,13,1084,572,264,220,16,21,15257,17654,429,1410,3705,6770,9079,1075,34784,323,2524,382,12,3070,16,24,22,18,25,27922,220,22,15,19,35,334,2303,220,576,27922,220,22,15,19,35,572,279,1156,8003,29474,311,387,3072,83461,304,279,547,808,13,1084
+[prefill] 47 tok in 365.76 ms (128.50 tok/s)
+[decode]  320 tok in 14879.55 ms (21.44 tok/s, cores=4) ctx=369/2048
+
+asm-llm> 
