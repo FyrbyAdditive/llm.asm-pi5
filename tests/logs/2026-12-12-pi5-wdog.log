@@ -1,0 +1,65 @@
+
+[hw.py: wdog check 1: the tree's image with the scratch commands /x /r /w /h /s]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 3000 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> /x 196610 3 0
+3 3000000000 2147483648
+asm-llm> /x 196610 3 0
+3 3000000000 2147483648
+asm-llm> Write a long story about a lighthouse keeper and the sea.
+**The Lighthouse Keeper’s Tale: A Journey Through the Sea**
+
+In the quiet coastal town of **Whaleshale**, nestled between the jagged cliffs of the **Whale Strait**, lived a man named **Ethan Marlowe**. Ethan was a lighthouse keeper, a man who had spent his life guarding the **Whale Lighthouse**, a structure that had stood for decades, its towers rising like the silent sentinels of the sea.
+
+The lighthouse was a marvel of engineering, its spires reaching up to the sky, its windows reflecting the endless blue of the ocean. Ethan had spent his life there, his hands calloused from the long hours of work, his heart heavy with the knowledge that the lighthouse was more than a structure—it was a symbol of
+[prefill] 25 tok in 171.10 ms (146.12 tok/s)
+[decode]  160 tok in 6439.72 ms (24.69 tok/s, cores=4) ctx=187/2048
+
+asm-llm> 
+[hw.py: /s: the watchdog stopped as sys_stop stops it, then 40 s without a feed]
+/s
+
+asm-llm> /x 196610 3 0
+3 3000000000 2147483648
+asm-llm> 
+[hw.py: /r of an address that is not mapped: a trap, then cpu_halt, then the watchdog]
+/r 137438953472
+
+trap: esr elr far 0000000096000005 000000000060162c 0000002000000000NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: wdog check 2: /h, a loop for ever]
+
+loader: send
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 3000 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> /h
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send

@@ -212,7 +212,7 @@ fn arena_alloc
         // falls through
 fn fatal
         bl      con_puts
-        b       cpu_halt
+        b       sys_stop
 
 // u64 parse_u64(const char *s)
 fn parse_u64

@@ -5,10 +5,10 @@ The driver (tests/rp1.s) puts RAM where RP1's registers are, as the firmware lea
 for each record of a case (a time, a temperature for the firmware to give, a speed for RP1's register), fan_poll.
 What it gives back has to be: after fan_init, PWM1's clock on and from the crystal with its other bits kept,
 channel 3 running at full, low for its duty, and GPIO 45 given to the PWM; and fan_poll, once a second and no
-more, asking the firmware for the temperature and setting 30% up to 49.8 C, a tick of 2,048 more for every 16
-thousandths of a degree, and full from 72.768 C; and, at its first look and at each where the fan has stopped or
-started since the last, setting the cores' rate: 2.4 GHz with the fan still, the limit the firmware then gives
-with it turning, and returning the rate the firmware says it set, 0 from every other call."""
+more, feeding the watchdog, asking the firmware for the temperature and setting 30% up to 49.8 C, a tick of 2,048
+more for every 16 thousandths of a degree, and full from 72.768 C; and, at its first look and at each where the
+fan has stopped or started since the last, setting the cores' rate: 2.4 GHz with the fan still, the limit the
+firmware then gives with it turning, and returning the rate the firmware says it set, 0 from every other call."""
 import argparse, random, shlex, struct, subprocess, sys
 
 RANGE, FLOOR, SECOND = 2048, 614, 10 ** 9
@@ -34,7 +34,7 @@ def want(records):
                 if fan:
                     rate, limits = LIMIT + 1000 * limits, limits + 1
                 sets, ret = sets + 1, rate + 7
-        out += [at, took, asked, limits, sets, rate, ret & 0xffffffff, ret >> 32]
+        out += [at, took, asked, limits, sets, rate, asked, ret & 0xffffffff, ret >> 32]
     return out
 
 

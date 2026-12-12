@@ -15,6 +15,7 @@
         .equ    UART_LLM, RP1 + 0x30000         // RP1 UART0, header pins 8 and 10
         .equ    UART_LLM_CLK, 50000000          // its clock in Hz (the firmware's divisor: 27 8/64 for 115200)
         .equ    MBOX, 0x107c013880              // the firmware's mailbox
+        .equ    PM, 0x107d200000                // power management: the watchdog
         .equ    MAP_RAM_LO, 0                   // RAM below 0x10_0000_0000
         .equ    MAP_RAM_HI, 64
         .equ    MAP_DEV_LO, 64                  // SoC peripherals and RP1 above it

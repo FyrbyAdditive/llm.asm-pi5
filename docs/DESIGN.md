@@ -109,7 +109,7 @@ A file may define a macro of its own for a kernel body that is repeated with dif
 | --- | --- | --- |
 | `boot.s` | Image header, entry at EL2 or EL1, drop to EL1, BSS clear, CPU feature check, page table, MMU and caches, exception vectors, call into `kernel_main` | Upstream `boot.asm`, written fresh |
 | `fdt.s` | Device-tree reader: `/memory`, `/reserved-memory` and the memory reservation block, `/chosen` bootargs and initrd range, `/cpus` core list, `/psci` method | None upstream (Multiboot); written fresh |
-| `drivers.s` | PL011 for two ports, generic timer, mailbox property call, the firmware's frame buffer (`fb_init`), PSCI reset and power-off, `con_*` console output and line input | Upstream `drivers.asm`, written fresh |
+| `drivers.s` | PL011 for two ports, generic timer, mailbox property call, the firmware's frame buffer (`fb_init`), PSCI reset and power-off, the Pi's watchdog (`wdog`, and `sys_stop`, which ends it), `con_*` console output and line input | Upstream `drivers.asm`, written fresh |
 | `fbcon.s`, `font8x8.inc` | 80x25 text console on the firmware's frame buffer, 16-bit pixels (M7) | Upstream `fbcon.asm` |
 | `runtime.s` | Arena, model binding, bootargs parsing, number parsing and printing | Upstream `runtime.asm` |
 | `smp.s` | Core discovery and PSCI start, spin-barrier pool, `par_matmul`, `par_attn`, `par_silu`, `par_head2`, `smp_stop` | Upstream `smp.asm` |
@@ -117,7 +117,7 @@ A file may define a macro of its own for a kernel body that is repeated with dif
 | `serial.s` | LLM port: COBS, CRC, frame receive and send, request handling | Ours; no reference |
 | `sd.s` | The Pi's card slot, polled: the card to 1.8 V and SDR104, blocks read through the host's buffer. Never writes (D14) | Ours; facts from the SD host and physical layer specifications; the BCM2712's two settings from Linux's `sdhci-brcmstb.c`, read as a reference |
 | `fat.s` | `model.asmbin` from the root directory of the card's first partition: MBR or GPT, FAT32, the long-name entry, cluster chains read a run at a time; all of it once more if the first try gives nothing (the card is then at 50 MHz) | Ours; facts from Microsoft's FAT specification |
-| `fan.s` | The Pi's fan connector: the fan started through RP1's second PWM block and its speed set once a second from the chip's temperature; the cores' rate, set at the first look and whenever the fan has stopped or started since the last (D15) | Ours; facts from Raspberry Pi's device tree and Linux's `pwm-rp1.c`, `clk-rp1.c`, `pinctrl-rp1.c` and `pwm-fan.c`, read as a reference |
+| `fan.s` | The Pi's fan connector: the fan started through RP1's second PWM block and its speed set once a second from the chip's temperature; the watchdog fed at the same look; the cores' rate, set at the first look and whenever the fan has stopped or started since the last (D15) | Ours; facts from Raspberry Pi's device tree and Linux's `pwm-rp1.c`, `clk-rp1.c`, `pinctrl-rp1.c` and `pwm-fan.c`, read as a reference |
 | `board.inc` | Assemble-time constants for `BOARD=rpi5` or `BOARD=virt` | Ours |
 | `macros.inc` | The macros above | Ours |
 | `engine/constants.inc` | `.asmbin` header, tokenizer and context struct offsets | Upstream `shared/constants.inc` |
@@ -448,6 +448,7 @@ Everything that differs between the two targets and is not in the device tree is
 | First device entry, first RAM entry of the translation table | 64, 0 | 0, 1 |
 | Mailbox base | `0x10_7C01_3880` (confirmed on the board) | none |
 | RP1 | `0x1C_0000_0000`. The fan's registers in it: PWM1's clock at `0x18084`, the PWM block at `0x9C000` (channel 3; the fan's turns a minute at `+0x3c`), GPIO 45's function at `0xD805C` (Linux's sources; each used on the board, 11 Dec 2026) | none |
+| Watchdog | The power management block at `0x10_7D20_0000` (device tree): the count at `+0x24`, what it does at 0 at `+0x1c`, `0x5a` in the top byte of both (Linux's `bcm2835_wdt.c`, read as a reference; used on the board, 12 Dec 2026) | none |
 | SD controller base | `0x10_00FF_F000`, its SoC block at `+0x400`; the pads' supply is bit 3 of the GPIO word at `0x10_7D51_7C04` (device tree; all three used on the board) | none |
 | Model source | `model.asmbin` on the card, read by `sd.s` and `fat.s` (gate G1, option B since D14) | initrd |
 
@@ -455,7 +456,9 @@ The Pi addresses are the plan's claims, not yet confirmed on hardware. M5 confir
 
 A UART whose base is 0 is absent: `drivers.s` drops writes to it and reads nothing from it, with one test at run time and no conditional assembly. This is also how D8 is met. `BOARD=virt-llm` is the `virt` image with the two bases swapped, so that QEMU's one UART is the LLM port and there is no console; the protocol tests run on that image.
 
-Code that exists only for the Pi (mailbox, framebuffer, `sd.s`, `fat.s`, `fan.s`) is assembled out of the `virt` image with `.if BOARD_RPI5` at the call site and the file level; the two card files and `fan.s` are whole files, which the Makefile links for `rpi5` alone. These are the only uses of conditional assembly outside `EXACT`.
+**The watchdog** (Pi only, 12 Dec 2026). An image that hangs is reset: `fan_poll`, at its look once a second, calls `wdog`, which gives the board sixteen seconds, the most the counter holds, until a full reset. Whatever stops core 0 from reaching `fan_poll` (it is called while the prompt waits and before every forward pass) ends that way, and so does a trap, whose handler prints and halts. The first look is after the model's load, so a hang before it is not covered: the card's second try alone is silent for longer than sixteen seconds. An image that stops on purpose is not reset: `fatal` ends in `sys_stop`, which turns the watchdog off before it halts, so the message stays; `/halt` and `/reboot` are the firmware's (PSCI). There is no option for it.
+
+Code that exists only for the Pi (mailbox, framebuffer, watchdog, `sd.s`, `fat.s`, `fan.s`) is assembled out of the `virt` image with `.if BOARD_RPI5` at the call site and the file level; the two card files and `fan.s` are whole files, which the Makefile links for `rpi5` alone. These are the only uses of conditional assembly outside `EXACT`.
 
 ## 11. Size
 
@@ -472,7 +475,7 @@ Stripped bytes of `.text` plus `.rodata`. The estimates were made before the cod
 | `kernel.s` | 6,000 | Upstream's largest file; mostly strings and option parsing |
 | `serial.s` | 1,400 | |
 | `sd.s` | 2,800 | With the FAT32 reader. Written 10 Dec 2026 (D14); measured, 828 and `fat.s` 492 |
-| `fan.s` | 220 | Added 11 Dec 2026 (D15); measured. 308 since 12 Dec 2026, with the cores' rate, 52 bytes of which were `kernel.s`'s |
+| `fan.s` | 220 | Added 11 Dec 2026 (D15); measured. 308 since 12 Dec 2026, with the cores' rate, 52 bytes of which were `kernel.s`'s; 312 with the watchdog's call (its 68 bytes are in `drivers.s`) |
 | `engine/math.s` | 3,400 | jpr5: 4,360 including the Qwen3.5 routines |
 | `engine/matmul.s` | 1,400 | jpr5 exact build: 4,116 including Q4 |
 | `engine/tokenizer.s` | 800 | jpr5: 764 |
@@ -495,7 +498,7 @@ All test code is in `tests/` and none of it is linked into the image.
 | Protocol (`make test-serial`, `make test-serial-a76`) | On the `virt-llm` image through `tools/llmserial.py`: every message, every error code, cancel in prefill and decode, the host library when an ERROR comes in the middle of a reply (a damaged CANCEL, a damaged GENERATE), corrupted frames and resynchronisation, every single-bit flip of a frame, fuzz, a 1,000-request soak on the real model, `llm_port=text` and `off` | M4 |
 | Two-stage output layer (`tests/head2.py`, in `make test`) | On 126 random cases (matrix shapes, outliers, a zero vector, one clear winner, shares of 1, 3 and 4): what `engine/head2.s` leaves in the logits has the kernel's largest logit in the same place; every row is the kernel's float bit for bit or an upper limit of it below the largest. With the shipped and the verification kernel, natively and on an emulated Cortex-A76. The parity runs above take this path too | M8 |
 | The model's file (`tests/fat.py`, in `make test`) | `fat.s` as a Linux program (`tests/card.s`), a file for the card. Images partitioned by `sfdisk` and `sgdisk` and formatted by `mkfs.vfat`, the files put in cluster by cluster and the result passed by `fsck.vfat`: MBR and GPT, an MBR card as sold (the partition at 4 MiB, 32 KiB clusters), a file in one piece and in three out of order, a directory in pieces with the file's two entries either side of a join, a deleted file of the name first; no such file, no room, a FAT16 volume and no partition table give nothing, after two tries. With the driver failing calls: one failure anywhere still gives the model, the card started again; failures in both tries give nothing, with no third try. Natively and on an emulated Cortex-A76. `sd.s` has no double in QEMU: it is proved on the board, by the CRC-32 of what it read | M8 |
-| The fan (`tests/fan.py`, in `make test`) | `fan.s` as a Linux program (`tests/rp1.s`), RAM where RP1's registers are, with stand-ins for the timer and the firmware. The registers after `fan_init`; the duty for each temperature, at both ends of the ramp and at 2,000 looks at random; the firmware asked once a second and no more; the cores' rate set at the first look and at each where the fan has stopped or started, to 2.4 GHz or to the limit the firmware then gives, and at no other; what `fan_poll` returns; every register the two routines have to keep. 14 cases, natively and under `qemu-aarch64 -cpu cortex-a76` | M8 |
+| The fan (`tests/fan.py`, in `make test`) | `fan.s` as a Linux program (`tests/rp1.s`), RAM where RP1's registers are, with stand-ins for the timer and the firmware. The registers after `fan_init`; the duty for each temperature, at both ends of the ramp and at 2,000 looks at random; the firmware asked, and the watchdog fed, once a second and no more; the cores' rate set at the first look and at each where the fan has stopped or started, to 2.4 GHz or to the limit the firmware then gives, and at no other; what `fan_poll` returns; every register the two routines have to keep. 14 cases, natively and under `qemu-aarch64 -cpu cortex-a76` | M8 |
 | Hardware | The same scripts over real serial ports, with logs saved under `tests/logs/` | M5 onward |
 
 The full 614 MiB model runs natively in `make test`. Under `qemu-aarch64 -cpu cortex-a76` the five prompts take about five minutes at 4 threads, so that run is its own target, `make test-a76`, and no synthetic model is needed.

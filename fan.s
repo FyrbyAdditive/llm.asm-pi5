@@ -4,11 +4,11 @@
 // goes by whether the fan turns.
 //
 //   void fan_init(void)    the fan to full speed
-//   u64  fan_poll(void)    once a second: the speed the chip's temperature
-//                          asks for, and the cores' rate if the fan has
-//                          stopped or started. Returns the rate in Hz when
-//                          it has just set one, else 0; the first call sets
-//                          one
+//   u64  fan_poll(void)    once a second: the watchdog fed, the speed the
+//                          chip's temperature asks for, and the cores' rate
+//                          if the fan has stopped or started. Returns the
+//                          rate in Hz when it has just set one, else 0; the
+//                          first call sets one
 //
 // fan_init uses x9-x11; fan_poll uses x0-x2 and x9-x15 (it asks the time and
 // the firmware). No stack.
@@ -88,6 +88,7 @@ fn fan_poll
         movk    x11, #0x3b9a, lsl #16
         add     x0, x0, x11
         str     x0, [x10]
+        bl      wdog
         mov     w0, #0x0006                     // the temperature, in thousandths
         movk    w0, #3, lsl #16                 // of a degree
         mov     w1, #0

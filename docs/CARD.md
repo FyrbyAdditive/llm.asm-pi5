@@ -82,4 +82,5 @@ What you give up: holding Shift at power-on to install an operating system over 
 | Raspberry Pi's boot text, then nothing; or nothing at all after step 4 | `kernel_2712.img` and `bcm2712-rpi-5-b.dtb` on the card, in the first partition? After step 4 the Pi prints nothing of its own: set `BOOT_UART=1` to see its text. |
 | Text on the serial line, a black screen | The monitor was not there when the Pi was powered (a KVM switch pointing elsewhere counts as not there). Power the Pi again with the monitor on its input. |
 | With a fan: replies that turn to nonsense or stop part-way | This Pi does not hold 3.0 GHz. On the card, in `config.txt`, make it `arm_freq=2800`. If that does not help, delete the `arm_freq`, `initial_turbo` and `over_voltage_delta` lines. |
+| The Pi stops answering, then starts again by itself | It hung, and its watchdog restarted it. With a fan: as the row above. |
 | `fatal: no model (model.asmbin on the card)` | The file is missing, misnamed, or the partition is not FAT32. Copy it again. |
