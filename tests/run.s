@@ -10,6 +10,13 @@
 //   GEN_TOKENS:4,5,6
 // Exit status 0, or 1 for a bad command line or model.
 //
+// With MAX_TOKENS 0, the prompt both ways instead: through forward_n in
+// batches, then a token at a time through forward. forward_n has to take
+// what it says it takes, a batch at most, and leave the context's buffers
+// where they were; the logits after the last token and every byte of the
+// key and value cache have to come out the same both ways. On stderr SAME or
+// DIFFERENT after the prompt's tokens; exit status 0 or 1.
+//
 // This file supplies what the image gets from its platform: arena_alloc,
 // cpu_off, and thread start. Buffers are filled with 0xff before use, so an
 // engine that read memory it had not written would not get zeros by luck.
@@ -112,6 +119,7 @@ _start: ldr     x9, [sp]
         mov     x2, x24
         bl      csv
 
+        cbz     x23, both
         mov     x25, #0                         // pos
 4:      ldr     x9, [x19, #CTX_PROMPT]          // prefill, a batch at a time
         add     x0, x9, x25, lsl #2
@@ -166,6 +174,131 @@ _start: ldr     x9, [sp]
 fail:   mov     x0, #1
 exit:   mov     x8, #SYS_EXIT_GROUP
         svc     #0
+
+// both: the prompt's x24 tokens in batches, then one at a time.
+// x20, x21, x22 the first way's logits, keys and values; x25 pos, x26 where
+// the context's buffers were, x27 passes.
+both:   ldr     x26, [x19, #CTX_X]
+        mov     x25, #0
+        mov     x27, #0
+1:      ldr     x9, [x19, #CTX_PROMPT]
+        add     x0, x9, x25, lsl #2
+        sub     x1, x24, x25
+        mov     x2, x25
+        mov     x3, #1
+        bl      forward_n
+        add     x25, x25, x0
+        add     x27, x27, #1
+        cmp     x25, x24
+        b.lo    1b
+        b.ne    differ
+        add     x9, x24, #BATCH - 1             // as many passes as batches
+        mov     x10, #BATCH
+        udiv    x9, x9, x10
+        cmp     x27, x9
+        b.ne    differ
+        ldr     x9, [x19, #CTX_X]
+        cmp     x9, x26
+        b.ne    differ
+        bl      sizes
+        ldr     x0, [x19, #CTX_LOGITS]
+        mov     x1, x9
+        bl      keep
+        mov     x20, x0
+        bl      sizes
+        ldr     x0, [x19, #CTX_K_CACHE]
+        mov     x1, x10
+        bl      keep
+        mov     x21, x0
+        bl      sizes
+        ldr     x0, [x19, #CTX_V_CACHE]
+        mov     x1, x10
+        bl      keep
+        mov     x22, x0
+
+        mov     x25, #0
+2:      ldr     x9, [x19, #CTX_PROMPT]
+        ldr     w0, [x9, x25, lsl #2]
+        mov     x1, x25
+        add     x25, x25, #1
+        cmp     x25, x24
+        cset    x2, eq                          // logits after the last
+        bl      forward
+        cmp     x25, x24
+        b.lo    2b
+        ldr     x9, [x19, #CTX_X]
+        cmp     x9, x26
+        b.ne    differ
+        bl      sizes
+        ldr     x0, [x19, #CTX_LOGITS]
+        mov     x1, x20
+        mov     x2, x9
+        bl      same
+        bl      sizes
+        ldr     x0, [x19, #CTX_K_CACHE]
+        mov     x1, x21
+        mov     x2, x10
+        bl      same
+        bl      sizes
+        ldr     x0, [x19, #CTX_V_CACHE]
+        mov     x1, x22
+        mov     x2, x10
+        bl      same
+        mov     x0, #2
+        adr     x1, s_same
+        mov     x2, #5
+        bl      write
+        bl      smp_stop
+        mov     x0, #0
+        b       exit
+differ: mov     x0, #2
+        adr     x1, s_differ
+        mov     x2, #10
+        bl      write
+        b       fail
+
+// sizes: x9 = the logits' bytes, x10 = the bytes of the key cache, and of the
+// value cache.
+sizes:  ldr     x9, [x19, #CTX_VOCAB]
+        lsl     x9, x9, #2
+        ldr     x10, [x19, #CTX_N_LAYERS]
+        ldr     x11, [x19, #CTX_KV_DIM]
+        mul     x10, x10, x11
+        ldr     x11, [x19, #CTX_MAX_SEQ]
+        mul     x10, x10, x11
+        lsl     x10, x10, #2
+        ret
+
+// keep: x0 = a copy of the x1 bytes at x0 (a multiple of 8), which are then
+// filled with 0xff as fresh memory is.
+keep:   stp     x29, x30, [sp, #-32]!
+        stp     x19, x20, [sp, #16]
+        mov     x19, x0
+        mov     x20, x1
+        mov     x0, x1
+        bl      map
+        mov     x9, #0
+        mov     x11, #-1
+1:      ldr     x10, [x19, x9]
+        str     x10, [x0, x9]
+        str     x11, [x19, x9]
+        add     x9, x9, #8
+        cmp     x9, x20
+        b.lo    1b
+        ldp     x19, x20, [sp, #16]
+        ldp     x29, x30, [sp], #32
+        ret
+
+// same: the x2 bytes at x0 and at x1 (a multiple of 8) are equal, or differ.
+same:   mov     x9, #0
+1:      ldr     x10, [x0, x9]
+        ldr     x11, [x1, x9]
+        cmp     x10, x11
+        b.ne    differ
+        add     x9, x9, #8
+        cmp     x9, x2
+        b.lo    1b
+        ret
 
 // number: x0 = the decimal number in the string x0.
 number: mov     x9, x0
@@ -277,6 +410,9 @@ cpu_off:
 s_prompt:       .asciz  "PROMPT_TOKENS:"
 s_gen:          .asciz  "GEN_TOKENS:"
 s_nl:           .asciz  "\n"
+s_same:         .asciz  "SAME\n"
+s_differ:       .asciz  "DIFFERENT\n"
+        .balign 4
 
         .bss
         .balign 16

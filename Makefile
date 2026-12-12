@@ -6,8 +6,9 @@
 #   make test-qemu  boot it in QEMU and compare with the oracle
 #   make test-serial  the LLM port's protocol, in QEMU (BOARD=virt-llm image)
 #   make test       kernel vectors (native and emulated Cortex-A76), source checks,
-#                   and whole-engine parity with the oracle on the real model
-#   make test-a76   whole-engine parity under an emulated Cortex-A76 (slow)
+#                   whole-engine parity with the oracle on the real model, and a
+#                   prompt in batches against the same a token at a time
+#   make test-a76   the last two under an emulated Cortex-A76 (slow)
 #   make size       bytes per file in the image
 #   make probe      the first-light probe for BOARD (tests/probe.s)
 #   make kbench     the kernel bench for BOARD (tests/kbench.s, tests/kbench.py)
@@ -133,12 +134,16 @@ test: $(T)/kt $(T)/kt-exact $(T)/run $(T)/run-exact $(T)/card $(T)/fb $(T)/rp1 $
 	@python3 tests/parity.py --run $(T)/run-exact --model $(MODEL) --threads 1,4
 	@echo "== parity with the oracle, shipped sdot kernel"
 	@python3 tests/parity.py --run $(T)/run --model $(MODEL) --threads 1,2,3,4,8
+	@echo "== a batch and a token at a time: the same logits and cache, both kernels"
+	@python3 tests/same.py --run $(T)/run --model $(MODEL) --threads 1,4
+	@python3 tests/same.py --run $(T)/run-exact --model $(MODEL) --threads 4
 
 # Whole-engine parity on the real model under an emulated Cortex-A76: about
 # five minutes, so not part of `make test`.
 test-a76: $(T)/run $(T)/run-exact
 	python3 tests/parity.py --run $(T)/run --model $(MODEL) --threads 4 --prefix "$(A76)"
 	python3 tests/parity.py --run $(T)/run-exact --model $(MODEL) --threads 4 --prefix "$(A76)"
+	python3 tests/same.py --run $(T)/run --model $(MODEL) --threads 4 --prefix "$(A76)"
 
 # --- the image -------------------------------------------------------------
 # BOARD=virt (QEMU, the default) or BOARD=rpi5. EXACT=1 links the verification
