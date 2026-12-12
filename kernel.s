@@ -104,8 +104,8 @@ fn kernel_main
         adrl    x9, g_initrd
         stp     x19, x1, [x9]
         bl      fan_poll                        // the first look: the cores' rate
-        adrl    x9, g_opt                       // by the fan
-        str     x0, [x9, #O_CLOCK]
+        adrl    x9, g_opt                       // by the fan, and the watchdog
+        str     x0, [x9, #O_CLOCK]              // starts counting
         .endif
         adrl    x9, g_initrd
         ldp     x0, x1, [x9]

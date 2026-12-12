@@ -15,11 +15,12 @@
 // function. For each record: channel 3's duty, the block's first register (0
 // before each fan_poll), how often the firmware has been asked for the
 // temperature, how often for the ARM clock's limit, how often to set its
-// rate, the rate last asked for, and what fan_poll returned (two words).
+// rate, the rate last asked for, how often the watchdog has been fed, and
+// what fan_poll returned (two words).
 //
-// timer_ns and mbox are here, and spoil every register the real ones may.
-// The firmware's limit is LIMIT and a thousand more each time it is asked,
-// and it sets seven more than the rate it is asked for.
+// timer_ns, mbox and wdog are here, and spoil every register the real ones
+// may. The firmware's limit is LIMIT and a thousand more each time it is
+// asked, and it sets seven more than the rate it is asked for.
 //
 // Exit status 0; 1 for a script that cannot be, or no page where RP1 is; 2 if
 // a routine changed a register it has to keep, or sp; 3 if the firmware was
@@ -157,12 +158,12 @@ _start: adrl    x19, g_in                       // the script
         ldr     x9, t_pages + 8
         ldr     w0, [x9]
         bl      out
-        mov     x25, #12                        // the four counts
+        mov     x25, #12                        // the five counts
 5:      adrl    x9, g_now
         ldr     w0, [x9, x25]
         bl      out
         add     x25, x25, #4
-        cmp     x25, #28
+        cmp     x25, #32
         b.lo    5b
         mov     w0, w26
         bl      out
@@ -218,6 +219,15 @@ fn timer_ns
         spoil   9, 13
         ret
 
+// The watchdog, as drivers.s feeds it: x9-x11 are its own.
+fn wdog
+        adrl    x9, g_now
+        ldr     w10, [x9, #28]
+        add     w10, w10, #1
+        str     w10, [x9, #28]
+        spoil   9, 11
+        ret
+
 // The firmware, as drivers.s asks it: the temperature, the ARM clock's limit,
 // and to set the ARM clock's rate. x0-x2 its answer, x9-x14 its own.
 fn mbox
@@ -271,6 +281,6 @@ t_init: .quad   CLOCKS + 0x84, PWM1, PWM1 + 0x44, PWM1 + 0x48, PWM1 + 0x50, PINS
         .balign 8
 g_keep: .space  40                              // x27, x28, sp, the script, its length
 g_now:  .space  32                              // the time; the temperature; times asked for
-                                                // it, for the limit, to set; the rate
-g_out:  .space  8 + 4 * (6 + 8 * IN_MAX / 16)   // bytes so far, the words
+                                                // it, for the limit, to set; the rate; times fed
+g_out:  .space  8 + 4 * (6 + 9 * IN_MAX / 16)   // bytes so far, the words
 g_in:   .space  IN_MAX

@@ -46,6 +46,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 ## Not verified
 
 - The fan and the clock above 2.4 GHz on any board, fan or supply but the bench's. 3.0 GHz is what this board's chip holds with 0.05 V added; another may not, and what goes wrong is wrong tokens with nothing to show it (11 Dec 2026). The longest run is an hour, in a room at about 20 C in the open air. A fan that stops while the image runs takes the rate down with it (12 Dec 2026), seen with the fan stopped from software; its plug pulled with the power on has not been tried, and what RP1 counts on an open pin is known only from starts without a fan (0). Three hangs at this setting in a night, cause not known, each ended only by the power: the image of 11 Dec in the middle of a generation after some 90 boots at 3.0 GHz, the hour's soak among them (`tests/logs/2026-12-11-pi5-place-hang.log`); a scratch image with a display, at its first generation (`2026-12-12-pi5-display-hang.log`); and the same scratch image after the serial adapter was pulled and put back while it generated. The two scratch images fed the probe's watchdog and were not reset by it, which is not explained either.
+- The watchdog (12 Dec 2026) against a hang that was not made on purpose. The two it has ended were an endless loop and a trap. On the night before, two scratch images that fed the same watchdog hung and were not reset, so there is a kind of hang it does not end, or did not then. `fatal` has not been run on the board: the write that turns the watchdog off has, from a scratch command. A hang before the model is loaded is not covered.
 - The addresses of `g_xq` and of the arena's start (12 Dec 2026) on any board but the bench's, at any rate but 3.0 and 2.4 GHz, and for a reply longer than 320 tokens. They were found by measuring, on a 16 GB board; why they are the fast ones is not known.
 - On the Raspberry Pi 5: nothing has been sent or received on the header UART's pins, so the LLM port's protocol has not run there. Since boot loader 2026/12/02 the firmware may also print its own start-up lines on those pins before the image runs (`enable_rp1_uart=1`); not looked at. The console session, sampling and the failure paths have only run in QEMU.
 - More than 7 cores, and a core that fails to start.
@@ -957,3 +958,26 @@ The four turns printed the same bytes. So the rate changes between two tokens of
 *Not tried.* The plug pulled with the power on: nobody was at the bench. A fan on the edge of standing still would take the rate down and up with it, a second at a time; not seen.
 
 *What it costs.* 64 bytes: the image is 22,844, from 22,780 (CRC-32 `dc2f0b07`; the verification build 23,228 as before, `6c89e22b`). `fan.s` 308, from 220; `kernel.s` 3,378, from 3,430; 28 more of padding. 8 bytes of BSS, and `.bss` ends where it did. They buy an overclock that does not go on without its cooling. Per file: `boot.s` 900, `fdt.s` 1,053, `drivers.s` 864, `runtime.s` 1,112, `smp.s` 1,084, `kernel.s` 3,378, `serial.s` 828, `sd.s` 828, `fat.s` 492, `fbcon.s` 1,500, `fan.s` 308, `engine/math.s` 2,220, `engine/matmul.s` 2,660, `engine/head2.s` 2,952, `engine/tokenizer.s` 436, `engine/transformer.s` 2,140.
+
+**M8: a watchdog (12 Dec 2026).** On Tim Ellis's word ("fix 1 and 4"; the first of the list put to him was the watchdog: a hang made on purpose, and the watchdog in the shipped image). Logs: `tests/logs/2026-12-12-pi5-wdog-scratch.log` (the probe's watchdog in a scratch image, before the tree had one), `-wdog.log`, `-wdog-parity.log`, `-wdog-parity-exact.log`, `-wdog-fan-stop.log`, `-wdog-fan-watch.log`.
+
+*The change.* `drivers.s` gains `wdog`: the counter at its most, sixteen seconds, and a full reset at 0, as the probe has set it since M5 and Linux's `bcm2835_wdt.c` does. `fan_poll` calls it at its look once a second, so the count starts at the first look, after the model's load, and an image that no longer comes by `fan_poll` is reset. `fatal` ends in `sys_stop`, which turns the watchdog off (Linux's value for that) and halts: a message such as "no model" stays where it is. A trap's handler halts with the watchdog running. `/halt` and `/reboot` go to the firmware as before, and fall into `sys_stop` should it return.
+
+*Tests.* `tests/fan.py`: the watchdog's stand-in counts its calls, one for each look and none between. `fan.s` broken in two more ways (no call; a call at every poll): both caught. `wdog` and `sys_stop` are twelve and five instructions of register writes with no host test; the board is theirs. `make test` 198 ok, `make test-qemu` 14 ok, `make test-serial` 11 checks ok.
+
+*On the board,* 3.0 GHz, the tree's image with scratch commands at its prompt (not kept): `/h`, an endless loop; `/r` of an address that is not mapped, a trap; `/s`, the write `sys_stop` makes and then 40 s in a loop without a feed.
+
+| What | Result |
+| --- | --- |
+| 40 s at the prompt, then a turn of 160 tokens | No reset |
+| `/s` | The prompt again after 43.0 s: no reset, and none in the 20 s after, fed again |
+| `/r` of `0x20_0000_0000` | The trap's line, then the loader's 21.8 s later |
+| `/h` | The loader's line 21.3 s later |
+| 45 minutes: 95 turns of 160 tokens, the rate and the fan read every 2 s | No reset, no hang; decode 6,439.3 to 6,441.0 ms |
+| The fan stopped and started, as in the entry above | The same: down 2.5 s after, up 1.3 s after |
+
+Of the 21 s some 5 are the firmware's, from the reset to the loader. The five parity prompts match in both builds; the first: 150.06 tok/s prompt and 26.24 decode (149.78 and 26.24 before), the verification build 90.50 and 19.85.
+
+*What this does not say.* Why the two scratch images of the night before, which fed the same watchdog the same way, were not reset when they hung. A loop and a trap are; whatever stopped those boards was neither, or stopped the watchdog too.
+
+*What it costs.* 64 bytes: the image is 22,908, from 22,844 (CRC-32 `6bd4ffe7`; the verification build 23,356, `bc798707`). `drivers.s` 932, from 864; `fan.s` 312, from 308; 8 less of padding. They buy a board that comes back by itself: reset within 16 s of hanging, and from a reset to the prompt, the conversation gone, is the 12 s of any start. Per file: `boot.s` 900, `fdt.s` 1,053, `drivers.s` 932, `runtime.s` 1,112, `smp.s` 1,084, `kernel.s` 3,378, `serial.s` 828, `sd.s` 828, `fat.s` 492, `fbcon.s` 1,500, `fan.s` 312, `engine/math.s` 2,220, `engine/matmul.s` 2,660, `engine/head2.s` 2,952, `engine/tokenizer.s` 436, `engine/transformer.s` 2,140.

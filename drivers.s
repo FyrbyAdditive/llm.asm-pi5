@@ -16,7 +16,10 @@
 //   u64  timer_ns(void)                 nanoseconds since the counter started
 //   u64  psci(u32 fn, u64 a, u64 b, u64 c)
 //   mbox(u32 tag, u32 a, u32 b)         Pi only: one request to the firmware
+//   void wdog(void)                     Pi only: the board resets itself 16 s
+//                                       from now unless this is called again
 //   void cpu_off(void), cpu_halt(void), sys_off(void), sys_reset(void)
+//   void sys_stop(void)                 cpu_halt, and no watchdog to end it
 //
 // A UART whose address in board.inc is 0 is absent: writes to it are dropped
 // and nothing is ever read from it. The console PL011 keeps the baud rate the
@@ -42,6 +45,8 @@
         .equ    MBOX_EMPTY, 0x18                // bit 30: nothing to read
         .equ    MBOX_WRITE, 0x20
         .equ    MBOX_FULL, 0x38                 // bit 31: no room to write
+        .equ    PM_RSTC, 0x1c                   // the watchdog: what it does at 0,
+        .equ    PM_WDOG, 0x24                   // and its count; 0x5a on top of both
 
         .text
 
@@ -277,6 +282,25 @@ fn fb_init
         ret
         .endif
 
+        .ifdef  BOARD_RPI5
+// void wdog(void): sixteen seconds, the most the watchdog counts, and then a
+// full reset, as from a power-on. An image that hangs stops calling this.
+// Uses x9-x11.
+fn wdog
+        mov     x9, #PM & 0xffffffff
+        movk    x9, #PM >> 32, lsl #32
+        mov     w10, #0xffff                    // 2^20 - 1 ticks of 1/65536 s
+        movk    w10, #0x5a0f, lsl #16
+        str     w10, [x9, #PM_WDOG]
+        ldr     w10, [x9, #PM_RSTC]
+        and     w10, w10, #0xffffffcf           // bits 4 and 5: 2, a full reset
+        orr     w10, w10, #0x20
+        mov     w11, #0x5a
+        bfi     w10, w11, #24, #8
+        str     w10, [x9, #PM_RSTC]
+        ret
+        .endif
+
 // u64 psci(u32 fn, u64 a, u64 b, u64 c): by the method the device tree names.
 fn psci
         adrl    x9, g_psci_smc
@@ -298,6 +322,14 @@ fn cpu_off
 1:      movk    w0, #0x8400, lsl #16            // PSCI 0x8400_00xx
         bl      psci
         // falls through if the call returns
+fn sys_stop
+        .ifdef  BOARD_RPI5
+        mov     x9, #PM & 0xffffffff            // the watchdog off: what Linux
+        movk    x9, #PM >> 32, lsl #32          // writes to stop it
+        mov     w10, #0x102
+        movk    w10, #0x5a00, lsl #16
+        str     w10, [x9, #PM_RSTC]
+        .endif
 fn cpu_halt
 1:      wfi
         b       1b
