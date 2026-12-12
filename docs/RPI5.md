@@ -84,7 +84,7 @@ The estimates are the design's, made before the code; they are not limits (rule 
 
 ## Speed
 
-On the Pi 5, 4 cores at 2,400 MHz (10 Dec 2026; the log entries below have each step): 122 to 129 tok/s for a prompt, 22.8 to 23.3 decode, 18.4 over a 1000-token reply. With a fan on the board's connector the image asks for 3,000 MHz (11 Dec 2026; D15): the first parity prompt goes from 128 tok/s prompt and 23.3 decode to 150 and 25.9. With `g_xq` and the arena's start at fixed addresses (12 Dec 2026): 150 and 26.3. For orientation only, the image under KVM on the development machine decodes at roughly 90 to 115 tok/s on 4 cores and 23 tok/s on 1.
+On the Pi 5, 4 cores at 2,400 MHz (10 Dec 2026; the log entries below have each step): 122 to 129 tok/s for a prompt, 22.8 to 23.3 decode, 18.4 over a 1000-token reply. With a fan on the board's connector the image asks for 3,000 MHz (11 Dec 2026; D15): the first parity prompt goes from 128 tok/s prompt and 23.3 decode to 150 and 25.9. With `g_xq` and the arena's start at fixed addresses (12 Dec 2026): 150 and 26.3. With the last layer's unread work left out of a prompt (12 Dec 2026): 153 and 26.2. For orientation only, the image under KVM on the development machine decodes at roughly 90 to 115 tok/s on 4 cores and 23 tok/s on 1.
 
 ### Possible later improvements that keep the output
 
@@ -92,7 +92,7 @@ From reading other implementations on 12 Dec 2026, at Tim Ellis's word ("researc
 
 | Idea | From | What it could give | What it needs |
 | --- | --- | --- | --- |
-| The last layer's attention and feed-forward left out for prompt tokens, whose results nothing reads; only their keys and values are kept | Ours, from the survey of chat loops | About 2% of a prompt by the profile's shares | A few instructions in `forward_n`. Tim Ellis, 12 Dec 2026: "a potentially quick win to start with" |
+| The last layer's attention and feed-forward left out for prompt tokens, whose results nothing reads; only their keys and values are kept | Ours, from the survey of chat loops | About 2% of a prompt by the profile's shares | Built on 12 Dec 2026 (the log's entry): 2.3% of a prompt for 52 bytes. Tim Ellis: "a potentially quick win to start with" |
 | A prompt kernel on rows laid side by side: sixteen bytes hold four rows' four weights, `sdot` by element gives each row's sum in a lane of its own, and four tokens or more share each load. `engine/head2.s` reads its coarse copy this way already | llama.cpp (`ggml_gemm_q8_0_4x4_q8_0`, its pull request 18096); ik_llama.cpp; MNN | Prompts only. llama.cpp on a Pi 5 with 8-bit weights: 1.23 and 1.98 times on two models, decode unchanged | The weights laid out again at boot (the cores' copies are made then already) and a second inner loop, which is rule 3's question, as D13 was. The same floats only if each block's sum is still added in its turn. To be timed on the bench with a scratch kernel first |
 | The next tokens guessed by copying from the conversation and checked in the same pass: a guess that is right is a token for a batch row's price | Prompt lookup decoding; llama.cpp's `lookup`; CopySpec | Counted here on the model's own replies (greedy, so a guess is right exactly when it is the reply's token), at 7 ms a guessed token, which is not measured: the five parity prompts 0.99 to 1.05 times, a story of 274 tokens 1.00, an essay of 1,500 tokens, which repeats itself, 1.28 | A scan of the context's tokens, cache positions given back on a miss, logits for more than one row. Worth it only for replies that repeat what is there. First: time a pass of two and of four tokens on the board |
 | Prefetch settings of the core not tried yet (`CPUECTLR_EL1`: `PFT_LS`, `RPF_*`) | The Cortex-A76 manual; a Raspberry Pi engineer on such tuning: "1% here and there" | Small | The EL3 stage of the bench, as for the stride distance, which gave 0.4% and was dropped |
@@ -1099,3 +1099,23 @@ The same three runs passed on the version before the last (a loss said twice, as
 *The test.* `tests/run.s` asked for no tokens takes the prompt through `forward_n` in batches, keeps the logits and the whole key and value cache, fills them as fresh memory is, takes the prompt again through `forward` a token at a time, and compares every byte; `forward_n` has also to take what it says it takes and leave the buffers where they were. `tests/same.py` runs it on the five parity prompts and on one of 137 tokens, three batches: 1 and 4 threads and the verification kernel in `make test`, and on an emulated Cortex-A76 in `make test-a76`, where it passes too (nine minutes). With the parity run it catches all six. `make test` 274 ok.
 
 It also says something that had rested on the kernel's own vectors and on tokens until now: a batch gives every token the bits one pass gives it, logits and cache.
+
+**M8: the last layer's unread work left out of a prompt (12 Dec 2026).** On Tim Ellis's word ("doing 3 in the above list (skip last layers output work) would be a potentially quick win to start with"). Logs: `tests/logs/2026-12-12-pi5-last-layer-before-1.log`, `-after-1.log`, `-before-2.log`, `-after-2.log`, `-last-layer-exact.log`.
+
+*The change.* Of the last layer, a token that gets no logits gives the cache its keys and values and nothing else that is ever read: its attention, both feed-forward matmuls and the two additions go into an `x` no later layer takes. `forward_n` now stops such rows there. In the last layer, once the cache is filled, the row the logits come from goes on alone, and none does when no logits are wanted: a batch of a long prompt that is not its last, and the passes that close a turn in the cache. Every number that is read is computed as before, by the same operations; the cache holds the same bytes.
+
+*Tests.* `tests/same.py`, written for this (the entry above), and the parity run: the change broken six ways, all six caught between them. `make test` 274 ok, `make test-qemu` 14 ok, `make test-serial` 11 checks ok.
+
+*On the board,* 3.0 GHz, the five parity prompts from bootargs, the image before and after in turn, twice. All twenty replies match the oracle; the verification build's five too (prefill 92.73 tok/s, where it was 90.56).
+
+| Prompt | Prefill before, tok/s | After | Decode before, tok/s | After |
+| --- | --- | --- | --- | --- |
+| phase1-cache-64 | 149.68, 149.57 | 153.16, 153.50 | 26.24, 26.24 | 26.24, 26.23 |
+| en-concise-64 | 147.33, 147.12 | 150.76, 150.58 | 25.82, 25.82 | 25.82, 25.82 |
+| ru-utf8-64 | 150.30, 150.01 | 153.60, 153.41 | 25.88, 25.88 | 25.88, 25.88 |
+| logic-math-96 | 150.94, 151.09 | 154.61, 154.51 | 26.13, 26.14 | 26.13, 26.13 |
+| think-mode-192 | 141.36, 141.77 | 144.17, 144.22 | 25.73, 25.74 | 25.73, 25.73 |
+
+*Speed,* the first parity prompt, before and after: prefill 149.68 and 153.16 tok/s, decode 26.24 and 26.24. A prompt gains 2.3%; a decoded token goes through the whole last layer as before. The two passes that close a turn are each a twenty-eighth shorter, which no figure here shows.
+
+*Size.* `engine/transformer.s` is 2,192 bytes (2,140): the 52 buy the 2.3%. The image stays 23,036, the bytes taken from its alignment; the verification build is 23,484 (23,420).
