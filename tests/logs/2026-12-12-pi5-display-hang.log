@@ -1,0 +1,66 @@
+
+[hw.py: sent /tmp/claude-1000/s/352080694220/scratchpad/place/disp/build/rpi5/image.img crc32 0b81d81c, 2026-12-12 01:20:48]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 3000 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> 
+[hw.py: step /x 262147 0 0, 01:20:55]
+/x 262147 0 0
+1920 1080 2147483648
+asm-llm> 
+[hw.py: step /x 262148 0 0, 01:20:55]
+/x 262148 0 0
+1920 1080 2147483648
+asm-llm> 
+[hw.py: step /x 262149 0 0, 01:20:55]
+/x 262149 0 0
+16 0 2147483648
+asm-llm> 
+[hw.py: step /x 262152 0 0, 01:20:55]
+/x 262152 0 0
+3840 0 2147483648
+asm-llm> 
+[hw.py: step /r 70805618688, 01:20:55]
+/r 70805618688
+9300
+asm-llm> 
+[hw.py: step /r 70805618692, 01:20:56]
+/r 70805618692
+4096
+asm-llm> 
+[hw.py: step /r 70805618696, 01:20:56]
+/r 70805618696
+1024
+asm-llm> 
+[hw.py: step /r 70805618700, 01:20:56]
+/r 70805618700
+1024
+asm-llm> 
+[hw.py: step /r 70805618704, 01:20:56]
+/r 70805618704
+4096
+asm-llm> 
+[hw.py: step /r 70805618708, 01:20:56]
+/r 70805618708
+65536
+asm-llm> 
+[hw.py: step /r 70805618712, 01:20:56]
+/r 70805618712
+0
+asm-llm> 
+[hw.py: step /r 70805618716, 01:20:56]
+/r 70805618716
+0
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> /x 196614 0 0
+0 42226 2147483648
+asm-llm> Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade.

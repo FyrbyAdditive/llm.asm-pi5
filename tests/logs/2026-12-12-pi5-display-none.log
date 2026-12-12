@@ -1,0 +1,188 @@
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent /tmp/claude-1000/s/352080694220/scratchpad/place/disp/build/rpi5/image.img crc32 0b81d81c, 2026-12-12 01:18:23]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 3000 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> /x 196614 0 0
+0 36730 2147483648
+asm-llm> Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade.
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+
+PMU 207112496 733205118 1327059955 2168770301 4096034359 2902986957 19216121306 0 14079473 30457766 58087242 475185848 2699030626 18446744072166225531 3701867062 0 14176624 30530774 58285895 477134044 2695670450 18446744072166246542 3706564511 0 13702459 30079068 58485657 478405089 2528088156 18446744072166203665 3568578185 0
+[prefill] 47 tok in 309.37 ms (151.92 tok/s)
+[decode]  160 tok in 6303.12 ms (25.23 tok/s, cores=4) ctx=209/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> /x 196614 0 0
+0 41676 2147483648
+asm-llm> Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade.
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+
+PMU 207153267 733313777 1327053377 2168808787 4107671820 2902887581 19227529003 0 14083065 30468545 58092284 475247459 18446744072114394952 18446744072166225574 3702604212 0 14151641 30494846 58286545 477141624 18446744072111388283 18446744072166246546 3707805921 0 13698148 30098911 58487037 478419416 18446744071942336131 18446744072166203665 3568499312 0
+[prefill] 47 tok in 311.05 ms (151.10 tok/s)
+[decode]  160 tok in 6307.76 ms (25.21 tok/s, cores=4) ctx=209/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> /x 196614 0 0
+0 43875 2147483648
+asm-llm> Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade.
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+
+PMU 207118707 733392565 1327047622 2168638736 4097535313 2904710797 19217384602 0 14074895 30417071 58093570 475242232 18446744072114364870 18446744072166225556 3702649463 0 14150317 30488039 58287853 477143807 18446744072111141364 18446744072166246557 3707506683 0 13695694 30058658 58484675 478393248 2528264891 18446744072166203620 3568967597 0
+[prefill] 47 tok in 310.86 ms (151.20 tok/s)
+[decode]  160 tok in 6304.36 ms (25.22 tok/s, cores=4) ctx=209/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> /x 196614 0 0
+0 44974 2147483648
+asm-llm> Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade.
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+
+PMU 207094319 733225719 1327050671 2168453562 4098941252 2903466681 19217993941 0 14067023 30435517 58093932 475240651 2699879986 2751641222 3702650894 0 14151552 30490971 58286571 477143556 2696730884 2751662232 3707666324 0 13687902 30049806 58487433 478412750 2528442134 2751619293 3569079488 0
+[prefill] 47 tok in 310.93 ms (151.16 tok/s)
+[decode]  160 tok in 6304.60 ms (25.22 tok/s, cores=4) ctx=209/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> /x 196614 0 0
+0 46073 2147483648
+asm-llm> Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade.
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+
+PMU 207057662 733384526 1327034726 2168197173 4093642316 2903045955 19213320809 0 14095913 30478527 58091932 475205523 18446744072114523834 2751641216 3702675640 0 14152252 30496309 58285294 477116716 18446744072111544667 2751662232 3707832806 0 13679378 30019269 58497999 478486120 18446744071944193228 2751619293 3570184351 0
+[prefill] 47 tok in 310.81 ms (151.22 tok/s)
+[decode]  160 tok in 6303.03 ms (25.23 tok/s, cores=4) ctx=209/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> /x 196614 0 0
+0 47172 2147483648
+asm-llm> Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade.
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+
+PMU 207139323 733323094 1327045429 2168260212 4099965257 2904584485 19220256681 0 14087410 30448739 58091013 475231292 18446744072114009307 2751641204 3702423980 0 14158524 30501436 58286426 477146288 18446744072111091830 2751662225 3707538567 0 13698995 30064533 58486906 478437888 2528620102 2751619306 3569337599 0
+[prefill] 47 tok in 311.00 ms (151.13 tok/s)
+[decode]  160 tok in 6305.38 ms (25.22 tok/s, cores=4) ctx=209/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> /x 196614 0 0
+0 48821 2147483648
+asm-llm> Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade.
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+
+PMU 207067678 733358294 1327024267 2168810972 4094302740 2904188158 19213763967 0 14067300 30435508 58093603 475214105 2700255887 2751641253 3702782180 0 14146499 30468634 58294433 477200636 2697205010 2751662237 3708040961 0 13683419 30046509 58488061 478408928 2528078361 2751619293 3568740964 0
+[prefill] 47 tok in 310.84 ms (151.20 tok/s)
+[decode]  160 tok in 6303.20 ms (25.23 tok/s, cores=4) ctx=209/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> /x 196614 0 0
+0 49370 2147483648
+asm-llm> Write a long, detailed history of the microprocessor from 1971 to today, decade by decade, with the key chips, companies and ideas of each decade.
+Certainly! Here's a **detailed and long history of the microprocessor from 1971 to today**, with a focus on each decade, key chips, companies, and technological ideas. This timeline spans over 50 years and covers the evolution from the first microprocessors to modern high-performance computing systems.
+
+---
+
+## **1971 – 1980: The Birth of Microprocessors**
+
+### **1971: The Birth of the Microprocessor**
+
+The first microprocessor was developed by **IBM** in 1971. It was a **16-bit processor** that could perform basic arithmetic and control tasks. The IBM 704 was the first microprocessor to be mass-produced, and it marked the beginning of the microprocessor era.
+
+
+PMU 207119892 733417041 1327029039 2168478298 4093679496 2907530995 19215502292 0 14076664 30450537 58092522 475220266 18446744072113930096 18446744072166225526 3702199837 0 14161658 30508029 58292598 477200455 18446744072111365178 18446744072166246557 3707782949 0 13697506 30073189 58488581 478413444 18446744071943999347 18446744072166203613 3569960680 0
+[prefill] 47 tok in 310.87 ms (151.19 tok/s)
+[decode]  160 tok in 6303.65 ms (25.22 tok/s, cores=4) ctx=209/2048
+
+asm-llm> 
