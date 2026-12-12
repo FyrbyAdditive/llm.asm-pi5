@@ -47,6 +47,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 
 - The fan and the clock above 2.4 GHz on any board, fan or supply but the bench's. 3.0 GHz is what this board's chip holds with 0.05 V added; another may not, and what goes wrong is wrong tokens with nothing to show it (11 Dec 2026). The longest run is an hour, in a room at about 20 C in the open air. A fan that stops while the image runs takes the rate down with it (12 Dec 2026), seen with the fan stopped from software; its plug pulled with the power on has not been tried, and what RP1 counts on an open pin is known only from starts without a fan (0). Three hangs at this setting in a night, cause not known, each ended only by the power: the image of 11 Dec in the middle of a generation after some 90 boots at 3.0 GHz, the hour's soak among them (`tests/logs/2026-12-11-pi5-place-hang.log`); a scratch image with a display, at its first generation (`2026-12-12-pi5-display-hang.log`); and the same scratch image after the serial adapter was pulled and put back while it generated. The two scratch images fed the probe's watchdog and were not reset by it, which is not explained either.
 - The watchdog (12 Dec 2026) against a hang that was not made on purpose. The two it has ended were an endless loop and a trap. On the night before, two scratch images that fed the same watchdog hung and were not reset, so there is a kind of hang it does not end, or did not then. `fatal` has not been run on the board: the write that turns the watchdog off has, from a scratch command. A hang before the model is loaded is not covered.
+- That the two speeds of decode (12 Dec 2026, 1.3% apart, by the board's temperature) are the memory's refresh: inferred from how they behave, not read from the memory. What a heat sink or moving air on the memory chip would do has not been tried.
 - The addresses of `g_xq` and of the arena's start (12 Dec 2026) on any board but the bench's, at any rate but 3.0 and 2.4 GHz, and for a reply longer than 320 tokens. They were found by measuring, on a 16 GB board; why they are the fast ones is not known.
 - On the Raspberry Pi 5: nothing has been sent or received on the header UART's pins, so the LLM port's protocol has not run there. Since boot loader 2026/12/02 the firmware may also print its own start-up lines on those pins before the image runs (`enable_rp1_uart=1`); not looked at. The console session, sampling and the failure paths have only run in QEMU.
 - More than 7 cores, and a core that fails to start.
@@ -981,3 +982,61 @@ Of the 21 s some 5 are the firmware's, from the reset to the loader. The five pa
 *What this does not say.* Why the two scratch images of the night before, which fed the same watchdog the same way, were not reset when they hung. A loop and a trap are; whatever stopped those boards was neither, or stopped the watchdog too.
 
 *What it costs.* 64 bytes: the image is 22,908, from 22,844 (CRC-32 `6bd4ffe7`; the verification build 23,356, `bc798707`). `drivers.s` 932, from 864; `fan.s` 312, from 308; 8 less of padding. They buy a board that comes back by itself: reset within 16 s of hanging, and from a reset to the prompt, the conversation gone, is the 12 s of any start. Per file: `boot.s` 900, `fdt.s` 1,053, `drivers.s` 932, `runtime.s` 1,112, `smp.s` 1,084, `kernel.s` 3,378, `serial.s` 828, `sd.s` 828, `fat.s` 492, `fbcon.s` 1,500, `fan.s` 312, `engine/math.s` 2,220, `engine/matmul.s` 2,660, `engine/head2.s` 2,952, `engine/tokenizer.s` 436, `engine/transformer.s` 2,140.
+
+**M8: the two fixed addresses at 2.4 GHz: looked for, nothing better (12 Dec 2026).** On Tim Ellis's word ("fix 3"; the third of the list put to him was that the addresses had been found at 3.0 GHz and not looked for at 2.4, where they gave 1.0% and not 2.1%). Log: `tests/logs/2026-12-12-pi5-place24.log`. Nothing in the image is changed.
+
+*How.* As in the entry of the fixed addresses: one boot a figure, the 47-token prompt and 320 tokens generated, decode in ms. Scratch images (not kept) with the rate held at 2.4 GHz as if no fan turned (the fan turning), and one or both of the two places moved; where `g_xq` moved, all after it stayed. Every reply the same 320 tokens. The tree's places, eight boots through the run: 14,880.1 to 14,883.8.
+
+| Moved | Places | Decode, ms |
+| --- | --- | --- |
+| The arena's start within its page, 256 bytes apart | 15 | 14,891 (0xb00) to 14,993 (0x200) |
+| The same, 64 bytes apart from 0xc40 to 0xd80 | 5 | 14,896.9, 14,879.6, 14,880.3, the tree's, 14,882.3, 14,890.1 |
+| `g_xq` within its page, 256 bytes apart | 15 | 14,884 (0x840) to 15,302 (0xc40) |
+| The same, 64 bytes apart from 0x640 to 0x880 | 8 | 14,976.5, 14,969.9, 14,880.4, 14,882.6, the tree's, 14,887.5, 14,889.1, 14,889.2, (0x840), 14,885.4 |
+| `g_xq` 4, 8, 16, 32 and 64 KiB on | 5 | 14,961.6 to 14,970.9 |
+| Both: `g_xq` at 0x440, 0xb40 or 4 KiB on, the arena at 0x100, 0x900 or 0xb00 | 9 | 14,909 to 15,021 |
+
+*So.* Of 57 other places none is faster than the tree's by more than the 3 ms one image differs from itself. The places found at 3.0 GHz are the fast ones at 2.4 GHz too, and worst to best is the same 2.8% there. That they gave 1.0% at 2.4 GHz and 2.1% at 3.0 is the old places: they were not as slow at 2.4. `g_xq` at 0x740 lies in a level stretch from 0x6c0 to at least 0x880, two steps of 64 bytes from its lower edge (0x680 is 0.6% slower); the arena's 0xd00 has two level steps below it and one above.
+
+*Not done.* The same fine steps at 3.0 GHz. A board without a fan in fact: these ran with the fan turning and the rate held down.
+
+**M8: faster just after power-on: it is the board's temperature, and two speeds (12 Dec 2026).** On Tim Ellis's word ("fix 2"; the second of the list put to him was the 1.3% of the first twenty seconds after a power-on, not explained), and his thought while it ran: "perhaps this can be better with better cooling approach". Log: `tests/logs/2026-12-12-pi5-warmup.log`. Nothing in the image is changed.
+
+*How.* No power was cut. A scratch image (not kept): the tree's with the fan held at full and commands at the prompt to ask the firmware and to write a register. The board cooled by its cores at 1.5 GHz and the fan at full, or kept warm by the fan stopped; then 3.0 GHz and the 47-token prompt typed after `/clear`, 160 tokens of reply or 24, decode in ms, the chip's temperature read before each. No display.
+
+*It comes back whenever the board is cool.* Warm, 41 to 48 C: 6,305.6, 6,305.5, 6,306.8. After eight minutes at 1.5 GHz, 26.8 C: 6,223.0, 6,249.4, and then 6,305.3 to 6,306.0 six times. After five minutes at 2.4 GHz with the fan stopped, 40.6 C: 6,308.4, 6,305.0, 6,305.0, 6,305.0. So not the power-on, and not the rate having been lower: the temperature.
+
+*Two speeds and a step between.* Replies of 24 tokens one after another from 26.8 C: twelve at 857.97 to 858.22 ms over 17 s, the chip reading 39.5 C at the last; then 869.48, 858.30, 871.39; then thirty at 869.16 to 869.61. Nothing in between: 1.3% in one step. The prompt's 47 tokens: 309.5 to 309.8 ms before, 310.6 to 311.4 after, 0.4%.
+
+*What it most likely is.* The memory's refresh. The memory chip reports from its own temperature whether it may be refreshed at half or a quarter of the rate, and a refresh is time in which nothing is read; a Raspberry Pi engineer said as much of this board in 2024 (quoted in Jeff Geerling's "Raspberry Pi boosts Pi 5 performance with SDRAM tuning"), and the boot loader here is two years newer. It fits: two levels, a step at a temperature, the work that waits for memory (decode) changed by three times as much as the work that waits less (the prompt). It was not read from the memory: the controller's registers are not documented. The chip's sensor, the only one there is, reads the processor; the memory chip is beside it and has its own.
+
+*What cooling can do,* 3.0 GHz, 160 tokens, 6,305 the slow figure and 6,223 the fast:
+
+| Between turns | Fan | Decode, ms |
+| --- | --- | --- |
+| A turn every 28 s (the watch of the watchdog's entry, a display attached), cores waiting at 3.0 GHz, chip 42 to 45 C | The image's own: 30% | The slow figure every time, 95 turns |
+| 25 s, cores waiting at 3.0 GHz, chip 36 falling to 34 C | Full | 6,301.0, 6,299.7, 6,298.0, 6,296.2, 6,294.7 |
+| 60 s, then 120 s, the same, 32 C | Full | 6,295.0, 6,278.8 |
+| 30 s with the cores at 1.5 GHz, 30 C | Full | 6,300.4, 6,285.0, 6,285.1, 6,269.8 |
+| 10 s with the cores at 1.5 GHz, 32 C | Full | 6,280.8, 6,292.9, 6,290.8, 6,289.6 |
+| Eight minutes with the cores at 1.5 GHz, 27 C | Full | Fast for 17 s, then slow |
+| None: one reply after another | Full, and 30% | Slow (the entry of the fixed addresses: 13,463.5 to 13,464.4 either way) |
+
+So the fan at full, 8,400 to 9,000 turns a minute where the image holds 2,600, buys 0.1 to 0.4% of decode in a conversation with pauses and nothing in a long reply; slowing the cores while they wait adds up to 0.2%. Even from the coldest start the fast speed lasts 17 s of work: what warms the memory past its step is the work itself or the processor beside it; which, and whether the bench's cooler touches the memory chip at all, was not looked at. The image's fan never stops (30% is its least); the fan heard full and then still during these runs was the test's doing.
+
+*Decided here.* Nothing changed: 0.1 to 0.4% is not worth a fan at full. The whole 1.3% would need the memory chip itself kept under its step while it works, which is hardware: a heat sink or moving air on it. Not tried.
+
+**M8: the key/value cache made smaller without changing a float: looked at, nothing there (12 Dec 2026).** On Tim Ellis's word ("can the kv-cache not be compressed instead for a performance/space gain", "in a way that does not affect arithmatic", "research it if there is time"). No board: the engine as a Linux program, a scratch copy whose `softmax` counts every attention weight by its exponent (not kept); its reply to the first parity prompt is the oracle's.
+
+*What could be exact.* The cache is 32-bit floats, 448 MiB at a context of 2,048, read whole for every token. A narrower form cannot give the same floats back (keys and values are sums of float products and use the whole mantissa), and a lossless coder decodes far slower than the 13.6 GiB/s the memory gives the bytes at. That leaves leaving positions out. `expf4` gives +0 below -87.34, so a position whose score is that far under its head's largest has a weight of exactly 0, and its value adds nothing: such a position's value need not be read, and with a coarse copy of the keys to prove the score, as `head2.s` does for the output layer, nor its key.
+
+*The count.* One thread, greedy.
+
+| Reply | Weights counted | Exactly zero | Smallest | Under 2^-25 | 0.001 and more |
+| --- | --- | --- | --- | --- | --- |
+| The first parity prompt, 64 tokens | 2.1 million | 0 | 2^-54 | 0.6% | 41.3% |
+| A story, 274 tokens from a prompt of 26 | 20 million | 0 | 2^-67 | 1.1% | 26.1% |
+| An essay, 1,500 tokens from a prompt of 47: every token | 536 million | 0 | 2^-91 | 4.8% | 7.1% |
+| The same, the tokens with 512 positions and more behind them | 477 million | 0 | 2^-91 | 5.2% | 5.8% |
+
+No weight is zero, and none is within 2^35 of it: there is nothing to leave out. A weight under 2^-25 is too small to move a sum near 1 by its last bit, but it is one in twenty at best, and leaving those out is not exact (the sum is of 128 values of either sign, and of other small terms). So the cache cannot be read in fewer bytes and give the same tokens for certain; the 16-bit form in the table above stays the way to read fewer, at its price.
