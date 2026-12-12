@@ -12,7 +12,9 @@
 //                                       becomes a second console: con_putc
 //                                       writes to both and con_line reads both
 //   void llm_putc(u8 c)                 one raw byte to the LLM port
-//   s64  llm_getc(void)                 one byte from it, or -1 if none waits
+//   s64  llm_getc(void)                 one byte from it, or -1 if none waits;
+//                                       0x100, once, if none waits and the UART
+//                                       has lost bytes since it last said so
 //   u64  timer_ns(void)                 nanoseconds since the counter started
 //   u64  psci(u32 fn, u64 a, u64 b, u64 c)
 //   mbox(u32 tag, u32 a, u32 b)         Pi only: one request to the firmware
@@ -35,6 +37,7 @@
         .include "board.inc"
 
         .equ    UART_DR, 0x00
+        .equ    UART_RSR, 0x04                  // bit 3: bytes have been lost; a write clears it
         .equ    UART_FR, 0x18                   // bit 4 receive empty, bit 5 transmit full
         .equ    UART_IBRD, 0x24
         .equ    UART_FBRD, 0x28
@@ -90,9 +93,25 @@ tx:     cbz     x9, 2f
 2:      ret
 
 // s64 llm_getc(void)                           Uses x9, x10 only.
+// A PL011 that is sent a byte with its 32 full drops it. It says so at once in
+// its status register, which is looked at when the 32 have been taken, and
+// again in bit 11 of the next byte it takes, whenever that comes, which is not
+// (measured on the Pi: the write here does not take that second one back).
 fn llm_getc
         ldr     x9, k_llm
-        // falls through
+        mov     x0, #-1
+        cbz     x9, 2f
+        ldr     w10, [x9, #UART_FR]
+        tbnz    w10, #4, 1f
+        ldr     w0, [x9, #UART_DR]
+        and     x0, x0, #0xff
+        ret
+1:      ldr     w10, [x9, #UART_RSR]            // nothing waits
+        tbz     w10, #3, 2f
+        str     wzr, [x9, #UART_RSR]
+        mov     w0, #0x100
+2:      ret
+
 // rx: x0 = a byte from the UART at x9, or -1. Uses x10.
 rx:     mov     x0, #-1
         cbz     x9, 1f

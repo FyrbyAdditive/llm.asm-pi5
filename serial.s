@@ -11,7 +11,13 @@
 // A frame on the wire is COBS(type | body | crc32) and a zero byte. Bytes are
 // collected in g_rx until the zero, decoded in place, and checked; a frame
 // that fails is answered with ERROR and forgotten, so the receiver is in step
-// again after any zero. One call takes at most one frame from the UART.
+// again after any zero.
+//
+// The UART holds 32 bytes and is looked at once a forward pass, and a look
+// empties it, so only what is sent within one pass can be too much for it.
+// When it has lost bytes it says so once what it held has been taken: that is
+// answered with ERROR there and then, and what was being collected is refused
+// with what follows up to the next zero, answered once more at that zero.
 //
 // Origin: ours; there is no reference. COBS after Cheshire and Baker,
 // "Consistent Overhead Byte Stuffing" (1999); CRC-32 by the A64 crc32b
@@ -114,7 +120,8 @@ token:  cbz     x1, 1f
 1:      ret
 
 // u64 serial_busy(void), and cancel: the generation's poll routine, which is
-// the same but answers 1 to CANCEL.
+// the same but answers 1 to CANCEL. A look takes the frames that wait, up to
+// 16, which is all the UART can hold, or up to a CANCEL.
 fn serial_busy
         mov     x9, #0
         b       1f
@@ -122,14 +129,19 @@ cancel: mov     x9, #1
 1:      push2   x29, x30
         push2   x19, x20
         mov     x19, x9
-        bl      frame
-        tbnz    x0, #63, 2f
+        mov     x20, #16
+2:      bl      frame
+        cmn     x0, #1
+        b.eq    4f
         cmp     w0, #T_CANCEL
-        b.eq    3f
+        b.eq    5f
+        tbnz    x0, #63, 3f                     // refused, and answered
         mov     w0, #E_BUSY
         bl      error
-2:      mov     x19, #0
-3:      mov     x0, x19
+3:      subs    x20, x20, #1
+        b.ne    2b
+4:      mov     x19, #0
+5:      mov     x0, x19
         pop2    x19, x20
         pop2    x29, x30
         ret
@@ -137,7 +149,7 @@ cancel: mov     x9, #1
 // ----------------------------------------------------------------------------
 // frame: take what the UART has, up to the end of one frame.
 // x0 = the frame's type, x1 = its body, x2 = the body's length; or x0 = -1
-// when no frame is complete yet, or the one that was has been refused.
+// when no frame is complete yet, -2 when the one that was has been refused.
 // x19 g_rx, x20 bytes collected.
 // ----------------------------------------------------------------------------
 frame:  push2   x29, x30
@@ -146,7 +158,12 @@ frame:  push2   x29, x30
         ldr     x20, [x19, #RX_LEN]
 1:      bl      llm_getc
         tbnz    x0, #63, 9f
-        cbz     x0, 2f
+        tbz     w0, #8, 12f                     // the UART has lost bytes: too
+        mov     x20, #WIRE_MAX + 1              // long from here on, and said so
+        mov     w0, #E_BAD_FRAME                // now
+        bl      error
+        b       1b
+12:     cbz     w0, 2f
         cmp     x20, #WIRE_MAX                  // too long: count it, keep none
         b.hs    11f
         strb    w0, [x19, x20]
@@ -195,6 +212,8 @@ frame:  push2   x29, x30
         b       10f
 8:      mov     w0, #E_BAD_FRAME
         bl      error
+        mov     x0, #-2
+        b       10f
 9:      mov     x0, #-1
 10:     str     x20, [x19, #RX_LEN]
         pop2    x19, x20

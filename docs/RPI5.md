@@ -42,6 +42,9 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 | LLM port fuzz | 400 rounds of random bytes; 400 random well-formed frames checked against a model of the protocol, including wild sampler settings | Pass |
 | LLM port soak | 1,000 requests on the real model, 156 s | No framing error in either direction; replies repeat exactly |
 | `llm_port=text`, `llm_port=off` | `virt-llm` image | The console REPL on the port matches the oracle; off sends nothing |
+| **LLM port protocol on a Raspberry Pi 5**, over a wire (12 Dec 2026) | The image with its LLM port on the debug connector's UART (a scratch build; three wires, 115200): the whole of `tests/protocol.py`, then 5,000 requests in 28 minutes | Pass; no framing error in either direction; replies repeat exactly |
+| Bytes lost by the Pi's UART (12 Dec 2026) | 300 replies with 40 to 2,059 bytes sent into each, a CANCEL after half of them | Every loss answered with BAD_FRAME within 3 tokens; every reply whole, or cancelled within 3 tokens of the bytes' end where a CANCEL followed; the port in step after each |
+| Idle receive on the Pi at 115,200, 230,400, 460,800 and 921,600 baud (`llm_baud=`, 12 Dec 2026) | 600 frames of the largest size, 2,050 bytes, at each rate | All whole |
 
 ## Not verified
 
@@ -49,13 +52,13 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 - The watchdog (12 Dec 2026) against a hang that was not made on purpose. The two it has ended were an endless loop and a trap. On the night before, two scratch images that fed the same watchdog hung and were not reset, so there is a kind of hang it does not end, or did not then. `fatal` has not been run on the board: the write that turns the watchdog off has, from a scratch command. A hang before the model is loaded is not covered.
 - That the two speeds of decode (12 Dec 2026, 1.3% apart, by the board's temperature) are the memory's refresh: inferred from how they behave, not read from the memory. What a heat sink or moving air on the memory chip would do has not been tried.
 - The addresses of `g_xq` and of the arena's start (12 Dec 2026) on any board but the bench's, at any rate but 3.0 and 2.4 GHz, and for a reply longer than 320 tokens. They were found by measuring, on a 16 GB board; why they are the fast ones is not known.
-- On the Raspberry Pi 5: nothing has been sent or received on the header UART's pins, so the LLM port's protocol has not run there. Since boot loader 2026/12/02 the firmware may also print its own start-up lines on those pins before the image runs (`enable_rp1_uart=1`); not looked at. The console session, sampling and the failure paths have only run in QEMU.
+- On the Raspberry Pi 5: nothing has been sent or received on the header UART's pins, so the LLM port's protocol has not run there. It has run on the debug connector's UART (12 Dec 2026), which is the SoC's own PL011; the header's is RP1's, and that it loses bytes and says so in the same way is assumed. Since boot loader 2026/12/02 the firmware may also print its own start-up lines on those pins before the image runs (`enable_rp1_uart=1`); not looked at. The console session, sampling and the failure paths have only run in QEMU.
 - More than 7 cores, and a core that fails to start.
 - The screen on anything but the bench's monitor (1920 x 1080, HDMI0, behind a KVM switch): the size without doubling (below 1280 x 800) has only run in the host test, HDMI1 not at all. A display has to be there when the board starts; one that comes later is not looked for. The time from power to the prompt with a display. A display costs 1.8% of decode at 3.0 GHz, which is its frame read out of memory (12 Dec 2026); nothing is done about it.
 - The card reader (`sd.s`, `fat.s`) on cards other than the two tried (both 64 GB, UHS-I: a GPT, and an MBR laid out as cards are sold, 11 Dec 2026); a card of 32 GB or less has only been read in the host test. A card put in after the slot was empty is not read until a reset (11 Dec 2026): the host takes the card's bus power away and `sd.s` does not give it back. Nothing in the image waits for a card, so nothing was added. After a read error `fat_load` tries once more (11 Dec 2026): seen on the board with reads cut short by hand, not with an error of the card's own.
 - The exception handler's output in a test (it printed correctly once, for a bug during M4).
-- Two UARTs at once: QEMU 8.2.2 has one, so the console and the LLM port have only run in separate images. `llm_baud=` sets divisors that QEMU ignores. The Pi's LLM UART (RP1) will also need its pins and clock set up in M5.
-- Serial bytes lost on a real wire: QEMU never drops one.
+- Two UARTs at once: QEMU 8.2.2 has one, so the console and the LLM port have only run in separate images. `llm_baud=` sets divisors that QEMU ignores (on the Pi's debug UART three rates above the default have carried frames to the idle image, 12 Dec 2026; a generation at those rates has not been tried). The Pi's LLM UART (RP1) will also need its pins and clock set up in M5.
+- The plan's 24-hour soak of the LLM port: the longest is 5,000 requests in 28 minutes, twice (12 Dec 2026). Line noise: every damaged frame so far was damaged on purpose by the test, or by the UART's 32 bytes.
 - `raw=1` and `single_turn=1` beyond a smoke run.
 
 ## Size
@@ -1040,3 +1043,40 @@ So the fan at full, 8,400 to 9,000 turns a minute where the image holds 2,600, b
 | The same, the tokens with 512 positions and more behind them | 477 million | 0 | 2^-91 | 5.2% | 5.8% |
 
 No weight is zero, and none is within 2^35 of it: there is nothing to leave out. A weight under 2^-25 is too small to move a sum near 1 by its last bit, but it is one in twenty at best, and leaving those out is not exact (the sum is of 128 values of either sign, and of other small terms). So the cache cannot be read in fewer bytes and give the same tokens for certain; the 16-bit form in the table above stays the way to read fewer, at its price.
+
+**M8: the LLM port's receiver, hardened for three wires (12 Dec 2026).** On Tim Ellis's word ("do 4 serial hardening work. note we only have tx/rx/gnd pins on this board"). The tag `serial-before-overrun` marks the code before it. Logs: `tests/logs/2026-12-12-pi5-serial-wire.log` (every run over the wire, the ones that failed too), `-serial-parity.log`, `-serial-parity-exact.log`.
+
+*The plan's two ways, and the one taken.* The plan says RTS/CTS or an interrupt-fed ring, whichever costs fewer bytes. RTS/CTS needs two wires more than there are. A ring fed by interrupts bends rule 5 (interrupts masked, everything polled), and for the header's UART, which is RP1's, it means the PCIe bridge's interrupts as well; it was not built and is not proposed. Taken instead: the receive rule stays the flow control, the receiver empties the UART at every look, and a host that sends too much is told at once.
+
+*How it was run on a wire.* The bench has the debug connector only, so a scratch build put the LLM port there and left the console out (not kept; it resets on a frame the protocol does not have). That is the first time the frame protocol has run on the Pi at all.
+
+*What the wire showed.*
+
+| What | Result |
+| --- | --- |
+| The protocol suite as it was, on the Pi | All but one check: the largest GENERATE sent into a running reply lost its end in the UART and the Pi said nothing, since it had seen no zero |
+| Idle receive: 600 frames of 2,050 bytes at each of 115,200, 230,400, 460,800 and 921,600 baud | All whole: the idle loop comes by the UART in under 0.35 ms |
+| How the Pi's PL011 says it has lost bytes: 40 bytes without a zero after token 5 of a reply, one zero after token 12 | Twice for one loss: in its status register at once (`UARTRSR` bit 3, cleared by a write), and in bit 11 of the next byte it takes, however much later, which that write does not take back. QEMU's never loses a byte |
+| A look that took one frame, 40 PINGs sent into a reply and CANCEL sent again at each ERROR | The UART never emptied: every look found it full and what came between lost. The CANCEL did not arrive in 17 tokens, and ten ERRORs were still to come after DONE |
+
+*The change.* `llm_getc` (`drivers.s`) no longer shares the console's receive: with nothing waiting it reads the status register, and if bytes have been lost it clears that and says so, once. `frame` (`serial.s`) answers that with BAD_FRAME there and then and refuses what it was collecting and everything up to the next zero, which is answered with BAD_FRAME once more. A look during a generation (`serial_busy`, and the generation's own poll) takes every frame that waits, up to 16, all 32 bytes can hold, or up to a CANCEL; the bound is there so that a host that never stops sending cannot hold a look for ever, the watchdog being fed from the same loop. An idle look still takes one frame: the idle loop is fast. `tools/llmserial.py` starts a frame it sends again after an ERROR with a zero. Section 9 of the design has the rule ("Receive rule", "Lost bytes").
+
+*Tests.* New, in `make test`: `tests/frames.py` with `tests/ser.s`, `serial.s` as a Linux program against a model of the rules in Python, 29 cases, natively and on an emulated Cortex-A76; it is where the lost-bytes code runs off the board. `serial.s` broken in 20 ways: 18 caught; the other two change nothing that can be seen (an empty UART counted as a frame; one byte fewer refused after a loss, which the frame check refuses anyway). `tests/protocol.py --port` gains the check `lost`, and its `errors` check takes a real UART's answers to the largest frame. `make test` 256 ok, `make test-qemu` 14 ok, `make test-serial` 11 checks ok.
+
+*On the board,* the final code, scratch build as above:
+
+| Run | Result |
+| --- | --- |
+| The whole of `tests/protocol.py` | 10 checks ok, 1,000 requests in 332 s among them |
+| 5,000 requests | 1,661 s, no framing error, every reply the reference's |
+| 250 replies of 40 tokens with 40 to 2,059 bytes sent into each: the largest frame, 40 PINGs, bytes at random with and without a zero; a CANCEL after 123 of them | 989 ERRORs. Every reply whole, or cancelled at most 3 tokens after the bytes' end where a CANCEL followed; READY to the PING after each; the same question's reply unchanged every tenth round |
+| One loss, as in the table above | One BAD_FRAME at the next look, one at the zero |
+| The five parity prompts from bootargs, the tree's image, both builds | Match, all ten |
+
+The same three runs passed on the version before the last (a loss said twice, as the UART does): 5,000 requests, 250 replies, 1,144 ERRORs.
+
+*Speed,* the first parity prompt, before and after: prefill 150.06 and 149.70 tok/s, decode 26.24 and 26.22. The look is a few instructions longer once a token.
+
+*Size.* The image is 23,036 bytes (22,908): `drivers.s` 980 (932), `serial.s` 876 (828), and the rest is alignment. The 96 bytes buy a host that is told when it has sent too much, a CANCEL that gets through whatever was sent before it, and a port that is in step after either. Per file: `boot.s` 900, `fdt.s` 1,053, `drivers.s` 980, `runtime.s` 1,112, `smp.s` 1,084, `kernel.s` 3,378, `serial.s` 876, `sd.s` 828, `fat.s` 492, `fbcon.s` 1,500, `fan.s` 312, `engine/math.s` 2,220, `engine/matmul.s` 2,660, `engine/head2.s` 2,952, `engine/tokenizer.s` 436, `engine/transformer.s` 2,140. The verification build is 23,420 (23,356).
+
+*Not done.* The plan's 24-hour soak. The header's pins. A generation at a rate above 115,200.

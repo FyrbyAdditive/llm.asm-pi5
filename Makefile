@@ -97,7 +97,14 @@ $(T)/rp1: tests/rp1.s fan.s macros.inc board.inc
 	$(AS) $(ASFLAGS) --defsym BOARD_RPI5=1 fan.s -o $(T)/fan.o
 	ld -static $(T)/rp1.o $(T)/fan.o -o $@
 
-test: $(T)/kt $(T)/kt-exact $(T)/run $(T)/run-exact $(T)/card $(T)/fb $(T)/rp1
+# ser: serial.s with a script for its UART.
+$(T)/ser: tests/ser.s serial.s macros.inc
+	@mkdir -p $(T)
+	$(AS) $(ASFLAGS) tests/ser.s -o $(T)/ser.o
+	$(AS) $(ASFLAGS) serial.s -o $(T)/serial.o
+	ld -static $(T)/ser.o $(T)/serial.o -o $@
+
+test: $(T)/kt $(T)/kt-exact $(T)/run $(T)/run-exact $(T)/card $(T)/fb $(T)/rp1 $(T)/ser
 	@echo "== kernel vectors, native"
 	@python3 tests/kernels.py --driver $(T)/kt --sdot
 	@echo "== kernel vectors, $(A76)"
@@ -118,6 +125,9 @@ test: $(T)/kt $(T)/kt-exact $(T)/run $(T)/run-exact $(T)/card $(T)/fb $(T)/rp1
 	@echo "== the fan's speed (fan.s), native and $(A76)"
 	@python3 tests/fan.py --driver $(T)/rp1
 	@python3 tests/fan.py --driver $(T)/rp1 --run "$(A76)"
+	@echo "== the LLM port's frames, with bytes lost (serial.s), native and $(A76)"
+	@python3 tests/frames.py --driver $(T)/ser
+	@python3 tests/frames.py --driver $(T)/ser --run "$(A76)"
 	@sh tests/checks.sh $(BUILD)
 	@echo "== parity with the oracle, verification build (EXACT=1)"
 	@python3 tests/parity.py --run $(T)/run-exact --model $(MODEL) --threads 1,4
