@@ -9,6 +9,9 @@ Unix socket, driven by tools/llmserial.py. Checks, by name:
   turns      a follow-up continues the conversation; the reset flag ends it;
              max_tokens 0 is the boot default
   cancel     CANCEL during decode and during prefill
+  host       the host library when an ERROR comes in the middle of a reply:
+             the reply goes on, a damaged CANCEL is sent again, a damaged
+             GENERATE is told from one; and the reset flag with a cancelled prompt
   errors     every way to earn BAD_FRAME, BAD_TYPE, BAD_BODY and BUSY
   resync     zeros, garbage, a cut frame, and every single-bit flip of a frame
   fuzz       random bytes, and random well-formed frames against a model of
@@ -182,6 +185,68 @@ def check_cancel(llm, args):
     llm.cancel()                        # nothing to cancel: ignored
     need(settle(llm) == [], "CANCEL while idle was answered")
     return f"in decode after {in_decode} tokens; in prefill after {at_once} and {r.prompt_tokens} prompt tokens"
+
+
+def check_host(llm, args):
+    """llmserial.py's collect(), when an ERROR arrives that does not answer the GENERATE."""
+    bad_cancel = bytearray(L.encode_frame(L.CANCEL))
+    bad_cancel[2] ^= 0x10
+    bad_cancel = bytes(bad_cancel)
+    seen = []
+
+    def at_3(act):
+        def on_token(body):
+            seen.append(body)
+            if len(seen) == 3:
+                act()
+        seen.clear()
+        return on_token
+
+    r = llm.generate(LONG, max_tokens=40, reset=True, on_token=at_3(lambda: llm.send(L.PING)))
+    need((r.reason, r.gen_tokens) == (1, 40), f"BUSY in a reply: reason {r.reason}, {r.gen_tokens} tokens")
+    need(settle(llm) == [], "BUSY in a reply: frames left over")
+
+    def damaged():
+        llm.cancelled = True            # as cancel() would, but the frame is damaged on the way
+        llm.write(bad_cancel)
+    r = llm.generate(LONG, max_tokens=400, reset=True, on_token=at_3(damaged))
+    need(r.reason == 2 and 3 <= r.gen_tokens < 100, f"a damaged CANCEL in decode: reason {r.reason}, {r.gen_tokens} tokens")
+    need(settle(llm) == [], "a damaged CANCEL in decode: frames left over")
+    in_decode = r.gen_tokens
+
+    before = llm.generate("Hello.", max_tokens=4, reset=True)
+    text = ("the quick brown fox jumps over the lazy dog. " * 45)[:L.TEXT_MAX].encode()
+    llm.cancelled = False
+    llm.write(L.encode_frame(L.GENERATE, generate_body(text, flags=0, max_tokens=400)))
+    damaged()
+    r = llm.collect()
+    need(r.reason == 2 and r.gen_tokens < 100, f"a damaged CANCEL in prefill: reason {r.reason}, {r.gen_tokens} tokens")
+    need(settle(llm) == [], "a damaged CANCEL in prefill: frames left over")
+    in_prefill = (r.prompt_tokens, r.gen_tokens)
+
+    bad_generate = bytearray(L.encode_frame(L.GENERATE, generate_body(text, flags=0)))
+    bad_generate[40] ^= 0x01
+    llm.cancelled = False
+    llm.write(bytes(bad_generate))
+    llm.cancel()
+    try:
+        r = llm.collect()
+        raise Failed(f"a damaged GENERATE, then CANCEL: a reply, reason {r.reason}")
+    except L.ProtocolError as e:
+        need(e.code == L.BAD_FRAME, f"a damaged GENERATE, then CANCEL: {e}")
+    need(settle(llm) == [], "a damaged GENERATE, then CANCEL: frames left over")
+
+    # the reset flag is done before the prompt goes in: a cancel does not bring the old conversation back
+    before = llm.generate("Hello.", max_tokens=4, reset=True)
+    llm.cancelled = False
+    llm.write(L.encode_frame(L.GENERATE, generate_body(text, flags=1)) + L.encode_frame(L.CANCEL))
+    r = llm.collect()
+    need(r.reason == 2 and r.gen_tokens == 0, f"reset and cancel: reason {r.reason}, {r.gen_tokens} tokens")
+    need(before.position > 0 and r.position == 0, f"reset and cancel: position {r.position}, want 0")
+    again = llm.generate("And again?", max_tokens=4)
+    need(again.position == again.prompt_tokens + again.gen_tokens + 2, "reset and cancel: the old conversation came back")
+    return (f"BUSY in a reply, a damaged CANCEL in decode ({in_decode} tokens) and in prefill "
+            f"({in_prefill[0]} prompt tokens, {in_prefill[1]} generated), a damaged GENERATE, reset with cancel")
 
 
 def check_errors(llm, args):
@@ -372,7 +437,7 @@ def check_modes(args):
 
 
 MAIN = [("ready", check_ready), ("parity", check_parity), ("turns", check_turns), ("cancel", check_cancel),
-        ("errors", check_errors), ("resync", check_resync), ("fuzz", check_fuzz), ("soak", check_soak)]
+        ("host", check_host), ("errors", check_errors), ("resync", check_resync), ("fuzz", check_fuzz), ("soak", check_soak)]
 OWN = [("context", check_context), ("modes", check_modes)]
 
 
