@@ -260,15 +260,20 @@ fn forward
 // token at a time, in order, on that token's own set of buffers (its row).
 // A later token's k and v are in the cache before an earlier one's
 // attention runs, which reads only up to its own position.
+// The last layer gives the cache every row's k and v; of the rest of it only
+// the logits are ever read, so only the row they come from goes on from
+// there, and none when no logits are wanted.
 // x19 ctx, x20 position of the row in hand, x21 rows, x22 layer, x23 the
 // layer's norms, x24 cursor through its matrices, x25 dim, x26 bytes in a
-// head, x29 frame: the tokens at F_TOKENS, want_logits at F_WANT.
+// head, x29 frame: the tokens at F_TOKENS, want_logits at F_WANT, the rows
+// taken at F_ROWS.
 // ----------------------------------------------------------------------------
         .equ    F_TOKENS, 96                    // less 4 pos: indexed by position
         .equ    F_WANT, 104
+        .equ    F_ROWS, 112
 
 fn forward_n
-        stp     x29, x30, [sp, #-112]!
+        stp     x29, x30, [sp, #-128]!
         stp     x19, x20, [sp, #16]
         stp     x21, x22, [sp, #32]
         stp     x23, x24, [sp, #48]
@@ -287,6 +292,7 @@ fn forward_n
         csel    x3, x3, xzr, ls                 // logits only if this is the last batch
         sub     x0, x0, x20, lsl #2
         stp     x0, x3, [x29, #F_TOKENS]
+        str     x21, [x29, #F_ROWS]
         ldr     x25, [x19, #CTX_DIM]
         ldr     x26, [x19, #CTX_HEAD_DIM]
         lsl     x26, x26, #2
@@ -315,7 +321,14 @@ fn forward_n
         bl      matmul
         adr     x9, r_qk
         bl      each
-        bl      r_attn
+        ldr     x9, [x19, #CTX_N_LAYERS]        // the last layer, the cache filled:
+        sub     x9, x9, #1
+        cmp     x22, x9
+        b.ne    2f
+        ldr     x9, [x29, #F_WANT]
+        cbz     x9, 5f
+        bl      last
+2:      bl      r_attn
         ldr     x1, [x19, #CTX_ATT_OUT]         // x += W_o att_out
         ldr     x3, [x19, #CTX_DIM]
         ldr     x4, [x19, #CTX_Q_DIM]
@@ -340,12 +353,8 @@ fn forward_n
 
 4:      ldr     x9, [x29, #F_WANT]
         cbz     x9, 5f
-        ldr     x27, [x19, #CTX_ROW]            // the last row's x:
-        sub     x9, x21, #1                     // logits = E rmsnorm(x, final norm)
-        mul     x27, x27, x9
-        mov     x0, x27
-        bl      shift
-        ldr     x0, [x19, #CTX_X]
+        bl      last                            // (there already, given a layer)
+        ldr     x0, [x19, #CTX_X]               // logits = E rmsnorm(x, final norm)
         mov     x1, x0
         ldr     x2, [x19, #CTX_FINAL_NORM]
         mov     x3, x25
@@ -366,18 +375,30 @@ fn forward_n
         mov     x5, #1
         mov     x6, #0
         bl      par_matmul
-42:     neg     x0, x27
+42:     ldr     x9, [x29, #F_ROWS]              // back to the first row
+        ldr     x0, [x19, #CTX_ROW]
+        sub     x9, x9, #1
+        mneg    x0, x0, x9
         bl      shift
-5:      mov     x0, x21
+5:      ldr     x0, [x29, #F_ROWS]
         ldp     x27, x28, [sp, #80]
         ldp     x25, x26, [sp, #64]
         ldp     x23, x24, [sp, #48]
         ldp     x21, x22, [sp, #32]
         ldp     x19, x20, [sp, #16]
-        ldp     x29, x30, [sp], #112
+        ldp     x29, x30, [sp], #128
         ret
 
 // The helpers below belong to forward_n and use its registers.
+
+// last: only the last of the rows from here on: the context's buffers and
+// x20 at it, x21 1.
+last:   ldr     x0, [x19, #CTX_ROW]
+        sub     x9, x21, #1
+        add     x20, x20, x9
+        mov     x21, #1
+        mul     x0, x0, x9
+        b       shift
 
 // each: call x9 once for every row, with the context's buffers and x20 set
 // for that row; then both are back at the first row.
