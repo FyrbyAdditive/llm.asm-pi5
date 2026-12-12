@@ -191,6 +191,12 @@ class LLM:
         self.send(PING)
         return self.ready(timeout)
 
+    def again(self, kind, body=b""):
+        """A frame sent after an ERROR: a zero first. If the Pi's UART lost bytes
+        it refuses everything up to the next zero, and the lost bytes may have
+        held the last one."""
+        self.link.write(b"\0" + encode_frame(kind, body))
+
     def cancel(self):
         self.cancelled = True
         self.send(CANCEL)
@@ -235,10 +241,10 @@ class LLM:
                 raise ProtocolError(asked)
             elif code == BUSY and asked is not None:
                 asked = None
-                self.send(CANCEL)
+                self.again(CANCEL)
             elif code in (BUSY, BAD_FRAME) and out:
                 if self.cancelled:
-                    self.send(CANCEL)
+                    self.again(CANCEL)
             elif code == BAD_FRAME and self.cancelled and asked is None:
                 asked = code
                 self.send(PING)

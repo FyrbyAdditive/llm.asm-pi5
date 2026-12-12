@@ -17,6 +17,9 @@ Unix socket, driven by tools/llmserial.py. Checks, by name:
   fuzz       random bytes, and random well-formed frames against a model of
              the protocol
   soak       1,000 requests; no framing error in either direction
+  lost       (a real port only) more bytes than the UART holds sent into a
+             running reply: BAD_FRAME at once, the reply whole or cancelled, and
+             the port in step afterwards
   context    (own boot, ctx=128) BUSY while the console generates, the port
              taking the model over, CONTEXT_FULL, stop reason 3
   modes      (own boots) llm_port=text gives the console REPL on the port;
@@ -262,6 +265,7 @@ def check_errors(llm, args):
         return cobs(msg + struct.pack("<I", L.zlib.crc32(msg)))
 
     ping = L.encode_frame(L.PING)
+    lost = False
     one(cobs(bytes([L.PING]) + b"\x12\x34\x56\x78"), L.BAD_FRAME, "wrong CRC")
     one(b"\x09\x03\x01\x00", L.BAD_FRAME, "COBS code past the end")
     one(cobs(b"\x03\x01\x02\x03"), L.BAD_FRAME, "4 bytes")
@@ -291,10 +295,24 @@ def check_errors(llm, args):
         llm.write(wire)
         got = replies(llm, L.DONE)
         kinds = [k for k, _ in got if k != L.TOKEN]
-        need(kinds == [L.ERROR, L.DONE] and (L.ERROR, bytes([L.BUSY])) in got, f"{what} during a generation: {kinds}")
         need(struct.unpack_from("<BxxxH", got[-1][1]) == (1, 200), f"{what}: the generation did not run on")
+        if args.port and len(wire) > 32:
+            # a real UART holds 32 bytes between two forward passes and loses the rest:
+            # BAD_FRAME at each pass that finds bytes lost (33 at least, each time), and
+            # once more where the next zero comes, the flush's if the frame's own was lost
+            errors = [b for k, b in got if k == L.ERROR]
+            first = [k for k, _ in got].index(L.ERROR)
+            need(kinds == [L.ERROR] * len(errors) + [L.DONE] and set(errors) == {bytes([L.BAD_FRAME])} and first <= 3,
+                 f"{what} during a generation: {kinds}, {errors}, the first after {first} tokens")
+            left = settle(llm)
+            need(2 <= len(errors) + len(left) <= len(wire) // 33 + 1 and all(f == (L.ERROR, bytes([L.BAD_FRAME])) for f in left),
+                 f"{what} during a generation: {len(errors)} errors and then {left}")
+            lost = True
+            continue
+        need(kinds == [L.ERROR, L.DONE] and (L.ERROR, bytes([L.BUSY])) in got, f"{what} during a generation: {kinds}")
         need(settle(llm) == [], f"{what} during a generation: more than BUSY and DONE")
-    return "5 bad frames, 6 bad types, 6 bad bodies, BUSY three times, largest request"
+    return "5 bad frames, 6 bad types, 6 bad bodies, BUSY three times" + (
+        " (the largest: bytes lost, BAD_FRAME each time and at the next zero)" if lost else "") + ", largest request"
 
 
 def check_resync(llm, args):
@@ -389,6 +407,61 @@ def check_soak(llm, args):
     return f"{n} requests in {time.time() - t:.0f} s, no framing error"
 
 
+def check_lost(llm, args):
+    """On a real port: more than the UART holds, sent into a running reply."""
+    rng = random.Random(20261212)
+    ask = "Why is the sky blue?"
+    t = time.time()
+    ref = llm.generate(ask, max_tokens=40, reset=True)
+    need(ref.gen_tokens == 40, f"the reference reply has {ref.gen_tokens} tokens")
+    a_token = (time.time() - t) / 40 * args.baud / 10       # bytes the wire carries in a token's time, or more
+    largest = L.encode_frame(L.GENERATE, generate_body(("ab " * (L.TEXT_MAX // 3) + "c").encode()))
+    rounds = max(1, args.soak // 20)
+    cancelled = said = late = 0
+    for i in range(rounds):
+        blob = rng.choice((largest, L.encode_frame(L.PING) * 40, bytes(rng.randrange(1, 256) for _ in range(rng.randrange(40, 900))),
+                           bytes(rng.randrange(1, 256) for _ in range(300)) + b"\0", L.encode_frame(0x05, rng.randbytes(700))))
+        at, stop = rng.randrange(1, 25), rng.random() < 0.5
+        llm.send(L.GENERATE, generate_body(ask.encode(), max_tokens=40))
+        text, tokens, errors, sent, first = b"", 0, 0, None, None
+        while True:
+            kind, body = llm.recv()
+            if kind == L.TOKEN:
+                text, tokens = text + body, tokens + 1
+                if tokens == at:
+                    llm.write(blob)
+                    sent = tokens
+                    if stop:
+                        llm.send(L.CANCEL)
+            elif kind == L.ERROR:
+                need(sent is not None and body[0] in (L.BAD_FRAME, L.BUSY), f"round {i}: ERROR {body[0]} after {tokens} tokens")
+                errors += 1
+                first = tokens - sent if first is None else first
+                if stop:
+                    llm.again(L.CANCEL)
+            else:
+                need(kind == L.DONE, f"round {i}: frame type {kind:#x}")
+                break
+        r = L.Result(body, text)
+        need(errors >= 1 and first <= 3, f"round {i}: {errors} errors for {len(blob)} bytes, the first {first} tokens after them")
+        need(ref.text.startswith(text) and r.gen_tokens == tokens, f"round {i}: the reply changed after {tokens} tokens")
+        over = tokens - sent - int(len(blob) / a_token) if stop else 0      # tokens on, after the bytes' own time
+        need((r.reason, tokens) == (1, 40) if not stop else r.reason == 2 and over <= 4,
+             f"round {i}: reason {r.reason} after {tokens} tokens, {len(blob)} bytes after {sent}, a CANCEL {'sent' if stop else 'not sent'}")
+        cancelled += stop
+        late = max(late, over)
+        said += errors
+        left = settle(llm)
+        # what is left answers the flush, and the CANCELs sent again, one for each ERROR
+        need(all(f == (L.ERROR, bytes([L.BAD_FRAME])) for f in left) and len(left) <= 2 + (errors if stop else 0),
+             f"round {i}: after the reply {left}, {errors} ERRORs in it")
+        if i % 10 == 9:
+            again = llm.generate(ask, max_tokens=40, reset=True)
+            need(again.text == ref.text, f"round {i}: the reply to the same question changed")
+    need(llm.framing_errors == 0, f"{llm.framing_errors} bad frames from the Pi")
+    return f"{rounds} replies with 40 to 2,059 bytes sent into them: {said} ERRORs, each reply whole, or cancelled where a CANCEL followed ({cancelled}, at most {late} tokens after the bytes), the port in step after"
+
+
 # --- checks with their own boot ----------------------------------------------
 
 def check_context(args):
@@ -468,6 +541,8 @@ def main():
         return ok
 
     todo = [(n, f) for n, f in MAIN if not only or n in only]
+    if args.port and (not only or "lost" in only):
+        todo.append(("lost", check_lost))
     if todo:
         with (L.LLM(args.port, args.baud, timeout=120) if args.port else Machine(args, "max_tokens=5")) as llm:
             if args.port:
