@@ -147,6 +147,7 @@ class LLM:
         self.timeout = timeout
         self.buf = b""
         self.framing_errors = 0         # received frames that failed COBS, length or CRC
+        self.cancelled = False          # a CANCEL has been sent for the request in hand
 
     def __enter__(self):
         return self
@@ -191,6 +192,7 @@ class LLM:
         return self.ready(timeout)
 
     def cancel(self):
+        self.cancelled = True
         self.send(CANCEL)
 
     def generate(self, text, max_tokens=0, temperature=0.0, top_p=0.95, seed=0,
@@ -203,22 +205,45 @@ class LLM:
         if not 1 <= len(text) <= TEXT_MAX:
             raise ValueError(f"text must be 1 to {TEXT_MAX} bytes")
         flags = (1 if reset else 0) | (2 if think else 0)
+        self.cancelled = False
         self.send(GENERATE, struct.pack("<BBHffI", flags, 0, max_tokens, temperature, top_p, seed) + text)
         return self.collect(on_token)
 
     def collect(self, on_token=None):
-        """The rest of a GENERATE's reply: TOKEN frames up to DONE."""
+        """The rest of a GENERATE's reply: TOKEN frames up to DONE.
+
+        An ERROR does not always answer the GENERATE (docs/DESIGN.md, section
+        9, errors during a generation). BUSY or BAD_FRAME after a TOKEN answers
+        a frame sent while the reply ran: the reply goes on, and if a CANCEL
+        was sent it was the damaged frame, so it is sent again. BAD_FRAME
+        before any TOKEN, with a CANCEL sent, may be either frame: a PING
+        tells, READY if the Pi is idle and BUSY if the reply runs."""
         out = bytearray()
+        asked = None                    # the error a PING is out to explain
         while True:
             kind, body = self.recv()
+            code = body[0] if kind == ERROR and body else None
             if kind == TOKEN:
                 out += body
                 if on_token:
                     on_token(body)
             elif kind == DONE and len(body) == 24:
+                if asked is not None:
+                    self.ready()        # the PING's answer comes after the reply
                 return Result(body, bytes(out))
+            elif kind == READY and asked is not None:
+                raise ProtocolError(asked)
+            elif code == BUSY and asked is not None:
+                asked = None
+                self.send(CANCEL)
+            elif code in (BUSY, BAD_FRAME) and out:
+                if self.cancelled:
+                    self.send(CANCEL)
+            elif code == BAD_FRAME and self.cancelled and asked is None:
+                asked = code
+                self.send(PING)
             elif kind == ERROR:
-                raise ProtocolError(body[0])
+                raise ProtocolError(code)
             else:
                 raise IOError(f"unexpected frame type {kind:#x}")
 

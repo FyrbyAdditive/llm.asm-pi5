@@ -12,7 +12,7 @@ Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM
 | M1 | Design document | Reviewed 30 Nov 2026 |
 | M2 | Engine port | Done |
 | M3 | Bare metal on QEMU `virt` | Done |
-| M4 | LLM serial port in QEMU | Done, awaiting review |
+| M4 | LLM serial port in QEMU | Done; reviewed 12 Dec 2026 |
 | M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs (changed in M8: the image reads the card), the facts table corrected. Open: an echo seen on the header UART's pins |
 | M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
 | M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 122 to 129 tok/s prompt (a 196-token one 121), 22.8 to 23.3 decode (from 14.9 and 10.9); the model read from the card in 6.7 s, where the firmware took 31: a reset to the prompt in about 12.3 s, from 38, and power to the prompt 12.4 s with the board's boot loader settings of `docs/CARD.md`, step 4 (about 18 s without). With a fan (11 Dec 2026) the cores run at 3.0 GHz: 150 tok/s prompt and 25.9 decode on the first parity prompt, where 2.4 GHz gives 128 and 23.3; with the vector and the arena at fixed addresses (12 Dec 2026) 150 and 26.3 |
@@ -927,3 +927,11 @@ The five parity prompts match in both builds at 3.0 GHz; the other four: 146.6, 
 *What would.* Fewer bytes a second: a smaller frame for the scaler to enlarge (960 x 540 would be a quarter, about 0.45%, and is the size `fbcon.s` already draws without doubling), or fewer bits a pixel. The firmware does not do either when asked while the image runs, so it would be `config.txt`'s frame buffer lines, if this firmware obeys them, or a display list of our own. Not tried; put to Tim Ellis.
 
 *Seen on the way.* Straight after a power-on the first runs are faster and reach the steady figure in about twenty seconds: with the display 6,333, 6,374, 6,415 and then 6,416 to 6,418 (the chip at 30, 37, 39 C), and in the boot before 6,333, 6,365, 6,404. This is the 1.3% of the entry above, and it is there with a display and without: memory that has just been powered, not the display. Not explained.
+
+**M4 reviewed (12 Dec 2026).** On Tim Ellis's word, of the two things M4 settled beyond the design: "if either of those are improper fix them, else this point is done". Nothing in the image is changed.
+
+*An ERROR in the middle of a TOKEN stream.* Proper on the Pi. While a generation runs `serial.s` answers any frame but a valid CANCEL with BUSY or BAD_FRAME, between forward passes, so no frame is cut by another; the generation goes on, and every GENERATE still gets its one DONE or one ERROR. The fault was on the host: `tools/llmserial.py` took any ERROR as the end of the reply, so the TOKENs and the DONE still to come were read as the next request's answer. A test that sends a PING at the third token failed with it. Now BUSY or BAD_FRAME after a TOKEN is not the reply's end, and a CANCEL that had been sent is sent again; a BAD_FRAME before any TOKEN with a CANCEL sent is settled by a PING (READY: the GENERATE was the damaged frame; BUSY: the CANCEL was). `docs/DESIGN.md`, section 9, says how a host tells the two.
+
+*A request cancelled during prefill leaves the conversation untouched.* Proper. `generate` goes back to the stored position and stores none: the prompt's entries in the cache lie past it and the next turn writes over them. One case the design did not say: the reset flag, and the other port's turn, end the conversation before the prompt goes in, and a cancel does not bring it back; DONE reports position 0. Now it says so, and it is tested.
+
+*Tests.* `tests/protocol.py`, a new check `host`: BUSY in a reply through the library, a damaged CANCEL in decode and in prefill, a damaged GENERATE followed by CANCEL, the reset flag with a cancelled prompt. `make test-serial` passes.
