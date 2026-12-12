@@ -1,0 +1,173 @@
+
+[hw.py: fan stop: /tmp/claude-1000/s/352080694220/scratchpad/place/wd3/build/rpi5/image.img; the fan's pin to 0x85, then to 0x80]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 3000 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> /x 196610 3 0
+3 3000000000 2147483648
+asm-llm> /r 120259723324
+3810
+asm-llm> /x 196614 0 0
+0 43875 2147483648
+asm-llm> 
+[hw.py:    0.2 s  3000 MHz   3810 rpm  43.9 C  start]
+/clear
+[chat] history cleared
+
+asm-llm> Write a long story about a lighthouse keeper and the sea.
+**The Lighthouse Keeper’s Tale: A Journey Through the Sea**
+
+In the quiet coastal town of **Whaleshale**, nestled between the jagged cliffs of the **Whale Strait**, lived a man named **Ethan Marlowe**. Ethan was a lighthouse keeper, a man who had spent his life guarding the **Whale Lighthouse**, a structure that had stood for decades, its towers rising like the silent sentinels of the sea.
+
+The lighthouse was a marvel of engineering, its spires reaching up to the sky, its windows reflecting the endless blue of the ocean. Ethan had spent his life there, his hands calloused from the long hours of work, his heart heavy with the knowledge that the lighthouse was more than a structure—it was a symbol of
+[prefill] 25 tok in 170.68 ms (146.47 tok/s)
+[decode]  160 tok in 6433.48 ms (24.71 tok/s, cores=4) ctx=187/2048
+
+asm-llm> 
+[hw.py:    7.0 s  turn, fan turning: [prefill] 25 tok in 170.68 ms (146.47 tok/s) | [decode]  160 tok in 6433.48 ms (24.71 tok/s, cores=4) ctx=187/2048]
+/w 120259969116 133
+
+asm-llm> /x 196610 3 0
+3 3000000000 2147483648
+asm-llm> /r 120259723324
+3276
+asm-llm> /x 196614 0 0
+0 48821 2147483648
+asm-llm> 
+[hw.py:    7.2 s  3000 MHz   3276 rpm  48.8 C  pin 0x85 written]
+/x 196610 3 0
+3 3000000000 2147483648
+asm-llm> /r 120259723324
+0
+asm-llm> /x 196614 0 0
+0 46073 2147483648
+asm-llm> 
+[hw.py:    8.3 s  3000 MHz      0 rpm  46.1 C  ]
+/x 196610 3 0
+3 2400000000 2147483648
+asm-llm> /r 120259723324
+0
+asm-llm> /x 196614 0 0
+0 44424 2147483648
+asm-llm> 
+[hw.py:    9.5 s  2400 MHz      0 rpm  44.4 C  ]
+/clear
+[chat] history cleared
+
+asm-llm> Write a long story about a lighthouse keeper and the sea.
+**The Lighthouse Keeper’s Tale: A Journey Through the Sea**
+
+In the quiet coastal town of **Whaleshale**, nestled between the jagged cliffs of the **Whale Strait**, lived a man named **Ethan Marlowe**. Ethan was a lighthouse keeper, a man who had spent his life guarding the **Whale Lighthouse**, a structure that had stood for decades, its towers rising like the silent sentinels of the sea.
+
+The lighthouse was a marvel of engineering, its spires reaching up to the sky, its windows reflecting the endless blue of the ocean. Ethan had spent his life there, his hands calloused from the long hours of work, his heart heavy with the knowledge that the lighthouse was more than a structure—it was a symbol of
+[prefill] 25 tok in 199.77 ms (125.14 tok/s)
+[decode]  160 tok in 7264.62 ms (21.89 tok/s, cores=4) ctx=187/2048
+
+asm-llm> 
+[hw.py:   17.2 s  turn, fan still: [prefill] 25 tok in 199.77 ms (125.14 tok/s) | [decode]  160 tok in 7264.62 ms (21.89 tok/s, cores=4) ctx=187/2048]
+/x 196610 3 0
+3 2400000000 2147483648
+asm-llm> /r 120259723324
+0
+asm-llm> /x 196614 0 0
+0 47722 2147483648
+asm-llm> 
+[hw.py:   17.3 s  2400 MHz      0 rpm  47.7 C  ]
+/x 196610 3 0
+3 2400000000 2147483648
+asm-llm> /r 120259723324
+0
+asm-llm> /x 196614 0 0
+0 43875 2147483648
+asm-llm> 
+[hw.py:   27.5 s  2400 MHz      0 rpm  43.9 C  10 s on]
+/w 120259969116 128
+
+asm-llm> /x 196610 3 0
+3 2400000000 2147483648
+asm-llm> /r 120259723324
+0
+asm-llm> /x 196614 0 0
+0 43875 2147483648
+asm-llm> 
+[hw.py:   27.7 s  2400 MHz      0 rpm  43.9 C  pin 0x80 written]
+/x 196610 3 0
+3 3000000000 2147483648
+asm-llm> /r 120259723324
+2651
+asm-llm> /x 196614 0 0
+0 44424 2147483648
+asm-llm> 
+[hw.py:   28.8 s  3000 MHz   2651 rpm  44.4 C  ]
+/clear
+[chat] history cleared
+
+asm-llm> Write a long story about a lighthouse keeper and the sea.
+**The Lighthouse Keeper’s Tale: A Journey Through the Sea**
+
+In the quiet coastal town of **Whaleshale**, nestled between the jagged cliffs of the **Whale Strait**, lived a man named **Ethan Marlowe**. Ethan was a lighthouse keeper, a man who had spent his life guarding the **Whale Lighthouse**, a structure that had stood for decades, its towers rising like the silent sentinels of the sea.
+
+The lighthouse was a marvel of engineering, its spires reaching up to the sky, its windows reflecting the endless blue of the ocean. Ethan had spent his life there, his hands calloused from the long hours of work, his heart heavy with the knowledge that the lighthouse was more than a structure—it was a symbol of
+[prefill] 25 tok in 170.46 ms (146.66 tok/s)
+[decode]  160 tok in 6433.38 ms (24.71 tok/s, cores=4) ctx=187/2048
+
+asm-llm> 
+[hw.py:   35.6 s  turn, fan turning again: [prefill] 25 tok in 170.46 ms (146.66 tok/s) | [decode]  160 tok in 6433.38 ms (24.71 tok/s, cores=4) ctx=187/2048]
+/x 196610 3 0
+3 3000000000 2147483648
+asm-llm> /r 120259723324
+3517
+asm-llm> /x 196614 0 0
+0 51019 2147483648
+asm-llm> 
+[hw.py:   35.8 s  3000 MHz   3517 rpm  51.0 C  ]
+/clear
+[chat] history cleared
+
+asm-llm> /w 120259969116 133
+
+asm-llm> 
+[hw.py: pin 0x85, then a turn at once]
+Write a long story about a lighthouse keeper and the sea.
+**The Lighthouse Keeper’s Tale: A Journey Through the Sea**
+
+In the quiet coastal town of **Whaleshale**, nestled between the jagged cliffs of the **Whale Strait**, lived a man named **Ethan Marlowe**. Ethan was a lighthouse keeper, a man who had spent his life guarding the **Whale Lighthouse**, a structure that had stood for decades, its towers rising like the silent sentinels of the sea.
+
+The lighthouse was a marvel of engineering, its spires reaching up to the sky, its windows reflecting the endless blue of the ocean. Ethan had spent his life there, his hands calloused from the long hours of work, his heart heavy with the knowledge that the lighthouse was more than a structure—it was a symbol of
+[prefill] 25 tok in 170.79 ms (146.38 tok/s)
+[decode]  160 tok in 7115.35 ms (22.35 tok/s, cores=4) ctx=187/2048
+
+asm-llm> 
+[hw.py: turn begun as the fan was stopped: [prefill] 25 tok in 170.79 ms (146.38 tok/s) | [decode]  160 tok in 7115.35 ms (22.35 tok/s, cores=4) ctx=187/2048]
+/x 196610 3 0
+3 2400000000 2147483648
+asm-llm> /r 120259723324
+0
+asm-llm> /x 196614 0 0
+0 49920 2147483648
+asm-llm> 
+[hw.py:   43.5 s  2400 MHz      0 rpm  49.9 C  after it]
+/w 120259969116 128
+
+asm-llm> /x 196610 3 0
+3 3000000000 2147483648
+asm-llm> /r 120259723324
+2833
+asm-llm> /x 196614 0 0
+0 48821 2147483648
+asm-llm> 
+[hw.py:   44.7 s  3000 MHz   2833 rpm  48.8 C  ]

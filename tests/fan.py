@@ -2,14 +2,18 @@
 """fan.py --driver build/test/rp1 [--run "qemu-aarch64 -cpu cortex-a76"]: fan.s against the fan's rules in Python.
 
 The driver (tests/rp1.s) puts RAM where RP1's registers are, as the firmware leaves them, calls fan_init and then,
-for each record of a case (a time, a temperature for the firmware to give, a speed for RP1's register), fan_rpm
-and fan_poll. What it gives back has to be: after fan_init, PWM1's clock on and from the crystal with its other
-bits kept, channel 3 running at full, low for its duty, and GPIO 45 given to the PWM; fan_rpm, the register; and
-fan_poll asking the firmware once a second and no more, for the temperature only, and setting 30% up to 49.8 C,
-a tick of 2,048 more for every 16 thousandths of a degree, and full from 72.768 C."""
+for each record of a case (a time, a temperature for the firmware to give, a speed for RP1's register), fan_poll.
+What it gives back has to be: after fan_init, PWM1's clock on and from the crystal with its other bits kept,
+channel 3 running at full, low for its duty, and GPIO 45 given to the PWM; and fan_poll, once a second and no
+more, asking the firmware for the temperature and setting 30% up to 49.8 C, a tick of 2,048 more for every 16
+thousandths of a degree, and full from 72.768 C; and, at its first look and at each where the fan has stopped or
+started since the last, setting the cores' rate: 2.4 GHz with the fan still, the limit the firmware then gives
+with it turning, and returning the rate the firmware says it set, 0 from every other call."""
 import argparse, random, shlex, struct, subprocess, sys
 
 RANGE, FLOOR, SECOND = 2048, 614, 10 ** 9
+SLOW, LIMIT = 2400000000, 3000000000            # the driver's firmware: LIMIT and 1,000 more each time it is asked,
+                                                # and it sets 7 more than it is asked for
 INIT = (0x01000840, 0x80000008, 0x109, RANGE, RANGE, 0x80)
 
 
@@ -19,18 +23,31 @@ def duty(t):
 
 def want(records):
     out, at, due, asked = list(INIT), RANGE, 0, 0
+    limits = sets = rate = ret = 0
+    fan = None
     for now, temp, rpm in records:
-        took = 0
+        took = ret = 0
         if now >= due:
             due, asked, at, took = now + SECOND, asked + 1, duty(temp), 0x80000008
-        out += [rpm, at, took, asked]
+            if fan != (rpm != 0):
+                fan, rate = rpm != 0, SLOW
+                if fan:
+                    rate, limits = LIMIT + 1000 * limits, limits + 1
+                sets, ret = sets + 1, rate + 7
+        out += [at, took, asked, limits, sets, rate, ret & 0xffffffff, ret >> 32]
     return out
 
 
 def cases():
     r = random.Random(5)
     yield "as the firmware leaves it", []
-    yield "the speed's register", [(i * SECOND, 30000, v) for i, v in enumerate((0, 1, 3300, 8400, 0xffffffff))]
+    yield "no fan", [(i * SECOND, 30000, 0) for i in range(5)]
+    yield "a fan", [(i * SECOND, 30000, 3300) for i in range(5)]
+    yield "it stops and starts", [(i * SECOND, 30000, v) for i, v in enumerate(
+        (0, 0, 1, 3300, 8400, 0, 0, 0xffffffff, 1 << 31, 0, 256, 65536, 0))]
+    yield "between two looks", [(t, 30000, v) for t, v in (
+        (0, 3300), (1, 0), (SECOND - 1, 0), (SECOND, 3300), (SECOND + 1, 0), (2 * SECOND - 1, 3300),
+        (2 * SECOND, 0), (2 * SECOND + 1, 3300), (3 * SECOND - 1, 3300), (3 * SECOND, 0))]
     curve = (0, 20000, 39999, 40000, 49807, 49823, 49824, 49839, 49840, 49856, 55000, 60000, 67500, 72751, 72752,
              72767, 72768, 72784, 75000, 85000, 110000, 2 ** 31 - 1)
     yield "the curve, a second apart", [(i * SECOND, t, 8000) for i, t in enumerate(curve)]
@@ -45,7 +62,7 @@ def cases():
         now, recs = r.randrange(10 * SECOND), []
         for _ in range(500):
             now += r.choice((1, 1000, SECOND // 3, SECOND - 1, SECOND, SECOND + 1, 3 * SECOND))
-            recs.append((now, r.randrange(25000, 95000), r.randrange(10000)))
+            recs.append((now, r.randrange(25000, 95000), r.choice((0, 0, 1, r.randrange(10000)))))
         yield "at random, %d" % n, recs
 
 

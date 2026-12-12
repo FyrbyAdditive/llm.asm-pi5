@@ -103,22 +103,9 @@ fn kernel_main
         add     x1, x19, x0
         adrl    x9, g_initrd
         stp     x19, x1, [x9]
-        bl      fan_rpm                         // the cores' rate is ours to ask
-        mov     w2, #0x1800                     // for (initial_turbo=0). No fan
-        movk    w2, #0x8f0d, lsl #16            // turns: 2.4 GHz, the board's own.
-        cbz     x0, 1f                          // One does: the ARM clock's limit,
-        mov     w0, #0x0004                     // which arm_freq in config.txt
-        movk    w0, #3, lsl #16                 // raises. The firmware sets the
-        mov     w1, #3                          // voltage to match
-        mov     w2, #0
-        bl      mbox
-        mov     w2, w1
-1:      mov     w0, #0x8002
-        movk    w0, #3, lsl #16
-        mov     w1, #3
-        bl      mbox
-        adrl    x9, g_opt
-        str     x1, [x9, #O_CLOCK]
+        bl      fan_poll                        // the first look: the cores' rate
+        adrl    x9, g_opt                       // by the fan
+        str     x0, [x9, #O_CLOCK]
         .endif
         adrl    x9, g_initrd
         ldp     x0, x1, [x9]
