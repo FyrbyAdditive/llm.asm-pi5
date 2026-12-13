@@ -184,9 +184,10 @@ fn model_init
         ldr     x19, [x20, #CTX_HEAD_DIM]
         lsl     x0, x19, #2
         bl      alloc                           // inv_freq
-        lsl     x0, x19, #1
-        bl      alloc                           // cos
-        lsl     x0, x19, #1
+        mul     x23, x19, x21
+        lsl     x0, x23, #1
+        bl      alloc                           // cos, for every position
+        lsl     x0, x23, #1
         bl      alloc                           // sin
         mov     x0, #MAX_TOKENS * 4
         bl      alloc                           // prompt
@@ -209,6 +210,19 @@ fn model_init
         ldr     x1, [x20, #CTX_HEAD_DIM]
         ldr     s0, [x20, #CTX_ROPE_THETA]
         bl      rope_init
+        mov     x23, #0                         // each position's rotation, once
+7:      ldp     x0, x1, [x20, #CTX_COS]
+        ldr     x3, [x20, #CTX_HEAD_DIM]
+        mul     x9, x23, x3
+        add     x0, x0, x9, lsl #1
+        add     x1, x1, x9, lsl #1
+        ldr     x2, [x20, #CTX_INV_FREQ]
+        lsr     x3, x3, #1
+        mov     x4, x23
+        bl      rope_cs
+        add     x23, x23, #1
+        cmp     x23, x21
+        b.lo    7b
         ldr     x0, [x20, #CTX_VOCAB]           // the output layer's coarse copy
         ldr     x1, [x20, #CTX_DIM]
         bl      head2_size
@@ -476,11 +490,6 @@ norm_x: ldp     x1, x0, [x19, #CTX_X]
 // r_qk: norm each head of q and of k, rotate both by the position, and
 // append k and v to the cache.
 r_qk:   push2   x29, x30
-        ldp     x0, x1, [x19, #CTX_COS]         // rotation for this position
-        ldr     x2, [x19, #CTX_INV_FREQ]
-        lsr     x3, x26, #3
-        mov     x4, x20
-        bl      rope_cs
         add     x0, x23, x25, lsl #2
         ldr     x27, [x19, #CTX_Q]
         ldr     x28, [x19, #CTX_N_HEADS]
@@ -490,7 +499,10 @@ r_qk:   push2   x29, x30
         ldr     x28, [x19, #CTX_N_KV_HEADS]
         bl      norm_heads
         ldr     x0, [x19, #CTX_Q]               // q and k are adjacent
-        ldp     x1, x2, [x19, #CTX_COS]
+        ldp     x1, x2, [x19, #CTX_COS]         // the rotation for this position
+        mul     x10, x20, x26
+        add     x1, x1, x10, lsr #1
+        add     x2, x2, x10, lsr #1
         ldp     x3, x9, [x19, #CTX_N_HEADS]
         add     x3, x3, x9
         lsr     x4, x26, #2
