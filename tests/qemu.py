@@ -7,6 +7,8 @@ checks:
   session  one boot, driven through the console: two reference prompts with
            /clear and /think between them, then a follow-up turn in the same
            conversation, then /halt
+  chat     one boot per recorded conversation (tests/expected/chat/), typed
+           at the console turn by turn: every turn's tokens are the oracle's
   errors   boots that must stop with a message: no model, and too little RAM
 
 Usage: qemu.py --image build/virt/image.img --model models/....asmbin
@@ -29,14 +31,15 @@ TCG = ["-accel", "tcg,thread=multi", "-cpu", "cortex-a76"]
 # name: (machine, accelerator, cores, checks, prompts for batch or None for all)
 CONFIGS = {
     "kvm-el1-1":  ("virt", KVM, 1, ["batch"], None),
-    "kvm-el1-4":  ("virt", KVM, 4, ["batch", "session", "errors"], None),
+    "kvm-el1-4":  ("virt", KVM, 4, ["batch", "session", "chat", "errors"], None),
     "kvm-el1-7":  ("virt", KVM, 7, ["batch"], ["en-concise-64"]),
     "a76-el1-4":  ("virt", TCG, 4, ["batch"], None),
-    "a76-el2-4":  ("virt,virtualization=on", TCG, 4, ["batch", "session"], None),
+    "a76-el2-4":  ("virt,virtualization=on", TCG, 4, ["batch", "session", "chat"], None),
     "a76-el2-1":  ("virt,virtualization=on", TCG, 1, ["batch"], ["en-concise-64"]),
     "a76-el1-1":  ("virt", TCG, 1, ["batch"], ["en-concise-64"]),
 }
 DEFAULT = ["kvm-el1-1", "kvm-el1-4", "kvm-el1-7"]
+SLOW_CHATS = ["edit", "trip-full"]             # the ones an emulated CPU is given
 PROMPT = b"asm-llm> "
 
 
@@ -148,6 +151,21 @@ def main():
                   f"{secs:6.1f} s  {'; '.join(bad)}", flush=True)
             if bad:
                 sys.stdout.write(out.decode(errors="replace")[-1500:] + "\n")
+        if "chat" in checks:
+            there = os.path.join(HERE, "expected", "chat")
+            for c in json.load(open(os.path.join(there, "MANIFEST.json")))["chats"]:
+                if accel is TCG and c["name"] not in SLOW_CHATS:
+                    continue
+                want = open(os.path.join(there, c["name"] + ".tok")).read().split("\n")[:-1]
+                bootargs = f"max_tokens={c['max_tokens']} think={int(c['think'])} print_tokens=1"
+                bootargs += f" ctx={c['ctx']}" if c["ctx"] else ""
+                out, secs = boot(args, machine, accel, cores, bootargs, lines=c["lines"] + ["/halt"])
+                got = [t[k] for t in turns(out) for k in ("prompt", "gen")]
+                bad = [f"turn {i // 2 + 1}" for i in range(0, len(want), 2) if got[i:i + 2] != want[i:i + 2]]
+                bad += [f"{len(got) // 2} turns, want {len(want) // 2}"] if len(got) != len(want) else []
+                failed |= bool(bad)
+                print(f"  {'FAIL' if bad else 'ok  '}  {name:10s} chat     {c['name']:16s} {secs:6.1f} s  "
+                      f"{len(c['lines'])} turns, {c['gen_tokens']} tokens  {'differs: ' + ', '.join(bad) if bad else ''}", flush=True)
         if "errors" in checks:
             for what, kw, need in (("no model", {"model": False}, b"fatal: no model"),
                                    ("1 GiB of RAM", {"ram": "1G"}, b"fatal: not enough RAM")):
