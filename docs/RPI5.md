@@ -87,7 +87,7 @@ The estimates are the design's, made before the code; they are not limits (rule 
 
 ## Speed
 
-On the Pi 5, 4 cores at 2,400 MHz (10 Dec 2026; the log entries below have each step): 122 to 129 tok/s for a prompt, 22.8 to 23.3 decode, 18.4 over a 1000-token reply. With a fan on the board's connector the image asks for 3,000 MHz (11 Dec 2026; D15): the first parity prompt goes from 128 tok/s prompt and 23.3 decode to 150 and 25.9. With `g_xq` and the arena's start at fixed addresses (12 Dec 2026): 150 and 26.3. With the last layer's unread work left out of a prompt (12 Dec 2026): 153 and 26.2. With the next tokens guessed from the conversation (13 Dec 2026): 153 and 27.9, and 19.9 to 34.4 over whole conversations that were 18.1 to 24.6. At 2,900 MHz, what the card asks for from 13 Dec 2026 because the board does not hold 3,000: 149.65 and 27.95. With the exponential rewritten for the A76 (13 Dec 2026; D16): 150.13 and 28.06, and the longest recorded conversation 20.34 from 19.77. With the rotation made once a position, softmax's largest in two running maxima, the four-vector exponential's upper clamp gone and the sampler's two loops in NEON (13 Dec 2026): 150.45 and 28.10, the longest conversation 20.40, and a sampled reply 22.76 from 22.64. The kernels pinned as well gave 150.42 and 28.13 in one run; the pin lowers the prompt's rate (150.41 against 150.59 over four runs each) and is not in. For orientation only, the image under KVM on the development machine decodes at roughly 90 to 115 tok/s on 4 cores and 23 tok/s on 1.
+On the Pi 5, 4 cores at 2,400 MHz (10 Dec 2026; the log entries below have each step): 122 to 129 tok/s for a prompt, 22.8 to 23.3 decode, 18.4 over a 1000-token reply. With a fan on the board's connector the image asks for 3,000 MHz (11 Dec 2026; D15): the first parity prompt goes from 128 tok/s prompt and 23.3 decode to 150 and 25.9. With `g_xq` and the arena's start at fixed addresses (12 Dec 2026): 150 and 26.3. With the last layer's unread work left out of a prompt (12 Dec 2026): 153 and 26.2. With the next tokens guessed from the conversation (13 Dec 2026): 153 and 27.9, and 19.9 to 34.4 over whole conversations that were 18.1 to 24.6. At 2,900 MHz, what the card asks for from 13 Dec 2026 because the board does not hold 3,000: 149.65 and 27.95. With the exponential rewritten for the A76 (13 Dec 2026; D16): 150.13 and 28.06, and the longest recorded conversation 20.34 from 19.77. With the rotation made once a position, softmax's largest in two running maxima, the four-vector exponential's upper clamp gone and the sampler's two loops in NEON (13 Dec 2026): 150.45 and 28.10, the longest conversation 20.40, and a sampled reply 22.76 from 22.64. The kernels pinned as well gave 150.42 and 28.13 in one run; the pin lowers the prompt's rate (150.41 against 150.59 over four runs each) and is not in. The tokeniser, which runs before a prompt's clock starts, takes at most 0.42 ms a request where it took 7.2 (13 Dec 2026); the rates are as they were. For orientation only, the image under KVM on the development machine decodes at roughly 90 to 115 tok/s on 4 cores and 23 tok/s on 1.
 
 ### Possible later improvements that keep the output
 
@@ -97,7 +97,7 @@ From reading other implementations on 12 Dec 2026, at Tim Ellis's word ("researc
 | --- | --- | --- | --- |
 | The last layer's attention and feed-forward left out for prompt tokens, whose results nothing reads; only their keys and values are kept | Ours, from the survey of chat loops | About 2% of a prompt by the profile's shares | Built on 12 Dec 2026 (the log's entry): 2.3% of a prompt for 52 bytes. Tim Ellis: "a potentially quick win to start with" |
 | The next tokens guessed by copying from the conversation and checked in the same pass: a guess that is right is a token for a batch row's price | Prompt lookup decoding; llama.cpp's `lookup`; CopySpec | Counted beforehand on the model's own replies at 7 ms a guessed token, which was not measured: the five parity prompts 0.99 to 1.05 times, an essay of 1,500 tokens, which repeats itself, 1.28 | Built on 13 Dec 2026 (the log's entry): two guesses a pass, 192 bytes. Decode on the first parity prompt 26.24 to 27.95 tok/s; a conversation that revises what was said, up to 24.62 to 34.41 |
-| The tokeniser's merge loop made near-linear: the text cut where no merge can cross (a table of byte pairs made at start from the merge table), or each pair's rank kept beside the tokens | Ours and the survey of 13 Dec 2026; tiktoken keeps ranks; all others split the text first | At most 7 ms a request: the longest request the image takes (2,027 bytes) is tokenised in 7.2 ms before a prefill of 4.3 s, a one-line question in 25 us. Ranks kept: 0.56 ms, measured (the log's entry). The cut: not timed | About 240 bytes for the ranks (measured), fewer for the cut by estimate, and 8 to 16 KB of BSS. The tokens are the same |
+| The tokeniser's merge loop made near-linear: the text cut where no merge can cross (a table of byte pairs made at start from the merge table), or each pair's rank kept beside the tokens | Ours and the survey of 13 Dec 2026; tiktoken keeps ranks; all others split the text first | At most 7 ms a request: the longest request the image takes (2,027 bytes) is tokenised in 7.2 ms before a prefill of 4.3 s, a one-line question in 25 us. Ranks kept: 0.56 ms, measured (the log's entry). The cut: not timed | Built on 13 Dec 2026 with the ranks kept (the log's entry): 172 bytes and 32,800 of BSS. The longest request 0.42 ms for 7.2, a console line's most 0.12 for 1.56; the tokens are the same, and no rate is lower. The cut is not built |
 | A prompt's batch taken sixteen vectors at a time for the layers 2,048 and 3,072 wide, whose 48 vectors do not fit L1 beside a chunk of weights | Ours, from the counters of 13 Dec 2026; the cache blocking of BLIS and OpenBLAS | On the bench with weights in the cache, 16 vectors against 48: 5% fewer cycles at 2,048 wide, 3.5% at 3,072, 1.4% at 1,024. Those layers are about a third of the weights, so about 1.5% of a prompt's matmuls at best; from memory 16 at a time is slower (18.56 against 17.90), so the rows would have to be tiled as well | A third loop level in `matmul_range`. Not built, not timed whole |
 | The exponential rewritten for this core, bit for bit the same on all 2^32 inputs: constants loaded as whole registers where `ld1r` takes a vector operation each, the rounding to k by adding and taking off 1.5 x 2^23 where `frintn` and `fcvtns` are two operations each on one pipe, `fmaxnm` and `fminnm` for the clamps, the polynomial's steps without their register copies; four vectors a call, and two | Ours, from the A76's optimisation guide and the bench of 13 Dec 2026; Arm's routines load constants this way, XNNPACK and MLAS round this way, XNNPACK takes four vectors a turn | Measured before it was built: SiLU and softmax 40 to 63% fewer cycles on the bench by form | Built on 13 Dec 2026 (D16, the log's entry): 896 bytes. The five prompts 0.4 to 1.2% faster, their decode 0.4 to 0.7%; the longest conversation 19.77 to 20.34 tok/s |
 | The rotation's cosines and sines once a position, where `rope_cs` worked them out again in each of the 28 layers | candle (once at load); ggml recomputes as we did | By the bench's 2,100 to 2,600 cycles a call: 0.3 to 0.4% of a prompt token, under 0.1% of a decoded one | Built on 13 Dec 2026 (the log's entry): a table by position made at `model_init`, 48 bytes and 1 MiB of the arena. Decode on the first parity prompt 28.06 to 28.10, the longest conversation 20.32 to 20.40; a prompt within what one run differs from the next |
@@ -1496,3 +1496,53 @@ Every token is the oracle's. The first parity prompt and the sampled reply came 
 *The tree now* is the four without the pin, the image of the first of the two entries above byte for byte (CRC-32 `84075898`): first parity prompt 150.45 and 28.10 in its run of the eleven checks, the longest conversation 20.40, a sampled reply 22.76, every token the oracle's. Against the tree before the five, by four-run means: prompt 150.27 to 150.59, decode 28.07 to 28.11. Not measured: the pin and the sampler's loops both out.
 
 *Tests.* On this tree `make test` 274 ok and `make test-qemu` 20 ok, run again after the revert; `make test-serial` 11 ok on the same sources earlier in the day. The emulated Cortex-A76 suites have not finished on any of today's last three trees, each being stopped when the tree changed; they are running on this one as this is written.
+
+**M8: the tokeniser keeps each pair's rank (13 Dec 2026).** Tim Ellis: "do the tokeniser speed-up". Logs: `tests/logs/2026-12-13-pi5-tokbench-2.log` (the routine timed), `-tok-p1-k0.log` to `-tok-p4-k1.log`, `-tok-m1-k0.log` to `-tok-m2-k1.log` and `-tok-e1-k0.log` to `-tok-e8-k1.log` (whole images before, `k0`, and after, `k1`), `-tok-tree-1.log` (the eleven checks on the tree).
+
+*What.* `tok_encode` looked every pair of the text up in the merge table again for every merge. Now each pair is looked up once and its rank kept in `g_key` beside the tokens as rank << 13 | the pair's place (a rank is under 2^18, a place under `MAX_TOKENS`, which the file checks). The lowest key, found eight at a time with `umin` in two running minima, is then the lowest rank at the first place it occurs: the pair upstream merges. A pair that does not merge keeps the table's empty rank and has its top bit set. A merge moves the tokens and keys after it down one, four at a time, the keys counting one less, and looks up the two pairs the new token is in. Of the two forms in the table of improvements this is the second; the cut is not built. Against the scratch routine of the entry that timed it: the place is inside the key, where that one kept ranks alone; `tok_encode` is 396 bytes where that one was 460, and the longest request 0.42 ms where that one took 0.56.
+
+*The same tokens.* On the host, the routine as it was and this one side by side on 400,000 texts with guard words after their output: pieces of the repository's own prose, Python and assembly and of Russian, Chinese and Japanese sentences, the same with bytes changed at random, any bytes, four symbols at random, one byte repeated; lengths 0 to 8,491 bytes, with room for 1 to 8,192 tokens; 71,247 cut at `max`, 96,545 through `tok_chat`. 61,407,684 tokens, none differs, nothing written past `max`. With the scalar tail's decrement taken out the check fails. On the board, the 28 cases of the bench in both runs, and every token of the eleven checks is the oracle's.
+
+*Timed* as in the entry before it: a scratch image (not kept) whose `/bench` runs both routines on the first 32 to 2,027 bytes of the prose, four times each; 2.9 GHz, the second run of two, the best of the three later times and the first:
+
+| Bytes | Tokens | As it was, us | first | Now, us | first |
+| --- | --- | --- | --- | --- | --- |
+| 32 | 6 | 1.7 | 3.9 | 0.8 | 5.3 |
+| 128 | 36 | 26.7 | 38.0 | 4.1 | 14.5 |
+| 512 | 206 | 385 | 401 | 36.7 | 66.9 |
+| 1,023 (a console line's most) | 369 | 1,558 | 1,575 | 119 | 173 |
+| 2,027 (a frame's most) | 640 | 7,218 | 7,220 | 417 | 521 |
+
+The Python is within 8% of the prose at every length from 128 (2,027 bytes: 443 us). The first call is slower by the table's entries not yet in the caches, as before. So the longest request waits 0.42 ms for its tokens where it waited 7.2, before a prefill of 4.3 s.
+
+*Whole images,* since 172 bytes more before `transformer.s` and `matmul.s` move them: the image before and after in turn, the card as it ships, 2.9 GHz.
+
+| | Before | After |
+| --- | --- | --- |
+| First parity prompt, prompt tok/s, four runs | 150.55, 150.43, 150.49, 150.50 | 150.35, 150.60, 150.75, 150.69 |
+| its decode | 28.10, 28.10, 28.09, 28.11 | 28.10, 28.10, 28.07, 28.09 |
+| `maths-think`, two runs | 20.41, 20.39 | 20.45, 20.44 |
+| `edit`, eight runs | 32.37 six times; 32.21, 32.19 | 32.39 five times, 32.38; 32.22, 32.25 |
+
+Nothing is lower by more than one run differs from the next; no padding was added. `edit` was run eight times because the tree's run of the eleven gave 32.24 where the two runs before gave 32.36 and 32.39: it has the two levels `maths-think` has, 0.5% apart, in both images, two runs of eight each.
+
+*The eleven checks on the tree,* once; before is the tree with four (`-five-tree-1.log`):
+
+| | Prompt, tok/s | Decode |
+| --- | --- | --- |
+| First parity prompt | 150.45 to 150.90 | 28.10 to 28.09 |
+| Second | 148.28 to 148.19 | 25.68 to 25.71 |
+| Third | 150.66 to 150.65 | 26.63 to 26.61 |
+| Fourth | 151.89 to 151.44 | 26.62 to 26.62 |
+| Fifth | 142.81 to 142.42 | 26.35 to 26.34 |
+| Conversations `edit`, `email`, `maths` | | 32.36 to 32.24 (its lower level, above), 34.85 to 34.87, 26.94 to 26.96 |
+| `maths-think`, to a context of 1,705 | | 20.40 to 20.46 |
+| `trip-full`, `hash-full` | | 26.18 to 26.19, 26.36 to 26.37 |
+
+Every token is the oracle's. A prompt's rate differs by 0.3 to 0.5 tok/s from one run to the next.
+
+*Tests.* `make test` 274 ok, `make test-qemu` 20 ok and `make test-serial` 11 ok on this tree. The emulated Cortex-A76 suites that the entry above left running were stopped when this work began, so none has finished on a tree since `797987d`; the three are running on this one as this is written and get their own entry when they end.
+
+*Size.* `tokenizer.o` 608 bytes from 436, and 32,800 bytes of BSS (`g_key`: a key for each of 8,192 places and eight more); the other files as they were (`math.o` 3,200, `matmul.o` 2,660, `transformer.o` 2,276). The Pi image is 24,444 bytes from 24,316, CRC-32 `a71bd41b`. What the bytes buy (rule 2): up to 6.8 ms a request.
+
+**The emulated Cortex-A76 suites on the tokeniser's commit (13 Dec 2026).** They were running when the entry above was written. On it: `make test-serial` 11 ok, `make test-a76` 16 ok, `make test-qemu-a76` 15 ok, `make test-serial-a76` 11 ok; no failure in any. With them every suite has passed on that commit, which has the day's four changes to `engine/math.s` and `engine/transformer.s` in it as well: the first tree since `797987d` on which the emulated suites ran to their end.

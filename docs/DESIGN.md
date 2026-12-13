@@ -293,7 +293,7 @@ The exact body is selected by one assemble-time symbol, `EXACT=1`, and is the on
 
 | Upstream routine | Fate | Our name | A64 form |
 | --- | --- | --- | --- |
-| `tok_encode_bpe` | Keep | `tok_encode` | `tokenizer.s`, without the `g_tok_pretok` branch |
+| `tok_encode_bpe` | Keep | `tok_encode` | `tokenizer.s`, without the `g_tok_pretok` branch. Each pair's rank is kept from one merge to the next, where upstream looks every pair up again (13 Dec 2026): the same tokens |
 | `tok_build_chat_prompt` | Keep | `tok_chat` | `tokenizer.s` |
 | `tok_write_stdout` | Replace: returns bytes instead of writing them | `tok_bytes` | `tokenizer.s` |
 
