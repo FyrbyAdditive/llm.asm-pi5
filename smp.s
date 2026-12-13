@@ -184,19 +184,20 @@ fn par_silu
 
 // ----------------------------------------------------------------------------
 // void par_attn(u64 kv_base, u64 pos, u64 n_kv_heads, u64 n)
-// n: the tokens of this forward pass. A single token's attention is the
-// calling core's alone: its time is the keys and values coming from memory,
-// which all lie in one 2 GiB, where four cores reading get half of what one
-// does (docs/DESIGN.md, D11). In a batch it is arithmetic, for the pool.
+// n: the tokens of this forward pass. The attention of one token, or of a
+// decoded token and its two guesses, is the calling core's alone: its time is
+// the keys and values coming from memory, which all lie in one 2 GiB, where
+// four cores reading get half of what one does (docs/DESIGN.md, D11). In a
+// prompt's batch it is arithmetic, for the pool.
 // ----------------------------------------------------------------------------
 fn par_attn
         mov     x4, x3
         mov     x3, #0
-        cmp     x4, #1
-        b.ne    run
+        cmp     x4, #3
+        b.hi    run
         mov     x3, x2
         mov     x2, #0
-        b       attn_range                      // (kv_base, pos, 0, n_kv_heads, 1)
+        b       attn_range                      // (kv_base, pos, 0, n_kv_heads, n)
 
 // run: publish the job (x0, x1, M x2, K x3, n x4 for a matmul or attention,
 // and a matmul's stride x5), do share 0, wait for the rest.

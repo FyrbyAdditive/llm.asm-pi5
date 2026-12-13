@@ -62,6 +62,7 @@
         .equ    R_POS, 6                        // u16: tokens in the KV cache afterwards
         .equ    R_PREFILL, 8                    // u64: ns
         .equ    R_DECODE, 16                    // u64: ns
+        .equ    F_PASS, 88                      // u32, u32: the last decode pass's first and last position
         .equ    F_FLAGS, 96
         .equ    F_RNG, 104
         .equ    F_OUT, 112
@@ -419,14 +420,20 @@ turn:   stp     x29, x30, [sp, #-48]!
 // One turn of the conversation, for either port. max_tokens 0 is the boot
 // default. flags: bit 0 start a new conversation first, bit 1 think mode,
 // bit 2 the request is the LLM port's. Each token's bytes go to out as they
-// are decoded. poll, unless 0, is called before every forward pass and stops
-// the turn by returning non-zero. The record (R_*) is filled in, and its
-// first byte returned: why the turn ended.
+// are decoded. poll, unless 0, is called before every prompt batch and after
+// every token, and stops the turn by returning non-zero. The record (R_*) is
+// filled in, and its first byte returned: why the turn ended.
 //
 // The engine has one KV cache: a turn from the other port than the last one
 // starts a new conversation. When the prompt does not leave 64 positions
 // free, the console's conversation starts over, and the LLM port's request
 // is refused instead: nothing is done and -1 returned.
+//
+// A greedy reply often repeats the conversation. When the last two tokens
+// have come together before, the pass that takes the newest also takes the
+// two that followed them then, as guesses, and for as far as the picks agree
+// with the guesses the next token's pass is already done. A wrong guess
+// costs its row; its place in the cache is written again before it is read.
 //
 // x19 ctx, x20 prompt tokens, x21 position, x22 counter, x23 token,
 // x24 token limit, x26 why it ended, x27, x28 prefill and decode time in ns.
@@ -533,6 +540,7 @@ fn generate
         b       18f
 
 11:     mov     x22, #0                         // decode
+        str     xzr, [x29, #F_PASS]
 12:     bl      pick
         mov     x23, x0
         ldp     x9, x10, [x19, #CTX_EOS_1]
@@ -558,13 +566,50 @@ fn generate
         bl      poll
         cbnz    x0, 13f                         // stopped: cut here
         mov     x26, #0
-        mov     x0, x23
-        mov     x1, x21
+        ldr     x11, [x19, #CTX_HIST]
+        ldp     w9, w10, [x29, #F_PASS]         // did the last pass take a guess
+        cmp     x21, x10                        // at this position, and was it
+        b.hi    20f                             // this token?
+        ldr     w12, [x11, x21, lsl #2]
+        cmp     w12, w23
+        b.eq    23f                             // then its row is this token's
+20:     add     x0, x11, x21, lsl #2            // a pass: the token, and when the
+        str     w23, [x0]                       // pick is greedy and it and the
+        mov     x1, #1                          // one before have come together
+        ldr     s0, [x29, #F_TEMP]              // before, the two that followed
+        fcmp    s0, #0.0                        // them last time, as guesses
+        b.gt    22f
+        ldur    w13, [x0, #-4]
+        mov     x14, x0
+21:     sub     x14, x14, #4
+        cmp     x14, x11
+        b.ls    22f
+        ldp     w15, w16, [x14, #-4]
+        cmp     w16, w23
+        ccmp    w15, w13, #0, eq
+        b.ne    21b
+        ldr     w15, [x14, #4]                  // one at a time: the second may
+        str     w15, [x0, #4]                   // be the first's copy
+        ldr     w15, [x14, #8]
+        str     w15, [x0, #8]
+        ldr     x15, [x19, #CTX_MAX_SEQ]
+        sub     x15, x15, x21
+        mov     x1, #3
+        cmp     x15, x1
+        csel    x1, x15, x1, lo
+22:     add     x10, x21, x1
+        sub     x10, x10, #1
+        stp     w21, w10, [x29, #F_PASS]
+        mov     x2, x21
+        mov     x3, #4
+        bl      forward_n
+23:     ldr     w9, [x29, #F_PASS]
+        sub     x0, x21, x9
         ldr     s0, [x29, #F_TEMP]
         fcmp    s0, #0.0
-        mov     x2, #1
-        cinc    x2, x2, le
-        bl      forward
+        mov     x1, #1
+        cinc    x1, x1, le
+        bl      row_logits
         add     x21, x21, #1
         b       12b
 13:     bl      timer_ns
