@@ -1,0 +1,50 @@
+
+[hw.py: /tmp/claude-1000/s/352080694220/scratchpad/var/s16p/build/rpi5/image.img, crc32 d0c9aeb7, 2026-12-13 20:34:16]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 24836 bytes, bootargs: max_tokens=300 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> Fix the grammar of this paragraph: me and my freind goes to the market yesterday and we buyed three apple, two bread and a bottle of milks, but when we come home we realise that we forget the eggs so we must to go back again.
+PROMPT_TOKENS:151644,872,198,25958,279,31428,315,419,14311,25,752,323,847,3457,484,5780,311,279,3081,13671,323,582,3695,291,2326,23268,11,1378,16002,323,264,16486,315,7473,2787,11,714,979,582,2525,2114,582,38156,429,582,10667,279,18805,773,582,1969,311,728,1182,1549,13,151645,198,151644,77091,198,151667,271,151668,271
+Me and my friend went to the market yesterday and bought three apples, two bread, and a bottle of milk. But when we came home, we realized we forgot the eggs, so we had to go back again.
+GEN_TOKENS:7823,323,847,4238,3937,311,279,3081,13671,323,10788,2326,40676,11,1378,16002,11,323,264,16486,315,14074,13,1988,979,582,3697,2114,11,582,15043,582,28595,279,18805,11,773,582,1030,311,728,1182,1549,13
+[prefill] 65 tok in 430.98 ms (150.82 tok/s)
+[decode]  44 tok in 1549.79 ms (27.75 tok/s, cores=4) ctx=111/2048
+
+asm-llm> Make it more formal.
+PROMPT_TOKENS:151644,872,198,8078,432,803,15908,13,151645,198,151644,77091,198,151667,271,151668,271
+I and my friend went to the market yesterday and purchased three apples, two bread, and a bottle of milk. However, when we returned home, we discovered that we had forgotten the eggs, so we had to go back again.
+GEN_TOKENS:40,323,847,4238,3937,311,279,3081,13671,323,14733,2326,40676,11,1378,16002,11,323,264,16486,315,14074,13,4354,11,979,582,5927,2114,11,582,11105,429,582,1030,24547,279,18805,11,773,582,1030,311,728,1182,1549,13
+[prefill] 17 tok in 132.93 ms (127.89 tok/s)
+[decode]  47 tok in 1395.54 ms (32.96 tok/s, cores=4) ctx=177/2048
+
+asm-llm> Shorten it to one sentence.
+PROMPT_TOKENS:151644,872,198,12472,268,432,311,825,11652,13,151645,198,151644,77091,198,151667,271,151668,271
+I and my friend went to the market and bought apples, bread, and milk, but forgot the eggs and had to go back again.
+GEN_TOKENS:40,323,847,4238,3937,311,279,3081,323,10788,40676,11,16002,11,323,14074,11,714,28595,279,18805,323,1030,311,728,1182,1549,13
+[prefill] 19 tok in 153.11 ms (124.09 tok/s)
+[decode]  28 tok in 916.97 ms (29.44 tok/s, cores=4) ctx=226/2048
+
+asm-llm> Now write the original corrected paragraph again, but in the future tense.
+PROMPT_TOKENS:151644,872,198,7039,3270,279,4024,35965,14311,1549,11,714,304,279,3853,42687,13,151645,198,151644,77091,198,151667,271,151668,271
+I and my friend went to the market yesterday and bought three apples, two bread, and a bottle of milk. But when we came home, we realized we forgot the eggs, so we had to go back again.
+GEN_TOKENS:40,323,847,4238,3937,311,279,3081,13671,323,10788,2326,40676,11,1378,16002,11,323,264,16486,315,14074,13,1988,979,582,3697,2114,11,582,15043,582,28595,279,18805,11,773,582,1030,311,728,1182,1549,13
+[prefill] 26 tok in 212.01 ms (122.64 tok/s)
+[decode]  44 tok in 1170.09 ms (36.75 tok/s, cores=4) ctx=298/2048
+
+asm-llm> 
