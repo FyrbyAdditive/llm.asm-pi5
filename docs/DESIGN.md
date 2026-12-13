@@ -102,7 +102,7 @@ A file may define a macro of its own for a kernel body that is repeated with dif
 
 ### Sections
 
-`.text.boot` (the Image header and entry, first in the image), `.text`, `.text.init` (core bring-up in `smp.s`: the Linux test driver links with `--gc-sections`, which drops it and with it the pool's only references to the platform), `.rodata`, `.bss`. There is no `.data`: nothing in the image is initialised and writable, so the flat binary ends where `.rodata` ends and `.bss` costs no bytes on the card.
+`.text.boot` (the Image header and entry, first in the image), `.text`, `.text.init` (core bring-up in `smp.s`: the Linux test driver links with `--gc-sections`, which drops it and with it the pool's only references to the platform), `.rodata`, `.late`, `.bss`. `.late` (13 Dec 2026) is code linked after everything else: where the matmul kernels lie decides a prompt's rate by tenths of a percent, so code added later goes there, where it moves nothing. There is no `.data`: nothing in the image is initialised and writable, so the flat binary ends where `.late` ends and `.bss` costs no bytes on the card.
 
 ## 4. File map
 
@@ -271,7 +271,7 @@ Every routine exported by upstream `shared/`, with its fate. "A64 form" names th
 | `silu_mul_avx2` | Keep | `silu_mul` | `math.s` |
 | `vec_add_avx2` | Keep | `vec_add` | `math.s` |
 | `argmax_f32` | Keep | `argmax` | `math.s` |
-| `sample_top_p` | Keep (`temp=`, `topp=`, `seed=`, GENERATE fields) | `sample_top_p` | `math.s` |
+| `sample_top_p` | Keep (`temp=`, `topp=`, `seed=`, GENERATE fields) | `sample_top_p` | `math.s`. The two sums are upstream's, in its order, but pass every sixteen probabilities none of which is kept (13 Dec 2026) |
 
 **`matmul.asm`**
 
