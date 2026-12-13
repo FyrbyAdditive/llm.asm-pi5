@@ -1,0 +1,35 @@
+
+[hw.py: build/rpi5/image.img, crc32 0f2d7ea5, 2026-12-12 16:48:46]
+
+loader: send
+
+[hw.py: chat-maths-think, bootargs: max_tokens=400 print_tokens=1 think=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 3000 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> A train leaves at 9:15 and arrives at 11:40. How long is the journey?
+PROMPT_TOKENS:151644,872,198,32,5426,10901,518,220,24,25,16,20,323,29682,518,220,16,16,25,19,15,13,2585,1293,374,279,11618,30,151645,198,151644,77091,198
+<think>
+Okay, let's see. The problem is asking how long a train journey is from 9:15 to 11:40. Hmm, so I need to figure out the duration between those two times. Let me think about how to approach this.
+
+First, maybe I should convert both times to the same format so I can easily compare them. Let me try converting them to minutes since midnight. Let's start with 9:15. To convert that to minutes, I can add 15 minutes to 9 hours. Since 1 hour is 60 minutes, 9 hours would be 9*60 = 540 minutes. So 9:15 is 540 + 15 = 555 minutes.
+
+Now, the arrival time is 11:40. Let me convert that to minutes. 11 hours is 11*60 = 660 minutes. Adding 40 minutes gives 660 + 40 = 700 minutes.
+
+Now, to find the duration, I subtract the start time from the end time. So 700 minutes minus 555 minutes. Let me do that subtraction. 700 - 555. Let's see, 700 minus 500 is 200, then minus 55 more is 145 minutes. So that's 145 minutes.
+
+Now, I need to convert that back to hours and minutes. Since 1 hour is 60 minutes, 145 divided by 60 is 2 hours with a remainder of 145 - 120 = 25 minutes. So the journey lasted 2 hours and 25 minutes.
+
+Wait, let me check my calculations again to make sure I didn't make a mistake. Starting at 9:1
+GEN_TOKENS:151667,198,32313,11,1077,594,1490,13,576,3491,374,10161,1246,1293,264,5426,11618,374,504,220,24,25,16,20,311,220,16,16,25,19,15,13,88190,11,773,358,1184,311,7071,700,279,8090,1948,1846,1378,3039,13,6771,752,1744,911,1246,311,5486,419,382,5338,11,7196,358,1265,5508,2176,3039,311,279,1852,3561,773,358,646,6707,9429,1105,13,6771,752,1430,33437,1105,311,4420,2474,32333,13,6771,594,1191,448,220,24,25,16,20,13,2014,5508,429,311,4420,11,358,646,912,220,16,20,4420,311,220,24,4115,13,8704,220,16,6460,374,220,21,15,4420,11,220,24,4115,1035,387,220,24,9,21,15,284,220,20,19,15,4420,13,2055,220,24,25,16,20,374,220,20,19,15,488,220,16,20,284,220,20,20,20,4420,382,7039,11,279,18647,882,374,220,16,16,25,19,15,13,6771,752,5508,429,311,4420,13,220,16,16,4115,374,220,16,16,9,21,15,284,220,21,21,15,4420,13,30370,220,19,15,4420,6696,220,21,21,15,488,220,19,15,284,220,22,15,15,4420,382,7039,11,311,1477,279,8090,11,358,32256,279,1191,882,504,279,835,882,13,2055,220,22,15,15,4420,27283,220,20,20,20,4420,13,6771,752,653,429,75240,13,220,22,15,15,481,220,20,20,20,13,6771,594,1490,11,220,22,15,15,27283,220,20,15,15,374,220,17,15,15,11,1221,27283,220,20,20,803,374,220,16,19,20,4420,13,2055,429,594,220,16,19,20,4420,382,7039,11,358,1184,311,5508,429,1182,311,4115,323,4420,13,8704,220,16,6460,374,220,21,15,4420,11,220,16,19,20,17779,553,220,21,15,374,220,17,4115,448,264,26313,315,220,16,19,20,481,220,16,17,15,284,220,17,20,4420,13,2055,279,11618,35413,220,17,4115,323,220,17,20,4420,382,14190,11,1077,752,1779,847,28117,1549,311,1281,2704,358,3207,944,1281,264,16523,13,27657,518,220,24,25,16
+[prefill] 33 tok in 215.52 ms (153.12 tok/s)
+[decode]  400 tok in 16179.17 ms (24.66 tok/s, cores=4) ctx=435/2048
+
+asm-llm> 
