@@ -4,7 +4,9 @@
 // The Raspberry Pi 5 boot loader loads the file config.txt names as armstub=
 // at address 0 and starts all four cores in it at EL3. It finds the magic
 // word at 0xf0, clears it, and writes where it put the device tree and the
-// kernel into the two words at 0xf8 and 0xfc. The device tree it hands on
+// kernel into the two words at 0xf8 and 0xfc. The boot loader of 2 Dec 2026
+// also writes eight bytes at 0x140 (0x6c0 on this board; what they are for
+// is not known), so the code starts after them. The device tree it hands on
 // says PSCI is called by SMC and keeps 0 to 0x80000 out of the memory.
 //
 // Why: the Cortex-A76 keeps its prefetcher and store settings in
@@ -84,6 +86,7 @@ dtb:    .long   0x48000000
 kernel: .long   0x40200000
         .endif
 
+        .org    0x148                           // past what the boot loader writes
 reset:  msr     daifset, #0xf
         ldr     x10, k_uart                     // a letter from each core, on the
         mrs     x9, mpidr_el1                   // UART the firmware left ready
