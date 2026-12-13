@@ -175,10 +175,10 @@ fn par_head2_rows
 
 // ----------------------------------------------------------------------------
 // void par_silu(float *gate, const float *up, u64 n)
-// The job's rows are vectors of four values.
+// The job's rows are eights of values, which silu_mul takes whole.
 // ----------------------------------------------------------------------------
 fn par_silu
-        lsr     x2, x2, #2
+        lsr     x2, x2, #3
         mov     x3, #1
         b       run
 
@@ -295,10 +295,10 @@ share:  adrl    x9, g_pool
         mov     x2, x12
         ldp     x5, x6, [x9, #POOL_N]
         b       matmul_range                    // (W, out, K, first, last, n, stride)
-3:      add     x0, x0, x3, lsl #4
-        add     x1, x1, x3, lsl #4
+3:      add     x0, x0, x3, lsl #5
+        add     x1, x1, x3, lsl #5
         sub     x2, x4, x3
-        lsl     x2, x2, #2
+        lsl     x2, x2, #3
         b       silu_mul                        // (gate, up, n)
 1:      ret
 
