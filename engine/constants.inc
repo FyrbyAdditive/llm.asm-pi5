@@ -93,7 +93,7 @@
         .equ    CTX_LOGITS, 240                 // [vocab]
         .equ    CTX_PROBS, 248                  // [vocab]
         .equ    CTX_INV_FREQ, 256               // f64 [head_dim / 2]
-        .equ    CTX_COS, 264                    // [head_dim / 2]
+        .equ    CTX_COS, 264                    // [max_seq][head_dim / 2]
         .equ    CTX_SIN, 272
         .equ    CTX_PROMPT, 280                 // u32 [MAX_TOKENS]
         .equ    CTX_GEN, 288                    // u32 [MAX_TOKENS]
