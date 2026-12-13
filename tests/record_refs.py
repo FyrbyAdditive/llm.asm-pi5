@@ -10,6 +10,13 @@ byte-identical, and writes per prompt under tests/expected/parity/:
     <name>.gen_tok      generated token ids, comma-separated
     MANIFEST.json       prompts, settings, model and oracle hashes
 
+Then the same engine's --chat on a few conversations of our own, where each
+reply repeats much of what was said before (the image's decode guesses from
+that; see generate in kernel.s). Under tests/expected/chat/:
+
+    <name>.tok          two lines a turn: prompt token ids, generated ones
+    MANIFEST.json       the conversations and their settings
+
 Usage: record_refs.py --oracle build/oracle/a64/exact/asm-llm
                       --model models/qwen3-0.6b-q8_0.asmbin
 """
@@ -31,6 +38,23 @@ PROMPTS = [
 ]
 THREADS = (1, 4)
 
+PARA = ("me and my freind goes to the market yesterday and we buyed three apple, two bread and a bottle of milks, "
+        "but when we come home we realise that we forget the eggs so we must to go back again.")
+# name, lines, max_tokens, think, context length (0: the model's)
+CHATS = [
+    ("edit", ["Fix the grammar of this paragraph: " + PARA, "Make it more formal.", "Shorten it to one sentence.",
+              "Now write the original corrected paragraph again, but in the future tense."], 300, False, 0),
+    ("email", ["Write a short email asking my landlord to fix a leaking tap.", "Make it firmer but still polite.",
+               "Add that I am available on weekday mornings.", "Give me a one-line subject for it."], 300, False, 0),
+    ("maths", ["A train leaves at 9:15 and arrives at 11:40. How long is the journey?",
+               "If it travels 180 km in that time, what is its average speed?",
+               "At that speed, how long would 300 km take?", "Check your three answers and list them."], 300, False, 0),
+    ("maths-think", None, 400, True, 0),            # the same lines
+    # These two end at the context's end with guesses in hand. Rows taken past it change a token of theirs.
+    ("trip-full", ["Plan a 3-day trip to Lisbon for me."], 300, False, 140),
+    ("hash-full", ["Explain how a hash table works."], 300, False, 128),
+]
+
 
 def sha256(path):
     h = hashlib.sha256()
@@ -49,6 +73,17 @@ def run(oracle, model, prompt, n, think, threads):
     ptok = re.search(r"PROMPT_TOKENS:([0-9,]+)", err).group(1)
     gtok = re.search(r"GEN_TOKENS:([0-9,]+)", err).group(1)
     return r.stdout, ptok, gtok
+
+
+def chat(oracle, model, lines, n, think, ctx, threads):
+    cmd = [oracle, "-m", model, "--chat", "-n", str(n), "-t", str(threads), "--print-tokens"]
+    cmd += ["--think"] if think else []
+    cmd += ["-c", str(ctx)] if ctx else []
+    r = subprocess.run(cmd, input=("\n".join(lines) + "\n").encode(), capture_output=True, check=True)
+    toks = re.findall(r"(?:PROMPT|GEN)_TOKENS:([0-9,]*)", r.stderr.decode())
+    if len(toks) != 2 * len(lines):
+        sys.exit(f"chat: {len(toks)} token lines for {len(lines)} turns")
+    return toks
 
 
 def main():
@@ -81,6 +116,25 @@ def main():
                 "model_sha256": sha256(args.model), "oracle_sha256": sha256(args.oracle),
                 "oracle_rev": args.oracle_rev, "prompts": entries}
     with open(os.path.join(args.out, "MANIFEST.json"), "w") as f:
+        json.dump(manifest, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+    out = os.path.join(os.path.dirname(args.out.rstrip("/")), "chat")
+    os.makedirs(out, exist_ok=True)
+    entries, lines = [], None
+    for name, said, n, think, ctx in CHATS:
+        lines = said or lines
+        runs = [chat(args.oracle, args.model, lines, n, think, ctx, t) for t in THREADS]
+        if any(r != runs[0] for r in runs[1:]):
+            sys.exit(f"{name}: output differs between thread counts {THREADS}")
+        with open(os.path.join(out, name + ".tok"), "w") as f:
+            f.write("\n".join(runs[0]) + "\n")
+        gen = sum(len([x for x in g.split(",") if x]) for g in runs[0][1::2])
+        entries.append({"name": name, "lines": lines, "max_tokens": n, "think": think, "ctx": ctx, "gen_tokens": gen})
+        print(f"  {name:16s} turns={len(lines)} gen_tok={gen:4d}")
+    manifest.update(prompts=None, chats=entries)
+    del manifest["prompts"]
+    with open(os.path.join(out, "MANIFEST.json"), "w") as f:
         json.dump(manifest, f, indent=2, ensure_ascii=False)
         f.write("\n")
 
