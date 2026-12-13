@@ -34,7 +34,7 @@ $(BUILD)/engine/%.o: engine/%.s macros.inc engine/constants.inc
 	@mkdir -p $(@D) $(BUILD)/clang
 	$(AS) $(ASFLAGS) $< -o $@
 	@$(CLANG) $< -o $(BUILD)/clang/$*.o
-	@objcopy -O binary -j .text $@ $@.gas.bin && objcopy -O binary -j .text $(BUILD)/clang/$*.o $@.clang.bin \
+	@objcopy -O binary -j .text -j .late $@ $@.gas.bin && objcopy -O binary -j .text -j .late $(BUILD)/clang/$*.o $@.clang.bin \
 	  && cmp $@.gas.bin $@.clang.bin || { echo "$<: GNU as and clang disagree"; rm -f $@; exit 1; }
 
 $(BUILD)/engine/smp.o: smp.s macros.inc board.inc

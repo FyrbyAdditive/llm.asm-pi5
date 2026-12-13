@@ -651,8 +651,11 @@ fn argmax
 // probs = softmax(logits / temp). Draws u in [0, 1) from xorshift64*, then
 // walks the cumulative sum of the tokens whose probability is at least
 // max_p (1 - topp); with 1 - topp <= 1e-5, of all tokens. The scaling by
-// 1 / temp and the search for max_p go four values at a time; the two sums
-// are in upstream's order, one value at a time.
+// 1 / temp and the search for max_p go four values at a time. The two sums
+// are in upstream's order, one value at a time, but pass every sixteen
+// values none of which is kept (kept); beside a kept one the others add
+// -0.0, which changes no sum, so that nothing branches on which are kept.
+// What this added is in .late, and the routine is as long here as it was.
 // ----------------------------------------------------------------------------
 fn sample_top_p
         push2   x29, x30
@@ -721,42 +724,77 @@ fn sample_top_p
         add     x9, x9, #1
         b       3b
 4:      fmul    s3, s3, s5                      // threshold
+        movi    v5.4s, #0x80, lsl #24           // -0.0
         mov     x9, #0
-5:      cmp     x9, x15                         // sum of the kept tokens
+5:      bl      kept                            // sum of the kept tokens
         b.hs    6f
-        ldr     s7, [x14, x9, lsl #2]
+51:     ldr     s7, [x14, x9, lsl #2]
         add     x9, x9, #1
         fcmp    s7, s3
-        b.lt    5b
+        fcsel   s7, s7, s5, ge
         fadd    s6, s6, s7
+        cmp     x9, x11
+        b.lo    51b
         b       5b
 6:      fmul    s0, s0, s6                      // target
         movi    d6, #0
         mov     x10, #0                         // last kept token
-61:     cmp     x0, x15
+        mov     x9, #0
+61:     bl      kept
         b.hs    63f
-        ldr     s7, [x14, x0, lsl #2]
+62:     ldr     s7, [x14, x9, lsl #2]
         fcmp    s7, s3
-        b.lt    62f
-        mov     x10, x0
+        fcsel   s7, s7, s5, ge
+        csel    x10, x9, x10, ge
         fadd    s6, s6, s7
-        fcmp    s6, s0
-        b.ge    9f
-62:     add     x0, x0, #1
+        fccmp   s6, s0, #8, ge                  // only a kept token ends it
+        b.ge    63f
+        add     x9, x9, #1
+        cmp     x9, x11
+        b.lo    62b
         b       61b
-63:     mov     x0, x10
+        nop                                     // two unused: the routine's
+        nop                                     // length is what it was
+8:      sub     x0, x15, #1                     // all tokens, and u not reached
         b       9f
+63:     mov     x0, x10
+9:      pop2    x29, x30
+        ret
 
+// The rest of sample_top_p is linked after everything else (link.ld), so
+// that writing it moved no other instruction: where the kernels lie changes
+// a prompt's rate by tenths of a percent (docs/RPI5.md, 13 Dec 2026).
+        .section .late, "ax"
 7:      cmp     x0, x15                         // all tokens
-        b.hs    8f
+        b.hs    8b
         ldr     s7, [x14, x0, lsl #2]
         fadd    s6, s6, s7
         fcmp    s6, s0
-        b.ge    9f
+        b.ge    9b
         add     x0, x0, #1
         b       7b
-8:      sub     x0, x15, #1
-9:      pop2    x29, x30
+
+// kept: x9, a place in the probabilities, moved past every 16 of them whose
+// largest is under the threshold s3 (a NaN is not a largest: softmax leaves
+// only quiet ones). x11 = where the ones to take one by one then end: 16 on,
+// or the vocabulary's end when fewer are left. Flags: hs when none is left.
+// Uses x12, v1, v2, v4, v7.
+kept:   add     x11, x9, #16
+        cmp     x11, x15
+        b.hi    1f
+        add     x12, x14, x9, lsl #2
+        ldp     q1, q2, [x12]
+        ldp     q4, q7, [x12, #32]
+        fmaxnm  v1.4s, v1.4s, v2.4s
+        fmaxnm  v4.4s, v4.4s, v7.4s
+        fmaxnm  v1.4s, v1.4s, v4.4s
+        fmaxnmv s1, v1.4s
+        fcmp    s1, s3
+        b.ge    2f
+        mov     x9, x11
+        b       kept
+1:      mov     x11, x15
+2:      cmp     x9, x15
         ret
 
 // ============================================================================
