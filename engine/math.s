@@ -650,7 +650,9 @@ fn argmax
 //                  float temp, float topp, u64 *rng)
 // probs = softmax(logits / temp). Draws u in [0, 1) from xorshift64*, then
 // walks the cumulative sum of the tokens whose probability is at least
-// max_p (1 - topp); with 1 - topp <= 1e-5, of all tokens.
+// max_p (1 - topp); with 1 - topp <= 1e-5, of all tokens. The scaling by
+// 1 / temp and the search for max_p go four values at a time; the two sums
+// are in upstream's order, one value at a time.
 // ----------------------------------------------------------------------------
 fn sample_top_p
         push2   x29, x30
@@ -659,14 +661,21 @@ fn sample_top_p
         mov     x15, x2                         // vocab
         fmov    s2, #1.0
         fdiv    s2, s2, s0                      // 1 / temp
-        mov     x9, #0
-1:      cmp     x9, x15
-        b.hs    2f
-        ldr     s3, [x0, x9, lsl #2]
+        mov     x9, x14
+        subs    x10, x15, #4                    // four at a time, then the rest
+        b.lo    12f
+11:     ldr     q3, [x0], #16
+        fmul    v3.4s, v3.4s, v2.s[0]
+        str     q3, [x9], #16
+        subs    x10, x10, #4
+        b.hs    11b
+12:     adds    x10, x10, #4
+        b.eq    2f
+1:      ldr     s3, [x0], #4
         fmul    s3, s3, s2
-        str     s3, [x14, x9, lsl #2]
-        add     x9, x9, #1
-        b       1b
+        str     s3, [x9], #4
+        subs    x10, x10, #1
+        b.ne    1b
 2:      mov     x0, x14
         mov     x1, x15
         bl      softmax
@@ -689,7 +698,20 @@ fn sample_top_p
         fcmp    s5, s1
         b.le    7f                              // also when unordered
 
-        ldr     s3, [x14]                       // max probability
+        subs    x11, x15, #4                    // max probability: four at a time,
+        b.lo    32f                             // as softmax finds its largest
+        mov     x12, x14
+        add     x13, x14, x11, lsl #2
+        ldr     q3, [x13]
+31:     cmp     x12, x13
+        b.hs    33f
+        ldr     q1, [x12], #16
+        fmax    v3.4s, v3.4s, v1.4s
+        b       31b
+33:     fmaxv   s3, v3.4s
+        fcmp    s3, s3
+        b.vc    4f
+32:     ldr     s3, [x14]
         mov     x9, #1
 3:      cmp     x9, x15
         b.hs    4f
