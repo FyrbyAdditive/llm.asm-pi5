@@ -369,21 +369,30 @@ fn rmsnorm
 // four, then the remaining elements one by one, as upstream. The max is
 // upstream's one-by-one scan when a NaN is among the values; otherwise the
 // largest is the same value however it is found (a zero's sign aside, which
-// exp of x - max does not see), and it is found four values at a time.
+// exp of x - max does not see), and it is found eight values at a time in
+// two running maxima: one is a chain of fmax, two cycles each on this core.
 // ----------------------------------------------------------------------------
 fn softmax
         push2   x29, x30
-        subs    x11, x1, #4                     // the largest, four at a time and
-        b.lo    12f                             // then the last four
-        mov     x12, x0
+        subs    x11, x1, #4                     // the largest, eight at a time in
+        b.lo    12f                             // two running maxima, then four,
+        mov     x12, x0                         // then the last four
         add     x13, x0, x11, lsl #2
         ldr     q16, [x13]
-11:     cmp     x12, x13
-        b.hs    13f
-        ldr     q1, [x12], #16
-        fmax    v16.4s, v16.4s, v1.4s
+        mov     v17.16b, v16.16b
+        sub     x11, x13, #16
+11:     cmp     x12, x11
+        b.hi    13f
+        ldp     q0, q1, [x12], #32
+        fmax    v16.4s, v16.4s, v0.4s
+        fmax    v17.4s, v17.4s, v1.4s
         b       11b
-13:     fmaxv   s16, v16.4s
+13:     cmp     x12, x13
+        b.hs    14f
+        ldr     q0, [x12]
+        fmax    v16.4s, v16.4s, v0.4s
+14:     fmax    v16.4s, v16.4s, v17.4s
+        fmaxv   s16, v16.4s
         fcmp    s16, s16                        // a NaN among them: upstream's order
         b.vc    2f                              // decides, one by one
 12:     ldr     s16, [x0]
