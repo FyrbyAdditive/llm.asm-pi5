@@ -258,13 +258,13 @@ Every routine exported by upstream `shared/`, with its fate. "A64 form" names th
 
 | Upstream routine | Fate | Our name | A64 form |
 | --- | --- | --- | --- |
-| `fast_expf_avx2` | Keep | `expf8`, and `expf16` for four vectors (D16) | `math.s` |
+| `fast_expf_avx2` | Keep | `expf8`, and `expf16` for four vectors (D16), which leaves out the upper clamp: its callers' values are never above zero | `math.s` |
 | `fast_expf_scalar` | Keep | `expf1` | `math.s` |
 | `fast_sincos_f64` | Keep (RoPE tables) | `sincos64` | `math.s` |
 | `fast_sincosf` | **Drop**: no caller anywhere in upstream | | |
 | `log_f64`, `exp_f64` | Keep (RoPE frequencies) | `log64`, `exp64` | `math.s` |
 | `init_rope_freqs` | Keep | `rope_init` | `math.s` |
-| `compute_rope_cs` | Keep | `rope_cs` | `math.s` |
+| `compute_rope_cs` | Keep; called for every position once, at `model_init` (13 Dec 2026) | `rope_cs` | `math.s` |
 | `rope_apply_avx2` | Keep | `rope_apply` | `math.s` |
 | `rmsnorm_avx2` | Keep | `rmsnorm` | `math.s` |
 | `softmax_avx2` | Keep | `softmax` | `math.s` |
