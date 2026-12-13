@@ -174,14 +174,6 @@
 
         .text
 
-// What follows, and the files linked after this one, lie where they were
-// measured, 12 bytes past a multiple of 64, whatever the size of the code
-// linked before them (docs/RPI5.md, 13 Dec 2026).
-        .balign 64
-        nop
-        nop
-        nop
-
 // ----------------------------------------------------------------------------
 // void quant_x(const float *x, u64 v, u64 b0, u64 b1, u64 K)
 // Per 32-value block: scale = max|x| / 127, value = round(x 127 / max|x|),
