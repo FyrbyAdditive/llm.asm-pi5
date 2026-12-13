@@ -97,7 +97,8 @@
         .equ    CTX_SIN, 272
         .equ    CTX_PROMPT, 280                 // u32 [MAX_TOKENS]
         .equ    CTX_GEN, 288                    // u32 [MAX_TOKENS]
-        .equ    CTX_K_CACHE, 296                // [n_layers][n_kv_heads][max_seq][head_dim]
-        .equ    CTX_V_CACHE, 304
-        .equ    CTX_ROW, 312                    // bytes from one token's buffers (x to up) to the next's
-        .equ    CTX_SIZE, 320
+        .equ    CTX_HIST, 296                   // u32 [max_seq + 2]: the token fed at each position
+        .equ    CTX_K_CACHE, 304                // [n_layers][n_kv_heads][max_seq][head_dim]
+        .equ    CTX_V_CACHE, 312
+        .equ    CTX_ROW, 320                    // bytes from one token's buffers (x to up) to the next's
+        .equ    CTX_SIZE, 328

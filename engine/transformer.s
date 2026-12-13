@@ -18,6 +18,12 @@
 //                  Returns how many it took; CTX_LOGITS is filled, for the
 //                  last one, only when it took all n. Each token's result is
 //                  what forward gives.
+//                  want_logits 4 (n up to BATCH): no logits yet, and every
+//                  token's last layer is done in full for row_logits.
+//   void row_logits(u64 row, u64 want_logits)
+//                  fill CTX_LOGITS (1 or 2, as above) for one token of the
+//                  last forward_n, which was given 4: row 0 is its first.
+//                  Once for a row.
 //   void attn_range(u64 kv_base, u64 pos, u64 g0, u64 g1)
 //                  attention for kv heads g0 <= g < g1 of the current layer,
 //                  each with the query heads that read it. Called through
@@ -186,6 +192,9 @@ fn model_init
         bl      alloc                           // prompt
         mov     x0, #MAX_TOKENS * 4
         bl      alloc                           // gen
+        lsl     x0, x21, #2
+        add     x0, x0, #8
+        bl      alloc                           // history
         ldr     x9, [x20, #CTX_N_LAYERS]
         ldr     x10, [x20, #CTX_KV_DIM]
         mul     x19, x9, x21
@@ -263,6 +272,8 @@ fn forward
 // The last layer gives the cache every row's k and v; of the rest of it only
 // the logits are ever read, so only the row they come from goes on from
 // there, and none when no logits are wanted.
+// Unless want_logits is 4: then every row goes on, and row_logits does the
+// tail below for one of them at a time (want_logits bit 3 here).
 // x19 ctx, x20 position of the row in hand, x21 rows, x22 layer, x23 the
 // layer's norms, x24 cursor through its matrices, x25 dim, x26 bytes in a
 // head, x29 frame: the tokens at F_TOKENS, want_logits at F_WANT, the rows
@@ -272,6 +283,10 @@ fn forward
         .equ    F_WANT, 104
         .equ    F_ROWS, 112
 
+fn row_logits
+        orr     x3, x1, #8
+        add     x1, x0, #1
+        // falls through: the pass skipped, the tail on that row
 fn forward_n
         stp     x29, x30, [sp, #-128]!
         stp     x19, x20, [sp, #16]
@@ -296,6 +311,7 @@ fn forward_n
         ldr     x25, [x19, #CTX_DIM]
         ldr     x26, [x19, #CTX_HEAD_DIM]
         lsl     x26, x26, #2
+        tbnz    x3, #3, 40f                     // row_logits: no pass
         adr     x9, r_embed
         bl      each
 
@@ -326,6 +342,7 @@ fn forward_n
         cmp     x22, x9
         b.ne    2f
         ldr     x9, [x29, #F_WANT]
+        tbnz    x9, #2, 2f                      // (4: every row goes on)
         cbz     x9, 5f
         bl      last
 2:      bl      r_attn
@@ -352,8 +369,9 @@ fn forward_n
         b       1b
 
 4:      ldr     x9, [x29, #F_WANT]
-        cbz     x9, 5f
-        bl      last                            // (there already, given a layer)
+        tst     x9, #3
+        b.eq    5f
+40:     bl      last                            // (there already, given a layer)
         ldr     x0, [x19, #CTX_X]               // logits = E rmsnorm(x, final norm)
         mov     x1, x0
         ldr     x2, [x19, #CTX_FINAL_NORM]
@@ -361,8 +379,7 @@ fn forward_n
         ldr     s0, [x19, #CTX_RMS_EPS]
         bl      rmsnorm
         ldr     x9, [x29, #F_WANT]              // 2: only the largest is wanted
-        cmp     x9, #2
-        b.ne    41f
+        tbz     x9, #1, 41f
         ldr     x0, [x19, #CTX_X]
         ldr     x1, [x19, #CTX_LOGITS]
         bl      par_head2
@@ -432,6 +449,8 @@ shift:  add     x9, x19, #CTX_X
 r_embed:
         ldr     x9, [x29, #F_TOKENS]
         ldr     w0, [x9, x20, lsl #2]
+        ldr     x9, [x19, #CTX_HIST]
+        str     w0, [x9, x20, lsl #2]
         add     x9, x25, x25, lsr #4
         ldr     x10, [x19, #CTX_EMB]
         madd    x0, x0, x9, x10
