@@ -1,0 +1,15 @@
+
+[hw.py: build/rpi5/image.img, crc32 949f88ac, 2026-12-13 06:25:50]
+
+loader: send
+
+[hw.py: sent 23589 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+trap: esr elr far 0000000002000000 0000000000600a70 efffbbfff2ea7bfdabdcwww
+
+
+K0000000000200000 000000002efec300
+K0000000000200000 000000002efec300
+
+loader: send

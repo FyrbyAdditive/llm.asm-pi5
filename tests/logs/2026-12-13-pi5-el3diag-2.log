@@ -1,0 +1,9 @@
+
+[hw.py: the diagnostic EL3 stage (el3diag.img), listening for power-up, up to 3 h]
+abdcwww
+
+
+K0000000000200000 000000002efec300
+K0000000000200000 000000002efec300
+
+loader: send
