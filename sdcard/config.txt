@@ -5,6 +5,6 @@ enable_rp1_uart=1
 pciex4_reset=0
 uart_2ndstage=0
 os_check=0
-arm_freq=3000
+arm_freq=2900
 initial_turbo=0
 over_voltage_delta=50000
