@@ -46,7 +46,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 | Bytes lost by the Pi's UART (12 Dec 2026) | 300 replies with 40 to 2,059 bytes sent into each, a CANCEL after half of them | Every loss answered with BAD_FRAME within 3 tokens; every reply whole, or cancelled within 3 tokens of the bytes' end where a CANCEL followed; the port in step after each |
 | Idle receive on the Pi at 115,200, 230,400, 460,800 and 921,600 baud (`llm_baud=`, 12 Dec 2026) | 600 frames of the largest size, 2,050 bytes, at each rate | All whole |
 | Image in QEMU, six conversations typed turn by turn (`tests/expected/chat/`, 13 Dec 2026) | Under KVM at 4 cores, all six; under an emulated Cortex-A76 entered at EL2, two of them. 2,665 reply tokens, replies that repeat what was said, two ending at the context's end | Every turn's tokens are those of the oracle's `--chat` |
-| **The same six on a Raspberry Pi 5** (`tests/hw.py`, 13 Dec 2026) | After the five prompts, at 2.9 GHz and at 3.0 GHz; the verification kernel at 3.0 | Match. At 3.0 GHz one run in eleven of the longest gave a wrong token: the rate, not the image (the log's entry) |
+| **The same six on a Raspberry Pi 5** (`tests/hw.py`, 13 Dec 2026) | After the five prompts, at 2.9 GHz (a build that asks for it, and the card's own setting) and at 3.0 GHz; the verification kernel at 3.0 | Match. At 3.0 GHz one run in eleven of the longest gave a wrong token: the rate, not the image (the log's entry) |
 | The Pi 5's arithmetic at a rate (`tests/passes.py`, 13 Dec 2026) | One pass of three rows and its logits 2,000 times after each turn, every number against the first time's | 2.4 GHz: 0 differences in 16,000 passes. 2.8: 0 in 8,000. 2.9: 0 in 32,000. 3.0: 17, 142 and 8 in 8,000. The same image under KVM: 0 in 24,000 |
 
 ## Not verified
@@ -97,8 +97,13 @@ From reading other implementations on 12 Dec 2026, at Tim Ellis's word ("researc
 | --- | --- | --- | --- |
 | The last layer's attention and feed-forward left out for prompt tokens, whose results nothing reads; only their keys and values are kept | Ours, from the survey of chat loops | About 2% of a prompt by the profile's shares | Built on 12 Dec 2026 (the log's entry): 2.3% of a prompt for 52 bytes. Tim Ellis: "a potentially quick win to start with" |
 | The next tokens guessed by copying from the conversation and checked in the same pass: a guess that is right is a token for a batch row's price | Prompt lookup decoding; llama.cpp's `lookup`; CopySpec | Counted beforehand on the model's own replies at 7 ms a guessed token, which was not measured: the five parity prompts 0.99 to 1.05 times, an essay of 1,500 tokens, which repeats itself, 1.28 | Built on 13 Dec 2026 (the log's entry): two guesses a pass, 192 bytes. Decode on the first parity prompt 26.24 to 27.95 tok/s; a conversation that revises what was said, up to 24.62 to 34.41 |
+| The tokeniser's merge loop made near-linear: the text cut where no merge can cross (a table of byte pairs made at start from the merge table), or each pair's rank kept beside the tokens | Ours and the survey of 13 Dec 2026; tiktoken keeps ranks; all others split the text first | At most 7 ms a request: the longest request the image takes (2,027 bytes) is tokenised in 7.2 ms before a prefill of 4.3 s, a one-line question in 25 us. Ranks kept: 0.56 ms, measured (the log's entry). The cut: not timed | About 240 bytes for the ranks (measured), fewer for the cut by estimate, and 8 to 16 KB of BSS. The tokens are the same |
+| A prompt's batch taken sixteen vectors at a time for the layers 2,048 and 3,072 wide, whose 48 vectors do not fit L1 beside a chunk of weights | Ours, from the counters of 13 Dec 2026; the cache blocking of BLIS and OpenBLAS | On the bench with weights in the cache, 16 vectors against 48: 5% fewer cycles at 2,048 wide, 3.5% at 3,072, 1.4% at 1,024. Those layers are about a third of the weights, so about 1.5% of a prompt's matmuls at best; from memory 16 at a time is slower (18.56 against 17.90), so the rows would have to be tiled as well | A third loop level in `matmul_range`. Not built, not timed whole |
+| The exponential rewritten for this core, bit for bit the same on all 2^32 inputs: constants loaded as whole registers where `ld1r` takes a vector operation each, the rounding to k by adding and taking off 1.5 x 2^23 where `frintn` and `fcvtns` are two operations each on one pipe, `fmaxnm` and `fminnm` for the clamps, the polynomial's steps without their register copies | Ours, from the A76's optimisation guide and the bench of 13 Dec 2026; Arm's routines load constants this way, XNNPACK and MLAS round this way | Measured, scratch images: SiLU and softmax 40 to 44% fewer cycles on the bench; in whole images a prompt 0.2 to 0.6% faster, decode 0.3 to 0.4% at a short context and 2.3% at a context of 1,700 (16.20 to 16.58 tok/s). Two vectors a call: softmax and SiLU 45 to 52% fewer, decode at 1,700 16.64 | Not built. 41 vector operations a call become 19. 8 bytes less code and 116 more of constants (image +128); two vectors a call, +256 in all. 274 host checks pass with either |
+| The rotation's cosines and sines once a position, where `rope_cs` works them out again in each of the 28 layers | candle (once at load); ggml recomputes as we do | By the bench's 2,100 to 2,600 cycles a call: 0.3 to 0.4% of a prompt token, under 0.1% of a decoded one | A table by position made at start, about 1 MB of the arena. Not built |
+| The sampler's two scalar loops over the vocabulary in NEON: the logits times 1/temp four at a time, and the largest probability found as `softmax` finds its largest | Ours | Measured on the bench with the exponential above: `sample_top_p` 1.96M cycles a token for 3.63M, 0.68 ms for 1.25. Only replies with `temp` above 0 | 80 bytes. Not built; the host's 327 sampler cases pass |
 
-*Looked at and left.* A prompt kernel on rows laid four side by side (llama.cpp's `ggml_gemm_q8_0_4x4_q8_0`): timed on the bench on 13 Dec 2026 and slower than the kernel as it is, the log's entry. The four settings of the core not tried on 10 Dec (`CA_UCLEAN_EVICT_EN`, `CA_EVICT_DIS`, `TLD_PRED_DIS`, `PFT_LS` 2): tried on 13 Dec 2026, none faster and two slower, the log's entry. Decode by a better kernel or a memory setting: Arm measures 13.78 GB/s for one thread on a Pi 5 and the image reads at 13.6; llama.cpp's best decode there is 22.6 tok/s on a model of 0.5B, where the image does 26 on 0.6B. Only fewer bytes a token would help. Guess-and-check with trees of guesses, with layers left out for the guess, or with a second model: a guessed token costs too much on this board. The SDRAM bank layout: measured on 10 Dec 2026. The firmware's notes say it sets the SDRAM's refresh by the memory's temperature (since 2024-02-08), which fits the two speeds of decode found on 12 Dec 2026; that those are this is still inferred.
+*Looked at and left.* The pair kernel's weight scales converted to floats once a chunk for all the batch's pairs, which is exact: built as a scratch on 13 Dec 2026 and timed in whole images; it gains 0.6 to 2.5% on prompts of 34 and 39 tokens, nothing on one of 18, and loses 1.3 to 4.3% of decode, because a decoded token and its two guesses are one pair; kept to two pairs or more it is 112 bytes for -0.9 to +1.5% of a prompt, the log's entry. Five other orders of the pair kernel's instructions, its loop aligned, its constants loaded singly: all slower or the same, the same entry. A prompt kernel on rows laid four side by side (llama.cpp's `ggml_gemm_q8_0_4x4_q8_0`): timed on the bench on 13 Dec 2026 and slower than the kernel as it is, the log's entry. The four settings of the core not tried on 10 Dec (`CA_UCLEAN_EVICT_EN`, `CA_EVICT_DIS`, `TLD_PRED_DIS`, `PFT_LS` 2): tried on 13 Dec 2026, none faster and two slower, the log's entry. Decode by a better kernel or a memory setting: Arm measures 13.78 GB/s for one thread on a Pi 5 and the image reads at 13.6; llama.cpp's best decode there is 22.6 tok/s on a model of 0.5B, where the image does 26 on 0.6B. Only fewer bytes a token would help. Guess-and-check with trees of guesses, with layers left out for the guess, or with a second model: a guessed token costs too much on this board. The SDRAM bank layout: measured on 10 Dec 2026. The firmware's notes say it sets the SDRAM's refresh by the memory's temperature (since 2024-02-08), which fits the two speeds of decode found on 12 Dec 2026; that those are this is still inferred.
 
 ### Possible later improvements that may affect quality
 
@@ -109,6 +114,9 @@ Recorded on 10 Dec 2026 at Tim Ellis's word; none is started and none has been m
 | A coarser first pass of the output layer: codes of fewer than 4 bits in the coarse copy (D12) | At best about 6% of decode (the first pass is 6.9 ms of a token's 43). It can as well lose: wider limits mean more rows recomputed, each a read of 1 KiB somewhere in 165 MB | None. Every row that could hold the largest logit is still computed by the kernel, so a greedy pick is the same token. Listed here because it is unproven, not because it rounds anything |
 | Keys and values kept as 16-bit floats | Half of attention's reads: 3.4 ms of 43 at a context near 115, and about a third of a token's bytes at a context of 1,000, which is why a long reply runs at 18 tok/s and not 23 | Small. Each stored value is rounded to 11 bits, finer than the int8 weights' own rounding, but a near-tie between two tokens can fall the other way, and in a long reply everything after it differs. The parity prompts would no longer be bound to match the oracle. To be measured first: how many of the five prompts and of the 1000-token reply's tokens stay the same |
 | Row-scaled weights (the Radxa fork's D11): the layers' weights rounded a second time to one scale a row, with a kernel of their own | Not measured on this board. A row without its blocks' scales is 6% fewer bytes, and its kernel has no float work in a block | The largest of the three. Every matmul of every layer changes; blocks of small weights lose the most |
+| The split into words before merging, which the model's `tokenizer.json` has and D4 left out | Nothing in speed that counts (pieces are short, so merging is near-linear) | The prompt's tokens change wherever spaces run together or meet punctuation: in 2 KB of indented Python at 49 places (`'    ', 'out'` becomes `'   ', ' out'`, as the model was trained), in 2 KB of this document's prose at 2, in the tests' prompts and conversations nowhere (13 Dec 2026, the log's entry). The replies to such prompts would differ from the oracle's without it. jpr5's is 7.7 KB with its Unicode tables |
+| The kernel's sums as llama.cpp's `vec_dot_q8_0_q8_0`: a block's products added as integers, one conversion and one multiply-add a block where there are eight lanes of each | A loop of that mix of operations alone, on the bench: 22.17 cycles for 128 weights and two vectors against 30.50 for the kernel's own mix, so about 27% off a prompt's matmuls. Decode nothing: it waits for memory. The arithmetic itself is not written (13 Dec 2026, the log's entry) | The integer sums are exact; what changes is where the floats round, so every matmul differs in its last bits and a near-tie can fall the other way. The tokens would no longer be bound to the oracle's, which is rule 8's test, unless the oracle is rebuilt the same way |
+| The exponential as other libraries have it: degree 5 in two halves (Arm's routines, llama.cpp, XNNPACK), no clamp, or a reciprocal estimate for SiLU's divide | Little once ours is rewritten: a loop of Arm's shape with wrong constants, timing only, is 9 to 14% under the exact two-vector one on the bench (13 Dec 2026, the log's entry), which is 0.1 to 0.3% of a token | Every SiLU and every attention weight differs in its last bits. Not worth a rule |
 
 ### Discarded
 
@@ -1190,7 +1198,7 @@ A check is the three rows' hidden states, or one row's logits. What differs at 3
 
 *So* nothing is built: no second layout of the weights, no boot-time pass over them, no question for rule 3. The image is unchanged. What would gain is llama.cpp's arithmetic, a block summed before it is converted, and that changes the floats: Tim Ellis's word would be needed, as for the other pieces that change the arithmetic.
 
-**The card asks for 2.9 GHz (13 Dec 2026).** Tim Ellis: "card in, arm_freq=2900". `sdcard/config.txt` and the bench card: `arm_freq=2900`, the voltage as it was. The image is unchanged (23,228 bytes, crc32 `949f88ac`): it takes the limit the card sets, and its banner says `clock : 2900 MHz`. The first parity prompt at the card's rate: prefill 149.65 tok/s, decode 27.95 (`tests/logs/2026-12-13-pi5-card2900-tree-1.log`, behind the diagnostic stage of the entry below; the same figures as the build that asked for 2,900 itself, above). D15, `docs/CARD.md` and the lines above say 2.9. *Not done:* the eleven checks of `tests/hw.py` with the card's own setting and the firmware's BL31; they passed at 2.9 GHz in a build that asked for it (the entry of the guesses).
+**The card asks for 2.9 GHz (13 Dec 2026).** Tim Ellis: "card in, arm_freq=2900". `sdcard/config.txt` and the bench card: `arm_freq=2900`, the voltage as it was. The image is unchanged (23,228 bytes, crc32 `949f88ac`): it takes the limit the card sets, and its banner says `clock : 2900 MHz`. The first parity prompt at the card's rate: prefill 149.65 tok/s, decode 27.95 (`tests/logs/2026-12-13-pi5-card2900-tree-1.log`, behind the diagnostic stage of the entry below; the same figures as the build that asked for 2,900 itself, above). D15, `docs/CARD.md` and the lines above say 2.9. Then the card as it ships (no `armstub` line) behind the firmware's BL31: all eleven checks of `tests/hw.py` pass, the first parity prompt at 149.57 and 27.95 (`tests/logs/2026-12-13-pi5-card2900-bl31-1.log`).
 
 **M8: our EL3 stage behind the boot loader of 2 Dec 2026, and the core's four untried settings (13 Dec 2026).** On Tim Ellis's word ("we can also follow on with 2"; then, the stage not starting, "card in, 2": diagnose it). Logs, all `tests/logs/2026-12-13-pi5-`: `card2900-el3-1.log` and `card2900-el3-listen-1.log` (the stage of 10 Dec: `abcd!!!!` and nothing more), `el3diag-1.log` to `-4.log` (two diagnostic stages), `el3diag-peek-1.log` and `-2.log` (the memory read back), `ectl2-*.log` and `ectl3-*.log` (the settings).
 
@@ -1215,4 +1223,131 @@ No write trapped (the stage would have printed it). The `ectl2` logs but the fir
 
 *So* nothing is built. Two settings are slower and two change nothing; with the ones of 10 Dec that is the register's prefetch, write-streaming and eviction fields, and none beats what the firmware's BL31 leaves by more than the 0.4% found then. The image is unchanged.
 
-*Left on the bench card:* `armstub=el3diag.img` and the diagnostic stage. The card that ships has no such line; it comes off at the next time the card is in the reader.
+*The bench card afterwards:* `config.txt` as `sdcard/config.txt` has it, no `armstub` line, the diagnostic stage deleted, the fixed `el3.img` on it unused.
+
+**M8: the tokeniser timed on the board, and what other implementations do (13 Dec 2026).** At Tim Ellis's word, to look at optimisations in the tokeniser from other implementations and for this board. Log: `tests/logs/2026-12-13-pi5-tokbench-1.log`. Nothing is built; the image is unchanged.
+
+*What it is.* `tok_encode` (224 bytes): a token a byte, then again and again the pair of lowest rank in the whole text, found by looking every pair up in the merge table (2^19 entries, 8 MB), merged, the rest moved down. A text of n bytes costs about n^2 / 2 look-ups. It runs before the prefill's clock starts, so no figure so far has it in.
+
+*Timed.* A scratch image (not kept) whose `/bench` tokenises the first 32 to 2,027 bytes of two texts, prose from `docs/DESIGN.md` and Python from `tools/llmserial.py`, four times each after 16 MiB of weights read through the caches; 2.9 GHz, the second run of two, the best of the three later times and the first:
+
+| Bytes | Tokens | As it is, us | first | Ranks kept, us | first |
+| --- | --- | --- | --- | --- | --- |
+| 32 | 6 | 1.4 | 6.9 | 0.7 | 2.5 |
+| 128 | 36 | 26.7 | 42.5 | 5.7 | 12.2 |
+| 512 | 206 | 384 | 415 | 47 | 63 |
+| 1,023 (a console line's most) | 369 | 1,568 | 1,622 | 157 | 181 |
+| 2,027 (a frame's most) | 640 | 7,189 | 7,272 | 561 | 590 |
+
+The Python is within 10% of the prose at every length. A look-up is 11 cycles: after the first pass every entry asked for is in L1 or L2, and the table's 8 MB cost only the first pass, 5 to 80 us. So the longest request waits 7.2 ms for its tokens and then 4.3 s for its prefill (640 tokens): 0.17%. The first parity prompt, 89 bytes, waits about 25 us before 227 ms.
+
+*Ranks kept* is the scratch image's second routine: each pair's rank in an array beside the tokens, a merge looks up three pairs, the lowest rank is found sixteen at a time with `umin`. The same tokens in all 28 cases. 460 bytes where `tok_encode` is 224.
+
+*Other implementations* (read on 13 Dec 2026; sources in the survey's list: llama.cpp `src/llama-vocab.cpp`, Hugging Face `tokenizers`, tiktoken `src/lib.rs`, GitHub's `bpe` crate, SentencePiece, YouTokenToMe, kitoken). All but SentencePiece and the `bpe` crate split the text into words first and merge within a word, which is what makes them fast: a word is a few bytes. Within a piece: a heap of pairs and linked tokens (llama.cpp, SentencePiece, YouTokenToMe, tiktoken above 100 bytes, kitoken above 192); ranks kept and a linear search (tiktoken, kitoken for short pieces); one sweep that merges and looks for the next lowest (Hugging Face); a word cache (Hugging Face). The `bpe` crate is linear on unsplit text and gives this routine's tokens, with an automaton over all 151,000 token strings. None found vectorises the search.
+
+*A cut that keeps the tokens.* Of the 65,536 pairs of bytes only 11,689 are the last byte of some merge's left token and the first of its right. Where two neighbouring bytes of the text are not such a pair no merge can cross, so the text can be cut there and each piece merged alone. Checked on the host against the oracle's tokens for the two texts above and a Russian and a Chinese sentence: the same. The pieces are 3.3 and 4.6 bytes on average, the longest 12 and 21 (45 in the Chinese). Not built and not timed on the board: a table of 8 KB made at start from the merge table.
+
+*What the others have that this does not: the split itself.* The model's `tokenizer.json` splits with a regular expression before merging (and normalises to NFC); upstream does not, and D4 left it out because the five parity prompts come out the same. The oracle with and without its split (`--no-pretok`), 13 Dec 2026: the same tokens for the five prompts, every line of the six conversations, and sentences of numbers, punctuation, Russian and Chinese; different at 2 places in the 2,027 bytes of prose (`` ' `/', 'memory' `` for `` ' `', '/memory' ``), at 49 in the Python, one for each indented line (`'   ', ' out'` for `'    ', 'out'`), and wherever two spaces run together. So a prompt with indented code reaches the model in tokens it was not trained on. What that does to the replies has not been measured. The console takes one line, so it is mostly the LLM port's requests that can carry such text.
+
+*So.* In speed there is at most 7 ms a request to have, for some 100 to 240 bytes; it is in the table of improvements, not built. The split is a question of quality and of D4, and Tim Ellis's.
+
+**M8: the matmul kernel against this core's limits, and what other implementations do (13 Dec 2026).** At Tim Ellis's word, to look at optimisations in matmul from other implementations and for this board. Logs: `tests/logs/2026-12-13-pi5-kb-pmu-1.log` to `-23-tab3w.log` (the kernel bench with the core's counters), `2026-12-13-pi5-mm-wsc-1-proto.log` to `-11-wsc3.log` (whole images). Nothing is built; the image is unchanged.
+
+*How.* Scratch builds of `tests/kbench.s` (not kept) that program six of the core's counters and print them for each line of the bench's table: one core, 2.9 GHz. Everything below is for 128 weights and one vector unless said. The Cortex-A76's own figures are from Arm's Software Optimization Guide for it (issue 10).
+
+*The kernel as it is.*
+
+| | K 1,024 | 2,048 | 3,072 |
+| --- | --- | --- | --- |
+| One vector, weights in the cache, cycles | 19.07 | | 17.78 |
+| One vector, weights from memory | 23.44 | | |
+| A batch of 32 in pairs, in the cache | 16.77 | 16.77 | 17.05 |
+| A batch of 32 in pairs, from memory | 17.98 | | 18.48 |
+| One pair, in the cache | 16.88 | 16.35 | 16.06 |
+
+One pair at K 8,192, a single row: 15.75. So a group costs about 15.6 cycles a vector and each row about 10 more (its sixteen accumulators cleared and summed): 8% of the kernel at K 1,024.
+
+The pair kernel's counters, a group and vector: 47.5 instructions; cycles with nothing to dispatch from the front end 0.00; branches mispredicted 0.00; L1 refills 0.00 for a pair, 0.03 at a batch of 32 of K 1,024, 0.17 at 2,048, 0.30 at 3,072; L2 refills 0.00; cycles stalled on the back end 2.7 to 3.8. Nothing is lost fetching, predicting or loading. The core has two vector pipes and the group's vector work fills them.
+
+*What each part costs,* by leaving it out (a wrong answer, timing only; batch of 32 in the cache, K 1,024, where the kernel is 16.77): no `fsub` 13.53; no `fmla` 13.04; the four-register loads of the constant left out 16.45; the second vector's loads left out 16.57; no `fcvtl` 16.29. Each vector operation left out gives back 0.40 to 0.47 of a cycle; a load next to nothing. The constant by eight single loads is slower (17.02). The loop aligned to 64 bytes: 16.77, no change.
+
+*Other orders.* Five orders of the group's instructions (each block's `fsub` and `fmla` among the next block's `sdot`s, the sets of temporaries taken in turn): one pair at K 1,024 17.26 to 17.85 against 16.88, all slower at every width.
+
+*Loops of the operations alone,* cycles for 128 weights and two vectors, where the kernel's steady 31.2 is to be set: its 32 `sdot`, 32 `fsub` and 32 `fmla` with nothing depending on anything 27.00 (two pipes would be 24 by the guide's figures); with the kernel's dependencies 29.00; with the scales' work 30.33; with every load 30.50. So the kernel is within 3% of what this core gives for this mix. What the mix loses to the pipes is `fmla`'s latency of 4 among operations of 2 (the bench of 10 Dec: sixteen `sdot` with `fmla` 8.5, with `fsub` 8.0).
+
+*The one exact change found: a chunk's scales converted once.* `fcvtl` is two operations on one pipe only, and the pair kernel converts the same weight scales again for every pair of the batch. A scratch kernel converts a chunk's scales once into 2 KiB of the stack and the pairs load floats: 72 bytes, all 274 host checks pass. On the bench: a batch of 32 in the cache 16.44, 16.44, 16.80 (2.0, 2.0, 1.5% fewer); from memory 17.66 and 18.19 (1.8, 1.6%); a batch of 48 1.3 to 2.3% fewer; one pair 17.41 against 16.88, 3% slower, the conversion shared with nobody.
+
+In whole images, the same run twice, the tree's image beside it:
+
+| | Prompt, tok/s | Decode |
+| --- | --- | --- |
+| First parity prompt (34 tokens, 64 decoded): tree | 149.67, 149.73 | 27.95, 27.95 |
+| scratch | 150.71, 150.60 | 27.59, 27.59 |
+| Fourth (39, 96): tree | 150.35 | 26.42 |
+| scratch | 154.06 | 25.66 |
+| Fifth (18, 192): tree | 141.36 | 26.12 |
+| scratch | 140.88 | 24.99 |
+
+Decode is 1.3 to 4.3% slower. Not where things lie: the tree's kernel with the stack pointer moved 2 KiB (27.90, 27.95), with all later code 64 or 128 bytes on (27.92 to 27.95), with the constant's line at the scratch's address (27.92, 27.94) is the tree; the scratch with any of those changed is still 27.53 to 27.59. It is the guesses of 13 Dec: a decoded token's pass with its two guesses is one vector alone and one pair, so decode runs the pair kernel, one pair at a time, from memory, which is the case the bench had slower. The bench has no line for it: it should.
+
+With the conversion ahead kept to two pairs or more, and a branch in the group's loop for where the scales come from (112 bytes; 274 host checks pass): decode is the tree's (27.96 and 27.92; 26.45; 26.12), and a prompt is 149.88 and 149.46 against 149.68 and 149.70, 152.90 and 152.79 against 150.62 and 150.68, 140.11 and 139.88 against 141.46 and 141.08. Between 0.9% slower and 1.5% faster for 112 bytes and a second path in the kernel: left.
+
+*The batch against L1.* In the cache, 16 vectors against 48: K 1,024 16.72 and 16.96, 2,048 16.28 and 17.11, 3,072 16.50 and 17.09. Forty-eight vectors 3,072 long are 162 KiB, the L1 is 64. From memory the other way, 18.56 and 17.90 at 3,072: fewer vectors share each read of the weights. Tiling both is in the table of improvements; not built.
+
+*Other implementations* (read on 13 Dec 2026: llama.cpp's `vec_dot_q8_0_q8_0`, tinyBLAS and `ggml_gemm_q8_0_4x4_q8_0`; KleidiAI; XNNPACK's `neondot` kernels; Arm Compute Library; ruy; MLAS; MNN; ncnn; OpenBLAS and BLIS for the Neoverse N1). None keeps eight float lanes a block as the oracle's arithmetic does: they add a block's products, or a row's, as integers and go to floats once. Vector operations for 128 weights and a vector: 26 here; 17 for llama.cpp's `vec_dot`; 11 for its four rows side by side and for KleidiAI; 8 with one scale a row. None has int8 code tuned for the A76; where there is a variant for a core it is for the A55 or the X1. A loop of `vec_dot`'s mix on the bench: 22.17 cycles for 128 weights and two vectors against 30.50, about 27% off a prompt's matmuls and nothing off decode. The arithmetic is not written: it changes the floats, so it is in the table of improvements that may affect quality.
+
+*So.* The kernel does the oracle's arithmetic at within 3% of what the core's two vector pipes give for it, and the one exact change that takes work out of the loop costs decode more than it gives a prompt. What is left that keeps the output is small (the batch tiled, about 1.5% of a prompt's matmuls at best). The gain others have is in the arithmetic, and that is Tim Ellis's to decide.
+
+**M8: `engine/math.s` on this core, and what other implementations do (13 Dec 2026).** At Tim Ellis's word, to look at optimisations in `math.s` from other implementations and for this CPU and NEON. Logs: `tests/logs/2026-12-13-pi5-mathb-1-base.log` to `-6-e5-timing-only.log` (each routine alone, with the core's counters), `-math-img-1-e1.log` to `-2-tree.log` (three prompts in whole images), `-math-chat-1-tree.log`, `-e1.log`, `-e3.log` (the longest conversation). Nothing is built; the image is unchanged.
+
+*What each routine costs.* A scratch bench (not kept): each routine alone on one core at 2.9 GHz, data in the cache, random inputs.
+
+| Routine, as the model calls it | Cycles | A token |
+| --- | --- | --- |
+| `silu_mul`, 3,072 values | 35,827 | 28 times: 1.00M cycles, shared by the four cores |
+| `softmax` for 16 heads at a context of 32 | 6,059 | 28 times |
+| at 128 | 22,989 | |
+| at 1,024 | 161,574 | 4.5M cycles, 1.6 ms: on one core for a decoded token |
+| `rmsnorm`, 1,024 | 741 | 57 times |
+| `rmsnorm`, a layer's 24 heads of 128 | 3,214 | 28 times |
+| `rope_cs`, 64 angles | 2,100 to 2,600 by build | 28 times, the same angles each time |
+| `rope_apply`, 24 heads | 1,481 | 28 times |
+| `vec_add`, 1,024 | 390 | 56 times |
+| `argmax`, the vocabulary | 124,132 | once: 43 us |
+| `sample_top_p`, the vocabulary | 3,628,914 | once, with `temp` above 0: 1.25 ms |
+
+The norms, rotation and adds are 0.09 ms of a prompt token's 6.7. The exponential is the file's weight: every SiLU value, every attention weight, every probability of a sampled token.
+
+*The exponential on this core.* `expf4` takes 40 to 47 cycles for four values and 68 instructions. By the A76's guide it is 41 vector operations: 13 are `ld1r` (a load and a vector operation each), 6 the register copies between the polynomial's steps, 4 `frintn` and `fcvtns` (two each, on one pipe only). The copies also lengthen the chain every value waits on, to about 62 cycles, and the core holds less than two calls in its window at once. The entry of 10 Dec that found two vectors a call no faster was measuring this: it shared neither loads nor copies.
+
+*Rewritten* (scratch, `expf4` only): constants laid out as whole registers and loaded with `ldr`/`ldp`, three multipliers taken by element from one register; k by adding 1.5 x 2^23 and taking it off again, k + 127 as the sum's bits less a constant; `fmaxnm`, `fminnm` for the two compare-and-selects (a NaN's lane is zeroed by the mask as before); each polynomial step into a freshly loaded constant. 19 vector operations, none bound to one pipe. Every lane's multiplies, adds and fused steps are the ones it had, and on the host the old and new routines give the same bits for all 2^32 inputs (the check finds a constant one bit out). 8 bytes less code, 116 more of constants.
+
+| Cycles | Tree | Rewritten | and two vectors a call |
+| --- | --- | --- | --- |
+| `silu_mul` 3,072 | 35,827 | 20,972 | 18,303 |
+| 16 `softmax` of 32 | 6,059 | 3,669 | 3,321 |
+| of 128 | 22,989 | 13,698 | 12,136 |
+| of 1,024 | 161,574 | 90,100 | 76,990 |
+| `sample_top_p` | 3,628,914 | 2,839,048 | 2,717,470 |
+
+Two vectors a call (`expf8`, with `silu_mul` and `softmax` taking eight values a turn) is 128 bytes more. It is still the chain and the window that hold it, about 24 cycles for four values in SiLU where the pipes would allow 14; four vectors a call was not tried and would need every free register. SiLU's `fabs` and `fneg` as one `orr`: no faster (21,669).
+
+In whole images, each run twice, prompt and decode in tok/s:
+
+| | Tree | Rewritten | Two vectors |
+| --- | --- | --- | --- |
+| First parity prompt | 149.66, 149.50; 27.95, 27.95 | 150.08, 150.24; 28.02, 28.02 | 150.45, 150.45; 28.04, 28.04 |
+| Fourth | 150.68, 150.77; 26.44, 26.45 | 151.00, 150.90; 26.55, 26.51 | 151.49, 151.46; 26.57, 26.53 |
+| Fifth | 141.05, 141.35; 26.12, 26.12 | 141.94, 142.10; 26.23, 26.24 | 142.66, 142.34; 26.26, 26.20 |
+| The conversation `maths-think`, decode over its four turns | 19.77 | 20.12 | 20.17 |
+| its turns, ending at contexts 435, 863, 1,287, 1,705 | 25.12, 20.99, 18.64, 16.20 | 25.31, 21.30, 19.02, 16.58 | 25.34, 21.36, 19.09, 16.64 |
+
+The tokens are the oracle's in every run, and `make test` passes with either (274 ok). The gain grows with the context because a decoded token's softmax is over the whole context on one core.
+
+*The sampler.* `sample_top_p` walks the vocabulary four times one value at a time; its scan for the largest probability is a compare-and-select chain of about five cycles a value. With the logits scaled four at a time and the largest found as `softmax` finds its own (four at a time, upstream's scan if a NaN is among them), on top of the two-vector exponential: 1,960,974 cycles for 3,628,914, 0.68 ms a sampled token for 1.25. 80 bytes; the host's 327 sampler cases pass. The kept sum and the cumulative walk depend on their order and stay as they are. Not timed in a whole image: no recorded test samples.
+
+*The rest.* `rope_cs` is scalar double and is called for the same position in every layer: a table by position made once would save 27 of 28 calls, 0.3 to 0.4% of a prompt token; in NEON it would save less for more code. `rmsnorm`, `rope_apply`, `vec_add` and `argmax` are already NEON and within what their loads and stores allow; together with `rope_cs` they are 1.4% of a prompt token. A second accumulator in softmax's scan for its largest would take about 250 cycles off a softmax of 1,024 (5,600 after the rewrite): not tried.
+
+*Other implementations* (read on 13 Dec 2026: llama.cpp's `ggml_v_expf`, `ggml_v_silu`, soft max, RMS norm, RoPE and samplers; Arm's Optimized Routines; XNNPACK; ncnn; MNN; Highway; ONNX Runtime's MLAS; candle's Qwen3). None gives our bits: all use other coefficients, most degree 5 in two halves, most fuse the rounding into a multiply. 14 to 20 vector operations for four values, where the rewrite has 19. Arm's and XNNPACK's keep constants as whole registers and round with a shift constant, which is where two of the rewrite's parts come from; XNNPACK takes four vectors a turn, MLAS, MNN and we two. None chooses a math kernel by core (XNNPACK does only for matmul). llama.cpp's RMS norm and RoPE are scalar C and its RoPE is recomputed in every layer, as ours; candle makes the table once. llama.cpp's sampler cuts to the top 40 before top-p, so its exponential never sees the whole vocabulary: that changes what is sampled. A loop of Arm's shape in place of ours (wrong constants, timing only): SiLU 15,739 and softmax of 1,024 69,720, 9 to 14% under the exact two-vector form. So the exact rewrite has nearly all of it.
+
+*So.* One change here is worth its bytes and keeps every bit: the exponential rewritten, +128 bytes of image for 0.2 to 0.6% of a prompt and 0.3 to 2.3% of decode, more the longer the conversation. Two vectors a call adds a little for another 128. The sampler's loops are 80 bytes for half a millisecond of a sampled token. Each is Tim Ellis's to say.
