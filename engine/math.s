@@ -42,7 +42,8 @@
 // ----------------------------------------------------------------------------
 // The exponential: v\x = exp(v\x), 4 x f32, for each vector a call names by
 // its registers: x the value, s its lanes' scale, t and u work.
-// Input below -87.34, or NaN, gives +0. Input above 88.38 is clamped.
+// Input below -87.34, or NaN, gives +0. Input above 88.38 is clamped, by
+// expf8 and its entries; expf16 is for values that are never above it.
 // Cody-Waite reduction by ln 2, degree-6 polynomial, scale by 2^k: upstream's
 // operations on each lane, in upstream's order, and every float gives the
 // bits it gave before. What is this core's is how they are fed (docs/RPI5.md,
@@ -59,6 +60,11 @@
         fcmge   v\s\().4s, v\x\().4s, v4.4s     // lanes that keep a result
         fmaxnm  v\x\().4s, v\x\().4s, v4.4s
         fminnm  v\x\().4s, v\x\().4s, v5.4s
+.endm
+// e_floor: e_clamp for values that are never above the upper clamp.
+.macro  e_floor x, s, t, u, a
+        fcmge   v\s\().4s, v\x\().4s, v4.4s
+        fmaxnm  v\x\().4s, v\x\().4s, v4.4s
 .endm
 .macro  e_red x, s, t, u, a
         fmul    v\t\().4s, v\x\().4s, v6.s[0]
@@ -94,10 +100,10 @@
         \step   2, 26, 30, 6, \a
         \step   3, 27, 31, 7, \a
 .endm
-.macro  expbody each
+.macro  expbody each, clamp
         adr     x9, k_expf
         ldp     q4, q5, [x9]                    // lowest input, highest
-        \each   e_clamp
+        \each   \clamp
         ldp     q4, q5, [x9, #32]               // 1.5 x 2^23; its bits less 127
         ldr     q6, [x9, #64]                   // log2(e), ln2 high, ln2 low, c6
         \each   e_red
@@ -111,14 +117,19 @@
         ret
 .endm
 
-// expf16: v0-v3 = exp of each. Clobbers x9, v4-v7, v24-v31.
-expf16: expbody each4
+// expf16: v0-v3 = exp of each, for values not above 88.38: it has no upper
+// clamp. (The clamp also made a signalling NaN's lane +0; here that lane
+// comes out a NaN.) Softmax's values are x - max: none is above zero, and
+// none is a NaN unless one is among x, when it calls expf8 instead. SiLU's
+// are -|x|, and for a NaN x its result is that NaN whatever comes back.
+// Clobbers x9, v4-v7, v24-v31.
+expf16: expbody each4, e_floor
 
 // expf8: v0, v1 = exp(v0), exp(v1). Clobbers x9, v4-v7, v24, v25, v28, v29.
 // expf4: v0 = exp(v0). expf1: s0 = exp(s0). The same clobbers.
 expf1:  dup     v0.4s, v0.s[0]
 expf4:  mov     v1.16b, v0.16b
-expf8:  expbody each2
+expf8:  expbody each2, e_clamp
 
 // ----------------------------------------------------------------------------
 // poly64: d3 = Horner polynomial in d2.   Clobbers x9, w10, d4.
@@ -371,6 +382,9 @@ fn rmsnorm
 // largest is the same value however it is found (a zero's sign aside, which
 // exp of x - max does not see), and it is found eight values at a time in
 // two running maxima: one is a chain of fmax, two cycles each on this core.
+// Found that way no x - max is above zero, and the sixteens go through
+// expf16. Found one by one (x10 not zero: a NaN, or fewer than four values)
+// all go by eights, through expf8 and its clamp, in the same order.
 // ----------------------------------------------------------------------------
 fn softmax
         push2   x29, x30
@@ -393,22 +407,24 @@ fn softmax
         fmax    v16.4s, v16.4s, v0.4s
 14:     fmax    v16.4s, v16.4s, v17.4s
         fmaxv   s16, v16.4s
+        mov     x10, #0
         fcmp    s16, s16                        // a NaN among them: upstream's order
-        b.vc    2f                              // decides, one by one
+        b.vc    2f                              // decides, one by one, and x10 says so
 12:     ldr     s16, [x0]
-        mov     x11, #1
-1:      cmp     x11, x1
+        mov     x10, #1
+1:      cmp     x10, x1
         b.hs    2f
-        ldr     s1, [x0, x11, lsl #2]
+        ldr     s1, [x0, x10, lsl #2]
         fcmp    s16, s1
         fcsel   s16, s16, s1, gt                // max, x86 maxss operand order
-        add     x11, x11, #1
+        add     x10, x10, #1
         b       1b
 2:      dup     v16.4s, v16.s[0]
         movi    v17.2d, #0
         movi    v18.2d, #0
         mov     x11, #0
         mov     x12, x0
+        cbnz    x10, 31f                        // then x - max may be above zero
 3:      add     x13, x11, #16                   // sixteen at a time,
         cmp     x13, x1
         b.hi    31f
@@ -438,6 +454,7 @@ fn softmax
         fadd    v17.4s, v17.4s, v0.4s
         fadd    v18.4s, v18.4s, v1.4s
         mov     x11, x13
+        b       31b
 4:      fadd    v17.4s, v17.4s, v18.4s
         faddp   v17.4s, v17.4s, v17.4s
         faddp   s17, v17.2s
