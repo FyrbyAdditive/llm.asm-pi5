@@ -1396,3 +1396,5 @@ Every token is the oracle's.
 *Size.* The image is 24,124 bytes (23,228), CRC-32 `507756e1`: `engine/math.s` 3,092 (2,220), 756 of code and 116 of constants, and 24 of padding after it. `smp.s` 1,084 as it was.
 
 *Not done, kept for later* (each in the table of improvements): the sampler's two scalar loops in NEON; the rotation's cosines and sines once a position; a second running maximum in softmax's scan; the exponential without clamps where its callers cannot need them; the code after `math.s` held at a measured place.
+
+**The emulated Cortex-A76 suites on the exponential's commit (13 Dec 2026).** They were still running when the entry above was written. On `ccdd4d2`: `make test-a76` 16 ok, `make test-qemu-a76` 15 ok, `make test-serial-a76` 11 ok; no failure in any. With them every suite has passed on that commit.
