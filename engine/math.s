@@ -10,14 +10,14 @@
 //   void   rmsnorm(float *out, const float *x, const float *w, u64 n, float eps)
 //                                              n a multiple of 32; out may be x
 //   void   softmax(float *x, u64 n)            n >= 1
-//   void   silu_mul(float *gate, const float *up, u64 n)   n a multiple of 4
+//   void   silu_mul(float *gate, const float *up, u64 n)   n a multiple of 8
 //   void   vec_add(float *dst, const float *src, u64 n)    n a multiple of 8
 //   u64    argmax(const float *x, u64 n)       first index of the maximum
 //   u64    sample_top_p(const float *logits, float *probs, u64 vocab,
 //                       float temp, float topp, u64 *rng)
 //
 // File-private helpers, each with its own contract (stated at the routine):
-//   expf4, expf1, sincos64, log64, exp64, poly64
+//   expf16, expf8, expf4, expf1, sincos64, log64, exp64, poly64
 // Callers in this file keep live values in x13-x15 and v16-v23, which no
 // helper touches.
 //
@@ -29,8 +29,9 @@
 //
 // Origin: alesha-pro/llm.asm shared/math.asm (algorithms and constants) and
 // its A64 translation jpr5/llm.asm aarch64/math.s @251f38d, both MIT.
-// Rewritten here: 4-lane exp kernel in place of the paired 8-lane one,
-// table-driven Horner loops, no callee-saved state. See NOTICE.
+// Rewritten here: the exp kernel for two and for four vectors of four lanes
+// a call, fed as the Cortex-A76 takes it fastest (D16); table-driven Horner
+// loops for the doubles; no callee-saved state. See NOTICE.
 // ============================================================================
 
         .arch   armv8.2-a+dotprod
@@ -39,45 +40,85 @@
         .text
 
 // ----------------------------------------------------------------------------
-// expf4: v0 = exp(v0), 4 x f32.         Clobbers x9, x10, v1-v5.
+// The exponential: v\x = exp(v\x), 4 x f32, for each vector a call names by
+// its registers: x the value, s its lanes' scale, t and u work.
 // Input below -87.34, or NaN, gives +0. Input above 88.38 is clamped.
-// Cody-Waite reduction by ln 2, degree-6 polynomial, scale by 2^k.
+// Cody-Waite reduction by ln 2, degree-6 polynomial, scale by 2^k: upstream's
+// operations on each lane, in upstream's order, and every float gives the
+// bits it gave before. What is this core's is how they are fed (docs/RPI5.md,
+// 13 Dec 2026): constants come as whole registers (ld1r is a vector operation
+// here); k is rounded by adding 1.5 x 2^23 and taking it off again (frintn
+// and fcvtns are two operations each, on one pipe); the clamps are fmaxnm and
+// fminnm (a NaN's lane is cleared whatever it holds); each polynomial step
+// adds into a constant loaded for it (no register copies); a cleared lane is
+// a scale of zero. Several vectors a call, because one vector's chain of
+// multiply-adds is longer than the core can see past: four for the body of a
+// softmax or a SiLU, two for what is left (D16).
 // ----------------------------------------------------------------------------
-expf4:
+.macro  e_clamp x, s, t, u, a
+        fcmge   v\s\().4s, v\x\().4s, v4.4s     // lanes that keep a result
+        fmaxnm  v\x\().4s, v\x\().4s, v4.4s
+        fminnm  v\x\().4s, v\x\().4s, v5.4s
+.endm
+.macro  e_red x, s, t, u, a
+        fmul    v\t\().4s, v\x\().4s, v6.s[0]
+        fadd    v\t\().4s, v\t\().4s, v4.4s     // k, on the bits of 1.5 x 2^23
+        sub     v7.4s, v\t\().4s, v5.4s         // k + 127
+        shl     v7.4s, v7.4s, #23               // 2^k as a float
+        and     v\s\().16b, v7.16b, v\s\().16b
+        fsub    v\t\().4s, v\t\().4s, v4.4s     // k
+        fmls    v\x\().4s, v\t\().4s, v6.s[1]
+        fmls    v\x\().4s, v\t\().4s, v6.s[2]   // r = x - k ln2
+.endm
+.macro  e_p1 x, s, t, u, a
+        ldr     q\t, [x9, #80]
+        fmla    v\t\().4s, v\x\().4s, v6.s[3]   // p = c6 r + c5
+.endm
+.macro  e_pu x, s, t, u, a
+        ldr     q\u, [x9, #\a]
+        fmla    v\u\().4s, v\t\().4s, v\x\().4s // p = p r + c
+.endm
+.macro  e_pt x, s, t, u, a
+        ldr     q\t, [x9, #\a]
+        fmla    v\t\().4s, v\u\().4s, v\x\().4s
+.endm
+.macro  e_scale x, s, t, u, a
+        fmul    v\x\().4s, v\u\().4s, v\s\().4s
+.endm
+.macro  each2 step, a
+        \step   0, 24, 28, 4, \a
+        \step   1, 25, 29, 5, \a
+.endm
+.macro  each4 step, a
+        each2   \step, \a
+        \step   2, 26, 30, 6, \a
+        \step   3, 27, 31, 7, \a
+.endm
+.macro  expbody each
         adr     x9, k_expf
-        ld1r    {v1.4s}, [x9], #4               // lowest input
-        fcmge   v5.4s, v0.4s, v1.4s             // lanes that keep a result
-        fcmgt   v2.4s, v0.4s, v1.4s
-        bif     v0.16b, v1.16b, v2.16b          // x = x > lo ? x : lo
-        ld1r    {v1.4s}, [x9], #4               // highest input
-        fcmgt   v2.4s, v1.4s, v0.4s
-        bif     v0.16b, v1.16b, v2.16b          // x = x < hi ? x : hi
-        ld1r    {v1.4s}, [x9], #4               // log2(e)
-        fmul    v2.4s, v0.4s, v1.4s
-        frintn  v2.4s, v2.4s                    // k
-        ld1r    {v1.4s}, [x9], #4               // ln2, high part
-        fmls    v0.4s, v2.4s, v1.4s
-        ld1r    {v1.4s}, [x9], #4               // ln2, low part
-        fmls    v0.4s, v2.4s, v1.4s             // r = x - k ln2
-        ld1r    {v3.4s}, [x9], #4               // p = c6
-        mov     w10, #6
-1:      ld1r    {v4.4s}, [x9], #4               // p = p r + c
-        fmla    v4.4s, v3.4s, v0.4s
-        mov     v3.16b, v4.16b
-        subs    w10, w10, #1
-        b.ne    1b
-        fcvtns  v2.4s, v2.4s
-        ld1r    {v1.4s}, [x9]                   // 127
-        add     v2.4s, v2.4s, v1.4s
-        shl     v2.4s, v2.4s, #23               // 2^k as a float
-        fmul    v0.4s, v3.4s, v2.4s
-        and     v0.16b, v0.16b, v5.16b
+        ldp     q4, q5, [x9]                    // lowest input, highest
+        \each   e_clamp
+        ldp     q4, q5, [x9, #32]               // 1.5 x 2^23; its bits less 127
+        ldr     q6, [x9, #64]                   // log2(e), ln2 high, ln2 low, c6
+        \each   e_red
+        \each   e_p1
+        \each   e_pu, 96
+        \each   e_pt, 112
+        \each   e_pu, 128
+        \each   e_pt, 144
+        \each   e_pu, 144
+        \each   e_scale
         ret
+.endm
 
-// expf1: s0 = exp(s0). Same clobbers as expf4.
-expf1:
-        dup     v0.4s, v0.s[0]
-        b       expf4
+// expf16: v0-v3 = exp of each. Clobbers x9, v4-v7, v24-v31.
+expf16: expbody each4
+
+// expf8: v0, v1 = exp(v0), exp(v1). Clobbers x9, v4-v7, v24, v25, v28, v29.
+// expf4: v0 = exp(v0). expf1: s0 = exp(s0). The same clobbers.
+expf1:  dup     v0.4s, v0.s[0]
+expf4:  mov     v1.16b, v0.16b
+expf8:  expbody each2
 
 // ----------------------------------------------------------------------------
 // poly64: d3 = Horner polynomial in d2.   Clobbers x9, w10, d4.
@@ -359,21 +400,35 @@ fn softmax
         movi    v18.2d, #0
         mov     x11, #0
         mov     x12, x0
-3:      add     x13, x11, #8
+3:      add     x13, x11, #16                   // sixteen at a time,
         cmp     x13, x1
-        b.hi    4f
-        ldr     q0, [x12]
+        b.hi    31f
+        ldp     q0, q1, [x12]
+        ldp     q2, q3, [x12, #32]
         fsub    v0.4s, v0.4s, v16.4s
-        bl      expf4
-        str     q0, [x12], #16
+        fsub    v1.4s, v1.4s, v16.4s
+        fsub    v2.4s, v2.4s, v16.4s
+        fsub    v3.4s, v3.4s, v16.4s
+        bl      expf16
+        stp     q0, q1, [x12], #32
+        stp     q2, q3, [x12], #32
         fadd    v17.4s, v17.4s, v0.4s
-        ldr     q0, [x12]
-        fsub    v0.4s, v0.4s, v16.4s
-        bl      expf4
-        str     q0, [x12], #16
-        fadd    v18.4s, v18.4s, v0.4s
+        fadd    v18.4s, v18.4s, v1.4s
+        fadd    v17.4s, v17.4s, v2.4s
+        fadd    v18.4s, v18.4s, v3.4s
         mov     x11, x13
         b       3b
+31:     add     x13, x11, #8                    // eight,
+        cmp     x13, x1
+        b.hi    4f
+        ldp     q0, q1, [x12]
+        fsub    v0.4s, v0.4s, v16.4s
+        fsub    v1.4s, v1.4s, v16.4s
+        bl      expf8
+        stp     q0, q1, [x12], #32
+        fadd    v17.4s, v17.4s, v0.4s
+        fadd    v18.4s, v18.4s, v1.4s
+        mov     x11, x13
 4:      fadd    v17.4s, v17.4s, v18.4s
         faddp   v17.4s, v17.4s, v17.4s
         faddp   s17, v17.2s
@@ -415,21 +470,71 @@ fn silu_mul
         cbz     x2, 2f
         push2   x29, x30
         fmov    v19.4s, #1.0
-1:      ldr     q20, [x0]
+1:      cmp     x2, #16                         // sixteen at a time, then eight
+        b.lo    3f
+        ldp     q20, q21, [x0]
+        ldp     q22, q23, [x0, #32]
         fabs    v0.4s, v20.4s
+        fabs    v1.4s, v21.4s
+        fabs    v2.4s, v22.4s
+        fabs    v3.4s, v23.4s
         fneg    v0.4s, v0.4s
-        bl      expf4
-        cmlt    v2.4s, v20.4s, #0               // sign bit of x
-        bsl     v2.16b, v0.16b, v19.16b
+        fneg    v1.4s, v1.4s
+        fneg    v2.4s, v2.4s
+        fneg    v3.4s, v3.4s
+        bl      expf16
+        cmlt    v4.4s, v20.4s, #0               // sign bit of x
+        bsl     v4.16b, v0.16b, v19.16b
         fadd    v0.4s, v0.4s, v19.4s
-        fmul    v2.4s, v2.4s, v20.4s
-        fdiv    v2.4s, v2.4s, v0.4s
-        ldr     q3, [x1], #16
-        fmul    v2.4s, v2.4s, v3.4s
-        str     q2, [x0], #16
-        subs    x2, x2, #4
+        fmul    v4.4s, v4.4s, v20.4s
+        fdiv    v4.4s, v4.4s, v0.4s
+        cmlt    v5.4s, v21.4s, #0               // sign bit of x
+        bsl     v5.16b, v1.16b, v19.16b
+        fadd    v1.4s, v1.4s, v19.4s
+        fmul    v5.4s, v5.4s, v21.4s
+        fdiv    v5.4s, v5.4s, v1.4s
+        cmlt    v6.4s, v22.4s, #0               // sign bit of x
+        bsl     v6.16b, v2.16b, v19.16b
+        fadd    v2.4s, v2.4s, v19.4s
+        fmul    v6.4s, v6.4s, v22.4s
+        fdiv    v6.4s, v6.4s, v2.4s
+        cmlt    v7.4s, v23.4s, #0               // sign bit of x
+        bsl     v7.16b, v3.16b, v19.16b
+        fadd    v3.4s, v3.4s, v19.4s
+        fmul    v7.4s, v7.4s, v23.4s
+        fdiv    v7.4s, v7.4s, v3.4s
+        ldp     q24, q25, [x1], #32
+        ldp     q26, q27, [x1], #32
+        fmul    v4.4s, v4.4s, v24.4s
+        fmul    v5.4s, v5.4s, v25.4s
+        fmul    v6.4s, v6.4s, v26.4s
+        fmul    v7.4s, v7.4s, v27.4s
+        stp     q4, q5, [x0], #32
+        stp     q6, q7, [x0], #32
+        subs    x2, x2, #16
         b.ne    1b
-        pop2    x29, x30
+        b       4f
+3:      ldp     q20, q21, [x0]
+        fabs    v0.4s, v20.4s
+        fabs    v1.4s, v21.4s
+        fneg    v0.4s, v0.4s
+        fneg    v1.4s, v1.4s
+        bl      expf8
+        cmlt    v4.4s, v20.4s, #0               // sign bit of x
+        bsl     v4.16b, v0.16b, v19.16b
+        fadd    v0.4s, v0.4s, v19.4s
+        fmul    v4.4s, v4.4s, v20.4s
+        fdiv    v4.4s, v4.4s, v0.4s
+        cmlt    v5.4s, v21.4s, #0               // sign bit of x
+        bsl     v5.16b, v1.16b, v19.16b
+        fadd    v1.4s, v1.4s, v19.4s
+        fmul    v5.4s, v5.4s, v21.4s
+        fdiv    v5.4s, v5.4s, v1.4s
+        ldp     q24, q25, [x1], #32
+        fmul    v4.4s, v4.4s, v24.4s
+        fmul    v5.4s, v5.4s, v25.4s
+        stp     q4, q5, [x0], #32
+4:      pop2    x29, x30
 2:      ret
 
 // ----------------------------------------------------------------------------
@@ -649,17 +754,16 @@ k_exp:          .quad   0x3e927e4fb7789f71      // 1/10!
                 .quad   0x3ff0000000000000
                 .quad   0x3ff0000000000000
 k_iota4:        .word   0, 1, 2, 3
-k_expf:         .word   0xc2aeac50              // -87.3365447504
-                .word   0x42b0c0a5              //  88.3762626647949
-                .word   0x3fb8aa3b              // log2(e)
-                .word   0x3f318000              // ln2, high part
-                .word   0xb95e8083              // ln2, low part
-                .word   0x3ab60b61              // 1/6!
-                .word   0x3c088889              // 1/5!
-                .word   0x3d2aaaab              // 1/4!
-                .word   0x3e2aaaab              // 1/3!
-                .word   0x3f000000              // 1/2!
-                .word   0x3f800000
-                .word   0x3f800000
-                .word   127
+        .balign 16
+k_expf:
+                .word   0xc2aeac50, 0xc2aeac50, 0xc2aeac50, 0xc2aeac50    // -87.3365447504
+                .word   0x42b0c0a5, 0x42b0c0a5, 0x42b0c0a5, 0x42b0c0a5    // 88.3762626647949
+                .word   0x4b400000, 0x4b400000, 0x4b400000, 0x4b400000    // 1.5 x 2^23
+                .word   0x4b3fff81, 0x4b3fff81, 0x4b3fff81, 0x4b3fff81    // its bits less 127
+                .word   0x3fb8aa3b, 0x3f318000, 0xb95e8083, 0x3ab60b61  // log2(e); ln2, high and low; 1/6!
+                .word   0x3c088889, 0x3c088889, 0x3c088889, 0x3c088889    // 1/5!
+                .word   0x3d2aaaab, 0x3d2aaaab, 0x3d2aaaab, 0x3d2aaaab    // 1/4!
+                .word   0x3e2aaaab, 0x3e2aaaab, 0x3e2aaaab, 0x3e2aaaab    // 1/3!
+                .word   0x3f000000, 0x3f000000, 0x3f000000, 0x3f000000    // 1/2!
+                .word   0x3f800000, 0x3f800000, 0x3f800000, 0x3f800000    // 1, twice
 k_1e_5:         .word   0x3727c5ac
