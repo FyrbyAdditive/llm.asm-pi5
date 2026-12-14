@@ -264,13 +264,15 @@ fn mbox
         .endif
 
         .ifdef  DISPLAY
-// void fb_init(void): the firmware's frame buffer becomes fbcon.s's screen.
-// The firmware picks the size, and has a frame buffer only if a display was
-// there as the board started; with none its answers are all 0, and that is no
+// void fb_init(u64 scale): the firmware's frame buffer becomes fbcon.s's
+// screen, its text at the size asked for (0: fbcon.s's own). The firmware
+// picks the frame's size, and has a frame buffer only if a display was there
+// as the board started; with none its answers are all 0, and that is no
 // screen to fb_set. Nor is one that does not have 16-bit pixels.
 fn fb_init
-        stp     x29, x30, [sp, #-32]!
+        stp     x29, x30, [sp, #-48]!
         stp     x19, x20, [sp, #16]
+        str     x0, [sp, #32]
         mov     w0, #0x0003                     // the display's size
         movk    w0, #4, lsl #16
         mov     w1, #0
@@ -295,9 +297,10 @@ fn fb_init
         mov     x0, x29
         mov     w1, w19
         mov     w2, w20
+        ldr     x4, [sp, #32]
         bl      fb_set
 1:      ldp     x19, x20, [sp, #16]
-        ldp     x29, x30, [sp], #32
+        ldp     x29, x30, [sp], #48
         ret
         .endif
 

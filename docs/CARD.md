@@ -100,6 +100,7 @@ The Pi reads the file when it starts, so power it again after a change.
 | `shutdown=1` | off | Halts after the reply to `prompt=` |
 | `llm_port=frames`, `text` or `off` | `frames` | The second serial port, on the 40-pin header: `frames` for programs ([DESIGN.md](DESIGN.md)), `text` for a second console, `off` to leave it alone. Not yet tried on the Pi's header pins |
 | `llm_baud=N` | 115200 | That port's speed |
+| `scale=N` | by the display | The screen's text at N times the font's size, 1 to 8. From 3 up there are fewer columns and lines: as many as fit. `/bigger` and `/smaller` at the prompt change it while it runs, and clear the screen. Not in an image built with `DISPLAY=0`. Not yet tried on a display |
 
 A key that is not in the table is ignored.
 
