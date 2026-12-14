@@ -1,0 +1,27 @@
+
+[hw.py: bench.py ref build/rpi5/image.img, 2026-12-14 19:33:34]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 25306 bytes, bootargs: threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 154.98 ms (161.31 tok/s)
+[decode]  53 tok in 2021.68 ms (25.72 tok/s, cores=4) ctx=80/2048
+
+asm-llm> 
