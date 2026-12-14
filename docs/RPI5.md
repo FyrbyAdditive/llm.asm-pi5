@@ -119,12 +119,11 @@ It changes no arithmetic. It was rejected with those below on 14 Dec 2026 and pu
 
 ### Build-time options, not built
 
-Asked for by Tim Ellis on 14 Dec 2026: "add a new section for build time options: 1) possibility to completely disable or enable display. note that we must test each for performance however after that. 2) possibility to tune context size". Neither is started. Each is a choice made when the image is built, so the image that ships still selects nothing while it runs (rule 3); Tim Ellis is the user rule 3 asks an option to have.
+Asked for by Tim Ellis on 14 Dec 2026: "add a new section for build time options: 1) possibility to completely disable or enable display. note that we must test each for performance however after that. 2) possibility to tune context size". The second was dropped the same day, told that `ctx=` on the card's command line already sets it when the image starts ("ok we can drop the context size thing if its in the command line"). The first is not started. It is a choice made when the image is built, so the image that ships still selects nothing while it runs (rule 3); Tim Ellis is the user rule 3 asks an option to have.
 
 | Option | As it is today | What is known | What it needs |
 | --- | --- | --- | --- |
 | The display built in or left out | The Pi image always has `fbcon.s` (1,500 bytes) and looks for a display when it starts | A display that is there costs 1.5% of decode with nothing drawn and the drawing 0.2 to 0.3% more (11 Dec 2026, the log's entry). With the driver left out the code after it lies elsewhere, and rates move by tenths of a percent with where the kernels lie | Both builds timed on the board with the same test, prompt and decode, before either is called done ("we must test each for performance however after that"); each build through the suites |
-| The context's size | 2,048 tokens unless `ctx=` on the command line says otherwise, read when the image starts | The keys and values are sized from it at start. What a value fixed at build would give beyond `ctx=` is not measured | To say what the build's value sets: the default alone, or a size the code can count on |
 
 ### Rejected: improvements that change the arithmetic or the output
 
