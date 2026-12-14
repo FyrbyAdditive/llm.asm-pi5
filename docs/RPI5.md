@@ -126,7 +126,7 @@ Asked for by Tim Ellis on 14 Dec 2026: "add a new section for build time options
 | --- | --- | --- | --- |
 | The display built in or left out | The Pi image always has `fbcon.s` (1,500 bytes) and looks for a display when it starts | A display that is there costs 1.5% of decode with nothing drawn and the drawing 0.2 to 0.3% more (11 Dec 2026, the log's entry). With the driver left out the code after it lies elsewhere, and rates move by tenths of a percent with where the kernels lie | Both builds timed on the board with the same test, prompt and decode, before either is called done ("we must test each for performance however after that"); each build through the suites |
 | The model read from the SD card only | What the image is today: `sd.s` (828 bytes) and `fat.s` (492), linked for the Pi | 643 MB in 6.74 s, 94 MiB/s (10 Dec 2026, the log's entry) | Nothing to build. It becomes one of three once another exists |
-| The model read from a USB drive only | Not there. The firmware starts the image from USB by itself; the image cannot read a USB drive | It needs a driver for RP1's xHCI controller and USB mass storage, polled, in place of `sd.s`; `fat.s` stays. Its size and speed are not known. The firmware loading the model, as it did before 10 Dec 2026 (the tag `firmware-load`, 31 s from a card), is ruled out | The driver; the time from power to the prompt; the suites, and prompt and decode timed on that build |
+| The model read from a USB drive only | Built on the branch `storage` (14 Dec 2026): `make BOARD=rpi5 DISK=usb`, 26,484 bytes. One stick tried: the model in 3.4 s (179 MiB/s; the card 94), the eleven checks ok, prompt 164.41 and decode 28.08 (the log's entry). Before it the image could not read a USB drive | It needs a driver for RP1's xHCI controller and USB mass storage, polled, in place of `sd.s`; `fat.s` stays. Its size and speed are not known. The firmware loading the model, as it did before 10 Dec 2026 (the tag `firmware-load`, 31 s from a card), is ruled out | The driver; the time from power to the prompt; the suites, and prompt and decode timed on that build |
 | The model read from a drive on the PCIe connector only (read here as NVMe) | Not there, as the row above | It needs the PCIe bridge brought up for the connector and an NVMe driver, polled, in place of `sd.s`. Size and speed not known; the firmware's load is ruled out here too | As the row above, from NVMe |
 
 ### Rejected: improvements that change the arithmetic or the output
@@ -1785,3 +1785,19 @@ Next: a drive in a socket. Then the port, the slot, the address, the descriptors
 
 *Not known until the board says:* whether the slot's 3.3 V is on without a HAT+ being detected (it is the boot loader's to switch on); what the bridge's registers are after the boot loader's reset, and whether reading them before our own reset can hang (so `disk_init` resets first); what the cache work costs against the read; generation 3, which Raspberry Pi does not certify, against generation 2. The two files have the same four small routines (a pause, a wait on a register, the two cache loops), each file with its own copy since one is linked.
 
+
+**Storage branch: the model read from a USB stick (14 Dec 2026).** Logs: `tests/logs/2026-12-14-pi5-usb-b1.log`, `-b3.log`, `-b4.log` (the probe built with `DISK=usb`), `-b2-hw.log` (the image, the eleven checks). The stick: a Samsung of 64 GB with a USB-C plug, given by Tim Ellis to be overwritten ("usb is attached. overwrite it."; it held an operating system's installer), made one FAT32 volume on the development machine through UDisks, the model copied to it as `model.asmbin` and compared. In one of the board's blue sockets, the card still in its slot for the loader.
+
+*The first run with a drive* was `usb.s` as committed (`f3e4899`), nothing changed: the controller found the stick, addressed it, read its descriptors, and `fat.s` read the model through it. Its bulk endpoints take 1,024 bytes a packet, so the link is SuperSpeed.
+
+| Run | Model read, ms | MiB/s | CRC-32 |
+|---|---|---|---|
+| `-b1` | 3,431 | 178.9 | `2e1495b4`, the file's |
+| `-b3` | 3,438 | 178.5 | the same |
+| `-b4` | 3,438 | 178.5 | the same |
+
+The card reads at 94 MiB/s (6.5 s for this file), so the stick halves the wait.
+
+*The image,* `build/rpi5-usb/image.img` (26,484 bytes; the card's is 24,756): all eleven checks ok, the model read from the stick at each start, no display attached. The first parity prompt: prompt 164.41 tok/s, decode 28.08 (main's image: 164.40 and 28.09). The other ten decode as the card's image does (25.71, 26.63, 26.61, 26.34, 32.39, 34.89, 27.07, 20.49, 26.19, 26.36). Each check is done 3.1 s sooner.
+
+*Not done.* A run with no drive in any socket (the driver waits 10 s for one and gives up; not seen on the board since the read was added); a drive in a USB 2 socket; a hub; any other drive, and one whose blocks are not 512 bytes is refused, not tried; a read that fails half way; the board started from the stick with no card in it, where the boot loader has used the controller before us; power to the prompt. `nvme.s` has still not run.
