@@ -1740,3 +1740,32 @@ Every routine is at the address it had: the batch's loop and the fetch are in `.
 *Sizes.* The image 24,756 bytes, 44 fewer than with the tiles (24,800). By file: `engine/matmul.s` 2,872 for 2,916; the others as they were (`boot.s` 900, `fdt.s` 1,053, `drivers.s` 980, `runtime.s` 1,112, `smp.s` 1,084, `kernel.s` 3,530, `serial.s` 876, `sd.s` 828, `fat.s` 492, `fbcon.s` 1,500, `fan.s` 312, `engine/math.s` 3,300, `engine/head2.s` 2,952, `engine/tokenizer.s` 608, `engine/transformer.s` 2,276).
 
 *Gates.* `make test` 274 ok and `make test-qemu` 20 ok on the tree with it in; the Pi image is byte for byte the one the four rounds timed. The serial and emulated Cortex-A76 suites get their own entry.
+
+**Storage branch: one seam, and what the USB controllers are after a boot from the card (14 Dec 2026).** Log: `tests/logs/2026-12-14-pi5-usb-read-1.log`. At Tim Ellis's word ("start usb support in a branch while waiting", then "why not add-in pcie so you can work out how to integrate the 3 nicely and optimally"). Three builds, one driver each: `make DISK=sd` (the default), `usb`, `nvme`. `fat.s` asks for blocks through `disk_init` and `disk_read`, which `$(DISK).s` supplies; only `sd.s` exists. The SD image's bytes are as before. A USB or PCIe build has no card reader in it, and neither goes through the firmware's load.
+
+*References*, outside the tree: `llm.asm-refs/usb/NOTES.md` and `llm.asm-refs/pcie/NOTES.md`, each with its sources (Linux 6.12, U-Boot, circle, the RP1 data sheet) and a list of what could not be established from them.
+
+*Read on the board,* through the probe, after a boot from the card with `pciex4_reset=0`, nothing in any USB socket. Both controllers read the same, at `0x1C_0020_0000` and `0x1C_0030_0000`:
+
+| What | Value | Meaning |
+| --- | --- | --- |
+| CAPLENGTH, HCIVERSION | `0x20`, `0x0110` | The operational registers at +`0x20` |
+| HCSPARAMS1 | `0x03000440` | 64 slots, 3 ports |
+| HCSPARAMS2 | `0x140000f1` | 2 scratchpad buffers, which have to be given |
+| HCCPARAMS1 | `0x0240fe6d` | 64-bit addresses, contexts of 64 bytes, extended capabilities at +`0x900` |
+| DBOFF, RTSOFF | `0x500`, `0x460` | |
+| USBCMD, USBSTS | 0, 1 | Halted: the boot loader has not started them |
+| PORTSC, ports 1 to 3 | `0x2a0` | Powered, nothing connected |
+| GCTL | `0x61a81004` | Host mode already |
+| GSNPSID | `0x5533330b` | DWC3 3.30b |
+| RP1 GPIO 42, 43 control | 5, 2 | VBUS enable is an ordinary output as left, over-current is the controller's |
+| The bridge's inbound window (`0x10_0012_4034`, `…40b4`) | `0x3b000008`, `0x3b000001` | 8 MiB at `0x3b00_0000`, bus address equal to CPU address. Linux and circle make it 64 GiB at bus `0x10_0000_0000`; with it as left, only those 8 MiB can be given to a controller |
+
+*Not yet known:* which socket is which controller and port, and whether VBUS is in fact on: both need a drive in a socket.
+
+**Storage branch: the USB controller started, and a first command answered (14 Dec 2026).** Log: `tests/logs/2026-12-14-pi5-usb-a1.log`. `usb.s`, linked by `make DISK=usb` in place of `sd.s`; so far the probe's image only (`make BOARD=rpi5 DISK=usb probe`). `disk_init` makes the bridge's inbound window all of RAM (bus `0x10_0000_0000`, 64 GiB, to CPU 0: three registers), stops and resets the first controller, gives it one slot, its 2 scratchpad pages, a command ring of 16 and an event ring of 256, starts it, and sends a command that does nothing. `disk_read` fails; no drive is looked for yet.
+
+On the board, no drive in any socket: the command's event came back, "success", naming our TRB at bus `0x10_0050_7100`. So the controller reads our memory and writes to it through the window, the rings are right, and polling the event ring works with interrupts off. `USBCMD` 1 and `USBSTS` 0 afterwards; the bridge's registers read back `0x15`, `0x10` and 1. Its `MISC_CTRL` reads `0xa8003000` as the boot loader left it: the 64 GiB size and the access bit are there already, only the window was small. Everything shared with the controller is cleaned out of the cache before the doorbell, and an event's line is dropped from the cache before it is read.
+
+Next: a drive in a socket. Then the port, the slot, the address, the descriptors, the two bulk endpoints, and the read.
+
