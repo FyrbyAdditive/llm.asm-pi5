@@ -1769,3 +1769,19 @@ On the board, no drive in any socket: the command's event came back, "success", 
 
 Next: a drive in a socket. Then the port, the slot, the address, the descriptors, the two bulk endpoints, and the read.
 
+**Storage branch: `usb.s` written to the read, and `nvme.s` written; neither run with a drive (14 Dec 2026).** No log: nothing here has been on the board. Both assemble with both assemblers and link into the probe (`make BOARD=rpi5 DISK=usb probe`, `DISK=nvme`); the host suite is 274 ok and the SD image's bytes are as before. `nvme.s` at Tim Ellis's word the same day: "add nvme into the usb branch while waiting".
+
+| File | Bytes of code | Memory of its own |
+|---|---|---|
+| `sd.s` | 828 | 64 |
+| `usb.s` | 2,576 | 48 KiB |
+| `nvme.s` | 2,024 | 40 KiB |
+
+*`usb.s`.* The controller that has something in a socket is the one started (ten seconds for it to show). A drive on port 3 is SuperSpeed and is waited for; one on port 1 or 2 is reset. Then a slot, an address, the configuration's descriptors read for the bulk-only interface's two endpoints (a UAS alternative is passed over), the endpoints configured, and INQUIRY, TEST UNIT READY until it is, READ CAPACITY, which has to say 512 bytes. A read is READ(10), 1 MiB a command: the command block, the data in TRBs that each stay inside 64 KiB of addresses, and the status block are all handed over before either doorbell, and the one event waited for is the status block's. Any event that does not say "done" ends it; nothing is recovered from.
+
+*`nvme.s`.* The link is brought up from nothing, since the boot loader resets that bridge before it starts us: bridge reset, SerDes on, the PLL's eight values for 54 MHz, the inward window as `usb.s` found it to work on the other bridge (the second window register, 64 GiB at bus `0x10_0000_0000`), the outward one (bus `0x8000_0000` at CPU `0x1b_8000_0000`), generation 2, the drive's reset released, a second for the link. The calibration the two bridges share is left as the boot loader made it, since RP1's link is running on it. Then the root port's bus numbers and window, the drive's one address register, and the drive: off, admin queues, on, who it is, namespace 1 (blocks of 512 bytes or it is refused), one queue pair. A read is up to 2 MiB a command (or the drive's limit), four commands out at once, each with a page of page addresses of its own, the drive writing straight to where `fat.s` wants the blocks.
+
+*The cache,* both: the memory a read fills is dropped from the cache before the command (its two end lines written out first, since they may be shared) and again when the command is done. In `nvme.s` that work goes on while other commands are out.
+
+*Not known until the board says:* whether the slot's 3.3 V is on without a HAT+ being detected (it is the boot loader's to switch on); what the bridge's registers are after the boot loader's reset, and whether reading them before our own reset can hang (so `disk_init` resets first); what the cache work costs against the read; generation 3, which Raspberry Pi does not certify, against generation 2. The two files have the same four small routines (a pause, a wait on a register, the two cache loops), each file with its own copy since one is linked.
+
