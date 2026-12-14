@@ -124,7 +124,7 @@ rx:     mov     x0, #-1
 // void con_putc(u8 c)                          Uses x9-x12, x16, x17 only.
 fn con_putc
         mov     x11, x30
-        .ifdef  BOARD_RPI5
+        .ifdef  DISPLAY
         bl      fb_putc                         // the screen
         .endif
         cmp     w0, #'\n'
@@ -263,7 +263,7 @@ fn mbox
 4:      ret
         .endif
 
-        .ifdef  BOARD_RPI5
+        .ifdef  DISPLAY
 // void fb_init(void): the firmware's frame buffer becomes fbcon.s's screen.
 // The firmware picks the size, and has a frame buffer only if a display was
 // there as the board started; with none its answers are all 0, and that is no
