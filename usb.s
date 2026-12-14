@@ -4,10 +4,11 @@
 //
 //   u64 disk_init(void)                        the controller started, the drive made ready
 //   u64 disk_read(u64 block, void *to, u64 n)  n blocks of 512 bytes
+//   void disk_stop(void)                       the controller halted; x0 kept
 //
-// Both return 0, or where they gave up (an address in this file, for the
-// bench; it is kept at g_usb + U_FAIL too). Nothing is recovered from: the
-// caller starts again with disk_init, which resets the controller.
+// The first two return 0, or where they gave up (an address in this file,
+// for the bench; it is kept at g_usb + U_FAIL too). Nothing is recovered
+// from: the caller starts again with disk_init, which resets the controller.
 //
 // On the board (14 Dec 2026, docs/RPI5.md): one 64 GB stick in a SuperSpeed
 // socket, the model read at 179 MiB/s with its checksum right, and the eleven
@@ -443,6 +444,22 @@ fn disk_read
         b       1b
 4:      mov     x0, #0
         b       out
+
+// void disk_stop(void)
+// The model is in RAM and the drive is not read again: the controller is
+// halted, so it sends nothing and touches none of our memory, and a drive
+// with nothing sent to it goes to sleep. Nothing if disk_init never found a
+// controller. Uses x9, x10.
+        .pushsection .last, "ax"                // link.ld
+fn disk_stop
+        adrl    x9, g_usb
+        ldr     x9, [x9, #U_XHCI + 8]
+        cbz     x9, 1f
+        ldr     w10, [x9, #O_CMD]
+        and     w10, w10, #~1
+        str     w10, [x9, #O_CMD]
+1:      ret
+        .popsection
 
 // fail: give up, from any depth (nothing below the two above keeps a frame).
 fail:   adrl    x19, g_usb

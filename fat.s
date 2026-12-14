@@ -5,7 +5,8 @@
 //
 // Reads model.asmbin, from the root directory of the card's first partition,
 // to `to`. x0 = its size in bytes, or 0: no card, no such file, or no room
-// for it below `end`. The partition table is an MBR or a GPT.
+// for it below `end`. The partition table is an MBR or a GPT. The driver is
+// stopped on the way out, whichever (disk_stop).
 //
 // Whatever goes wrong, it is all done once more: disk_init on a card it has
 // already taken to 1.8 V leaves the card at 50 MHz, a quarter of the speed,
@@ -39,7 +40,7 @@ fn fat_load
         ldp     x0, x1, [sp, #16]
         bl      load
 1:      ldp     x29, x30, [sp], #32
-        ret
+        b       disk_stop
 
 // load: fat_load, one try.
 // x19 to, x20 the table, x21 the sector cluster 0 would start at, x22 sectors

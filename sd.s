@@ -3,10 +3,11 @@
 //
 //   u64 disk_init(void)                        the card to its fastest mode
 //   u64 disk_read(u64 block, void *to, u64 n)  n blocks of 512 bytes
+//   void disk_stop(void)                       the host's clock off; x0 kept
 //
-// Both return 0, or where they gave up (an address in this file, for the
-// bench). They use x0-x4 and x9-x17 and no stack. No command that writes to
-// the card is ever sent.
+// The first two return 0, or where they gave up (an address in this file,
+// for the bench). They use x0-x4 and x9-x17 and no stack. No command that
+// writes to the card is ever sent.
 //
 // The firmware leaves the card at 3.3 V and 50 MHz, which is 23 MiB/s. Here
 // it is started again and asked for 1.8 V signals and SDR104: 200 MHz, with
@@ -283,6 +284,17 @@ pause:  mrs     x10, cntfrq_el0
         cmp     x11, x10
         b.lo    1b
         ret
+
+// void disk_stop(void)
+// The model is in RAM and the card is not read again: the host's clock and
+// the card's stop. disk_init starts them, and so does the firmware after a
+// reset. Uses x9.
+        .pushsection .last, "ax"                // link.ld
+fn disk_stop
+        ldr     x9, k_host
+        strh    wzr, [x9, #R_CLOCK]
+        ret
+        .popsection
 
         .balign 8
 k_host:         .quad   0x1000fff000

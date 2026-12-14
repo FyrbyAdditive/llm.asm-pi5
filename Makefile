@@ -153,7 +153,8 @@ test-a76: $(T)/run $(T)/run-exact
 # it started are stopped, and the console is the serial ports alone. The
 # default, 1, is the image with the screen.
 # DISK=sd (the default), usb or nvme: what the Pi's image reads the model from.
-# One driver is linked, $(DISK).s, with disk_init and disk_read for fat.s.
+# One driver is linked, $(DISK).s, with disk_init, disk_read and disk_stop
+# for fat.s.
 BOARD    ?= virt
 EXACT    ?= 0
 DISPLAY  ?= 1

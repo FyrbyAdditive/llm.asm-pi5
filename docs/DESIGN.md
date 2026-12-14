@@ -102,7 +102,7 @@ A file may define a macro of its own for a kernel body that is repeated with dif
 
 ### Sections
 
-`.text.boot` (the Image header and entry, first in the image), `.text`, `.text.init` (core bring-up in `smp.s`: the Linux test driver links with `--gc-sections`, which drops it and with it the pool's only references to the platform), `.rodata`, `.late`, `.bss`. `.late` (13 Dec 2026) is code linked after everything else: where the matmul kernels lie decides a prompt's rate by tenths of a percent, so code added later goes there, where it moves nothing. There is no `.data`: nothing in the image is initialised and writable, so the flat binary ends where `.late` ends and `.bss` costs no bytes on the card.
+`.text.boot` (the Image header and entry, first in the image), `.text`, `.text.init` (core bring-up in `smp.s`: the Linux test driver links with `--gc-sections`, which drops it and with it the pool's only references to the platform), `.rodata`, `.late`, `.bss`. `.late` (13 Dec 2026) is code linked after everything else: where the matmul kernels lie decides a prompt's rate by tenths of a percent, so code added later goes there, where it moves nothing. `.last` (14 Dec 2026) is the same for the platform, linked behind `.late` in the same output section: the drivers' `disk_stop` is there. There is no `.data`: nothing in the image is initialised and writable, so the flat binary ends where `.late` ends and `.bss` costs no bytes on the card.
 
 ## 4. File map
 
@@ -116,7 +116,7 @@ A file may define a macro of its own for a kernel body that is repeated with dif
 | `smp.s` | Core discovery and PSCI start, spin-barrier pool, `par_matmul`, `par_attn`, `par_silu`, `par_head2`, `smp_stop` | Upstream `smp.asm` |
 | `kernel.s` | Banner, REPL, slash commands, chat loop, generation loop shared by both ports | Upstream `kernel.asm` |
 | `serial.s` | LLM port: COBS, CRC, frame receive and send, request handling | Ours; no reference |
-| `sd.s` | The Pi's card slot, polled: the card to 1.8 V and SDR104, blocks read through the host's buffer. Never writes (D14) | Ours; facts from the SD host and physical layer specifications; the BCM2712's two settings from Linux's `sdhci-brcmstb.c`, read as a reference |
+| `sd.s` | The Pi's card slot, polled: the card to 1.8 V and SDR104, blocks read through the host's buffer; its clock is stopped once the model is in RAM (`disk_stop`, which `fat.s` calls on its way out). Never writes (D14) | Ours; facts from the SD host and physical layer specifications; the BCM2712's two settings from Linux's `sdhci-brcmstb.c`, read as a reference |
 | `fat.s` | `model.asmbin` from the root directory of the card's first partition: MBR or GPT, FAT32, the long-name entry, cluster chains read a run at a time; all of it once more if the first try gives nothing (the card is then at 50 MHz) | Ours; facts from Microsoft's FAT specification |
 | `fan.s` | The Pi's fan connector: the fan started through RP1's second PWM block and its speed set once a second from the chip's temperature; the watchdog fed at the same look; the cores' rate, set at the first look and whenever the fan has stopped or started since the last (D15) | Ours; facts from Raspberry Pi's device tree and Linux's `pwm-rp1.c`, `clk-rp1.c`, `pinctrl-rp1.c` and `pwm-fan.c`, read as a reference |
 | `board.inc` | Assemble-time constants for `BOARD=rpi5` or `BOARD=virt` | Ours |

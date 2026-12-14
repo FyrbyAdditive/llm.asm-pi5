@@ -4,10 +4,12 @@
 //
 //   u64 disk_init(void)                        the link trained, the drive made ready
 //   u64 disk_read(u64 block, void *to, u64 n)  n blocks of 512 bytes
+//   void disk_stop(void)                       the drive told to shut down; x0 kept
 //
-// Both return 0, or where they gave up (an address in this file, for the
-// bench; it is kept at g_nvme + N_FAIL too). Nothing is recovered from: the
-// caller starts again with disk_init, which resets the bridge and the drive.
+// The first two return 0, or where they gave up (an address in this file,
+// for the bench; it is kept at g_nvme + N_FAIL too). Nothing is recovered
+// from: the caller starts again with disk_init, which resets the bridge and
+// the drive.
 //
 // NOT YET RUN ON THE BOARD.
 //
@@ -480,6 +482,23 @@ fn disk_read
         b       1b
 7:      mov     x0, #0
         b       out
+
+// void disk_stop(void)
+// The model is in RAM and the drive is not read again: it is told to shut
+// down as before its power goes (CC's bit 14), so it takes no more commands
+// and the power can go at any time. Nothing if disk_init did not get to the
+// end. Uses x9, x10.
+        .pushsection .last, "ax"                // link.ld
+fn disk_stop
+        adrl    x9, g_nvme
+        ldr     x9, [x9, #N_MAXB]
+        cbz     x9, 1f
+        ldr     x9, k_window
+        ldr     w10, [x9, #R_CC]
+        orr     w10, w10, #1 << 14
+        str     w10, [x9, #R_CC]
+1:      ret
+        .popsection
 
 // fail: give up, from any depth (nothing below the two above keeps a frame).
 fail:   adrl    x19, g_nvme
