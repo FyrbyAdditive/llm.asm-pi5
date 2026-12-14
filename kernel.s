@@ -143,7 +143,7 @@ fn kernel_main
         movk    x10, #1, lsl #16
         stp     x9, x10, [x25, #O_LLM]
         bl      options
-        .ifdef  BOARD_RPI5
+        .ifdef  DISPLAY
         bl      fb_init                         // and the screen, if there is one
         .endif
 
