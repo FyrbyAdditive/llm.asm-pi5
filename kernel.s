@@ -915,7 +915,11 @@ s_no_model:     .asciz  "\nfatal: no model (model.asmbin on the card)\n"
 s_no_model:     .asciz  "\nfatal: no model (pass it as the initrd)\n"
         .endif
         .endif
+        .ifdef  Q4K
+s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v4 Qwen3 Q4_K model\n"
+        .else
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v2 Qwen3 Q8_0 model\n"
+        .endif
 s_bench:        .ascii  "Explain how a CPU cache works in 3 concise sentences."
 s_bench_end:
 

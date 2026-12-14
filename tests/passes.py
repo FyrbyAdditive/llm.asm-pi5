@@ -314,7 +314,7 @@ def main():
     args = ap.parse_args()
     if not 1 <= args.rows <= 3 or bool(args.port) == args.kvm:
         ap.error("--port or --kvm; --rows 1 to 3")
-    there = os.path.join(HERE, "expected", "chat")
+    there = os.path.join(HERE, "expected", os.environ.get("REFS", ""), "chat")
     c = [c for c in json.load(open(os.path.join(there, "MANIFEST.json")))["chats"] if c["name"] == args.chat][0]
     want = open(os.path.join(there, c["name"] + ".tok")).read().split("\n")[:-1]
     bootargs = f"max_tokens={c['max_tokens']} think={int(c['think'])} print_tokens=1" + (f" ctx={c['ctx']}" if c["ctx"] else "")

@@ -50,4 +50,8 @@
         .endif
 
         .equ    MAX_CPUS, 64
+        .ifdef  Q4K
+        .equ    STACK_SHIFT, 16                 // 64 KiB: engine/matmul4.s opens a chunk on it
+        .else
         .equ    STACK_SHIFT, 14                 // 16 KiB of stack per core
+        .endif

@@ -28,7 +28,7 @@ def main():
     ap.add_argument("--only")
     args = ap.parse_args()
 
-    manifest = json.load(open(os.path.join(HERE, "expected", "parity", "MANIFEST.json")))
+    manifest = json.load(open(os.path.join(HERE, "expected", os.environ.get("REFS", ""), "parity", "MANIFEST.json")))
     prompts = [(p["name"], p["prompt"], p["think"]) for p in manifest["prompts"]] + [("three-batches", LONG, False)]
     failed = False
     for name, prompt, think in prompts:

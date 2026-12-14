@@ -1,0 +1,6 @@
+<think>
+Okay, let's see. I need to calculate 17 multiplied by 23. Hmm, how do I do that? I remember there are different ways to multiply numbers, like using the standard algorithm or maybe breaking it down into smaller parts. Let me think.
+
+First, maybe I can use the standard multiplication method. Let me write it down. So, 17 times 23. Let me recall how that works. When multiplying two numbers, you multiply each digit of the second number by the first number, starting from the rightmost digit. So, 23 is 2 tens and 3 ones. So, 17 times 23 would be 17 times 20 plus 17 times 3. Wait, that might be easier. Let me check.
+
+So, 17 times 20 is 340, right? Because 17 times 2 is

@@ -1,0 +1,84 @@
+{
+  "sampling": "greedy (temp 0)",
+  "threads_checked": [
+    1,
+    4
+  ],
+  "model_sha256": "0a7b480ed5d06cbdbb157b6825a875184e998a436e7a888b3a85668e96ad3cf8",
+  "oracle_sha256": "8c47291cfd6160198735205056d7dfda26e2c7f14fcbbca686eb8b1bb14e8cb4",
+  "oracle_rev": "jpr5/llm.asm@251f38d",
+  "chats": [
+    {
+      "name": "edit",
+      "lines": [
+        "Fix the grammar of this paragraph: me and my freind goes to the market yesterday and we buyed three apple, two bread and a bottle of milks, but when we come home we realise that we forget the eggs so we must to go back again.",
+        "Make it more formal.",
+        "Shorten it to one sentence.",
+        "Now write the original corrected paragraph again, but in the future tense."
+      ],
+      "max_tokens": 300,
+      "think": false,
+      "ctx": 0,
+      "gen_tokens": 295
+    },
+    {
+      "name": "email",
+      "lines": [
+        "Write a short email asking my landlord to fix a leaking tap.",
+        "Make it firmer but still polite.",
+        "Add that I am available on weekday mornings.",
+        "Give me a one-line subject for it."
+      ],
+      "max_tokens": 300,
+      "think": false,
+      "ctx": 0,
+      "gen_tokens": 424
+    },
+    {
+      "name": "maths",
+      "lines": [
+        "A train leaves at 9:15 and arrives at 11:40. How long is the journey?",
+        "If it travels 180 km in that time, what is its average speed?",
+        "At that speed, how long would 300 km take?",
+        "Check your three answers and list them."
+      ],
+      "max_tokens": 300,
+      "think": false,
+      "ctx": 0,
+      "gen_tokens": 651
+    },
+    {
+      "name": "maths-think",
+      "lines": [
+        "A train leaves at 9:15 and arrives at 11:40. How long is the journey?",
+        "If it travels 180 km in that time, what is its average speed?",
+        "At that speed, how long would 300 km take?",
+        "Check your three answers and list them."
+      ],
+      "max_tokens": 400,
+      "think": true,
+      "ctx": 0,
+      "gen_tokens": 1600
+    },
+    {
+      "name": "trip-full",
+      "lines": [
+        "Plan a 3-day trip to Lisbon for me."
+      ],
+      "max_tokens": 300,
+      "think": false,
+      "ctx": 140,
+      "gen_tokens": 118
+    },
+    {
+      "name": "hash-full",
+      "lines": [
+        "Explain how a hash table works."
+      ],
+      "max_tokens": 300,
+      "think": false,
+      "ctx": 128,
+      "gen_tokens": 109
+    }
+  ]
+}

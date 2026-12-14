@@ -2,6 +2,9 @@
 #
 #   make            the image for BOARD=virt (default), virt-llm or rpi5; EXACT=1 for
 #                   the verification kernel
+#   MODEL=1.7b      with any target: the image, drivers and tests for Qwen3-1.7B
+#                   with Q4_K layers (docs/DESIGN.md, D17), in directories of their
+#                   own. The default, 0.6b, is Qwen3-0.6B Q8_0.
 #   make run        chat with it in QEMU; ARGS='prompt="..." max_tokens=64' for bootargs
 #   make test-qemu  boot it in QEMU and compare with the oracle
 #   make test-serial  the LLM port's protocol, in QEMU (BOARD=virt-llm image)
@@ -20,49 +23,55 @@ CLANG   := clang --target=aarch64-linux-gnu -march=armv8.2-a+dotprod -I. -c
 BUILD   := build
 A76     := qemu-aarch64 -cpu cortex-a76
 
-ENGINE  := math matmul head2 tokenizer transformer
-MODEL   := models/qwen3-0.6b-q8_0.asmbin
+MODEL   ?= 0.6b
+Q4K     := $(filter 1.7b,$(MODEL))
+V       := $(if $(Q4K),-1.7b)
+QSYM    := $(if $(Q4K),Q4K)
+ENGINE  := math matmul $(if $(Q4K),matmul4) head2 tokenizer transformer
+FILE    := models/qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0).asmbin
+export REFS := $(if $(Q4K),1.7b)
 # File-private routines the test driver calls directly.
 PRIVATE := expf4 expf1 sincos64 log64 exp64 g_xq g_pool g_h2l
 
-ENGINE_O := $(ENGINE:%=$(BUILD)/engine/%.o) $(BUILD)/engine/smp.o
-T        := $(BUILD)/test
+E        := $(BUILD)/engine$(V)
+ENGINE_O := $(ENGINE:%=$(E)/%.o) $(E)/smp.o
+T        := $(BUILD)/test$(V)
 
 all: image
 
-$(BUILD)/engine/%.o: engine/%.s macros.inc engine/constants.inc
-	@mkdir -p $(@D) $(BUILD)/clang
-	$(AS) $(ASFLAGS) $< -o $@
-	@$(CLANG) $< -o $(BUILD)/clang/$*.o
-	@objcopy -O binary -j .text -j .late $@ $@.gas.bin && objcopy -O binary -j .text -j .late $(BUILD)/clang/$*.o $@.clang.bin \
+$(E)/%.o: engine/%.s macros.inc engine/constants.inc
+	@mkdir -p $(@D) $(BUILD)/clang$(V)
+	$(AS) $(ASFLAGS) $(QSYM:%=--defsym %=1) $< -o $@
+	@$(CLANG) $(QSYM:%=-Wa,-defsym,%=1) $< -o $(BUILD)/clang$(V)/$*.o
+	@objcopy -O binary -j .text -j .late $@ $@.gas.bin && objcopy -O binary -j .text -j .late $(BUILD)/clang$(V)/$*.o $@.clang.bin \
 	  && cmp $@.gas.bin $@.clang.bin || { echo "$<: GNU as and clang disagree"; rm -f $@; exit 1; }
 
-$(BUILD)/engine/smp.o: smp.s macros.inc board.inc
-	@mkdir -p $(@D) $(BUILD)/clang
-	$(AS) $(ASFLAGS) $< -o $@
-	@$(CLANG) $< -o $(BUILD)/clang/smp.o
-	@objcopy -O binary -j .text -j .text.init $@ $@.gas.bin && objcopy -O binary -j .text -j .text.init $(BUILD)/clang/smp.o $@.clang.bin \
+$(E)/smp.o: smp.s macros.inc board.inc
+	@mkdir -p $(@D) $(BUILD)/clang$(V)
+	$(AS) $(ASFLAGS) $(QSYM:%=--defsym %=1) $< -o $@
+	@$(CLANG) $(QSYM:%=-Wa,-defsym,%=1) $< -o $(BUILD)/clang$(V)/smp.o
+	@objcopy -O binary -j .text -j .text.init $@ $@.gas.bin && objcopy -O binary -j .text -j .text.init $(BUILD)/clang$(V)/smp.o $@.clang.bin \
 	  && cmp $@.gas.bin $@.clang.bin || { echo "$<: GNU as and clang disagree"; rm -f $@; exit 1; }
 
 # The verification kernel: matmul.s with EXACT=1 (docs/DESIGN.md, section 7).
-$(BUILD)/engine/matmul-exact.o: engine/matmul.s macros.inc
+$(E)/matmul-exact.o: engine/matmul.s macros.inc
 	@mkdir -p $(@D)
-	$(AS) $(ASFLAGS) --defsym EXACT=1 $< -o $@
+	$(AS) $(ASFLAGS) $(QSYM:%=--defsym %=1) --defsym EXACT=1 $< -o $@
 
 # kt: the shipped engine. kt-exact: the same with the verification kernel.
-$(T)/%.o: $(BUILD)/engine/%.o
+$(T)/%.o: $(E)/%.o
 	@mkdir -p $(T)
 	objcopy $(PRIVATE:%=--globalize-symbol=%) $< $@
 
 $(T)/kt.o: tests/kt.s macros.inc
 	@mkdir -p $(T)
-	$(AS) $(ASFLAGS) $< -o $@
+	$(AS) $(ASFLAGS) $(QSYM:%=--defsym %=1) $< -o $@
 
 $(T)/run.o: tests/run.s macros.inc engine/constants.inc
 	@mkdir -p $(T)
 	$(AS) $(ASFLAGS) $< -o $@
 
-KERNELS := math matmul head2
+KERNELS := math matmul $(if $(Q4K),matmul4) head2
 $(T)/kt: $(T)/kt.o $(KERNELS:%=$(T)/%.o)
 	ld -static $^ -o $@
 
@@ -107,9 +116,9 @@ $(T)/ser: tests/ser.s serial.s macros.inc
 
 test: $(T)/kt $(T)/kt-exact $(T)/run $(T)/run-exact $(T)/card $(T)/fb $(T)/rp1 $(T)/ser
 	@echo "== kernel vectors, native"
-	@python3 tests/kernels.py --driver $(T)/kt --sdot
+	@python3 tests/kernels.py --driver $(T)/kt --sdot $(QSYM:%=--q4k)
 	@echo "== kernel vectors, $(A76)"
-	@python3 tests/kernels.py --driver $(T)/kt --sdot --run "$(A76)"
+	@python3 tests/kernels.py --driver $(T)/kt --sdot $(QSYM:%=--q4k) --run "$(A76)"
 	@echo "== matmul kernels, verification build (EXACT=1), native and $(A76)"
 	@python3 tests/kernels.py --driver $(T)/kt-exact --kernel matmul_q8_0_range,quantize_x_q8_0
 	@python3 tests/kernels.py --driver $(T)/kt-exact --kernel matmul_q8_0_range --run "$(A76)"
@@ -129,21 +138,21 @@ test: $(T)/kt $(T)/kt-exact $(T)/run $(T)/run-exact $(T)/card $(T)/fb $(T)/rp1 $
 	@echo "== the LLM port's frames, with bytes lost (serial.s), native and $(A76)"
 	@python3 tests/frames.py --driver $(T)/ser
 	@python3 tests/frames.py --driver $(T)/ser --run "$(A76)"
-	@sh tests/checks.sh $(BUILD)
+	@sh tests/checks.sh $(E)
 	@echo "== parity with the oracle, verification build (EXACT=1)"
-	@python3 tests/parity.py --run $(T)/run-exact --model $(MODEL) --threads 1,4
+	@python3 tests/parity.py --run $(T)/run-exact --model $(FILE) --threads 1,4
 	@echo "== parity with the oracle, shipped sdot kernel"
-	@python3 tests/parity.py --run $(T)/run --model $(MODEL) --threads 1,2,3,4,8
+	@python3 tests/parity.py --run $(T)/run --model $(FILE) --threads 1,2,3,4,8
 	@echo "== a batch and a token at a time: the same logits and cache, both kernels"
-	@python3 tests/same.py --run $(T)/run --model $(MODEL) --threads 1,4
-	@python3 tests/same.py --run $(T)/run-exact --model $(MODEL) --threads 4
+	@python3 tests/same.py --run $(T)/run --model $(FILE) --threads 1,4
+	@python3 tests/same.py --run $(T)/run-exact --model $(FILE) --threads 4
 
 # Whole-engine parity on the real model under an emulated Cortex-A76: about
 # five minutes, so not part of `make test`.
 test-a76: $(T)/run $(T)/run-exact
-	python3 tests/parity.py --run $(T)/run --model $(MODEL) --threads 4 --prefix "$(A76)"
-	python3 tests/parity.py --run $(T)/run-exact --model $(MODEL) --threads 4 --prefix "$(A76)"
-	python3 tests/same.py --run $(T)/run --model $(MODEL) --threads 4 --prefix "$(A76)"
+	python3 tests/parity.py --run $(T)/run --model $(FILE) --threads 4 --prefix "$(A76)"
+	python3 tests/parity.py --run $(T)/run-exact --model $(FILE) --threads 4 --prefix "$(A76)"
+	python3 tests/same.py --run $(T)/run --model $(FILE) --threads 4 --prefix "$(A76)"
 
 # --- the image -------------------------------------------------------------
 # BOARD=virt (QEMU, the default) or BOARD=rpi5. EXACT=1 links the verification
@@ -161,9 +170,9 @@ DISPLAY  ?= 1
 DISK     ?= sd
 SCREEN   := $(if $(filter rpi5,$(BOARD)),$(if $(filter 0,$(DISPLAY)),,fbcon))
 PLATFORM := boot fdt drivers runtime smp kernel serial $(if $(filter rpi5,$(BOARD)),$(DISK) fat $(SCREEN) fan)
-I        := $(BUILD)/$(BOARD)$(if $(filter-out sd,$(DISK)),-$(DISK))$(if $(filter rpi5,$(BOARD)),$(if $(SCREEN),,-noscreen))$(if $(filter 1,$(EXACT)),-exact)
+I        := $(BUILD)/$(BOARD)$(V)$(if $(filter-out sd,$(DISK)),-$(DISK))$(if $(filter rpi5,$(BOARD)),$(if $(SCREEN),,-noscreen))$(if $(filter 1,$(EXACT)),-exact)
 BOARDSYM := $(if $(filter rpi5,$(BOARD)),BOARD_RPI5,$(if $(filter virt-llm,$(BOARD)),BOARD_VIRT_LLM,BOARD_VIRT))
-SYMS     := $(BOARDSYM) $(if $(SCREEN),DISPLAY)
+SYMS     := $(BOARDSYM) $(if $(SCREEN),DISPLAY) $(QSYM)
 IMAGE_O  := $(PLATFORM:%=$(I)/%.o) $(ENGINE:%=$(I)/%.o)
 
 $(I)/%.o: %.s macros.inc board.inc engine/constants.inc
@@ -177,7 +186,7 @@ $(I)/fbcon.o: font8x8.inc
 
 $(I)/%.o: engine/%.s macros.inc engine/constants.inc
 	@mkdir -p $(I)
-	$(AS) $(ASFLAGS) --defsym EXACT=$(EXACT) $< -o $@
+	$(AS) $(ASFLAGS) $(QSYM:%=--defsym %=1) --defsym EXACT=$(EXACT) $< -o $@
 
 $(I)/image.elf: $(IMAGE_O) link.ld
 	ld -T link.ld --no-warn-rwx-segments $(IMAGE_O) -o $@
@@ -205,7 +214,7 @@ probe: $(I)/probe.img
 	@wc -c $<
 
 # The kernel bench (M8): engine/matmul.s alone behind the image's boot code.
-KBENCH_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/matmul.o $(I)/kbench.o $(SCREEN:%=$(I)/%.o)
+KBENCH_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/matmul.o $(QSYM:Q4K=$(I)/matmul4.o) $(I)/kbench.o $(SCREEN:%=$(I)/%.o)
 
 $(I)/kbench.o: tests/kbench.s macros.inc board.inc
 	@mkdir -p $(I)
@@ -250,21 +259,21 @@ el3: $(I)/el3.img
 # with a scripted console session. test-qemu-a76 adds an emulated Cortex-A76
 # entered at EL1 and at EL2 (about 20 minutes).
 test-qemu: $(I)/image.img
-	python3 tests/qemu.py --image $< --model $(MODEL)
+	python3 tests/qemu.py --image $< --model $(FILE)
 
 test-qemu-a76: $(I)/image.img
-	python3 tests/qemu.py --image $< --model $(MODEL) --config a76-el2-4,a76-el1-4,a76-el2-1,a76-el1-1
+	python3 tests/qemu.py --image $< --model $(FILE) --config a76-el2-4,a76-el1-4,a76-el2-1,a76-el1-1
 
 # The LLM port's protocol, on the image whose one UART is that port (about
 # four minutes under KVM). test-serial-a76: a shorter pass on an emulated
 # Cortex-A76.
 test-serial:
 	@$(MAKE) --no-print-directory BOARD=virt-llm image
-	python3 tests/protocol.py --image $(BUILD)/virt-llm/image.img --model $(MODEL)
+	python3 tests/protocol.py --image $(BUILD)/virt-llm$(V)/image.img --model $(FILE)
 
 test-serial-a76:
 	@$(MAKE) --no-print-directory BOARD=virt-llm image
-	python3 tests/protocol.py --image $(BUILD)/virt-llm/image.img --model $(MODEL) --a76
+	python3 tests/protocol.py --image $(BUILD)/virt-llm$(V)/image.img --model $(FILE) --a76
 
 # Bytes per file in the image (.text and .rodata), and the image itself.
 size: $(I)/image.img
@@ -274,10 +283,10 @@ size: $(I)/image.img
 # Chat with the image in QEMU (KVM, 4 cores). Ctrl-A X leaves QEMU.
 run: $(I)/image.img
 	qemu-system-aarch64 -M virt -accel kvm -cpu host -smp 4 -m 4G -nographic \
-	  -kernel $< -initrd $(MODEL) -append "$(ARGS)"
+	  -kernel $< -initrd $(FILE) -append "$(ARGS)"
 
 clean:
-	rm -rf $(BUILD)/engine $(BUILD)/clang $(BUILD)/test $(BUILD)/virt* $(BUILD)/rpi5*
+	rm -rf $(BUILD)/engine* $(BUILD)/clang* $(BUILD)/test* $(BUILD)/virt* $(BUILD)/rpi5*
 
 .DELETE_ON_ERROR:
 .PHONY: all probe kbench loader el3 test test-a76 test-qemu test-qemu-a76 test-serial test-serial-a76 size run clean image

@@ -1,0 +1,12 @@
+Let's break it down step by step:
+
+1. **Alice starts with 3 apples.**  
+   → Alice has **3 apples**.
+
+2. **Bob gives her 4 more apples.**  
+   → Alice now has **3 + 4 = 7 apples**.
+
+3. **She eats 2 apples.**  
+   → Alice now has **7 - 2 = 5 apples**.
+
+### ✅ Final Answer: **5 apples**

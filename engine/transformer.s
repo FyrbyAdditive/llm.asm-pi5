@@ -5,7 +5,9 @@
 //   u64  model_init(const void *model, u64 bytes, u64 max_seq)
 //                  bind the model where it lies and allocate every buffer.
 //                  max_seq 0 takes the model's own limit. Returns 0, or 1 if
-//                  this is not a complete .asmbin v2 Qwen3 Q8_0 model.
+//                  this is not a complete .asmbin v2 Qwen3 Q8_0 model
+//                  (assembled with Q4K: v4, every layer matrix Q4_K, the
+//                  embedding Q8_0).
 //   void forward(u64 token, u64 pos, u64 want_logits)
 //                  run one token at position pos through every layer, adding
 //                  it to the KV cache; with want_logits, fill CTX_LOGITS:
@@ -34,6 +36,7 @@
 //   void *arena_alloc(u64 bytes)          64-byte aligned, never freed
 //   void  par_matmul(const void *W, const float *x, float *out, u64 M, u64 K,
 //                    u64 n, u64 stride)
+//   void  par_matmul4(the same)           W in Q4_K rows; only with Q4K
 //   void  par_attn(u64 kv_base, u64 pos, u64 n_kv_heads, u64 n)
 //   void  par_silu(float *gate, const float *up, u64 n)
 //
@@ -83,7 +86,12 @@ fn model_init
         cmp     w9, w11
         ccmp    w10, #ASMBIN_VERSION, #0, eq
         ldr     w9, [x19, #HDR_FLAGS]
+        .ifdef  Q4K
+        mov     w10, #ASMBIN_FLAGS
+        ccmp    w9, w10, #0, eq
+        .else
         ccmp    w9, #ASMBIN_FLAGS, #0, eq
+        .endif
         ldr     x9, [x19, #HDR_FILE_SIZE]
         ccmp    x9, x1, #2, eq                  // all of it must be here
         b.hi    9f
@@ -92,6 +100,11 @@ fn model_init
         ldr     x11, [x19, #HDR_OFF_LM_HEAD]
         cmp     w9, w10
         ccmp    x11, #0, #0, eq
+        .ifdef  Q4K
+        ldr     w9, [x19, #HDR_Q4_MASK]
+        mov     w10, #ASMBIN_MASK
+        ccmp    w9, w10, #0, eq
+        .endif
         b.ne    9f
 
         adrl    x20, g_ctx
@@ -570,8 +583,14 @@ matmul: push2   x29, x30
         mov     x28, x4
         mov     x5, x21
         ldr     x6, [x19, #CTX_ROW]
+        .ifdef  Q4K
+        bl      par_matmul4                     // a layer's matrices are Q4_K rows,
+        lsr     x9, x28, #1                     // K/2 + K/16 bytes each
+        add     x9, x9, x28, lsr #4
+        .else
         bl      par_matmul
         add     x9, x28, x28, lsr #4
+        .endif
         madd    x24, x27, x9, x24
         add     x24, x24, #63
         and     x24, x24, #~63

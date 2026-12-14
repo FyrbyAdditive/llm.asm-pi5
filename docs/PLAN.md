@@ -46,7 +46,7 @@ The project is a new repository of its own, not a fork. The platform is written 
 
 What the engine port keeps: the `.asmbin` v2 loader for Qwen3 Q8\_0, the exact matmul kernel (verification build only), and one dotprod (`sdot`) kernel for the shipped image.
 
-What it leaves behind from the jpr5 engine: run-time kernel selection, the interleaved weight copies, the i8mm kernel, NUMA handling, Q4 weights, Qwen3.5 and `.asmbin` v3, worker mode, and the Linux syscalls and CLI.
+What it leaves behind from the jpr5 engine: run-time kernel selection, the interleaved weight copies, the i8mm kernel, NUMA handling, Q4 weights (but for Q4_K in the second image, for Qwen3-1.7B: `docs/DESIGN.md`, D17), Qwen3.5 and `.asmbin` v3, worker mode, and the Linux syscalls and CLI.
 
 Not used at all: jpr5's bare-metal platform. It targets UEFI cloud machines and runs the engine as a Linux program behind a syscall shim, with ACPI parsing and a network stack. That is a different design from ours (rule 4).
 
