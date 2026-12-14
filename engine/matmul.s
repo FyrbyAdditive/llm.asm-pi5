@@ -17,6 +17,13 @@
 // cycles for 128 weights on the Cortex-A76 where one vector alone takes 19.
 // Each vector's arithmetic is as if it were alone.
 //
+// A batch whose vectors are more than FIT bytes of g_xq does not stay in the
+// L1 cache beside a chunk, so it is taken in tiles: TILE bytes of vectors go
+// through RBLOCK bytes of rows, chunk by chunk, and then the next tile goes
+// through the same rows, which are still in the L2 cache. On the Pi 5 that is
+// 0.2 to 0.6% of a prompt of more than 20 tokens (docs/RPI5.md). A batch that
+// fits goes as before, by the same instructions.
+//
 // Exported (AAPCS64; matmul_range saves d8-d15, nothing else callee-saved is
 // touched):
 //   void  quant_x(const float *x, u64 v, u64 b0, u64 b1, u64 K)
@@ -72,6 +79,17 @@
         .equ    MAX_K, 16384
         .equ    XQ_ROW, MAX_K + MAX_K / 8       // g_xq: room for a vector of MAX_K
         .equ    CHUNK, 8192
+        .equ    FIT, 0x10000                    // bytes of a batch's vectors that go
+                                                // without tiles: the L1 cache's size
+        .equ    TILE, 0xc000                    // bytes of g_xq a tile of vectors is
+        .equ    RBLOCK, 0x40000                 // bytes of weights a block of rows is
+        .equ    S_T, 0                          // the tiles' frame: vectors a tile,
+        .equ    S_B0, 8                         // the block's first row, its end,
+        .equ    S_B1, 16
+        .equ    S_T0, 24                        // the tile's first vector
+        .if     TILE < 2 * XQ_ROW
+        .error  "a tile holds at least two vectors"
+        .endif
 // Accumulator n of 0..3 is the register pair (v2n, vn): v20-v23 hold the low
 // four lanes, v0-v3 the high four.
 //
@@ -263,10 +281,10 @@ fn matmul_range
         mov     x23, x4
         mov     x25, x5
         mov     x26, x6
-        and     x28, x25, #1                    // vectors taken alone: the odd one,
-        tst     x21, #127                       // or all of them when K is not in
-        csel    x28, x28, x25, eq               // whole groups; the rest go in twos
-1:      cmp     x22, x23
+        b       90f                             // to the tiles if the batch is large;
+0:      tst     x21, #127                       // x28 = n & 1. Vectors taken alone: the
+        csel    x28, x28, x25, eq               // odd one, or all of them when K is not
+1:      cmp     x22, x23                        // in whole groups; the rest go in twos
         b.hs    3f
         add     x9, x21, x21, lsr #4            // rows in a chunk: at least one
         mov     x10, #CHUNK
@@ -305,6 +323,76 @@ fn matmul_range
         ldp     x19, x20, [sp, #16]
         ldp     x29, x30, [sp], #160
         ret
+
+// The tiles. The odd vector is in the first tile and is taken first, as above.
+// This is linked after everything else (link.ld), so that writing it moved no
+// kernel.
+        .pushsection .late, "ax"
+90:     and     x28, x25, #1
+        add     x9, x21, x21, lsr #3            // a vector's bytes, and the batch's
+        mul     x10, x9, x25
+        mov     x11, #FIT
+        tst     x21, #127
+        ccmp    x10, x11, #0, eq
+        b.ls    0b                              // it fits, or K is not in whole groups
+        sub     sp, sp, #32
+        mov     x10, #TILE                      // vectors in a tile: an even number
+        udiv    x10, x10, x9
+        and     x10, x10, #~1
+        str     x10, [sp, #S_T]
+        cmp     x22, x23
+        b.hs    97f
+91:     add     x9, x21, x21, lsr #4            // rows in a block
+        mov     x10, #RBLOCK
+        udiv    x10, x10, x9
+        add     x10, x22, x10
+        cmp     x10, x23
+        csel    x10, x10, x23, lo
+        stp     x22, x10, [sp, #S_B0]
+        mov     x29, #0
+92:     str     x29, [sp, #S_T0]                // the next tile of vectors
+        ldr     x9, [sp, #S_T]
+        add     x29, x29, x9
+        orr     x29, x29, x28
+        cmp     x29, x25
+        csel    x29, x29, x25, lo
+        ldr     x22, [sp, #S_B0]                // through the block's rows again
+93:     add     x9, x21, x21, lsr #4            // rows in a chunk: at least one
+        mov     x10, #CHUNK
+        udiv    x24, x10, x9
+        cmp     x24, #0
+        cinc    x24, x24, eq
+        add     x24, x22, x24
+        ldr     x10, [sp, #S_B1]
+        cmp     x24, x10
+        csel    x24, x24, x10, lo
+        ldr     x27, [sp, #S_T0]
+94:     mov     x0, x19
+        madd    x1, x27, x26, x20
+        mov     x2, x21
+        mov     x3, x22
+        mov     x4, x24
+        mov     x7, x27
+        cmp     x27, x28
+        b.hs    95f
+        bl      rows
+        add     x27, x27, #1
+        b       96f
+95:     bl      rows2
+        add     x27, x27, #2
+96:     cmp     x27, x29
+        b.lo    94b
+        mov     x22, x24                        // the block's next chunk
+        ldr     x10, [sp, #S_B1]
+        cmp     x22, x10
+        b.lo    93b
+        cmp     x29, x25                        // the next tile
+        b.lo    92b
+        cmp     x22, x23                        // the next block
+        b.lo    91b
+97:     add     sp, sp, #32
+        b       3b
+        .popsection
 
 // ----------------------------------------------------------------------------
 // void matmul_list(const void *W, float *out, u64 K, const u32 *list, u64 c0,
