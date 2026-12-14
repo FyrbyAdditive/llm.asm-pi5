@@ -117,6 +117,15 @@ It changes no arithmetic. It was rejected with those below on 14 Dec 2026 and pu
 | --- | --- | --- |
 | A coarser first pass of the output layer: codes of fewer than 4 bits in the coarse copy (D12) | At best about 6% of decode (the first pass is 6.9 ms of a token's 43). It can as well lose: wider limits mean more rows recomputed, each a read of 1 KiB somewhere in 165 MB | None. Every row that could hold the largest logit is still computed by the kernel, so a greedy pick is the same token. Listed here because it is unproven, not because it rounds anything |
 
+### Build-time options, not built
+
+Asked for by Tim Ellis on 14 Dec 2026: "add a new section for build time options: 1) possibility to completely disable or enable display. note that we must test each for performance however after that. 2) possibility to tune context size". Neither is started. Each is a choice made when the image is built, so the image that ships still selects nothing while it runs (rule 3); Tim Ellis is the user rule 3 asks an option to have.
+
+| Option | As it is today | What is known | What it needs |
+| --- | --- | --- | --- |
+| The display built in or left out | The Pi image always has `fbcon.s` (1,500 bytes) and looks for a display when it starts | A display that is there costs 1.5% of decode with nothing drawn and the drawing 0.2 to 0.3% more (11 Dec 2026, the log's entry). With the driver left out the code after it lies elsewhere, and rates move by tenths of a percent with where the kernels lie | Both builds timed on the board with the same test, prompt and decode, before either is called done ("we must test each for performance however after that"); each build through the suites |
+| The context's size | 2,048 tokens unless `ctx=` on the command line says otherwise, read when the image starts | The keys and values are sized from it at start. What a value fixed at build would give beyond `ctx=` is not measured | To say what the build's value sets: the default alone, or a size the code can count on |
+
 ### Rejected: improvements that change the arithmetic or the output
 
 Rejected by Tim Ellis on 14 Dec 2026: "all the 'waiting on your decision' list change the math i believe, keep them documented but as rejected for that reason". None is to be built or brought up again as open; the table stays as the record of what each was and what it would have changed. Rule 8 stands as it is: the tokens are the oracle's. Six were rejected; of the two that change no arithmetic and were put back, the coarser first pass is in the section above and the split into words is the last row here, rejected again "for now": it gains no speed, and whether replies to indented text are better with it is not measured. D4 stands. The last row was put here on the same day ("we remove the interleaved-rows branch and move this into rejected list"): it changes no arithmetic by itself, and gains only with the row above it. The tokeniser's cut form is the row after the split into words, put here on the same day ("'The tokeniser's cut form' move this to the rejected list"): it changes neither the arithmetic nor the tokens, and nothing of it is in the tree.
