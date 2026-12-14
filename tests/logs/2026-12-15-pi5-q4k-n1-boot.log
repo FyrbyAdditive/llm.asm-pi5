@@ -1,0 +1,21 @@
+
+[selfboot.py: listening from 2026-12-15 00:08:33]
+ÿNOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6954 MiB
+  model : 1081 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> 
+[selfboot.py: prompt at 00:09:51]
+/bench
+A CPU cache is a small, fast memory used to store frequently accessed data. It reduces the time between the CPU and main memory, improving performance. The cache is organized into levels, with the fastest level being the least deep.
+[prefill] 25 tok in 471.75 ms (52.99 tok/s)
+[decode]  46 tok in 3199.06 ms (14.07 tok/s, cores=4) ctx=73/2048
+
+asm-llm> 
