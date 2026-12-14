@@ -48,12 +48,15 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 | LLM port protocol on the Pi, the tree of 14 Dec 2026, at four rates | The same scratch build of `38e26a8`: the whole of `tests/protocol.py` at 115,200 and at 921,600; its ready, parity, turns, cancel, host and lost checks at 460,800 and 230,400 | Pass at each; 1,000 requests in 314 s and in 309 s, no framing error |
 | Console on the Pi: the session, sampling, `raw=1`, `single_turn=1` (14 Dec 2026) | The card's image through the loader, lines typed at its prompt: seven cases, 14 turns, 1,061 reply tokens, each against the `virt` image under KVM with the same bootargs and lines; the session's two reference prompts against the oracle as well | Same prompt tokens, reply bytes and reply tokens |
 | The exception handler's line on the Pi (14 Dec 2026) | A scratch image whose `/help` reads an address that is not mapped | `esr`, `elr` and `far` as they should be; the watchdog's reset 21.3 s later |
+| The 1.7B image's Q4_K kernel and quantiser (`make MODEL=1.7b test`, 14 Dec 2026; D17) | The oracle's vectors, recorded with its exact build: 255 cases of `matmul_q4k_range`, natively and under an emulated Cortex-A76, and 300 of the quantiser with its block sums | Byte for byte |
+| The 1.7B engine and image (14 Dec 2026), against the oracle on Qwen3-1.7B Q4_K (`.asmbin` v4, SHA-256 `0a7b480e...3cf8`) | The five prompts at 1, 2, 3, 4 and 8 threads; a prompt in one batch against a token at a time; the image under KVM at 1, 4 and 7 cores, its console session and the six conversations | Every token the oracle's. Not on a Raspberry Pi: see below |
 | Image in QEMU, six conversations typed turn by turn (`tests/expected/chat/`, 13 Dec 2026) | Under KVM at 4 cores, all six; under an emulated Cortex-A76 entered at EL2, two of them. 2,665 reply tokens, replies that repeat what was said, two ending at the context's end | Every turn's tokens are those of the oracle's `--chat` |
 | **The same six on a Raspberry Pi 5** (`tests/hw.py`, 13 Dec 2026) | After the five prompts, at 2.9 GHz (a build that asks for it, and the card's own setting) and at 3.0 GHz; the verification kernel at 3.0 | Match. At 3.0 GHz one run in eleven of the longest gave a wrong token: the rate, not the image (the log's entry) |
 | The Pi 5's arithmetic at a rate (`tests/passes.py`, 13 Dec 2026) | One pass of three rows and its logits 2,000 times after each turn, every number against the first time's | 2.4 GHz: 0 differences in 16,000 passes. 2.8: 0 in 8,000. 2.9: 0 in 32,000. 3.0: 17, 142 and 8 in 8,000. The same image under KVM: 0 in 24,000 |
 
 ## Not verified
 
+- The image for Qwen3-1.7B (`MODEL=1.7b`, 14 Dec 2026; D17) on a Raspberry Pi 5: it has run under KVM and the suites only, and its kernel alone on the board, on one core. Not known there: its tokens, a prompt's and decode's rate, how many cores decode wants (it takes all of them; the 0.6B's rows take one), where `g_xq` and the arena should lie for it, and its weights' second copy, which QEMU's `virt` does not make for a file this size.
 - The fan and the clock above 2.4 GHz on any board, fan or supply but the bench's. 3.0 GHz with 0.05 V added was taken for what this board's chip holds (11 Dec 2026). It is not: the same pass done twice gives different numbers there every minute or so, and once a wrong token (13 Dec 2026, the log's entry). 2.9 GHz gave none in 32,000 passes, which is one evening in one room, and is what `sdcard/config.txt` asks for from 13 Dec 2026. Another board may hold less, and what goes wrong is wrong tokens with nothing to show it. The longest run is an hour, in a room at about 20 C in the open air. A fan that stops while the image runs takes the rate down with it (12 Dec 2026), seen with the fan stopped from software; its plug pulled with the power on has not been tried, and what RP1 counts on an open pin is known only from starts without a fan (0). Three hangs at 3.0 GHz in a night, cause not known, each ended only by the power: the image of 11 Dec in the middle of a generation after some 90 boots at 3.0 GHz, the hour's soak among them (`tests/logs/2026-12-11-pi5-place-hang.log`); a scratch image with a display, at its first generation (`2026-12-12-pi5-display-hang.log`); and the same scratch image after the serial adapter was pulled and put back while it generated. The two scratch images fed the probe's watchdog and were not reset by it, which is not explained either.
 - That the board holds 2.9 GHz through a day of prompts: it hung twice on 14 Dec 2026, each time in a prompt's prefill, in about 170 boots and 1,100 prompts of that day (the log's entry). The cause is not known.
 - The watchdog (12 Dec 2026) against a hang that was not made on purpose. The two it has ended were an endless loop and a trap. On the night before, two scratch images that fed the same watchdog hung and were not reset, so there is a kind of hang it does not end, or did not then. `fatal` has not been run on the board: the write that turns the watchdog off has, from a scratch command. A hang before the model is loaded is not covered.
@@ -90,6 +93,8 @@ Bytes of code and constants per file in the `BOARD=virt` image, after M4.
 | **Image** | **12,948** | 29,300 with the files still to come |
 
 The estimates are the design's, made before the code; they are not limits (rule 2). Of `fdt.s`, 150 bytes are the property and node names it looks for. Still to come: `fbcon.s` and font, the mailbox in `drivers.s`, and `sd.s` if gate G1 requires it. (Since written: `sd.s` and `fat.s`, then `fbcon.s`, 10 Dec 2026; the Pi image's sizes are in the log entries, the latest in M7's.)
+
+The image for Qwen3-1.7B (14 Dec 2026; D17) is 2,752 bytes more than the 0.6B's in every form but the USB one (2,816): `engine/matmul4.s` 2,668, the block sums in `matmul.s` 52, `smp.s` 20, `transformer.s` 20. That is 2,760; where the sections are aligned takes 8 back. They buy the 4-bit rows; the 0.6B image has none of them.
 
 ## Speed
 
@@ -2068,3 +2073,39 @@ A data abort from the same level, a translation fault at level 1; the `ldr`'s ow
 *Not done with the bench left alone.* `fatal` on the board (it halts with the watchdog off, and the board would stay down until its power is cycled); the header's pins (no wires); the 24-hour soak (left out by the word above).
 
 **The serial and emulated Cortex-A76 suites after the placement change (14 Dec 2026).** They were running through the entries above. Started on `f2e5018`; the commits since change `usb.s` and nothing else that is assembled, and no suite builds an image with it. `make test-serial` 11 ok, `make test-a76` 16 ok, `make test-qemu-a76` 15 ok, `make test-serial-a76` 11 ok; no failure in any. With `make test` (304 ok) and `make test-qemu` (20 ok) run again on `9528571`, every suite has passed on the tree as it is.
+
+**Qwen3-1.7B with Q4_K rows, a second image (14 Dec 2026; D17).** Tim Ellis: "does this need optimising for qwen3 1.7b q4? nice if it can support this and the other optimally"; then "do as you describe, with 1.7B as a separate build target", "ensure there are multiple paths if things need to be different for q8 and q4" and "remember its a requirement to keep both quanitsations/models optimal and not reduce 0.6b".
+
+*What is built.* `make MODEL=1.7b`, with `BOARD=`, `DISK=` and `DISPLAY=` as before, assembles the same sources with `Q4K` defined and links `engine/matmul4.s`. Every difference is chosen where it is assembled, none when the image runs: the header's check (`.asmbin` v4, its flags, all seven layer matrices Q4_K), the layers' matmul (`par_matmul4`, `matmul4_range`; the output layer and `head2.s` stay Q8_0), the blocks' sums `quant_x` writes for the rows' minimum term, one vector on every core where the Q8 rows take the calling core, 64 KiB of stack a core for 16, and the line for a wrong file. Its objects, images and references are apart (`build/*-1.7b`, `tests/expected/1.7b/`). The seven 0.6B images built after the work are byte for byte those built before it, and `make test` (304 ok) and `make test-qemu` (20 ok) pass as they did.
+
+*The file.* Qwen/Qwen3-1.7B (28 layers, 2,048 wide, 6,144 in the feed-forward, 16 heads on 8, the 0.6B's vocabulary) through the oracle's `scripts/export_weights.py --quant q4_k --imatrix scripts/imatrix/qwen3-1.7b.npz`: 1,133,805,760 bytes, SHA-256 `0a7b480ed5d06cbdbb157b6825a875184e998a436e7a888b3a85668e96ad3cf8`. The reference's own table for this model gives a perplexity of 10.442 as floats, 10.485 as Q8_0, 10.855 as Q4_K and 14.998 as Q4_0, which is why Q4_K and not Q4_0.
+
+*The kernel* (`engine/matmul4.s`, its header has the format and the order of every operation). The arithmetic is the oracle's exact Q4_K, to the bit; the codes are not negative, so `sdot` is exact and there is no second form for verification. One vector takes each row as it lies. A batch takes the rows a chunk at a time and opens the chunk once, on the stack: the codes a byte each, the headers as floats; every pair of vectors then runs the Q8 kernel's two-vector loop over that from the cache, and the odd vector its one-vector loop. While a chunk is used each pair asks for its share of the next, as the Q8 kernel does.
+
+*Timed on the Pi*, one core at 2.9 GHz, `tests/kbench.s` with `MODEL=1.7b`, cycles for 128 weights. The Q8 kernel is the tree's, on its own widths.
+
+| | One vector, cache | Batch of 32, cache | One vector, memory | Batch of 32, memory |
+| --- | --- | --- | --- | --- |
+| Q8, rows of 1,024 | 19.1 | 16.9 | 23.5 | 17.1 |
+| Q8, rows of 3,072 | 17.8 | 17.1 | | 16.7 |
+| Q4_K first form (each vector through the packed rows), rows of 2,048 | 29.4 | 24.8 | 30.3 | 25.4 |
+| The same, rows of 6,144 | 29.0 | 24.5 | 30.2 | 24.8 |
+| **Q4_K as committed, rows of 2,048** | 28.1 | 17.9 | 28.7 | 17.9 |
+| **The same, rows of 6,144** | 27.6 | 18.4 | 29.1 | 18.3 |
+
+Smaller batches from memory, rows of 2,048: 26.6 for two vectors, 24.2 for three, 21.8 for four, 19.5 for eight, 18.4 for sixteen; rows of 6,144, eight: 20.2. Logs: `tests/logs/2026-12-14-pi5-q4k-kb-a1-q8.log` (Q8), `-a1-q4k.log` (first form), `-a6-q4k.log` (as committed).
+
+The steps between, each on the same bench:
+
+1. A batch from an opened chunk of 8,192 weights: 24.8 to 18.3 from the cache, 25.4 to 18.8 from memory (`-a2-q4k.log`).
+2. The next chunk asked for early, the odd vector on the opened chunk, chunks of 16,384 for 20 vectors or more: from memory 18.8 to 18.0, and 20.5 to 18.7 for rows of 6,144; 33 vectors 18.7 to 18.1 (`-a3-q4k.log`).
+3. The header's sixteen numbers made floats by adding them to the bits of 1.5 x 2^23 and one `fsub`, where `scvtf` has one pipe and two cycles: one vector 29.4 to 28.2 (`-a4-q4k.log`).
+4. Chunk sizes: 16,384 for every batch takes 0.2 to 0.6 off the small ones (four vectors 22.2 to 21.8; `-b1.log`), and 32,768 for 20 vectors or more takes rows of 6,144 from 18.7 to 18.3 (`-b2.log`). 32,768 or 24,576 for every batch is no better for the small ones (`-b3.log`, `-b4.log`). Kept: 16,384, and 32,768 from 20 vectors.
+
+*Tried and left.* Opening a chunk costs about 20 cycles for 128 weights, once: 8.4 for the headers and 11 for the codes, found by leaving each out (`-x1.log`, `-x2.log`). The codes unpacked by the first pair as it uses them, stored for the rest, in place of a loop of their own: slower, 18.1 for 17.9 at 32 vectors and 27.5 for 26.7 at two (`-a5-q4k.log`).
+
+*Verified.* The kernel and the quantiser against the oracle's vectors (255 and 300 cases; the kernel also under an emulated Cortex-A76). The engine against the oracle on the five prompts at 1, 2, 3, 4 and 8 threads, and a prompt in one batch against a token at a time. `make MODEL=1.7b test` 308 ok; `make MODEL=1.7b test-qemu` 20 ok: the image under KVM at 1, 4 and 7 cores, the console session, the six conversations, and the two errors it must report (no model; too little RAM, at 1.5 GiB where the 0.6B's check uses 1: QEMU cannot load this file into 1 GiB, and at 2 the image runs with a context of 2,048).
+
+*Not measured: the whole model on the Pi.* No card or stick here holds the file, so there is no prompt or decode figure for it. Counted, not measured: decode is held by memory and the layers are 793 MB a token for the 0.6B's 467, so about 15 tok/s; a prompt is held by the kernel, 3.2 times the weights at 17.9 cycles for the Q8 kernel's 16.9, so about 48. To run it: `make BOARD=rpi5 MODEL=1.7b`, then `IMAGE=build/rpi5-1.7b/image.img tools/mksd.sh` with `models/qwen3-1.7b-q4_k.asmbin` as the model. `docs/CARD.md` gets its steps once they have been done on the board.
+
+*Size.* `BOARD=virt`: 23,924 bytes for the 0.6B's 21,172. The Pi's: 27,832 (25,080); with no screen 25,984 (23,232); USB 29,656 (26,840); USB with no screen 27,808 (24,992); NVMe 29,072 (26,320). Per file where it differs: `matmul4.s` 2,668 (new), `matmul.s` 2,924 (2,872), `smp.s` 1,104 (1,084), `transformer.s` 2,296 (2,276).

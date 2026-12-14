@@ -4,8 +4,14 @@
 
 // --- .asmbin header (128 bytes) ---
         .equ    ASMBIN_MAGIC, 0x4c4d5341        // "ASML"
+        .ifdef  Q4K                             // the image for Qwen3-1.7B (D17):
+        .equ    ASMBIN_VERSION, 4               // layers of Q4_K rows, all seven matrices
+        .equ    ASMBIN_FLAGS, 47                // the three below, Q4 layers (8), Q4_K (32)
+        .equ    ASMBIN_MASK, 127
+        .else
         .equ    ASMBIN_VERSION, 2
         .equ    ASMBIN_FLAGS, 7                 // tied embeddings, QK norm, fp16 scales
+        .endif
         .equ    ASMBIN_HEADER, 128
         .equ    HDR_MAGIC, 0
         .equ    HDR_VERSION, 4
@@ -24,6 +30,7 @@
         .equ    HDR_OFF_FINAL_NORM, 96
         .equ    HDR_FILE_SIZE, 104
         .equ    HDR_OFF_LM_HEAD, 112            // 0: the embedding is the output head
+        .equ    HDR_Q4_MASK, 120                // u32, version 4: which matrices are Q4
 
 // --- tokenizer section: four u64 offsets from the section start ---
         .equ    TOKH_B2T, 0                     // u32 token of each byte value

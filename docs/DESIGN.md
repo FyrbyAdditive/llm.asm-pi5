@@ -16,7 +16,7 @@ These are the places where this design departs from the plan, or where the plan 
 | D2 | Frame check: the plan says CRC-16. | CRC-32 (IEEE, the zlib polynomial), 4 bytes. | The Cortex-A76 has a `crc32b` instruction, and Python has `zlib.crc32`. That is one instruction per byte on the Pi and no code on the host, against a hand-written bit loop or table on both sides for CRC-16. |
 | D3 | Which arithmetic does the one shipped `sdot` kernel use? | Start with upstream's float order (jpr5 "variant 1"). Revisit only in M8, with measurements. | With weights in [-127, 127], which is all the exporter writes, this kernel is byte-identical to the exact kernel. The shipped image would then match the references too, not only the verification build. jpr5 measured the reordered variants at up to 20 % faster on an Apple core; whether that holds on an A76 is an M8 question. |
 | D4 | The pre-tokenizer. jpr5 splits text with a hand-coded regex and Unicode tables before BPE (7.7 KB of code and tables). Upstream has none. | Do not port it. | Upstream is the specification and does not have it. All five parity prompts tokenize identically with and without it (checked against the oracle with `--no-pretok`). It would be the largest single item in the image. |
-| D5 | Model header validation. Upstream's `model_check` has 18 separate error messages. | One check, one message: magic, version 2, flags, and declared size no larger than the bytes actually loaded. | One model format (rule 3). The check that matters on the Pi is "did the whole file arrive", which the size test covers. |
+| D5 | Model header validation. Upstream's `model_check` has 18 separate error messages. | One check, one message: magic, version 2, flags, and declared size no larger than the bytes actually loaded. (The 1.7B image, D17, checks version 4, its own flags and that all seven layer matrices are Q4_K.) | One model format (rule 3). The check that matters on the Pi is "did the whole file arrive", which the size test covers. |
 | D6 | Upstream commands missing from the plan's list: `/more` (continue a reply cut at `max_tokens`), `/quit`, and Ctrl-R reboot polled once per token. | Leave all three out. | The plan lists the REPL commands explicitly, and rule 3 says no option without a user. Say so if any of them is wanted. |
 | D7 | How does the Linux test driver run 4 threads? | The spin-barrier pool in `smp.s` assembles into the test driver unchanged; `tests/` only supplies thread start through `clone`. | The pool that ships is then the pool that was tested for thread-count parity. The PSCI start routine is dead code in the test binary; there is no conditional assembly. |
 | D9 | How many cores are there, and how are they started? (Added in review.) | Discover them, as upstream does from the ACPI MADT: read every `/cpus` node and the `/psci` method from the device tree. Up to 64 cores; no core count, `CPU_ON` target or PSCI conduit is assembled in. | Upstream's SMP works on whatever machine it boots on and reports detected and online cores separately. The same image then runs on the Pi's 4 cores and on QEMU at any `-smp`. |
@@ -124,6 +124,7 @@ A file may define a macro of its own for a kernel body that is repeated with dif
 | `macros.inc` | The macros above | Ours |
 | `engine/constants.inc` | `.asmbin` header, tokenizer and context struct offsets | Upstream `shared/constants.inc` |
 | `engine/math.s`, `matmul.s`, `tokenizer.s`, `transformer.s` | The inference engine | Upstream `shared/*.asm` as specification; jpr5 `aarch64/*.s` as the A64 form |
+| `engine/matmul4.s` | The Q4_K rows of the 1.7B image's layers (D17); not in the 0.6B image | jpr5 `aarch64/q4.inc`, its exact Q4_K kernel; no upstream file |
 | `engine/head2.s` | The output layer in two stages for a greedy pick: the coarse copy, its first pass, the list of rows to redo (D12) | Ours, from the Radxa fork; no reference |
 | `tests/` | Linux test driver, kernel vector runner, QEMU and hardware tests | Ours |
 
@@ -195,7 +196,7 @@ Total for the Pi: about 1.07 GiB without the copies, as the plan estimates. A 2 
 | Item | Size |
 | --- | --- |
 | Translation table | 4 KiB |
-| Stacks | 64 x 16 KiB |
+| Stacks | 64 x 16 KiB (the 1.7B image, D17: 64 x 64 KiB; `engine/matmul4.s` opens a chunk of rows on the stack) |
 | Per-core done flags | 64 x 64 bytes |
 | Quantised activation buffer (`q8_xq`, `q8_xs`) | 16 KiB + 2 KiB |
 | Context struct, option values, line buffer, frame buffers | about 12 KiB |
@@ -317,7 +318,7 @@ The exact body is selected by one assemble-time symbol, `EXACT=1`, and is the on
 | `sys_*` | **Drop** (rule 4). |
 | `str_len`, `str_eq`, `parse_u64`, `parse_f32`, `write_cstr`, `write_u64`, `write_f64_2dp` | Keep, in `runtime.s`, writing to the console instead of a file descriptor. |
 
-**Left behind from jpr5**, as the plan lists, plus what this inventory found: run-time kernel selection (`q8sel.inc`), interleaved layouts (`q8il.inc`), the i8mm kernel, NUMA copies, Q4 (`q4.inc`, `q4il.inc`), Qwen3.5 and `.asmbin` v3 (`sigmoid_mul`, `scale_f32`, `conv4_step`, `deltanet_head`, `deltanet_heads_range`), the streaming loader and GGUF reader (`loader.s`, `gguf.s`), the pre-tokenizer (`pretok.s`, `unicode.inc`), the futex pool and its tuning knobs (`threads.s`), worker mode, the CLI (`main.s`), and the bare-metal UEFI platform.
+**Left behind from jpr5**, as the plan lists, plus what this inventory found: run-time kernel selection (`q8sel.inc`), interleaved layouts (`q8il.inc`), the i8mm kernel, NUMA copies, Q4_0, the interleaved Q4 layout (`q4il.inc`) and the Q4 kernels that change last bits (of `q4.inc` the exact Q4_K kernel alone is ported, for the 1.7B image: D17, `engine/matmul4.s`), Qwen3.5 and `.asmbin` v3 (`sigmoid_mul`, `scale_f32`, `conv4_step`, `deltanet_head`, `deltanet_heads_range`), the streaming loader and GGUF reader (`loader.s`, `gguf.s`), the pre-tokenizer (`pretok.s`, `unicode.inc`), the futex pool and its tuning knobs (`threads.s`), worker mode, the CLI (`main.s`), and the bare-metal UEFI platform.
 
 ### Exactness
 
@@ -488,6 +489,7 @@ Stripped bytes of `.text` plus `.rodata`. The estimates were made before the cod
 | `engine/tokenizer.s` | 800 | jpr5: 764 |
 | `engine/transformer.s` | 4,500 | jpr5: 7,076 including v3 and Qwen3.5 |
 | `engine/head2.s` | 3,000 | Added 10 Dec 2026 (D12); measured, 2,952 |
+| `engine/matmul4.s` | none made | Added 14 Dec 2026 (D17), in the 1.7B image only; measured, 2,668 |
 | **Total** | **32,520** | |
 
 For scale: upstream's x86 image is 27,164 bytes, and jpr5's Linux engine alone is 53,680. Until 9 Dec 2026 the total had a budget of 40,000 and each file's estimate was a line to stay under. Tim Ellis replaced that with the rule as it now stands: "as minimal as possible to enable optimum performance without losing quality". What is asked of a change is that it says what its bytes buy.

@@ -1,8 +1,8 @@
 llm.asm-pi
 ==========
 
-A bare-metal image for the Raspberry Pi 5 that runs Qwen3-0.6B, written in
-A64 assembly. This file credits the work it is built on.
+A bare-metal image for the Raspberry Pi 5 that runs Qwen3-0.6B, or as a
+second image Qwen3-1.7B, written in A64 assembly. This file credits the work it is built on.
 
 The platform is written after alesha-pro/llm.asm, 02-baremetal-os. The
 inference engine in engine/ is a port of alesha-pro/llm.asm shared/*.asm,
@@ -14,6 +14,11 @@ No file was copied; every routine was rewritten to docs/DESIGN.md.
                     jpr5/llm.asm aarch64/math.s @251f38d
   engine/matmul.s   alesha-pro/llm.asm shared/matmul.asm
                     jpr5/llm.asm aarch64/matmul.s @251f38d
+  engine/matmul4.s  the Q4_K row format and its exact kernel, from
+                    alesha-pro/llm.asm pull request 64 as it stands in
+                    jpr5/llm.asm aarch64/q4.inc @251f38d; the model of the
+                    weights is llama.cpp's Q4_K (ggml-org/llama.cpp, MIT),
+                    the byte layout is not
   engine/tokenizer.s    alesha-pro/llm.asm shared/tokenizer.asm
                         jpr5/llm.asm aarch64/tokenizer.s @251f38d
   engine/transformer.s  alesha-pro/llm.asm shared/transformer.asm

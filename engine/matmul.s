@@ -31,6 +31,7 @@
 // touched):
 //   void  quant_x(const float *x, u64 v, u64 b0, u64 b1, u64 K)
 //                              -> blocks b0 <= b < b1 of vector v's part of g_xq
+//                              (assembled with Q4K: and of g_xsum)
 //   void  matmul_range(const void *W, float *out, u64 K, u64 r0, u64 r1,
 //                      u64 n, u64 stride)
 //                              out[r] for r0 <= r < r1, for vectors 0 .. n - 1;
@@ -196,6 +197,12 @@ fn quant_x
         adrl    x11, g_xq
         add     x9, x4, x4, lsr #3              // a vector: K values, K/32 scales
         madd    x11, x1, x9, x11
+        .ifdef  Q4K
+        adrl    x14, g_xsum                     // the image for Q4_K layers: each
+        lsr     x9, x4, #3                      // block's sum too (engine/matmul4.s)
+        madd    x14, x1, x9, x14
+        add     x14, x14, x2, lsl #2
+        .endif
         add     x12, x11, x4
         add     x11, x11, x2, lsl #5
         add     x12, x12, x2, lsl #2
@@ -234,6 +241,9 @@ fn quant_x
         b.le    2f
         fdiv    s30, s26, s0
 2:      mov     w13, #8
+        .ifdef  Q4K
+        movi    v31.2d, #0
+        .endif
 3:      ldr     q0, [x0], #16
         fmul    v0.4s, v0.4s, v30.s[0]
         fcvtns  v1.4s, v0.4s
@@ -243,8 +253,19 @@ fn quant_x
         sqxtn   v1.8b, v1.8h
         smax    v1.8b, v1.8b, v27.8b
         str     s1, [x11], #4
+        .ifdef  Q4K
+        saddw   v31.8h, v31.8h, v1.8b           // four values, and four zeros
+        .endif
         subs    w13, w13, #1
         b.ne    3b
+        .ifdef  Q4K
+        addv    h31, v31.8h                     // float(the 32 values' sum) x the scale
+        smov    w13, v31.h[0]
+        scvtf   s31, w13
+        ldur    s0, [x12, #-4]
+        fmul    s31, s31, s0
+        str     s31, [x14], #4
+        .endif
         subs    x10, x10, #1
         b.ne    1b
 4:      ret
@@ -728,4 +749,7 @@ k_magic:        .fill   16, 4, 0x4b400000       // 1.5 x 2^23, for four register
         .bss
         .balign 131072
         .space  0x740
+        .ifdef  Q4K
+        .global g_xq                            // engine/matmul4.s reads it too
+        .endif
 g_xq:   .space  XQ_ROW * BATCH                  // per vector: K values, K/32 scales

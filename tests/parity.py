@@ -23,7 +23,7 @@ def main():
     ap.add_argument("--model", required=True)
     ap.add_argument("--threads", default="1,4")
     ap.add_argument("--prefix", default="")
-    ap.add_argument("--expected", default=os.path.join(HERE, "expected", "parity"))
+    ap.add_argument("--expected", default=os.path.join(HERE, "expected", os.environ.get("REFS", ""), "parity"))
     args = ap.parse_args()
 
     manifest = json.load(open(os.path.join(args.expected, "MANIFEST.json")))

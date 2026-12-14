@@ -5,7 +5,8 @@
 //
 //   void kernel_main(const void *dtb, u64 el)      does not return
 //
-// For each line of the table: matmul_range over `rows` rows of K weights and
+// For each line of the table: matmul_range (assembled with Q4K: matmul4_range,
+// and a table of its own) over `rows` rows of K weights and
 // n vectors, `reps` times, on one core. Prints "k K rows n reps ticks", ticks
 // of the counter (CNTFRQ), and at the end resets the board. The weights are
 // zeros in .bss (they stay in the cache) or whatever lies at FAR in RAM (they
@@ -67,7 +68,11 @@ fn kernel_main
         mov     x4, x22
         mov     x5, x23
         lsl     x6, x22, #2
+        .ifdef  Q4K
+        bl      matmul4_range
+        .else
         bl      matmul_range
+        .endif
         subs    x26, x26, #1
         b.ne    3b
         mrs     x9, cntpct_el0
@@ -284,6 +289,24 @@ k_rstc: .long   0x5a000020                      // the password, full reset
         .equ    PM_WDOG, 0x24
         .endif
         .balign 8
+        .ifdef  Q4K                             // MODEL=1.7b: engine/matmul4.s on its rows
+table:  .quad   0, 2048, 7, 1, 50000            // in the cache, one vector
+        .quad   0, 6144, 2, 1, 50000
+        .quad   0, 2048, 7, 32, 2000            // in the cache, a batch
+        .quad   0, 6144, 2, 32, 2000
+        .quad   0, 2048, 7, 33, 2000
+        .quad   FAR, 2048, 60000, 1, 16         // from memory, one vector
+        .quad   FAR, 6144, 20000, 1, 16
+        .quad   FAR, 2048, 6000, 32, 4          // from memory, a batch
+        .quad   FAR, 6144, 2000, 32, 4
+        .quad   FAR, 2048, 6000, 2, 64          // and smaller ones
+        .quad   FAR, 2048, 6000, 3, 40
+        .quad   FAR, 2048, 6000, 4, 32
+        .quad   FAR, 2048, 6000, 8, 16
+        .quad   FAR, 2048, 6000, 16, 8
+        .quad   FAR, 6144, 2000, 8, 16
+        .quad   0, 0, 0, 0, 0
+        .else
 table:  .quad   0, 1024, 7, 1, 100000           // in the cache, one vector
         .quad   0, 3072, 2, 1, 100000
         .quad   0, 1024, 7, 32, 4000            // in the cache, a batch
@@ -293,6 +316,7 @@ table:  .quad   0, 1024, 7, 1, 100000           // in the cache, one vector
         .quad   FAR, 1024, 6000, 32, 4          // from memory, a batch
         .quad   FAR, 3072, 2000, 32, 4
         .quad   0, 0, 0, 0, 0
+        .endif
 s_done: .asciz  "kbench: done\n"
 s_trap: .asciz  "kbench: trap\n"
 

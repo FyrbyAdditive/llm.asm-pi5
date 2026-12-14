@@ -42,7 +42,11 @@ PORTED = {
     "matmul_q8_0_range": "matmul_range",
     "dot_f32_avx2": "dot2_f32",
     "saxpy_f32_avx2": "saxpy2_f32",
+    "quantize_x_q4": "quant_x, with the blocks' sums",
+    "matmul_q4k_range": "matmul4_range",
 }
+# These two are only in a driver built with MODEL=1.7b (--q4k).
+Q4K = {"quantize_x_q4", "matmul_q4k_range"}
 # oracle kernel name -> why we have no routine for it (docs/DESIGN.md, section 7)
 DROPPED = {
     "fast_sincosf": "no caller",
@@ -87,6 +91,7 @@ def main():
     ap.add_argument("--sdot", action="store_true",
                     help="driver has the shipped sdot kernel: skip matmul cases with a -128 weight")
     ap.add_argument("--todo", default="", help="ported names not yet written: report, do not run")
+    ap.add_argument("--q4k", action="store_true", help="driver built with MODEL=1.7b: it has the Q4_K kernel")
     args = ap.parse_args()
 
     manifest = json.load(open(os.path.join(args.vectors, "MANIFEST.json")))
@@ -105,6 +110,9 @@ def main():
         if name not in PORTED:
             print(f"  FAIL  {name:20s} neither ported nor dropped")
             failed = True
+            continue
+        if name in Q4K and not args.q4k:
+            print(f"  skip  {name:20s} the 1.7B build's (MODEL=1.7b)")
             continue
         if name in todo:
             print(f"  todo  {name:20s} {PORTED[name]}")

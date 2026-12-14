@@ -24,7 +24,10 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-EXPECTED = os.path.join(HERE, "expected", "parity")
+# The oracle's recordings: tests/expected, or for another model the directory
+# under it that REFS names (the Makefile sets REFS=1.7b for MODEL=1.7b).
+REFS = os.path.join(HERE, "expected", os.environ.get("REFS", ""))
+EXPECTED = os.path.join(REFS, "parity")
 
 KVM = ["-accel", "kvm", "-cpu", "host"]
 TCG = ["-accel", "tcg,thread=multi", "-cpu", "cortex-a76"]
@@ -152,7 +155,7 @@ def main():
             if bad:
                 sys.stdout.write(out.decode(errors="replace")[-1500:] + "\n")
         if "chat" in checks:
-            there = os.path.join(HERE, "expected", "chat")
+            there = os.path.join(REFS, "chat")
             for c in json.load(open(os.path.join(there, "MANIFEST.json")))["chats"]:
                 if accel is TCG and c["name"] not in SLOW_CHATS:
                     continue
@@ -167,8 +170,9 @@ def main():
                 print(f"  {'FAIL' if bad else 'ok  '}  {name:10s} chat     {c['name']:16s} {secs:6.1f} s  "
                       f"{len(c['lines'])} turns, {c['gen_tokens']} tokens  {'differs: ' + ', '.join(bad) if bad else ''}", flush=True)
         if "errors" in checks:
+            low = (os.path.getsize(args.model) + (511 << 20)) >> 28 << 8    # MiB that hold the model and little else
             for what, kw, need in (("no model", {"model": False}, b"fatal: no model"),
-                                   ("1 GiB of RAM", {"ram": "1G"}, b"fatal: not enough RAM")):
+                                   (f"{low / 1024:g} GiB of RAM", {"ram": f"{low}M"}, b"fatal: not enough RAM")):
                 out, secs = boot(args, machine, accel, cores, "", timeout=30, until=need, **kw)
                 ok = need in out
                 failed |= not ok

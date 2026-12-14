@@ -9,6 +9,9 @@
 //                  vectors: x and out of each are stride bytes after the
 //                  one before. The vectors are quantised first, on every
 //                  active core too
+//   void par_matmul4(the same)
+//                  the same for W in Q4_K rows, in the image for Qwen3-1.7B
+//                  (assembled with Q4K)
 //   void par_attn(u64 kv_base, u64 pos, u64 n_kv_heads, u64 n)
 //                  attention for every kv head's query heads: on every
 //                  active core in a batch of n tokens, on the calling core
@@ -35,7 +38,7 @@
 //                                    layer's coarse copy, of which thread t's
 //                                    share is t g_gap bytes on; 0: the arena's
 //
-// Imports: quant_x, matmul_range, matmul_list, attn_range, silu_mul, head2_prep,
+// Imports: quant_x, matmul_range (with Q4K: matmul4_range), matmul_list, attn_range, silu_mul, head2_prep,
 // head2_range, head2_scan, head2_rows and g_h2 (engine), cpu_off (the
 // caller's way to end a core: PSCI CPU_OFF in the image); for bring-up psci, timer_ns,
 // secondary_entry and g_cpus.
@@ -92,6 +95,12 @@
 // shared out: on the Pi 5 one core reads weights from memory at the rate the
 // four have between them, and decode measured 3% faster this way.
 // ----------------------------------------------------------------------------
+        .ifdef  Q4K
+// par_matmul4: par_matmul for W in Q4_K rows (engine/matmul4.s). The job's K
+// is odd for them; share looks.
+fn par_matmul4
+        orr     x4, x4, #1
+        .endif
 fn par_matmul
         stp     x29, x30, [sp, #-80]!
         stp     x19, x20, [sp, #16]
@@ -128,6 +137,9 @@ fn par_matmul
         ldp     x29, x30, [sp], #80
         cmp     x4, #1
         b.ne    run
+        .ifdef  Q4K
+        tbnz    x3, #0, run                     // Q4_K rows: every core
+        .endif
         mov     x6, x5                          // one vector: the calling core
         mov     x5, x4                          // alone, which takes weights from
         mov     x4, x2                          // memory as fast as all can
@@ -294,7 +306,14 @@ share:  adrl    x9, g_pool
 5:      add     x0, x0, x15
         mov     x2, x12
         ldp     x5, x6, [x9, #POOL_N]
+        .ifdef  Q4K
+        tbnz    x12, #0, 8f
+        .endif
         b       matmul_range                    // (W, out, K, first, last, n, stride)
+        .ifdef  Q4K
+8:      and     x2, x2, #~1                     // an odd K: Q4_K rows
+        b       matmul4_range
+        .endif
 3:      add     x0, x0, x3, lsl #5
         add     x1, x1, x3, lsl #5
         sub     x2, x4, x3
