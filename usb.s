@@ -9,8 +9,9 @@
 // bench; it is kept at g_usb + U_FAIL too). Nothing is recovered from: the
 // caller starts again with disk_init, which resets the controller.
 //
-// NOT YET RUN WITH A DRIVE. On the board so far: the controller started and a
-// command answered (docs/RPI5.md, the storage branch's entries).
+// On the board (14 Dec 2026, docs/RPI5.md): one 64 GB stick in a SuperSpeed
+// socket, the model read at 179 MiB/s with its checksum right, and the eleven
+// checks on the image. Not run: no drive, a USB 2 socket, any other drive.
 //
 // The drive is in a socket of the board itself, no hub between: on a
 // controller's port 3 if it talks SuperSpeed, port 1 or 2 if not. It is a
