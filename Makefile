@@ -148,10 +148,13 @@ test-a76: $(T)/run $(T)/run-exact
 # --- the image -------------------------------------------------------------
 # BOARD=virt (QEMU, the default) or BOARD=rpi5. EXACT=1 links the verification
 # kernel. Every platform file is also assembled with clang and compared.
+# DISK=sd (the default), usb or nvme: what the Pi's image reads the model from.
+# One driver is linked, $(DISK).s, with disk_init and disk_read for fat.s.
 BOARD    ?= virt
 EXACT    ?= 0
-PLATFORM := boot fdt drivers runtime smp kernel serial $(if $(filter rpi5,$(BOARD)),sd fat fbcon fan)
-I        := $(BUILD)/$(BOARD)$(if $(filter 1,$(EXACT)),-exact)
+DISK     ?= sd
+PLATFORM := boot fdt drivers runtime smp kernel serial $(if $(filter rpi5,$(BOARD)),$(DISK) fat fbcon fan)
+I        := $(BUILD)/$(BOARD)$(if $(filter-out sd,$(DISK)),-$(DISK))$(if $(filter 1,$(EXACT)),-exact)
 BOARDSYM := $(if $(filter rpi5,$(BOARD)),BOARD_RPI5,$(if $(filter virt-llm,$(BOARD)),BOARD_VIRT_LLM,BOARD_VIRT))
 IMAGE_O  := $(PLATFORM:%=$(I)/%.o) $(ENGINE:%=$(I)/%.o)
 
@@ -180,7 +183,7 @@ image: $(I)/image.img
 
 # The first-light probe (M5): the image's own boot, device tree, driver and
 # core-start code, with tests/probe.s in place of the program.
-PROBE_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/probe.o $(if $(filter rpi5,$(BOARD)),$(I)/sd.o $(I)/fat.o $(I)/fbcon.o)
+PROBE_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/probe.o $(if $(filter rpi5,$(BOARD)),$(I)/$(DISK).o $(I)/fat.o $(I)/fbcon.o)
 
 $(I)/probe.o: tests/probe.s macros.inc board.inc
 	@mkdir -p $(I)
