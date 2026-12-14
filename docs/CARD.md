@@ -46,7 +46,7 @@ make BOARD=rpi5 DISK=usb
 It ends with:
 
 ```text
-26828 build/rpi5-usb/image.img
+26840 build/rpi5-usb/image.img
 ```
 
 ## 2. Copy the files

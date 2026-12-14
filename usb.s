@@ -4,7 +4,7 @@
 //
 //   u64 disk_init(void)                        the controller started, the drive made ready
 //   u64 disk_read(u64 block, void *to, u64 n)  n blocks of 512 bytes
-//   void disk_stop(void)                       the controller halted; x0 kept
+//   void disk_stop(void)                       both controllers halted; x0 kept
 //
 // The first two return 0, or where they gave up (an address in this file,
 // for the bench; it is kept at g_usb + U_FAIL too). Nothing is recovered
@@ -13,7 +13,9 @@
 // On the board (14 Dec 2026, docs/RPI5.md): one 64 GB stick in a SuperSpeed
 // socket, the model read at 179 MiB/s with its checksum right, and the eleven
 // checks on the image; the same stick in a USB 2 socket, 38 MiB/s and the
-// eleven checks. Not run: no drive, any other drive.
+// eleven checks; and the board started from the stick, no card in it, where
+// the boot loader has had both controllers before us. Not run: no drive, any
+// other drive.
 //
 // The drive is in a socket of the board itself, no hub between: on a
 // controller's port 3 if it talks SuperSpeed, port 1 or 2 if not. It is a
@@ -446,19 +448,24 @@ fn disk_read
         b       out
 
 // void disk_stop(void)
-// The model is in RAM and the drive is not read again: the controller is
-// halted, so it sends nothing and touches none of our memory, and a drive
-// with nothing sent to it goes to sleep. Nothing if disk_init never found a
-// controller. Uses x9, x10.
+// The model is in RAM and the drive is not read again: both controllers are
+// halted, so they send nothing and touch none of our memory, and a drive
+// with nothing sent to it goes to sleep. Both, since a boot loader that
+// started the board from a drive leaves the other one running too, with
+// rings of its own somewhere in RAM (docs/RPI5.md, 14 Dec 2026). Uses x9-x12.
         .pushsection .last, "ax"                // link.ld
 fn disk_stop
-        adrl    x9, g_usb
-        ldr     x9, [x9, #U_XHCI + 8]
-        cbz     x9, 1f
-        ldr     w10, [x9, #O_CMD]
-        and     w10, w10, #~1
-        str     w10, [x9, #O_CMD]
-1:      ret
+        ldr     x9, k_xhci
+        mov     w11, #2
+1:      ldrb    w10, [x9]
+        add     x10, x9, x10
+        ldr     w12, [x10, #O_CMD]
+        and     w12, w12, #~1
+        str     w12, [x10, #O_CMD]
+        add     x9, x9, #0x100000
+        subs    w11, w11, #1
+        b.ne    1b
+        ret
         .popsection
 
 // fail: give up, from any depth (nothing below the two above keeps a frame).
