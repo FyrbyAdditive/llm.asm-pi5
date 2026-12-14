@@ -100,10 +100,21 @@ fn kernel_main
         adrl    x1, __bss_end
         bl      mem_exclude
         .ifdef  BOARD_RPI5
+        .ifdef  Q4K
+        mov     x0, #2                          // (the 1.7B's file is longer than
+        .else                                   // the first range: the first two)
         mov     x0, #1                          // the model comes from the card, to
+        .endif
         bl      arena_init                      // the longest free stretch of the
         adrl    x9, g_arena                     // first range of RAM: its copies
         ldp     x19, x1, [x9]                   // follow in the ranges after
+        .ifdef  Q4K
+        mov     x10, #0x80000000                // (and from an even 2 GiB, which
+        add     x10, x10, #0xd00                // is board.inc's COPY_GAP, if the
+        cmp     x19, x10                        // stretch has one: each copy then
+        ccmp    x10, x1, #2, lo                 // lies in one range of RAM)
+        csel    x19, x10, x19, lo
+        .endif
         mov     x0, x19
         bl      fat_load
         add     x1, x19, x0

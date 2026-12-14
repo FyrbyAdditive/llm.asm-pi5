@@ -1,0 +1,9 @@
+
+[hw.py: build/rpi5-1.7b-usb/image.img, crc32 e93eb06a, 2026-12-14 22:47:55]
+
+loader: send
+
+[hw.py: sent 30017 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+fatal: no model (model.asmbin on the card)

@@ -138,7 +138,7 @@ fn par_matmul
         cmp     x4, #1
         b.ne    run
         .ifdef  Q4K
-        tbnz    x3, #0, run                     // Q4_K rows: every core
+        tbnz    x3, #0, run                     // Q4_K rows: ONE4 cores (share)
         .endif
         mov     x6, x5                          // one vector: the calling core
         mov     x5, x4                          // alone, which takes weights from
@@ -252,6 +252,20 @@ share:  adrl    x9, g_pool
         cmp     x10, #0
         csinc   x10, x10, xzr, ne               // n, at least 1
         ldp     x11, x12, [x9, #POOL_M]         // M, K
+        .ifdef  Q4K
+        cmp     x12, #5                         // one vector on Q4_K rows, which
+        b.ls    9f                              // is what a decoded token is:
+        tbz     x12, #0, 9f                     // ONE4 cores at most, the rest
+        ldr     x13, [x9, #POOL_N]              // have no part (board.inc)
+        cmp     x13, #1
+        b.ne    9f
+        mov     x13, #ONE4
+        cmp     x10, x13
+        csel    x10, x13, x10, hi
+        cmp     x0, x10
+        b.hs    1f
+9:
+        .endif
         sub     x13, x10, #1
         madd    x3, x0, x11, x13
         udiv    x3, x3, x10                     // first = ceil(t M / n)
