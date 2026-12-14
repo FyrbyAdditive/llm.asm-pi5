@@ -1,0 +1,76 @@
+
+[hw.py: /tmp/claude-1000/s/352080694220/scratchpad/var/v1/build/rpi5/image.img, crc32 bce7abc6, 2026-12-14 02:46:00]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 24806 bytes, bootargs: max_tokens=1 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> One transl
+PROMPT_TOKENS:151644,872,198,3966,11949,151645,198,151644,77091,198,151667,271,151668,271
+I
+GEN_TOKENS:40
+[prefill] 14 tok in 102.01 ms (137.24 tok/s)
+[decode]  1 tok in 0.04 ms (23478.04 tok/s, cores=4) ctx=17/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> d a 39-bit add
+PROMPT_TOKENS:151644,872,198,67,264,220,18,24,15257,912,151645,198,151644,77091,198,151667,271,151668,271
+The
+GEN_TOKENS:785
+[prefill] 19 tok in 131.18 ms (144.83 tok/s)
+[decode]  1 tok in 0.04 ms (23286.14 tok/s, cores=4) ctx=22/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> level 1, where eac
+PROMPT_TOKENS:151644,872,198,3294,220,16,11,1380,384,580,151645,198,151644,77091,198,151667,271,151668,271
+It
+GEN_TOKENS:2132
+[prefill] 19 tok in 131.38 ms (144.61 tok/s)
+[decode]  1 tok in 0.04 ms (22775.41 tok/s, cores=4) ctx=22/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> e table is a single
+PROMPT_TOKENS:151644,872,198,68,1965,374,264,3175,151645,198,151644,77091,198,151667,271,151668,271
+I
+GEN_TOKENS:40
+[prefill] 17 tok in 118.83 ms (143.07 tok/s)
+[decode]  1 tok in 0.04 ms (23652.96 tok/s, cores=4) ctx=20/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> which covers the Pi s
+PROMPT_TOKENS:151644,872,198,8206,14521,279,20636,274,151645,198,151644,77091,198,151667,271,151668,271
+The
+GEN_TOKENS:785
+[prefill] 17 tok in 118.68 ms (143.25 tok/s)
+[decode]  1 tok in 0.04 ms (23673.68 tok/s, cores=4) ctx=20/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> emory (cached, write-bac
+PROMPT_TOKENS:151644,872,198,4731,320,32918,11,3270,1455,580,151645,198,151644,77091,198,151667,271,151668,271
