@@ -37,7 +37,7 @@ It ends with:
 23232 build/rpi5-noscreen/image.img
 ```
 
-Or, for an image that reads the model from a USB stick in place of the card (the card still starts the board):
+Or, for an image that starts from a USB stick and reads the model from it, with no card:
 
 ```bash
 make BOARD=rpi5 DISK=usb
@@ -63,17 +63,15 @@ For the image with no screen:
 IMAGE=build/rpi5-noscreen/image.img tools/mksd.sh /media/you/CARD bcm2712-rpi-5-b.dtb model.asmbin
 ```
 
-For the image that reads a USB stick, the model goes on the stick (one FAT32 volume, mounted here at `/media/you/STICK`), not on the card:
+For the image that starts from a USB stick, everything goes on the stick (one FAT32 volume, mounted here at `/media/you/STICK`):
 
 ```bash
-IMAGE=build/rpi5-usb/image.img tools/mksd.sh /media/you/CARD bcm2712-rpi-5-b.dtb
-cp model.asmbin /media/you/STICK/model.asmbin
-sync
+IMAGE=build/rpi5-usb/image.img tools/mksd.sh /media/you/STICK bcm2712-rpi-5-b.dtb model.asmbin
 ```
 
-The stick goes straight into one of the Pi's USB sockets, no hub (tried: one blue socket, 3.4 s for the model, and one black, 16 s).
+The stick goes straight into one of the Pi's blue USB sockets, no hub, and the card slot stays empty.
 
-The card then holds `kernel_2712.img`, `config.txt`, `cmdline.txt`, `bcm2712-rpi-5-b.dtb` and `model.asmbin` (the stick's image: no `model.asmbin`). Unmount it before you take it out.
+The card, or the stick, then holds `kernel_2712.img`, `config.txt`, `cmdline.txt`, `bcm2712-rpi-5-b.dtb` and `model.asmbin`. Unmount it before you take it out.
 
 ## 3. Boot
 
