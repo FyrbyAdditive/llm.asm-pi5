@@ -22,7 +22,7 @@ make BOARD=rpi5
 It ends with:
 
 ```text
-22780 build/rpi5/image.img
+24756 build/rpi5/image.img
 ```
 
 ## 2. Copy the files

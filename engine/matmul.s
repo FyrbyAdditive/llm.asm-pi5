@@ -17,12 +17,15 @@
 // cycles for 128 weights on the Cortex-A76 where one vector alone takes 19.
 // Each vector's arithmetic is as if it were alone.
 //
-// A batch whose vectors are more than FIT bytes of g_xq does not stay in the
-// L1 cache beside a chunk, so it is taken in tiles: TILE bytes of vectors go
-// through RBLOCK bytes of rows, chunk by chunk, and then the next tile goes
-// through the same rows, which are still in the L2 cache. On the Pi 5 that is
-// 0.2 to 0.6% of a prompt of more than 20 tokens (docs/RPI5.md). A batch that
-// fits goes as before, by the same instructions.
+// A batch of four vectors or more has a loop of its own around the same two
+// kernels. In it the next chunk is asked for while this one is used: each
+// pair of vectors, at each of its rows, prefetches its share of the next
+// chunk's bytes into the L2 cache, so that by the time the last pair is done
+// the whole of it has been asked for, a few lines at a time, and the first
+// pair to use it does not wait for memory. A batch of BIG vectors or more
+// takes chunks of CHUNK2 bytes. On the Pi 5 that is 9% of a prompt
+// (docs/RPI5.md). One vector or three, which is what a token is, go as
+// before, by the same instructions.
 //
 // Exported (AAPCS64; matmul_range saves d8-d15, nothing else callee-saved is
 // touched):
@@ -79,17 +82,8 @@
         .equ    MAX_K, 16384
         .equ    XQ_ROW, MAX_K + MAX_K / 8       // g_xq: room for a vector of MAX_K
         .equ    CHUNK, 8192
-        .equ    FIT, 0x10000                    // bytes of a batch's vectors that go
-                                                // without tiles: the L1 cache's size
-        .equ    TILE, 0xc000                    // bytes of g_xq a tile of vectors is
-        .equ    RBLOCK, 0x40000                 // bytes of weights a block of rows is
-        .equ    S_T, 0                          // the tiles' frame: vectors a tile,
-        .equ    S_B0, 8                         // the block's first row, its end,
-        .equ    S_B1, 16
-        .equ    S_T0, 24                        // the tile's first vector
-        .if     TILE < 2 * XQ_ROW
-        .error  "a tile holds at least two vectors"
-        .endif
+        .equ    BIG, 20                         // a batch of this many vectors or more
+        .equ    CHUNK2, 16384                   // takes chunks of CHUNK2 bytes
 // Accumulator n of 0..3 is the register pair (v2n, vn): v20-v23 hold the low
 // four lanes, v0-v3 the high four.
 //
@@ -261,7 +255,7 @@ fn quant_x
 // Reads g_xq. Rows are independent: any split of [0, M) into ranges gives
 // the same bytes.
 // x19 W, x20 out, x21 K, x22 first row of the chunk, x23 r1, x24 its end,
-// x25 n, x26 stride, x27 vector, x28 the vectors taken alone.
+// x25 n, x26 stride, x27 vector, x28 the vectors taken alone, x29 0 (rows2).
 // ----------------------------------------------------------------------------
 fn matmul_range
         stp     x29, x30, [sp, #-160]!
@@ -281,7 +275,7 @@ fn matmul_range
         mov     x23, x4
         mov     x25, x5
         mov     x26, x6
-        b       90f                             // to the tiles if the batch is large;
+        b       90f                             // a batch has a loop of its own;
 0:      tst     x21, #127                       // x28 = n & 1. Vectors taken alone: the
         csel    x28, x28, x25, eq               // odd one, or all of them when K is not
 1:      cmp     x22, x23                        // in whole groups; the rest go in twos
@@ -324,74 +318,61 @@ fn matmul_range
         ldp     x29, x30, [sp], #160
         ret
 
-// The tiles. The odd vector is in the first tile and is taken first, as above.
-// This is linked after everything else (link.ld), so that writing it moved no
-// kernel.
+// A batch: four vectors or more, K in whole groups. Here x28 is the rows in
+// a chunk, x8 where the fetching of the next chunk has got to, and x29 the
+// bytes of it a pair asks for at each row: a row's bytes over the pairs, and
+// one more so that nothing is left over. Anything else goes back to the loop
+// above with x29 0, which is rows2's word for no fetching. The fetching runs
+// past the range's last row at the end; a prefetch of what is not there does
+// nothing. This is linked after everything else (link.ld), so that writing it
+// moved no kernel.
         .pushsection .late, "ax"
 90:     and     x28, x25, #1
-        add     x9, x21, x21, lsr #3            // a vector's bytes, and the batch's
-        mul     x10, x9, x25
-        mov     x11, #FIT
-        tst     x21, #127
-        ccmp    x10, x11, #0, eq
-        b.ls    0b                              // it fits, or K is not in whole groups
-        sub     sp, sp, #32
-        mov     x10, #TILE                      // vectors in a tile: an even number
-        udiv    x10, x10, x9
-        and     x10, x10, #~1
-        str     x10, [sp, #S_T]
-        cmp     x22, x23
-        b.hs    97f
-91:     add     x9, x21, x21, lsr #4            // rows in a block
-        mov     x10, #RBLOCK
-        udiv    x10, x10, x9
-        add     x10, x22, x10
-        cmp     x10, x23
-        csel    x10, x10, x23, lo
-        stp     x22, x10, [sp, #S_B0]
         mov     x29, #0
-92:     str     x29, [sp, #S_T0]                // the next tile of vectors
-        ldr     x9, [sp, #S_T]
-        add     x29, x29, x9
-        orr     x29, x29, x28
-        cmp     x29, x25
-        csel    x29, x29, x25, lo
-        ldr     x22, [sp, #S_B0]                // through the block's rows again
-93:     add     x9, x21, x21, lsr #4            // rows in a chunk: at least one
-        mov     x10, #CHUNK
-        udiv    x24, x10, x9
-        cmp     x24, #0
-        cinc    x24, x24, eq
-        add     x24, x22, x24
-        ldr     x10, [sp, #S_B1]
-        cmp     x24, x10
-        csel    x24, x24, x10, lo
-        ldr     x27, [sp, #S_T0]
-94:     mov     x0, x19
+        cmp     x25, #4
+        b.lo    0b
+        tst     x21, #127
+        b.ne    0b
+        add     x10, x21, x21, lsr #4
+        lsr     x9, x25, #1                     // a pair's share at each row
+        udiv    x29, x10, x9
+        add     x29, x29, #1
+        mov     x11, #CHUNK
+        mov     x12, #CHUNK2
+        cmp     x25, #BIG
+        csel    x11, x12, x11, hs
+        udiv    x28, x11, x10                   // rows in a chunk: at least one
+        cmp     x28, #0
+        cinc    x28, x28, eq
+91:     cmp     x22, x23
+        b.hs    3b
+        add     x24, x22, x28
+        cmp     x24, x23
+        csel    x24, x24, x23, lo
+        mov     x27, #0
+        tbz     x25, #0, 92f
+        mov     x0, x19                         // the odd vector first, alone
+        mov     x1, x20
+        mov     x2, x21
+        mov     x3, x22
+        mov     x4, x24
+        mov     x7, #0
+        bl      rows
+        mov     x27, #1
+92:     add     x9, x21, x21, lsr #4
+        madd    x8, x24, x9, x19                // the next chunk's first row
+93:     mov     x0, x19
         madd    x1, x27, x26, x20
         mov     x2, x21
         mov     x3, x22
         mov     x4, x24
         mov     x7, x27
-        cmp     x27, x28
-        b.hs    95f
-        bl      rows
-        add     x27, x27, #1
-        b       96f
-95:     bl      rows2
+        bl      rows2
         add     x27, x27, #2
-96:     cmp     x27, x29
-        b.lo    94b
-        mov     x22, x24                        // the block's next chunk
-        ldr     x10, [sp, #S_B1]
-        cmp     x22, x10
+        cmp     x27, x25
         b.lo    93b
-        cmp     x29, x25                        // the next tile
-        b.lo    92b
-        cmp     x22, x23                        // the next block
-        b.lo    91b
-97:     add     sp, sp, #32
-        b       3b
+        mov     x22, x24
+        b       91b
         .popsection
 
 // ----------------------------------------------------------------------------
@@ -520,19 +501,22 @@ rows:   adrl    x9, g_xq
 
 // rows2: the same for vectors x7 and x7 + 1, the second's out x26 bytes after
 // the first's; K a multiple of 128. Each vector's arithmetic is rows' own.
-// No prefetch: a chunk a pair meets first comes as fast without (docs/RPI5.md).
-// Uses x3-x17, v8-v15.
+// With x29 not 0, each row first prefetches x29 bytes from x8 on into the L2
+// cache and moves x8 past them (matmul_range's batch). Nothing is prefetched
+// of the rows themselves: a chunk a pair meets first comes as fast without
+// (docs/RPI5.md).
+// Uses x3-x17, v8-v15; x8 and x29 as said.
 rows2:  adrl    x9, g_xq
         add     x17, x2, x2, lsr #3
         madd    x7, x7, x17, x9
         sub     x6, x4, x3
         add     x1, x1, x3, lsl #2
         add     x10, x2, x2, lsr #4
-        madd    x11, x3, x10, x0
+        madd    x12, x3, x10, x0                // the first row
         adr     x3, k_magic
         ldr     q26, [x3]
-1:      mov     x12, x11                        // weights
-        add     x15, x11, x2                    // their scales
+1:      cbnz    x29, 30f                        // a batch: its share of the next chunk
+11:     add     x15, x12, x2                    // x12 the row's weights; their scales
         mov     x13, x7
         add     x16, x7, x2
         add     x9, x7, x17                     // the second vector
@@ -568,10 +552,20 @@ rows2:  adrl    x9, g_xq
         str     w5, [x1, x26]
         rsum    20, 21, 22, 23, 0, 1, 2, 3
         str     w5, [x1], #4
-        add     x11, x11, x10
+        add     x12, x12, x2, lsr #4            // past the scales: the next row
         subs    x6, x6, #1
         b.ne    1b
         ret
+
+        .pushsection .late, "ax"
+30:     mov     x11, x8
+        add     x8, x8, x29
+31:     prfm    pldl2keep, [x11]
+        add     x11, x11, #64
+        cmp     x11, x8
+        b.lo    31b
+        b       11b
+        .popsection
 
 // ----------------------------------------------------------------------------
 // void dequant_row(const void *row, float *out, u64 K)      out = row as floats

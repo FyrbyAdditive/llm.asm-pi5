@@ -280,7 +280,7 @@ Every routine exported by upstream `shared/`, with its fate. "A64 form" names th
 | `matmul_set_fp16` | **Drop**: one format, FP16 scales always | | |
 | `quantize_x_q8_0` | Keep | `quant_x` | `matmul.s` |
 | `dequant_row_q8_0` | Keep, FP16 scales only | `dequant_row` | `matmul.s` |
-| `matmul_q8_0_range`, `FAST_Q8=1`, v2 scales | Keep, in two bodies: exact (verification build) and `sdot` (shipped) | `matmul_range` | `matmul.s`: the `A64_EXACT=1` body and the variant-1 body; each also as `rows2`, for two of a batch's vectors at a time (D13). A batch too large for the L1 cache is taken in tiles of vectors through blocks of rows, by the same two loops (14 Dec 2026) |
+| `matmul_q8_0_range`, `FAST_Q8=1`, v2 scales | Keep, in two bodies: exact (verification build) and `sdot` (shipped) | `matmul_range` | `matmul.s`: the `A64_EXACT=1` body and the variant-1 body; each also as `rows2`, for two of a batch's vectors at a time (D13). A batch of four vectors or more has a loop of its own around the same two kernels, in which each pair asks for its share of the next chunk of weights at each row (14 Dec 2026; the tiles of that morning are out) |
 | `matmul_q8_0_range`, v1 FP32 scales | **Drop** | | |
 | `matmul_q8_0_range`, `FAST_Q8=0` | **Drop**; jpr5 never ported it either | | |
 | `dot_f32_avx2` | Keep, for two query heads against the rows of one kv head | `dot2_f32` | `matmul.s` |
