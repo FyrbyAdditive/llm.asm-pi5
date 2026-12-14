@@ -2,15 +2,22 @@
 // fbcon.s -- the screen: 80 x 25 characters on a frame buffer of 16-bit
 // pixels, which is what the Pi 5's firmware gives.
 //
-//   void fb_set(void *base, u32 width, u32 height, u32 pitch)
+//   void fb_set(void *base, u32 width, u32 height, u32 pitch, u32 scale)
 //                              the frame buffer to draw on; cleared. Smaller
-//                              than 640 x 400: there is no screen
+//                              than 640 x 400: there is no screen. scale 0:
+//                              the size below; 1 to 8: that many times the
+//                              glyphs' size, asked for
+//   void fb_size(i32 by)       the text a size larger (1) or smaller (-1),
+//                              1 to 8 times; the screen is cleared
 //   void fb_putc(u8 c)         one byte of console output. Keeps every
 //                              register but x9, x10, x12, x16, x17
 //
 // A character is the 8 x 8 glyph of font8x8.inc with each row drawn twice,
 // 8 x 16, and all of it twice the size from 1280 x 800 up; the 640 x 400 (or
-// 1280 x 800) of text sits in the middle of the screen, grey on black. A
+// 1280 x 800) of text sits in the middle of the screen, grey on black. At a
+// size asked for there are as many columns and lines as fit, 80 and 25 at
+// most, in the middle as well: at three times the size 1920 x 1080 holds 80
+// columns and 22 lines, at four times 60 and 16. A
 // newline starts the next line and a full line the next one too, when another
 // character comes; at the bottom the text moves up a line. Backspace steps
 // back. Bytes that are not printable ASCII: the first byte of a UTF-8
@@ -43,12 +50,19 @@
         .equ    SCALE, 20                       // 1 or 2
         .equ    COL, 24                         // where the next character goes
         .equ    ROW, 28
-        .equ    CELLS, 32                       // the characters
+        .equ    NCOL, 32                        // columns and lines there are
+        .equ    NROW, 36
+        .equ    WIDE, 40                        // for sizes from 3: which byte of a glyph row's 16
+                                                // each byte of its pixels is, 16 bytes a size
+        .equ    BASE, 168                       // the frame buffer as fb_set was given it
+        .equ    WIDTH, 176
+        .equ    HEIGHT, 180
+        .equ    CELLS, 192                      // the characters, COLS bytes a line
         .equ    FB_SIZE, CELLS + COLS * ROWS
 
         .text
 
-// void fb_set(void *base, u32 width, u32 height, u32 pitch)
+// void fb_set(void *base, u32 width, u32 height, u32 pitch, u32 scale)
 fn fb_set
         cmp     w1, #8 * COLS
         mov     w10, #16 * ROWS
@@ -58,24 +72,48 @@ fn fb_set
         mov     w10, #2 * 16 * ROWS
         ccmp    w2, w10, #0, hs
         cset    w10, hs
-        add     w10, w10, #1                    // the scale
-        adrl    x9, g_fb
+        add     w10, w10, #1                    // the scale: by the size,
+        cbz     w4, 0f
+        mov     w10, #8                         // or the one asked for, 8 at most
+        cmp     w4, w10
+        csel    w10, w4, w10, lo
+0:      adrl    x9, g_fb
         stp     w3, w10, [x9, #PITCH]
-        mov     w12, #16
-        mul     w12, w12, w10
-        umull   x16, w12, w3
-        str     x16, [x9, #LINE]
-        mov     w16, #ROWS                      // the text's place: the middle
-        mul     w12, w12, w16
+        str     x0, [x9, #BASE]
+        stp     w1, w2, [x9, #WIDTH]
+        lsl     w12, w10, #3                    // the columns that fit, COLS at most
+        udiv    w16, w1, w12
+        mov     w17, #COLS
+        cmp     w16, w17
+        csel    w16, w16, w17, lo
+        lsl     w12, w10, #4                    // and the lines, ROWS at most
+        udiv    w17, w2, w12
+        mov     w5, #ROWS
+        cmp     w17, w5
+        csel    w17, w17, w5, lo
+        stp     w16, w17, [x9, #NCOL]
+        umull   x5, w12, w3
+        str     x5, [x9, #LINE]
+        mul     w12, w12, w17                   // the text's place: the middle
         sub     w12, w2, w12
         lsr     w12, w12, #1
         umull   x12, w12, w3
-        mov     w16, #8 * COLS
-        mul     w16, w16, w10
+        lsl     w5, w10, #3
+        mul     w16, w16, w5
         sub     w16, w1, w16
         lsr     w16, w16, #1
         add     x12, x12, x16, lsl #1
         add     x12, x12, x0
+        add     x5, x9, #WIDE                   // byte j of a glyph row's pixels is byte
+        mov     w6, #0                          // 2 * (j / 2 / scale) + (j & 1) of its 16
+4:      lsr     w7, w6, #1
+        udiv    w7, w7, w10
+        and     w16, w6, #1
+        orr     w7, w16, w7, lsl #1
+        strb    w7, [x5, x6]
+        add     w6, w6, #1
+        cmp     w6, w10, lsl #4
+        b.lo    4b
         umull   x16, w2, w3                     // black, all of it
         add     x16, x0, x16
         mov     x17, x0
@@ -87,8 +125,28 @@ fn fb_set
         add     x17, x17, #64
         cmp     x17, x16
         b.lo    2b
+        add     x16, x9, #CELLS                 // no characters, the next one at the top
+        mov     w17, #COLS * ROWS / 16
+5:      stp     xzr, xzr, [x16], #16
+        subs    w17, w17, #1
+        b.ne    5b
+        str     xzr, [x9, #COL]
         str     x12, [x9, #ORIGIN]
 3:      ret
+
+// void fb_size(i32 by)
+fn fb_size
+        adrl    x9, g_fb
+        ldr     x10, [x9, #ORIGIN]
+        cbz     x10, 1f
+        ldr     w4, [x9, #SCALE]
+        adds    w4, w4, w0
+        csinc   w4, w4, wzr, gt                 // 1 at least; fb_set has the most
+        ldr     x0, [x9, #BASE]
+        ldp     w1, w2, [x9, #WIDTH]
+        ldr     w3, [x9, #PITCH]
+        b       fb_set
+1:      ret
 
 // void fb_putc(u8 c)
 fn fb_putc
@@ -117,7 +175,8 @@ fn fb_putc
         cmp     w10, #0x80                      // Its first byte: '?'
         b.eq    8f
         mov     w0, #'?'
-1:      cmp     w1, #COLS                       // the line is full
+1:      ldr     w10, [x9, #NCOL]                // the line is full
+        cmp     w1, w10
         b.lo    2f
         bl      down
 2:      mov     w10, #COLS
@@ -157,13 +216,15 @@ fn fb_putc
 9:      ret
 
 // down: to the start of the next line (w1 column, w2 row). At the bottom the
-// characters move up a line and all of them are painted again. Uses what
-// paint and clean do, and x29.
+// characters move up a line and all of them are painted again. The lines
+// below the last there is are empty, so the move is of all ROWS whatever the
+// size. Uses what paint and clean do, and x29.
 down:   mov     w1, #0
         add     w2, w2, #1
-        cmp     w2, #ROWS
+        ldr     w10, [x9, #NROW]
+        cmp     w2, w10
         b.lo    3f
-        mov     w2, #ROWS - 1
+        sub     w2, w10, #1
         mov     x29, x30
         add     x12, x9, #CELLS
         mov     w10, #(ROWS - 1) * COLS / 16
@@ -177,14 +238,14 @@ down:   mov     w1, #0
         b.ne    2b
         ldr     x3, [x9, #ORIGIN]
         add     x13, x9, #CELLS
-        mov     w10, #ROWS
-        mov     w14, #COLS
+        ldp     w14, w10, [x9, #NCOL]
         bl      paint
         ldr     x3, [x9, #ORIGIN]               // all of the text: its rows
-        mov     w5, #16 * ROWS                  // and their bytes
+        ldp     w6, w5, [x9, #NCOL]             // and their bytes
         mul     w5, w5, w16
-        mov     w6, #16 * COLS
+        lsl     w5, w5, #4
         mul     w6, w6, w16
+        lsl     w6, w6, #4
         bl      clean
         mov     x30, x29
 3:      ret
@@ -206,7 +267,8 @@ clean:  mov     x12, x3
 
 // paint: w10 lines of w14 cells, the first cell at x13 and its first pixel at
 // x3: a pixel row of all the cells, left to right, then the next. A row of a
-// glyph becomes its 8 pixels, 16 at twice the size, in one store. Leaves
+// glyph becomes its 8 pixels, 16 at twice the size, in one store; from three
+// times the size, a store of 16 bytes for each time, picked by WIDE. Leaves
 // w8 = the pitch, w16 = the scale. Uses x3-x8, x10, x12, x13, x17, v0-v2,
 // v16.
 paint:  ldp     w8, w16, [x9, #PITCH]
@@ -226,12 +288,22 @@ paint:  ldp     w8, w16, [x9, #PITCH]
         cmtst   v0.8h, v0.8h, v16.8h            // a pixel for each bit, all ones,
         bic     v0.8h, #(INK ^ 0xffff) >> 8, lsl #8     // and then the ink
         bic     v0.8h, #(INK ^ 0xffff) & 0xff
-        tbnz    w16, #1, 5f
+        cmp     w16, #2
+        b.eq    5f
+        b.hi    7f
         str     q0, [x12], #16
         b       6f
 5:      zip1    v1.8h, v0.8h, v0.8h             // each pixel twice
         zip2    v2.8h, v0.8h, v0.8h
         stp     q1, q2, [x12], #32
+        b       6f
+7:      add     x4, x9, #WIDE                   // each pixel as many times as the size
+        mov     w7, w16
+8:      ldr     q1, [x4], #16
+        tbl     v2.16b, {v0.16b}, v1.16b
+        str     q2, [x12], #16
+        subs    w7, w7, #1
+        b.ne    8b
 6:      add     w17, w17, #1
         cmp     w17, w14
         b.lo    4b

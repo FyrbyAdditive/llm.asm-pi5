@@ -1,0 +1,45 @@
+
+[hw.py: /home/usr/VSCode/llm.asm-pi-display/build/rpi5/image.img, crc32 593f10a7, , 2026-12-14 13:22:17]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 25339 bytes, bootargs: max_tokens=96 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> Write a short story about a lighthouse keeper who finds a message in a bottle.
+PROMPT_TOKENS:151644,872,198,7985,264,2805,3364,911,264,326,57909,53416,879,13719,264,1943,304,264,16486,13,151645,198,151644,77091,198,151667,271,151668,271
+**The Lighthouse Keeper’s Secret**
+
+In the quiet town of Eldershale, nestled between the hills and the sea, there lived a lighthouse keeper named Elias. He had spent his life guarding the lighthouse, its tower standing tall and proud against the night sky. Elias had always been a man of quiet strength, his heart full of duty and purpose.
+
+One evening, as the sun dipped below the horizon, Elias found a small, weathered bottle resting on the
+GEN_TOKENS:334,785,444,57909,81627,748,8599,56177,641,279,11340,6290,315,26867,388,71,1574,11,88677,1948,279,34131,323,279,9396,11,1052,12163,264,326,57909,53416,6941,85656,13,1260,1030,7391,806,2272,79500,279,326,57909,11,1181,21271,11259,16217,323,12409,2348,279,3729,12884,13,85656,1030,2677,1012,264,883,315,11340,8170,11,806,4746,2480,315,14189,323,7428,382,3966,11458,11,438,279,7015,72207,3685,279,34074,11,85656,1730,264,2613,11,9104,291,16486,40119,389,279
+[prefill] 29 tok in 179.75 ms (161.33 tok/s)
+[decode]  96 tok in 3779.80 ms (25.13 tok/s, cores=4) ctx=127/2048
+
+asm-llm> Now list ten facts about the sea, one per line.
+PROMPT_TOKENS:151644,872,198,7039,1140,5779,13064,911,279,9396,11,825,817,1555,13,151645,198,151644,77091,198,151667,271,151668,271
+1. The sea is a vast, endless body of water that surrounds the Earth.  
+2. It is known for its waves that crash against shores and create powerful storms.  
+3. The sea is home to countless marine life, including whales, dolphins, and fish.  
+4. It is often referred to as the "Ocean of Life."  
+5. The sea is a source of food for many animals and humans.  
+6. It is a place of mystery and
+GEN_TOKENS:16,13,576,9396,374,264,12767,11,25678,2487,315,3015,429,70274,279,9237,13,2303,17,13,1084,374,3881,369,1181,16876,429,9920,2348,62163,323,1855,7988,43483,13,2303,18,13,576,9396,374,2114,311,27601,28591,2272,11,2670,56774,11,82406,11,323,7640,13,2303,19,13,1084,374,3545,13862,311,438,279,330,96183,315,9414,1189,2303,20,13,576,9396,374,264,2530,315,3607,369,1657,9898,323,12677,13,2303,21,13,1084,374,264,1992,315,22531,323
+[prefill] 24 tok in 167.98 ms (142.88 tok/s)
+[decode]  96 tok in 3911.42 ms (24.29 tok/s, cores=4) ctx=249/2048
+
+asm-llm> 
