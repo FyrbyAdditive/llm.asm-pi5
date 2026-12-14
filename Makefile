@@ -152,12 +152,15 @@ test-a76: $(T)/run $(T)/run-exact
 # linked, the firmware is not asked for a frame buffer, the display channels
 # it started are stopped, and the console is the serial ports alone. The
 # default, 1, is the image with the screen.
+# DISK=sd (the default), usb or nvme: what the Pi's image reads the model from.
+# One driver is linked, $(DISK).s, with disk_init and disk_read for fat.s.
 BOARD    ?= virt
 EXACT    ?= 0
 DISPLAY  ?= 1
+DISK     ?= sd
 SCREEN   := $(if $(filter rpi5,$(BOARD)),$(if $(filter 0,$(DISPLAY)),,fbcon))
-PLATFORM := boot fdt drivers runtime smp kernel serial $(if $(filter rpi5,$(BOARD)),sd fat $(SCREEN) fan)
-I        := $(BUILD)/$(BOARD)$(if $(filter rpi5,$(BOARD)),$(if $(SCREEN),,-noscreen))$(if $(filter 1,$(EXACT)),-exact)
+PLATFORM := boot fdt drivers runtime smp kernel serial $(if $(filter rpi5,$(BOARD)),$(DISK) fat $(SCREEN) fan)
+I        := $(BUILD)/$(BOARD)$(if $(filter-out sd,$(DISK)),-$(DISK))$(if $(filter rpi5,$(BOARD)),$(if $(SCREEN),,-noscreen))$(if $(filter 1,$(EXACT)),-exact)
 BOARDSYM := $(if $(filter rpi5,$(BOARD)),BOARD_RPI5,$(if $(filter virt-llm,$(BOARD)),BOARD_VIRT_LLM,BOARD_VIRT))
 SYMS     := $(BOARDSYM) $(if $(SCREEN),DISPLAY)
 IMAGE_O  := $(PLATFORM:%=$(I)/%.o) $(ENGINE:%=$(I)/%.o)
@@ -187,7 +190,7 @@ image: $(I)/image.img
 
 # The first-light probe (M5): the image's own boot, device tree, driver and
 # core-start code, with tests/probe.s in place of the program.
-PROBE_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/probe.o $(if $(filter rpi5,$(BOARD)),$(I)/sd.o $(I)/fat.o $(SCREEN:%=$(I)/%.o))
+PROBE_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/probe.o $(if $(filter rpi5,$(BOARD)),$(I)/$(DISK).o $(I)/fat.o $(SCREEN:%=$(I)/%.o))
 
 $(I)/probe.o: tests/probe.s macros.inc board.inc
 	@mkdir -p $(I)

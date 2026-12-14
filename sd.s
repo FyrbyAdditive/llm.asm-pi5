@@ -1,8 +1,8 @@
 // ============================================================================
 // sd.s -- the Pi 5's card slot: a polled SDHCI host, reading only.
 //
-//   u64 sd_init(void)                        the card to its fastest mode
-//   u64 sd_read(u64 block, void *to, u64 n)  n blocks of 512 bytes
+//   u64 disk_init(void)                        the card to its fastest mode
+//   u64 disk_read(u64 block, void *to, u64 n)  n blocks of 512 bytes
 //
 // Both return 0, or where they gave up (an address in this file, for the
 // bench). They use x0-x4 and x9-x17 and no stack. No command that writes to
@@ -59,7 +59,7 @@
 
         .text
 
-fn sd_init
+fn disk_init
         mov     x17, x30
         ldr     x9, k_host
         strh    wzr, [x9, #R_CLOCK]             // these two only with the clock off
@@ -191,9 +191,9 @@ fn sd_init
 9:      mov     x0, #0
         ret     x17
 
-// u64 sd_read(u64 block, void *to, u64 n)
+// u64 disk_read(u64 block, void *to, u64 n)
 // At most 65535 blocks to a command. x13 block, x14 n left, x15 this command's.
-fn sd_read
+fn disk_read
         mov     x17, x30
         ldr     x9, k_host
         mov     x13, x0

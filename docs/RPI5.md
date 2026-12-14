@@ -127,7 +127,7 @@ Asked for by Tim Ellis on 14 Dec 2026: "add a new section for build time options
 | --- | --- | --- | --- |
 | The display built in or left out | Built on the branch `display` (14 Dec 2026): `make BOARD=rpi5 DISPLAY=0` is 23,220 bytes for 25,076 with the screen and its sizes. With no display attached all three images decode the first parity prompt at 28.09. A display that is attached costs 1.8% of decode while the firmware shows its frame, drawn on or not; the build without the screen stops the firmware's display channels when it starts (`fb_off`, 64 bytes) and decodes at 28.09 with a display attached, where it gave 27.59 (the log's entries). Before it, the Pi image always had `fbcon.s` (1,500 bytes) and looked for a display when it started | A display that is there costs 1.5% of decode with nothing drawn and the drawing 0.2 to 0.3% more (11 Dec 2026, the log's entry). With the driver left out the code after it lies elsewhere, and rates move by tenths of a percent with where the kernels lie | Both builds timed on the board with the same test, prompt and decode, before either is called done ("we must test each for performance however after that"); each build through the suites |
 | The model read from the SD card only | What the image is today: `sd.s` (828 bytes) and `fat.s` (492), linked for the Pi | 643 MB in 6.74 s, 94 MiB/s (10 Dec 2026, the log's entry) | Nothing to build. It becomes one of three once another exists |
-| The model read from a USB drive only | Not there. The firmware starts the image from USB by itself; the image cannot read a USB drive | It needs a driver for RP1's xHCI controller and USB mass storage, polled, in place of `sd.s`; `fat.s` stays. Its size and speed are not known. The firmware loading the model, as it did before 10 Dec 2026 (the tag `firmware-load`, 31 s from a card), is ruled out | The driver; the time from power to the prompt; the suites, and prompt and decode timed on that build |
+| The model read from a USB drive only | Built on the branch `storage` (14 Dec 2026): `make BOARD=rpi5 DISK=usb`, 26,484 bytes. One stick tried: the model in 3.4 s (179 MiB/s; the card 94), the eleven checks ok, prompt 164.41 and decode 28.08 (the log's entry). Before it the image could not read a USB drive | It needs a driver for RP1's xHCI controller and USB mass storage, polled, in place of `sd.s`; `fat.s` stays. Its size and speed are not known. The firmware loading the model, as it did before 10 Dec 2026 (the tag `firmware-load`, 31 s from a card), is ruled out | The driver; the time from power to the prompt; the suites, and prompt and decode timed on that build |
 | The model read from a drive on the PCIe connector only (read here as NVMe) | Not there, as the row above | It needs the PCIe bridge brought up for the connector and an NVMe driver, polled, in place of `sd.s`. Size and speed not known; the firmware's load is ruled out here too | As the row above, from NVMe |
 
 ### Rejected: improvements that change the arithmetic or the output
@@ -1842,3 +1842,64 @@ Bytes: `drivers.o` 928 for 856 and `kernel.o` 3,530 for 3,526 in the build witho
 *Gates.* `make test` 304 ok and `make test-qemu` 20 ok with it in; the image without the screen is byte for byte the one in `-g1` and `-g2`.
 
 *Not done.* The build with the screen pays the 1.8% for the frame it shows, and a little of it for the 640 x 480 channel of the empty port, which it could stop; not tried. The branch is not merged.
+
+**Storage branch: one seam, and what the USB controllers are after a boot from the card (14 Dec 2026).** Log: `tests/logs/2026-12-14-pi5-usb-read-1.log`. At Tim Ellis's word ("start usb support in a branch while waiting", then "why not add-in pcie so you can work out how to integrate the 3 nicely and optimally"). Three builds, one driver each: `make DISK=sd` (the default), `usb`, `nvme`. `fat.s` asks for blocks through `disk_init` and `disk_read`, which `$(DISK).s` supplies; only `sd.s` exists. The SD image's bytes are as before. A USB or PCIe build has no card reader in it, and neither goes through the firmware's load.
+
+*References*, outside the tree: `llm.asm-refs/usb/NOTES.md` and `llm.asm-refs/pcie/NOTES.md`, each with its sources (Linux 6.12, U-Boot, circle, the RP1 data sheet) and a list of what could not be established from them.
+
+*Read on the board,* through the probe, after a boot from the card with `pciex4_reset=0`, nothing in any USB socket. Both controllers read the same, at `0x1C_0020_0000` and `0x1C_0030_0000`:
+
+| What | Value | Meaning |
+| --- | --- | --- |
+| CAPLENGTH, HCIVERSION | `0x20`, `0x0110` | The operational registers at +`0x20` |
+| HCSPARAMS1 | `0x03000440` | 64 slots, 3 ports |
+| HCSPARAMS2 | `0x140000f1` | 2 scratchpad buffers, which have to be given |
+| HCCPARAMS1 | `0x0240fe6d` | 64-bit addresses, contexts of 64 bytes, extended capabilities at +`0x900` |
+| DBOFF, RTSOFF | `0x500`, `0x460` | |
+| USBCMD, USBSTS | 0, 1 | Halted: the boot loader has not started them |
+| PORTSC, ports 1 to 3 | `0x2a0` | Powered, nothing connected |
+| GCTL | `0x61a81004` | Host mode already |
+| GSNPSID | `0x5533330b` | DWC3 3.30b |
+| RP1 GPIO 42, 43 control | 5, 2 | VBUS enable is an ordinary output as left, over-current is the controller's |
+| The bridge's inbound window (`0x10_0012_4034`, `…40b4`) | `0x3b000008`, `0x3b000001` | 8 MiB at `0x3b00_0000`, bus address equal to CPU address. Linux and circle make it 64 GiB at bus `0x10_0000_0000`; with it as left, only those 8 MiB can be given to a controller |
+
+*Not yet known:* which socket is which controller and port, and whether VBUS is in fact on: both need a drive in a socket.
+
+**Storage branch: the USB controller started, and a first command answered (14 Dec 2026).** Log: `tests/logs/2026-12-14-pi5-usb-a1.log`. `usb.s`, linked by `make DISK=usb` in place of `sd.s`; so far the probe's image only (`make BOARD=rpi5 DISK=usb probe`). `disk_init` makes the bridge's inbound window all of RAM (bus `0x10_0000_0000`, 64 GiB, to CPU 0: three registers), stops and resets the first controller, gives it one slot, its 2 scratchpad pages, a command ring of 16 and an event ring of 256, starts it, and sends a command that does nothing. `disk_read` fails; no drive is looked for yet.
+
+On the board, no drive in any socket: the command's event came back, "success", naming our TRB at bus `0x10_0050_7100`. So the controller reads our memory and writes to it through the window, the rings are right, and polling the event ring works with interrupts off. `USBCMD` 1 and `USBSTS` 0 afterwards; the bridge's registers read back `0x15`, `0x10` and 1. Its `MISC_CTRL` reads `0xa8003000` as the boot loader left it: the 64 GiB size and the access bit are there already, only the window was small. Everything shared with the controller is cleaned out of the cache before the doorbell, and an event's line is dropped from the cache before it is read.
+
+Next: a drive in a socket. Then the port, the slot, the address, the descriptors, the two bulk endpoints, and the read.
+
+**Storage branch: `usb.s` written to the read, and `nvme.s` written; neither run with a drive (14 Dec 2026).** No log: nothing here has been on the board. Both assemble with both assemblers and link into the probe (`make BOARD=rpi5 DISK=usb probe`, `DISK=nvme`); the host suite is 274 ok and the SD image's bytes are as before. `nvme.s` at Tim Ellis's word the same day: "add nvme into the usb branch while waiting".
+
+| File | Bytes of code | Memory of its own |
+|---|---|---|
+| `sd.s` | 828 | 64 |
+| `usb.s` | 2,576 | 48 KiB |
+| `nvme.s` | 2,024 | 40 KiB |
+
+*`usb.s`.* The controller that has something in a socket is the one started (ten seconds for it to show). A drive on port 3 is SuperSpeed and is waited for; one on port 1 or 2 is reset. Then a slot, an address, the configuration's descriptors read for the bulk-only interface's two endpoints (a UAS alternative is passed over), the endpoints configured, and INQUIRY, TEST UNIT READY until it is, READ CAPACITY, which has to say 512 bytes. A read is READ(10), 1 MiB a command: the command block, the data in TRBs that each stay inside 64 KiB of addresses, and the status block are all handed over before either doorbell, and the one event waited for is the status block's. Any event that does not say "done" ends it; nothing is recovered from.
+
+*`nvme.s`.* The link is brought up from nothing, since the boot loader resets that bridge before it starts us: bridge reset, SerDes on, the PLL's eight values for 54 MHz, the inward window as `usb.s` found it to work on the other bridge (the second window register, 64 GiB at bus `0x10_0000_0000`), the outward one (bus `0x8000_0000` at CPU `0x1b_8000_0000`), generation 2, the drive's reset released, a second for the link. The calibration the two bridges share is left as the boot loader made it, since RP1's link is running on it. Then the root port's bus numbers and window, the drive's one address register, and the drive: off, admin queues, on, who it is, namespace 1 (blocks of 512 bytes or it is refused), one queue pair. A read is up to 2 MiB a command (or the drive's limit), four commands out at once, each with a page of page addresses of its own, the drive writing straight to where `fat.s` wants the blocks.
+
+*The cache,* both: the memory a read fills is dropped from the cache before the command (its two end lines written out first, since they may be shared) and again when the command is done. In `nvme.s` that work goes on while other commands are out.
+
+*Not known until the board says:* whether the slot's 3.3 V is on without a HAT+ being detected (it is the boot loader's to switch on); what the bridge's registers are after the boot loader's reset, and whether reading them before our own reset can hang (so `disk_init` resets first); what the cache work costs against the read; generation 3, which Raspberry Pi does not certify, against generation 2. The two files have the same four small routines (a pause, a wait on a register, the two cache loops), each file with its own copy since one is linked.
+
+
+**Storage branch: the model read from a USB stick (14 Dec 2026).** Logs: `tests/logs/2026-12-14-pi5-usb-b1.log`, `-b3.log`, `-b4.log` (the probe built with `DISK=usb`), `-b2-hw.log` (the image, the eleven checks). The stick: a Samsung of 64 GB with a USB-C plug, given by Tim Ellis to be overwritten ("usb is attached. overwrite it."; it held an operating system's installer), made one FAT32 volume on the development machine through UDisks, the model copied to it as `model.asmbin` and compared. In one of the board's blue sockets, the card still in its slot for the loader.
+
+*The first run with a drive* was `usb.s` as committed (`f98801d`), nothing changed: the controller found the stick, addressed it, read its descriptors, and `fat.s` read the model through it. Its bulk endpoints take 1,024 bytes a packet, so the link is SuperSpeed.
+
+| Run | Model read, ms | MiB/s | CRC-32 |
+|---|---|---|---|
+| `-b1` | 3,431 | 178.9 | `2e1495b4`, the file's |
+| `-b3` | 3,438 | 178.5 | the same |
+| `-b4` | 3,438 | 178.5 | the same |
+
+The card reads at 94 MiB/s (6.5 s for this file), so the stick halves the wait.
+
+*The image,* `build/rpi5-usb/image.img` (26,484 bytes; the card's is 24,756): all eleven checks ok, the model read from the stick at each start, no display attached. The first parity prompt: prompt 164.41 tok/s, decode 28.08 (main's image: 164.40 and 28.09). The other ten decode as the card's image does (25.71, 26.63, 26.61, 26.34, 32.39, 34.89, 27.07, 20.49, 26.19, 26.36). Each check is done 3.1 s sooner.
+
+*Not done.* A run with no drive in any socket (the driver waits 10 s for one and gives up; not seen on the board since the read was added); a drive in a USB 2 socket; a hub; any other drive, and one whose blocks are not 512 bytes is refused, not tried; a read that fails half way; the board started from the stick with no card in it, where the boot loader has used the controller before us; power to the prompt. `nvme.s` has still not run.

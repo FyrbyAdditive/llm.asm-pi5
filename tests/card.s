@@ -5,13 +5,13 @@
 //   card IMAGE ROOM [FIRST COUNT]
 //
 // fat_load with ROOM bytes of room (filled with 0xff first). What it loaded
-// goes to stdout; the numbers of sd_read and of sd_init calls, eight bytes
+// goes to stdout; the numbers of disk_read and of disk_init calls, eight bytes
 // each, to stderr. Exit status 0, or 1 if fat_load returned 0.
 //
-// This file supplies sd.s's two routines: sd_read copies from the mapped
+// This file supplies sd.s's two routines: disk_read copies from the mapped
 // image and fails past its end. Both spoil every register sd.s may use.
 // Counting the calls of both from 1, the COUNT calls from FIRST on fail; and
-// once a call has failed, sd_read fails until sd_init has been called again.
+// once a call has failed, disk_read fails until disk_init has been called again.
 // ============================================================================
 
         .arch   armv8.2-a+dotprod
@@ -123,7 +123,7 @@ number: mov     x0, #0
         b       1b
 2:      ret
 
-fn sd_read
+fn disk_read
         adrl    x9, g_card
         ldp     x12, x13, [x9, #16]
         add     x12, x12, #1
@@ -148,7 +148,7 @@ fn sd_read
         b       1b
 2:      mov     x0, #0
         b       spoil
-fn sd_init
+fn disk_init
         adrl    x9, g_card
         ldp     x12, x13, [x9, #16]
         add     x13, x13, #1
@@ -181,6 +181,6 @@ spoil:  mov     x1, #-1
 
         .bss
         .balign 8
-g_card: .space  56                              // the image, its size, sd_read calls, sd_init calls,
+g_card: .space  56                              // the image, its size, disk_read calls, disk_init calls,
                                                 // the first call that fails, how many, a call has failed
 g_stat: .space  128
