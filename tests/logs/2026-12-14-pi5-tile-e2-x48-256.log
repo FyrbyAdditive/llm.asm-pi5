@@ -1,0 +1,29 @@
+
+[hw.py: /tmp/claude-1000/s/352080694220/scratchpad/var/x48-256/build/rpi5/image.img, crc32 83f1e0e7, 2026-12-14 00:50:42]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 24970 bytes, bootargs: max_tokens=8 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> One translation table does the whole job. With 4 KiB pages and a 39-bit address space ( T0SZ = 25), translation starts at level 1, where each of the 512 entries maps a 1 GiB block. The table is a single 4 KiB page in BSS. 39 bits reach 512 GiB, which covers the Pi s RP1 at 0x1F 0000 0000 . BOARD Normal memory (cached, write-back) Device memory Unmapped --- --- --- --- rpi5 Entries 0-63 everything below 0x10 0000 0000 Entries 64-127 0x10 0000 0000 to 0x1F FFFF FFFF The rest virt Entries 1-511 RAM starts at 0x4000 0000 Entry 0 UART at 0x0900 0000 and the other devices None The split is a pair of constants in board.inc the fill loop has no run-time decisions. Device memory is mapped execute-never. Unverified, to confirm in M5 that every byte of Pi 5 RAM, on every memory size, lies below 0x10 0000 0000 . If the device tree says otherwise, the split moves. RAM and the arena fdt.s produces a list of usable RAM ranges memory minus the memory reservation block, minus reserved-memory regions, m
+PROMPT_TOKENS:151644,872,198,3966,14468,1965,1558,279,4361,2618,13,3085,220,19,29458,33,6816,323,264,220,18,24,15257,2621,3550,320,350,15,61228,284,220,17,20,701,14468,8471,518,2188,220,16,11,1380,1817,315,279,220,20,16,17,10695,14043,264,220,16,15392,33,2504,13,576,1965,374,264,3175,220,19,29458,33,2150,304,425,1220,13,220,18,24,9472,5545,220,20,16,17,15392,33,11,892,14521,279,20636,274,41461,16,518,220,15,87,16,37,220,15,15,15,15,220,15,15,15,15,659,51353,18437,4938,320,32918,11,3270,15461,8,13903,4938,1230,65371,12448,12448,12448,12448,435,2493,20,65193,220,15,12,21,18,4297,3685,220,15,87,16,15,220,15,15,15,15,220,15,15,15,15,65193,220,21,19,12,16,17,22,220,15,87,16,15,220,15,15,15,15,220,15,15,15,15,311,220,15,87,16,37,434,31203,434,31203,576,2732,12763,65193,220,16,12,20,16,16,22038,8471,518,220,15,87,19,15,15,15,220,15,15,15,15,15788,220,15,23267,518,220,15,87,15,24,15,15,220,15,15,15,15,323,279,1008,7611,2240,576,6718,374,264,6716,315,18021,304,4479,26797,279,5155,6337,702,902,1598,7246,11181,13,13903,4938,374,23844,9026,12,36493,13,1230,21037,11,311,7683,304,386,20,429,1449,4922,315,20636,220,20,22038,11,389,1449,4938,1379,11,15448,3685,220,15,87,16,15,220,15,15,15,15,220,15,15,15,15,659,1416,279,3671,4916,2727,5937,11,279,6718,10797,13,22038,323,279,24902,282,8047,514,18644,264,1140,315,39930,22038,21283,4938,27283,279,4938,27667,2504,11,27283,4591,64096,13604,11,296,151645,198,151644,77091,198,151667,271,151668,271
+The description you provided is a detailed breakdown
+GEN_TOKENS:785,4008,498,3897,374,264,11682,29985
+[prefill] 345 tok in 2512.72 ms (137.30 tok/s)
+[decode]  8 tok in 323.96 ms (21.61 tok/s, cores=4) ctx=355/2048
+
+asm-llm> 
