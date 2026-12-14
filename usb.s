@@ -11,7 +11,8 @@
 //
 // On the board (14 Dec 2026, docs/RPI5.md): one 64 GB stick in a SuperSpeed
 // socket, the model read at 179 MiB/s with its checksum right, and the eleven
-// checks on the image. Not run: no drive, a USB 2 socket, any other drive.
+// checks on the image; the same stick in a USB 2 socket, 38 MiB/s and the
+// eleven checks. Not run: no drive, any other drive.
 //
 // The drive is in a socket of the board itself, no hub between: on a
 // controller's port 3 if it talks SuperSpeed, port 1 or 2 if not. It is a
