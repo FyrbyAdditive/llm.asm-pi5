@@ -1,0 +1,29 @@
+
+[hw.py: /home/usr/VSCode/llm.asm-pi-display/build/rpi5/image.img, crc32 593f10a7, scale=4, 2026-12-14 14:35:54]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 25347 bytes, bootargs: max_tokens=96 think=0 print_tokens=1 threads=4 scale=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> The test is over: flip back.
+PROMPT_TOKENS:151644,872,198,785,1273,374,916,25,18287,1182,13,151645,198,151644,77091,198,151667,271,151668,271
+The test is over: flip back.
+GEN_TOKENS:785,1273,374,916,25,18287,1182,13
+[prefill] 20 tok in 127.31 ms (157.10 tok/s)
+[decode]  8 tok in 200.28 ms (34.95 tok/s, cores=4) ctx=30/2048
+
+asm-llm> 

@@ -1,6 +1,7 @@
 // board.inc -- what differs between the two targets and is not in the device
-// tree. Assemble with --defsym BOARD_RPI5=1 for the Raspberry Pi 5; the
-// default is QEMU's virt machine, the test double. QEMU 8.2.2 gives virt one
+// tree. Assemble with --defsym BOARD_RPI5=1 for the Raspberry Pi 5, and
+// with DISPLAY=1 as well for its screen (fbcon.s; `make DISPLAY=0` leaves it
+// out); the default is QEMU's virt machine, the test double. QEMU 8.2.2 gives virt one
 // PL011, so BOARD_VIRT_LLM=1 builds the same image with that UART as the LLM
 // port and no console (docs/DESIGN.md, D8). A UART at 0 is absent.
 //
@@ -15,6 +16,7 @@
         .equ    UART_LLM, RP1 + 0x30000         // RP1 UART0, header pins 8 and 10
         .equ    UART_LLM_CLK, 50000000          // its clock in Hz (the firmware's divisor: 27 8/64 for 115200)
         .equ    MBOX, 0x107c013880              // the firmware's mailbox
+        .equ    HVS, 0x107c580000               // the scaler: what the firmware's display channels read through
         .equ    PM, 0x107d200000                // power management: the watchdog
         .equ    MAP_RAM_LO, 0                   // RAM below 0x10_0000_0000
         .equ    MAP_RAM_HI, 64

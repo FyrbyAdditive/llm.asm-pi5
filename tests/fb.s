@@ -4,10 +4,10 @@
 //
 //   fb < SCRIPT > MEMORY
 //
-// SCRIPT: width, height and pitch, four bytes each, then the console's bytes,
-// each of them to fb_putc. A byte 1 is not: the four bytes after it are an
+// SCRIPT: width, height, pitch and the size asked for (0: none), four bytes
+// each, then the console's bytes, each of them to fb_putc. A byte 1 is not: the four bytes after it are an
 // offset into the frame buffer, and the pixel there is inverted behind
-// fbcon.s's back. MEMORY: 4096 bytes, the frame buffer, 4096 bytes; all of it
+// fbcon.s's back. A byte 2 is fb_size(1), a byte 3 fb_size(-1). MEMORY: 4096 bytes, the frame buffer, 4096 bytes; all of it
 // was 0x5a before fb_set.
 //
 // Exit status 0; 1 for a script that cannot be; 2 if fb_putc changed a
@@ -77,10 +77,10 @@ _start: adrl    x19, g_in                       // the script
         b.lt    fail
         add     x20, x20, x0
         b.ne    1b
-        cmp     x20, #12
+        cmp     x20, #16
         b.lo    fail
         ldp     w1, w2, [x19]
-        ldr     w3, [x19, #8]
+        ldp     w3, w4, [x19, #8]
         umull   x24, w2, w3
         mov     x9, #FB_MAX
         cmp     x24, x9
@@ -96,12 +96,21 @@ _start: adrl    x19, g_in                       // the script
         add     x0, x25, #GUARD
         bl      fb_set
 
-        add     x27, x19, #12
+        add     x27, x19, #16
         add     x28, x19, x20
 3:      cmp     x27, x28
         b.hs    5f
         ldrb    w0, [x27], #1
-        cmp     w0, #1
+        cmp     w0, #2                          // a size larger, or smaller
+        b.lo    31f
+        cmp     w0, #3
+        b.hi    4f
+        lsl     w0, w0, #1
+        sub     w0, w0, #5
+        neg     w0, w0
+        bl      fb_size
+        b       3b
+31:     cmp     w0, #1
         b.ne    4f
         ldr     w9, [x27], #4                   // a pixel inverted
         add     x10, x25, #GUARD

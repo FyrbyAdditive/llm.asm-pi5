@@ -18,6 +18,8 @@
 //   u64  timer_ns(void)                 nanoseconds since the counter started
 //   u64  psci(u32 fn, u64 a, u64 b, u64 c)
 //   mbox(u32 tag, u32 a, u32 b)         Pi only: one request to the firmware
+//   void fb_off(void)                   Pi without the screen: the firmware's
+//                                       display channels stopped
 //   void wdog(void)                     Pi only: the board resets itself 16 s
 //                                       from now unless this is called again
 //   void cpu_off(void), cpu_halt(void), sys_off(void), sys_reset(void)
@@ -124,7 +126,7 @@ rx:     mov     x0, #-1
 // void con_putc(u8 c)                          Uses x9-x12, x16, x17 only.
 fn con_putc
         mov     x11, x30
-        .ifdef  BOARD_RPI5
+        .ifdef  DISPLAY
         bl      fb_putc                         // the screen
         .endif
         cmp     w0, #'\n'
@@ -263,14 +265,16 @@ fn mbox
 4:      ret
         .endif
 
-        .ifdef  BOARD_RPI5
-// void fb_init(void): the firmware's frame buffer becomes fbcon.s's screen.
-// The firmware picks the size, and has a frame buffer only if a display was
-// there as the board started; with none its answers are all 0, and that is no
+        .ifdef  DISPLAY
+// void fb_init(u64 scale): the firmware's frame buffer becomes fbcon.s's
+// screen, its text at the size asked for (0: fbcon.s's own). The firmware
+// picks the frame's size, and has a frame buffer only if a display was there
+// as the board started; with none its answers are all 0, and that is no
 // screen to fb_set. Nor is one that does not have 16-bit pixels.
 fn fb_init
-        stp     x29, x30, [sp, #-32]!
+        stp     x29, x30, [sp, #-48]!
         stp     x19, x20, [sp, #16]
+        str     x0, [sp, #32]
         mov     w0, #0x0003                     // the display's size
         movk    w0, #4, lsl #16
         mov     w1, #0
@@ -295,10 +299,42 @@ fn fb_init
         mov     x0, x29
         mov     w1, w19
         mov     w2, w20
+        ldr     x4, [sp, #32]
         bl      fb_set
 1:      ldp     x19, x20, [sp, #16]
-        ldp     x29, x30, [sp], #32
+        ldp     x29, x30, [sp], #48
         ret
+        .endif
+
+        .ifdef  BOARD_RPI5
+        .ifndef DISPLAY
+// void fb_off(void): the display channels the firmware started are stopped.
+// With a display there as the board started, the firmware leaves the scaler
+// reading a frame from memory over and over for each HDMI port, drawn on or
+// not, and decode is 1.8% slower for it. Each channel that is enabled
+// is reset and then not enabled, which is how Linux stops one. Only on the
+// scaler this was tried on, version 0x54 (a BCM2712 D0): any other is left
+// alone. Uses x9-x12.
+fn fb_off
+        mov     x9, #HVS & 0xffffffff
+        movk    x9, #HVS >> 32, lsl #32
+        ldr     w10, [x9]                       // the version, in its low byte
+        and     w10, w10, #0xff
+        cmp     w10, #0x54
+        b.ne    3f
+        add     x9, x9, #0x100                  // a channel's control: 0x100, 0x140, 0x180
+        mov     w11, #3
+1:      ldr     w10, [x9]
+        tbz     w10, #31, 2f                    // not enabled
+        orr     w12, w10, #1 << 30              // reset
+        str     w12, [x9]
+        and     w10, w10, #0x7fffffff
+        str     w10, [x9]
+2:      add     x9, x9, #0x40
+        subs    w11, w11, #1
+        b.ne    1b
+3:      ret
+        .endif
         .endif
 
         .ifdef  BOARD_RPI5

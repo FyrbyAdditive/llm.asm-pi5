@@ -22,7 +22,19 @@ make BOARD=rpi5
 It ends with:
 
 ```text
-24756 build/rpi5/image.img
+25076 build/rpi5/image.img
+```
+
+Or, for an image with no screen (serial only; a monitor that is plugged in stays dark):
+
+```bash
+make BOARD=rpi5 DISPLAY=0
+```
+
+It ends with:
+
+```text
+23220 build/rpi5-noscreen/image.img
 ```
 
 ## 2. Copy the files
@@ -31,6 +43,12 @@ Card in the reader, mounted. With its mount point in place of `/media/you/CARD`:
 
 ```bash
 tools/mksd.sh /media/you/CARD bcm2712-rpi-5-b.dtb model.asmbin
+```
+
+For the image with no screen:
+
+```bash
+IMAGE=build/rpi5-noscreen/image.img tools/mksd.sh /media/you/CARD bcm2712-rpi-5-b.dtb model.asmbin
 ```
 
 The card then holds `kernel_2712.img`, `config.txt`, `cmdline.txt`, `bcm2712-rpi-5-b.dtb` and `model.asmbin`. Unmount it before you take it out.
@@ -100,6 +118,7 @@ The Pi reads the file when it starts, so power it again after a change.
 | `shutdown=1` | off | Halts after the reply to `prompt=` |
 | `llm_port=frames`, `text` or `off` | `frames` | The second serial port, on the 40-pin header: `frames` for programs ([DESIGN.md](DESIGN.md)), `text` for a second console, `off` to leave it alone. Not yet tried on the Pi's header pins |
 | `llm_baud=N` | 115200 | That port's speed |
+| `scale=N` | by the display | The screen's text at N times the font's size, 1 to 8. From 3 up there are fewer columns and lines: as many as fit. `/bigger` and `/smaller` at the prompt change it while it runs, and clear the screen. Not in an image built with `DISPLAY=0` |
 
 A key that is not in the table is ignored.
 

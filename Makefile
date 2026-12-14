@@ -148,17 +148,24 @@ test-a76: $(T)/run $(T)/run-exact
 # --- the image -------------------------------------------------------------
 # BOARD=virt (QEMU, the default) or BOARD=rpi5. EXACT=1 links the verification
 # kernel. Every platform file is also assembled with clang and compared.
+# DISPLAY=0: the Pi's image without its screen. fbcon.s and its font are not
+# linked, the firmware is not asked for a frame buffer, the display channels
+# it started are stopped, and the console is the serial ports alone. The
+# default, 1, is the image with the screen.
 BOARD    ?= virt
 EXACT    ?= 0
-PLATFORM := boot fdt drivers runtime smp kernel serial $(if $(filter rpi5,$(BOARD)),sd fat fbcon fan)
-I        := $(BUILD)/$(BOARD)$(if $(filter 1,$(EXACT)),-exact)
+DISPLAY  ?= 1
+SCREEN   := $(if $(filter rpi5,$(BOARD)),$(if $(filter 0,$(DISPLAY)),,fbcon))
+PLATFORM := boot fdt drivers runtime smp kernel serial $(if $(filter rpi5,$(BOARD)),sd fat $(SCREEN) fan)
+I        := $(BUILD)/$(BOARD)$(if $(filter rpi5,$(BOARD)),$(if $(SCREEN),,-noscreen))$(if $(filter 1,$(EXACT)),-exact)
 BOARDSYM := $(if $(filter rpi5,$(BOARD)),BOARD_RPI5,$(if $(filter virt-llm,$(BOARD)),BOARD_VIRT_LLM,BOARD_VIRT))
+SYMS     := $(BOARDSYM) $(if $(SCREEN),DISPLAY)
 IMAGE_O  := $(PLATFORM:%=$(I)/%.o) $(ENGINE:%=$(I)/%.o)
 
 $(I)/%.o: %.s macros.inc board.inc engine/constants.inc
 	@mkdir -p $(I)/clang
-	$(AS) $(ASFLAGS) --defsym $(BOARDSYM)=1 $< -o $@
-	@$(CLANG) -Wa,-defsym,$(BOARDSYM)=1 $< -o $(I)/clang/$*.o
+	$(AS) $(ASFLAGS) $(SYMS:%=--defsym %=1) $< -o $@
+	@$(CLANG) $(SYMS:%=-Wa,-defsym,%=1) $< -o $(I)/clang/$*.o
 	@objcopy -O binary -j .text -j .text.boot -j .text.init $@ $@.gas.bin && objcopy -O binary -j .text -j .text.boot -j .text.init $(I)/clang/$*.o $@.clang.bin \
 	  && cmp $@.gas.bin $@.clang.bin || { echo "$<: GNU as and clang disagree"; rm -f $@; exit 1; }
 
@@ -180,11 +187,11 @@ image: $(I)/image.img
 
 # The first-light probe (M5): the image's own boot, device tree, driver and
 # core-start code, with tests/probe.s in place of the program.
-PROBE_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/probe.o $(if $(filter rpi5,$(BOARD)),$(I)/sd.o $(I)/fat.o $(I)/fbcon.o)
+PROBE_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/probe.o $(if $(filter rpi5,$(BOARD)),$(I)/sd.o $(I)/fat.o $(SCREEN:%=$(I)/%.o))
 
 $(I)/probe.o: tests/probe.s macros.inc board.inc
 	@mkdir -p $(I)
-	$(AS) $(ASFLAGS) --defsym $(BOARDSYM)=1 $< -o $@
+	$(AS) $(ASFLAGS) $(SYMS:%=--defsym %=1) $< -o $@
 
 $(I)/probe.img: $(PROBE_O) link.ld
 	ld -T link.ld --no-warn-rwx-segments $(PROBE_O) -o $(I)/probe.elf
@@ -194,11 +201,11 @@ probe: $(I)/probe.img
 	@wc -c $<
 
 # The kernel bench (M8): engine/matmul.s alone behind the image's boot code.
-KBENCH_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/matmul.o $(I)/kbench.o $(if $(filter rpi5,$(BOARD)),$(I)/fbcon.o)
+KBENCH_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/matmul.o $(I)/kbench.o $(SCREEN:%=$(I)/%.o)
 
 $(I)/kbench.o: tests/kbench.s macros.inc board.inc
 	@mkdir -p $(I)
-	$(AS) $(ASFLAGS) --defsym $(BOARDSYM)=1 $< -o $@
+	$(AS) $(ASFLAGS) $(SYMS:%=--defsym %=1) $< -o $@
 
 $(I)/kbench.img: $(KBENCH_O) link.ld
 	ld -T link.ld --no-warn-rwx-segments $(KBENCH_O) -o $(I)/kbench.elf
@@ -211,14 +218,14 @@ kbench: $(I)/kbench.img
 # card, which takes the image to run over the console UART.
 $(I)/loader.img: tests/loader.s macros.inc board.inc
 	@mkdir -p $(I)
-	$(AS) $(ASFLAGS) --defsym $(BOARDSYM)=1 $< -o $(I)/loader.o
+	$(AS) $(ASFLAGS) $(SYMS:%=--defsym %=1) $< -o $(I)/loader.o
 	ld -Ttext=0 -e _start $(I)/loader.o -o $(I)/loader.elf
 	objcopy -O binary $(I)/loader.elf $@
 
 # With it, the shim that gives a loaded image its bootargs (tests/hw.py).
 $(I)/shim.img: tests/shim.s macros.inc board.inc
 	@mkdir -p $(I)
-	$(AS) $(ASFLAGS) --defsym $(BOARDSYM)=1 $< -o $(I)/shim.o
+	$(AS) $(ASFLAGS) $(SYMS:%=--defsym %=1) $< -o $(I)/shim.o
 	ld -Ttext=0 -e _start $(I)/shim.o -o $(I)/shim.elf
 	objcopy -O binary $(I)/shim.elf $@
 
@@ -228,7 +235,7 @@ loader: $(I)/loader.img $(I)/shim.img
 # A stage of our own at EL3 (tests/el3.s): on the card as the armstub.
 $(I)/el3.img: tests/el3.s board.inc
 	@mkdir -p $(I)
-	$(AS) $(ASFLAGS) --defsym $(BOARDSYM)=1 $< -o $(I)/el3.o
+	$(AS) $(ASFLAGS) $(SYMS:%=--defsym %=1) $< -o $(I)/el3.o
 	ld -Ttext=0 -e _start $(I)/el3.o -o $(I)/el3.elf
 	objcopy -O binary $(I)/el3.elf $@
 

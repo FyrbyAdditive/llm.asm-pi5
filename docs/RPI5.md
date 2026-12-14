@@ -58,6 +58,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 - The addresses of `g_xq` and of the arena's start (12 Dec 2026) on any board but the bench's, at any rate but 3.0 and 2.4 GHz, and for a reply longer than 320 tokens. They were found by measuring, on a 16 GB board; why they are the fast ones is not known.
 - On the Raspberry Pi 5: nothing has been sent or received on the header UART's pins, so the LLM port's protocol has not run there. It has run on the debug connector's UART (12 Dec 2026), which is the SoC's own PL011; the header's is RP1's, and that it loses bytes and says so in the same way is assumed. Since boot loader 2026/12/02 the firmware may also print its own start-up lines on those pins before the image runs (`enable_rp1_uart=1`); not looked at. The console session, sampling and the failure paths have only run in QEMU.
 - More than 7 cores, and a core that fails to start.
+- `fb_off` (the image built with `DISPLAY=0`, 14 Dec 2026) on a Raspberry Pi 5 whose scaler is not version 0x54: it does nothing there and the attached display's 1.8% stays. The older chip has the same registers at other addresses, known from Linux, and no such board was here. That the firmware never starts a channel again in a long session: they were read as off for 30 s, and decode says so for the five minutes the checks take. A display of another size, or one on HDMI1.
 - The screen on anything but the bench's monitor (1920 x 1080, HDMI0, behind a KVM switch): the size without doubling (below 1280 x 800) has only run in the host test, HDMI1 not at all. A display has to be there when the board starts; one that comes later is not looked for. The time from power to the prompt with a display. A display costs 1.8% of decode at 3.0 GHz, which is its frame read out of memory (12 Dec 2026); nothing is done about it.
 - The card reader (`sd.s`, `fat.s`) on cards other than the two tried (both 64 GB, UHS-I: a GPT, and an MBR laid out as cards are sold, 11 Dec 2026); a card of 32 GB or less has only been read in the host test. A card put in after the slot was empty is not read until a reset (11 Dec 2026): the host takes the card's bus power away and `sd.s` does not give it back. Nothing in the image waits for a card, so nothing was added. After a read error `fat_load` tries once more (11 Dec 2026): seen on the board with reads cut short by hand, not with an error of the card's own.
 - The exception handler's output in a test (it printed correctly once, for a bug during M4).
@@ -124,7 +125,7 @@ Asked for by Tim Ellis on 14 Dec 2026: "add a new section for build time options
 
 | Option | As it is today | What is known | What it needs |
 | --- | --- | --- | --- |
-| The display built in or left out | The Pi image always has `fbcon.s` (1,500 bytes) and looks for a display when it starts | A display that is there costs 1.5% of decode with nothing drawn and the drawing 0.2 to 0.3% more (11 Dec 2026, the log's entry). With the driver left out the code after it lies elsewhere, and rates move by tenths of a percent with where the kernels lie | Both builds timed on the board with the same test, prompt and decode, before either is called done ("we must test each for performance however after that"); each build through the suites |
+| The display built in or left out | Built on the branch `display` (14 Dec 2026): `make BOARD=rpi5 DISPLAY=0` is 23,220 bytes for 25,076 with the screen and its sizes. With no display attached all three images decode the first parity prompt at 28.09. A display that is attached costs 1.8% of decode while the firmware shows its frame, drawn on or not; the build without the screen stops the firmware's display channels when it starts (`fb_off`, 64 bytes) and decodes at 28.09 with a display attached, where it gave 27.59 (the log's entries). Before it, the Pi image always had `fbcon.s` (1,500 bytes) and looked for a display when it started | A display that is there costs 1.5% of decode with nothing drawn and the drawing 0.2 to 0.3% more (11 Dec 2026, the log's entry). With the driver left out the code after it lies elsewhere, and rates move by tenths of a percent with where the kernels lie | Both builds timed on the board with the same test, prompt and decode, before either is called done ("we must test each for performance however after that"); each build through the suites |
 | The model read from the SD card only | What the image is today: `sd.s` (828 bytes) and `fat.s` (492), linked for the Pi | 643 MB in 6.74 s, 94 MiB/s (10 Dec 2026, the log's entry) | Nothing to build. It becomes one of three once another exists |
 | The model read from a USB drive only | Not there. The firmware starts the image from USB by itself; the image cannot read a USB drive | It needs a driver for RP1's xHCI controller and USB mass storage, polled, in place of `sd.s`; `fat.s` stays. Its size and speed are not known. The firmware loading the model, as it did before 10 Dec 2026 (the tag `firmware-load`, 31 s from a card), is ruled out | The driver; the time from power to the prompt; the suites, and prompt and decode timed on that build |
 | The model read from a drive on the PCIe connector only (read here as NVMe) | Not there, as the row above | It needs the PCIe bridge brought up for the connector and an NVMe driver, polled, in place of `sd.s`. Size and speed not known; the firmware's load is ruled out here too | As the row above, from NVMe |
@@ -1776,3 +1777,68 @@ Cycles for 128 weights and a vector, the bench's eight cases, and for a call of 
 The five runs of the tree as it is agree to 0.01 of a cycle, 0.2 for `dot2_f32`. No routine has a place that is better than its own by more than that, but for `dot2_f32` at 4 and at 36 bytes into a line, 68.8 both times: 0.4% of a routine that is a small part of a token at a long context, under anything a whole image can show. Some places are worse: `rows` at the head of a line 0.7 and 1.0%, `rows2` 52 bytes in 1.3% at 3,072 wide, `dot2_f32` up to 4%. So the tree's places are among the best there are, and there is nothing to move.
 
 *With the entry above.* Tim Ellis, of the fixed place that cost a prompt 0.14%: "is there an overall benefit in doing it in conjunction with step 2? if so we should do it, and there should be an exception for this type of thing - where a combined change provides an overall benefit when 2 or more things are aligned". The exception stands for what comes later: parts that pay only together are timed and judged as one change. Here the second part gives nothing, so the two together are the first alone, and neither is built.
+
+**Display branch: the screen left out when the image is built, and the text's size changed while it runs (14 Dec 2026).** No log: neither has been on the board. Two things Tim Ellis asked for the same day.
+
+*`make BOARD=rpi5 DISPLAY=0`.* `fbcon.s` and its font are not linked, `fb_init` and the two calls to the screen are not assembled, and the firmware is never asked for a frame buffer. The image is 23,200 bytes for 24,800 (23,156 for 24,756 once on the prefetch's commit) and builds in `build/rpi5-noscreen`. The default, `DISPLAY=1`, is the image as it was, byte for byte. Without the screen the code after it lies 852 bytes earlier, the kernels among it, so its rates are not known until it is timed; "we must test each for performance however after that".
+
+*The size.* In place of the list's smaller frame: "can we instead make this changable at runtime, so those of us with terrible eyes can make it larger", and then "i mean at runtime so i can change it while its running. launching it at a non-default setting via the command line can be a thing though". `/bigger` and `/smaller` at the prompt step the text's size, 1 to 8 times the font's, and clear the screen; `scale=N` on the card's command line is the size it starts at, and without it the size is by the frame as before. The commands take no number because no command of the console does. From 3 times up the text is as many columns and lines as fit, 80 and 25 at most, in the middle: 80 by 22 at 3 on 1920 x 1080, 60 by 16 at 4. Sizes 1 and 2 are drawn by the instructions that drew them; from 3 a glyph's row of 16 bytes is spread by a table made when the size is set. 320 bytes in the image with the screen (25,120; 25,076 once on the prefetch's commit); none in the one without, whose bytes do not change, nor QEMU's.
+
+*Tests.* `tests/fbcon.py` has 38 cases for 23: sizes asked for from 1 to 8 and one of 99, the size changed in the middle of text, the limits at 1 and 8, a stray pixel in the margin that a change of size clears, and a display too small for any screen. The host suite is 304 ok for 274.
+
+*Not done.* Either build on the board; the sizes looked at on a display; prompt and decode timed for both builds, with a display there and without.
+
+**Display branch: both builds on the board, a display attached (14 Dec 2026).** Logs: `tests/logs/2026-12-14-pi5-disp-a1-hw-*.log`, `-a2-hw-*.log` (the eleven checks, two rounds: main's image, the build with the screen, the build without), `-b1-hw-blank.log`, `-c1-*.log`, `-c2-*.log`. The KVM switch was at the Pi, so the firmware found a display; the serial adapter is in the development machine itself since today and no longer goes with the switch. Nobody looked at the screen: Tim Ellis was away. What is here is that the images run and what they cost.
+
+All eleven checks ok for all three images, both rounds. The first parity prompt, first round:
+
+| Image | Bytes | Prompt, tok/s | Decode, tok/s |
+|---|---|---|---|
+| main (`51c363a`), the screen as it was | 24,756 | 163.80 | 27.58 |
+| The branch, with the screen and its sizes | 25,076 | 163.54 | 27.57 |
+| The branch, `DISPLAY=0` | 23,156 | 164.13 | 27.61 |
+
+The second round: 163.85 and 27.60, 163.50 and 27.59, 164.19 and 27.60. The other ten checks' decode rates are within 0.1% of each other across the three images, but for runs low on one side or another as on main.
+
+*What it says.* The build with the sizes decodes as main does; its prompt reads 0.2% lower on this check in both rounds and higher on three of the other four prompts, which is what runs differ by. The build without the screen decodes the same and its prompts are 0.1 to 0.3% faster in both rounds, the kernels being 852 bytes from where they were.
+
+*An attached display costs decode in every build.* With nothing on the connector main's image decodes this prompt at 28.09; with the display there all three give 27.6, 1.8% less, the build that never asks for a frame buffer included. So leaving the screen out of the image does not give that back: the firmware goes on showing its own frame. A scratch image that asked the firmware to blank the screen (mailbox tag `0x00040002`, 1) decoded at 27.58 as well. What would stop it is not known yet; the display's own registers are being read up on, outside the tree.
+
+*The sizes, on the board.* Two questions in one conversation, 96 tokens each, `think=0`: at the size the frame gives, with `scale=4`, and with `/bigger` typed once before the first question and seven times before the second (so the second reply is drawn at 8 times) and `/smaller` twice after. The replies' tokens are the same in all three (one CRC), and `/help` lists the two commands. Decode 25.13 and 24.29 at the frame's size, 25.09 and 24.27 at 4, 25.13 and 24.23 with the commands. The build without the screen, given `scale=4` and `/bigger`: the same tokens, the option ignored, the command answered as any unknown one is, by the list of commands, which does not have it; 25.15 and 24.33.
+
+*Not done.* The screen looked at, at any size. The build without the screen timed with no display attached, which is the figure that compares with main's 28.09.
+
+**Display branch: the sizes seen, the builds timed with no display, and the build without the screen stops the firmware's display (14 Dec 2026).** Logs: `tests/logs/2026-12-14-pi5-disp-d1-look3.log` to `-d3-show.log` (the sizes shown), `-e1-hw-*.log` (the eleven checks, no display: main's image, the build with the screen, the build without), `-f1-hvs-read-nodisplay.log`, `-f2-hvs-stop.log` (the scaler read and its channels stopped, through the probe), `-f4-hw-*.log` (the eleven checks with a display attached: the build without the screen as it was, and a scratch one that stops the channels), `-g1-hw-noscreen.log` and `-g2-hw-noscreen-display.log` (the build as committed, without and with a display), `-f6-end.log`, `-g3-end.log` (the screen build after each, saying the test is over).
+
+*The sizes.* `-d3-show.log`: the build with the screen typed to at sizes 2, 3, 4, 5 and 6 and back to 3, each for 20 s, with Tim Ellis at the monitor (1920 x 1080): "the screen did change size with the settings". (`-d1` was shown to a KVM switch pointing elsewhere, `-d2` was stopped: its script waited for a line that never comes.)
+
+*No display attached.* The first parity prompt, all eleven checks ok for each image, one round:
+
+| Image | Bytes | Prompt, tok/s | Decode, tok/s |
+|---|---|---|---|
+| main (`51c363a`) | 24,756 | 164.62 | 28.09 |
+| The branch, with the screen and its sizes | 25,076 | 164.21 | 28.09 |
+| The branch, `DISPLAY=0`, before `fb_off` | 23,156 | 164.68 | 28.09 |
+
+So with nothing on the connector the three decode alike, and leaving the screen out buys its 1,600 bytes and no speed. Tim Ellis: "ok so maybe display shouldnt be optional in the sense of the code needs removing, unless there is something minimal to do what is necessary to stop", and of stopping what the firmware shows: "scan out".
+
+*What the firmware leaves.* Read through the probe (`m`, four words at an address; facts from Linux's `vc4_regs.h` and `bcm2712.dtsi`, read outside the tree). The scaler is at 0x10_7c58_0000 and its first word's low byte is its version: 0x54 on this board, which Linux calls the D layout, a channel's control word at 0x100, 0x140 and 0x180 with bit 31 "enabled" and bit 30 "reset". With no display as the board started, no channel is enabled and neither pixel valve is. With one: channel 0 is 0x877f0437, enabled, 1920 x 1080, and channel 1 is 0x827f01df, enabled, 640 x 480, the port with nothing on it; both run (status mode 2), both pixel valves are enabled. A frame read from memory again and again, for each port, is what an attached display costs.
+
+*Stopped through the probe.* As Linux stops a channel (`__vc6_hvs_stop_channel`): the control word written with "reset" set, then with "enabled" clear. "Reset" does not read back. At once, 5 s and 30 s later both channels read not enabled, status mode 0; the pixel valves, not touched, still read enabled; the firmware answered a mailbox request each time (the temperature). At the monitor: "went black, lost signal". The firmware starts them again at the next reset.
+
+*Timed, a display attached.* The first parity prompt, eleven checks ok for each:
+
+| Image | Bytes | Prompt, tok/s | Decode, tok/s |
+|---|---|---|---|
+| `DISPLAY=0` as it was | 23,156 | 163.97 | 27.59 |
+| Scratch: the same with the channels stopped as it starts | 23,220 | 164.22 | 28.10 |
+
+The other ten checks' decode rates rise by 1.5 to 1.9% in the same way (the first: 25.27, 26.16, 26.18, 25.85, 31.90, 34.35, 26.64, 20.20, 25.74, 25.91; the second: 25.72, 26.63, 26.62, 26.33, 32.38, 34.88, 27.06, 20.35, 26.17, 26.35), `maths-think` by 0.7%.
+
+*Built.* `fb_off` in `drivers.s`, called by `kernel.s` where the build with the screen calls `fb_init`, in the Pi image built with `DISPLAY=0` and no other: if the scaler's version is 0x54, each of the three channels that is enabled is written with "reset" and then without "enabled". It differs from the scratch image in two ways: it reads the control word once and writes the same two values, and it leaves a scaler of any other version alone, where the scratch one also had the older layout's addresses (0x30, 0x50, 0x70), which nothing here could try. As committed: no display, eleven checks ok, 164.60 and 28.08 (`edit` at 32.25 for 32.39, a low run of the kind main has; the other nine level with the same build before it, `-e1-hw-noscreen.log`); a display attached, the first parity prompt 164.64 and 28.09 and `edit` 32.39.
+
+Bytes: `drivers.o` 928 for 856 and `kernel.o` 3,530 for 3,526 in the build without the screen, the image 23,220 for 23,156. The build with the screen (25,076) and QEMU's (21,172) are the same bytes as before. What the 64 bytes buy: 1.8% of decode when a display is plugged in to an image that does not use it.
+
+*Gates.* `make test` 304 ok and `make test-qemu` 20 ok with it in; the image without the screen is byte for byte the one in `-g1` and `-g2`.
+
+*Not done.* The build with the screen pays the 1.8% for the frame it shows, and a little of it for the 640 x 480 channel of the empty port, which it could stop; not tried. The branch is not merged.

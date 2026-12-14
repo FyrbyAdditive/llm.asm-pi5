@@ -1,0 +1,33 @@
+
+[hw.py: /home/usr/VSCode/llm.asm-pi-display/build/rpi5/image.img, crc32 593f10a7, scale=3, 2026-12-14 13:24:46]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 25347 bytes, bootargs: max_tokens=96 think=0 print_tokens=1 threads=4 scale=3]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> Write a short story about a lighthouse keeper who finds a message in a bottle.
+PROMPT_TOKENS:151644,872,198,7985,264,2805,3364,911,264,326,57909,53416,879,13719,264,1943,304,264,16486,13,151645,198,151644,77091,198,151667,271,151668,271
+**The Lighthouse Keeper’s Secret**
+
+In the quiet town of Eldershale, nestled between the hills and the sea, there lived a lighthouse keeper named Elias. He had spent his life guarding the lighthouse, its tower standing tall and proud against the night sky. Elias had always been a man of quiet strength, his heart full of duty and purpose.
+
+One evening, as the sun dipped below the horizon, Elias found a small, weathered bottle resting on the
+GEN_TOKENS:334,785,444,57909,81627,748,8599,56177,641,279,11340,6290,315,26867,388,71,1574,11,88677,1948,279,34131,323,279,9396,11,1052,12163,264,326,57909,53416,6941,85656,13,1260,1030,7391,806,2272,79500,279,326,57909,11,1181,21271,11259,16217,323,12409,2348,279,3729,12884,13,85656,1030,2677,1012,264,883,315,11340,8170,11,806,4746,2480,315,14189,323,7428,382,3966,11458,11,438,279,7015,72207,3685,279,34074,11,85656,1730,264,2613,11,9104,291,16486,40119,389,279
+[prefill] 29 tok in 178.90 ms (162.10 tok/s)
+[decode]  96 tok in 3711.66 ms (25.59 tok/s, cores=4) ctx=127/2048
+
+asm-llm> 
