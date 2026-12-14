@@ -1,0 +1,22 @@
+
+[hw.py: /tmp/claude-1000/s/352080694220/scratchpad/var/late/build/rpi5/image.img, crc32 fc2d3d9c, 2026-12-14 00:17:52]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 25716 bytes, bootargs: prompt="One translation table does the whole job. With 4 KiB pages and a 39-bit address space ( T0SZ = 25), translation starts at level 1, where each of the 512 entries maps a 1 GiB block. The table is a single 4 KiB page in BSS. 39 bits reach 512 GiB, which covers the Pi s RP1 at 0x1F 0000 0000 . BOARD Normal memory (cached, write-back) Device memory Unmapped --- --- --- --- rpi5 Entries 0-63 everything below 0x10 0000 0000 Entries 64-127 0x10 0000 0000 to 0x1F FFFF FFFF The rest virt Entries 1-511 RAM starts at 0x4000 0000 Entry 0 UART at 0x0900 0000 and the other devices None The split is a pair of constants in board.inc the fill loop has no run-time decisions. Device memory is mapped execute-never. Unverified, to confirm in M5 that every byte of Pi 5 RAM, on every memory size, lies below 0x10 0000 0000 . If the device tree says otherwise, the split moves. RAM and the arena fdt.s produces a l" max_tokens=8 think=0 print_tokens=1 threads=4]
+loader: ok
+!
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> 

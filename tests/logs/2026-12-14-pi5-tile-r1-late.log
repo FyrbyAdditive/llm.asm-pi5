@@ -1,0 +1,222 @@
+
+[hw.py: /tmp/claude-1000/s/352080694220/scratchpad/var/late/build/rpi5/image.img, crc32 fc2d3d9c, 2026-12-14 06:22:49]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 24806 bytes, bootargs: max_tokens=1 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> One transl
+PROMPT_TOKENS:151644,872,198,3966,11949,151645,198,151644,77091,198,151667,271,151668,271
+I
+GEN_TOKENS:40
+[prefill] 14 tok in 101.33 ms (138.17 tok/s)
+[decode]  1 tok in 0.04 ms (23488.51 tok/s, cores=4) ctx=17/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> d a 39-bit add
+PROMPT_TOKENS:151644,872,198,67,264,220,18,24,15257,912,151645,198,151644,77091,198,151667,271,151668,271
+The
+GEN_TOKENS:785
+[prefill] 19 tok in 130.61 ms (145.48 tok/s)
+[decode]  1 tok in 0.04 ms (23872.62 tok/s, cores=4) ctx=22/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> level 1, where eac
+PROMPT_TOKENS:151644,872,198,3294,220,16,11,1380,384,580,151645,198,151644,77091,198,151667,271,151668,271
+It
+GEN_TOKENS:2132
+[prefill] 19 tok in 130.67 ms (145.40 tok/s)
+[decode]  1 tok in 0.04 ms (23788.57 tok/s, cores=4) ctx=22/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> e table is a single
+PROMPT_TOKENS:151644,872,198,68,1965,374,264,3175,151645,198,151644,77091,198,151667,271,151668,271
+I
+GEN_TOKENS:40
+[prefill] 17 tok in 118.19 ms (143.83 tok/s)
+[decode]  1 tok in 0.04 ms (23457.66 tok/s, cores=4) ctx=20/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> which covers the Pi s
+PROMPT_TOKENS:151644,872,198,8206,14521,279,20636,274,151645,198,151644,77091,198,151667,271,151668,271
+The
+GEN_TOKENS:785
+[prefill] 17 tok in 117.78 ms (144.34 tok/s)
+[decode]  1 tok in 0.04 ms (23999.81 tok/s, cores=4) ctx=20/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> emory (cached, write-bac
+PROMPT_TOKENS:151644,872,198,4731,320,32918,11,3270,1455,580,151645,198,151644,77091,198,151667,271,151668,271
+I
+GEN_TOKENS:40
+[prefill] 19 tok in 131.74 ms (144.23 tok/s)
+[decode]  1 tok in 0.04 ms (23601.60 tok/s, cores=4) ctx=22/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> --- rpi5 Entries 0-63 eve
+PROMPT_TOKENS:151644,872,198,4421,435,2493,20,65193,220,15,12,21,18,48896,151645,198,151644,77091,198,151667,271,151668,271
+I
+GEN_TOKENS:40
+[prefill] 23 tok in 156.78 ms (146.71 tok/s)
+[decode]  1 tok in 0.04 ms (23437.32 tok/s, cores=4) ctx=26/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> s 64-127 0x10 0000 0000 to 0
+PROMPT_TOKENS:151644,872,198,82,220,21,19,12,16,17,22,220,15,87,16,15,220,15,15,15,15,220,15,15,15,15,311,220,15,151645,198,151644,77091,198,151667,271,151668,271
+The
+GEN_TOKENS:785
+[prefill] 38 tok in 251.00 ms (151.39 tok/s)
+[decode]  1 tok in 0.04 ms (23663.60 tok/s, cores=4) ctx=41/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> es 1-511 RAM starts at 0x4000
+PROMPT_TOKENS:151644,872,198,288,220,16,12,20,16,16,22038,8471,518,220,15,87,19,15,15,15,151645,198,151644,77091,198,151667,271,151668,271
+La
+GEN_TOKENS:8747
+[prefill] 29 tok in 195.23 ms (148.54 tok/s)
+[decode]  1 tok in 0.04 ms (23096.82 tok/s, cores=4) ctx=32/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> 0 and the other devices None The
+PROMPT_TOKENS:151644,872,198,15,323,279,1008,7611,2240,576,151645,198,151644,77091,198,151667,271,151668,271
+It
+GEN_TOKENS:2132
+[prefill] 19 tok in 130.72 ms (145.34 tok/s)
+[decode]  1 tok in 0.04 ms (23767.65 tok/s, cores=4) ctx=22/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> in board.inc the fill loop has no
+PROMPT_TOKENS:151644,872,198,258,4479,26797,279,5155,6337,702,902,151645,198,151644,77091,198,151667,271,151668,271
+If
+GEN_TOKENS:2679
+[prefill] 20 tok in 138.16 ms (144.76 tok/s)
+[decode]  1 tok in 0.04 ms (23704.55 tok/s, cores=4) ctx=23/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> memory is mapped
+PROMPT_TOKENS:151644,872,198,17269,374,23844,151645,198,151644,77091,198,151667,271,151668,271
+The
+GEN_TOKENS:785
+[prefill] 15 tok in 105.92 ms (141.62 tok/s)
+[decode]  1 tok in 0.04 ms (23601.05 tok/s, cores=4) ctx=18/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> that every byte of Pi
+PROMPT_TOKENS:151644,872,198,9033,1449,4922,315,20636,151645,198,151644,77091,198,151667,271,151668,271
+I
+GEN_TOKENS:40
+[prefill] 17 tok in 118.02 ms (144.04 tok/s)
+[decode]  1 tok in 0.04 ms (23437.32 tok/s, cores=4) ctx=20/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> w 0x10 0000 0000 . If the
+PROMPT_TOKENS:151644,872,198,86,220,15,87,16,15,220,15,15,15,15,220,15,15,15,15,659,1416,279,151645,198,151644,77091,198,151667,271,151668,271
+The
+GEN_TOKENS:785
+[prefill] 31 tok in 205.95 ms (150.52 tok/s)
+[decode]  1 tok in 0.04 ms (24010.76 tok/s, cores=4) ctx=34/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> it moves. RAM and the arena fd
+PROMPT_TOKENS:151644,872,198,275,10797,13,22038,323,279,24902,12414,151645,198,151644,77091,198,151667,271,151668,271
+It
+GEN_TOKENS:2132
+[prefill] 20 tok in 138.43 ms (144.48 tok/s)
+[decode]  1 tok in 0.04 ms (23386.34 tok/s, cores=4) ctx=23/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> AM ranges memory minus the memory
+PROMPT_TOKENS:151644,872,198,1402,21283,4938,27283,279,4938,151645,198,151644,77091,198,151667,271,151668,271
+It
+GEN_TOKENS:2132
+[prefill] 18 tok in 125.70 ms (143.20 tok/s)
+[decode]  1 tok in 0.04 ms (23621.68 tok/s, cores=4) ctx=21/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> served-memory region
+PROMPT_TOKENS:151644,872,198,82,2771,64096,5537,151645,198,151644,77091,198,151667,271,151668,271
+The
+GEN_TOKENS:785
+[prefill] 16 tok in 113.00 ms (141.59 tok/s)
+[decode]  1 tok in 0.04 ms (24736.56 tok/s, cores=4) ctx=19/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> e image (through the end
+PROMPT_TOKENS:151644,872,198,68,2168,320,19742,279,835,151645,198,151644,77091,198,151667,271,151668,271
+I
+GEN_TOKENS:40
+[prefill] 18 tok in 126.21 ms (142.62 tok/s)
+[decode]  1 tok in 0.04 ms (23508.95 tok/s, cores=4) ctx=21/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> then takes the largest rema
+PROMPT_TOKENS:151644,872,198,3391,4990,279,7772,1299,64,151645,198,151644,77091,198,151667,271,151668,271
+If
+GEN_TOKENS:2679
+[prefill] 18 tok in 125.63 ms (143.28 tok/s)
+[decode]  1 tok in 0.04 ms (23798.76 tok/s, cores=4) ctx=21/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> ream does. Allocation is a bump
+PROMPT_TOKENS:151644,872,198,1237,1558,13,72667,374,264,27575,151645,198,151644,77091,198,151667,271,151668,271
+I
+GEN_TOKENS:40
+[prefill] 19 tok in 131.47 ms (144.52 tok/s)
+[decode]  1 tok in 0.04 ms (23356.30 tok/s, cores=4) ctx=22/2048
+
+asm-llm> 
