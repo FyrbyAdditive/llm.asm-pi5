@@ -52,7 +52,12 @@
         .equ    O_BAUD, 128
         .equ    O_POLL, 136                     // serial_busy when the port carries frames
         .equ    O_CLOCK, 144                    // Pi: the cores' clock in Hz
+        .ifdef  DISPLAY
+        .equ    O_SCALE, 152                    // the screen's text, times the font's size; 0: by the frame
+        .equ    O_SIZE, 160
+        .else
         .equ    O_SIZE, 152
+        .endif
         .equ    TEXT_MAX, 1024
 
 // generate's record, and its frame
@@ -143,8 +148,13 @@ fn kernel_main
         movk    x10, #1, lsl #16
         stp     x9, x10, [x25, #O_LLM]
         bl      options
+        .ifdef  DISPLAY
+        ldr     x0, [x25, #O_SCALE]             // and the screen, if there is one
+        bl      fb_init
+        .else
         .ifdef  BOARD_RPI5
-        bl      fb_init                         // and the screen, if there is one
+        bl      fb_off                          // no screen: nor the firmware's reading of one
+        .endif
         .endif
 
         ldr     x0, [x25, #O_THREADS]
@@ -231,6 +241,10 @@ t_jump: b       clear
         b       help
         b       reboot
         b       halt
+        .ifdef  DISPLAY
+        b       bigger
+        b       smaller
+        .endif
 
 clear:  str     xzr, [x25, #O_POS]
         adr     x0, s_cleared
@@ -251,6 +265,14 @@ bench:  str     xzr, [x25, #O_POS]
 help:   adr     x0, s_help
 say:    bl      con_puts
         b       repl
+        .ifdef  DISPLAY
+bigger: mov     w0, #1                          // the screen's text a size larger, or smaller
+        b       1f
+smaller:
+        mov     w0, #-1
+1:      bl      fb_size
+        b       repl
+        .endif
 reboot: bl      smp_stop
         bl      sys_reset
 halt:   bl      smp_stop
@@ -809,6 +831,9 @@ t_keys:         key     prompt, 2, O_PROMPT
                 key     shutdown, 0, O_SHUTDOWN
                 key     llm_port, 3, O_LLM
                 key     llm_baud, 0, O_BAUD
+                .ifdef  DISPLAY
+                key     scale, 0, O_SCALE
+                .endif
                 .byte   0
 t_none:         .byte   4, 0                    // an unknown key: unpack and drop
 
@@ -831,6 +856,12 @@ t_cmd:          .asciz  "/clear"
                 .byte   5
                 .asciz  "/halt"
                 .byte   6
+                .ifdef  DISPLAY
+                .asciz  "/bigger"
+                .byte   7
+                .asciz  "/smaller"
+                .byte   8
+                .endif
                 .byte   0
 
 s_ban1:         .asciz  "\n==============================================================\n  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly\n  cores : "
@@ -845,7 +876,11 @@ s_ban5:         .asciz  " MiB, "
 s_ban6:         .asciz  " layers, ctx="
 s_ban7:         .asciz  "\n==============================================================\n"
 s_prompt:       .asciz  "\nasm-llm> "
+                .ifdef  DISPLAY
+s_help:         .asciz  "commands: /clear /think /nothink /bench /bigger /smaller /reboot /halt /help\n"
+                .else
 s_help:         .asciz  "commands: /clear /think /nothink /bench /reboot /halt /help\n"
+                .endif
 s_cleared:      .asciz  "[chat] history cleared\n"
 s_think:        .asciz  "[mode] think=1\n"
 s_nothink:      .asciz  "[mode] think=0\n"

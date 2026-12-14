@@ -4,7 +4,8 @@
 Each case is a frame buffer's size and the console's bytes. The driver (tests/fb.s) gives back the frame buffer
 and 4096 bytes either side of it; every byte has to be what the screen below makes of the same input: 80 x 25
 characters, 8 x 16 pixels of 16 bits each from font8x8.inc, twice the size from 1280 x 800 up, in the middle,
-grey on black. A pixel inverted behind the console's back (byte 1, an offset) has to stay until its cell is drawn or
+grey on black. A case may ask for a size (1 to 8 times, more is 8): then as many columns and lines as fit, 80 and
+25 at most. A pixel inverted behind the console's back (byte 1, an offset) has to stay until its cell is drawn or
 the text moves up, and for good in the margin: a character paints its cell and no more, a move all of the text
 and nothing outside it."""
 import argparse, os, random, re, struct, subprocess, sys
@@ -25,20 +26,22 @@ def font():
 
 
 class Screen:
-    def __init__(self, glyphs, width, height, pitch):
+    def __init__(self, glyphs, width, height, pitch, asked=0):
+        self.glyphs, self.width, self.height = glyphs, width, height
         self.on = width >= 8 * COLS and height >= 16 * ROWS
         self.pitch = pitch
         self.fb = bytearray((0 if self.on else 0x5a,)) * (height * pitch)
-        s = self.scale = 2 if width >= 16 * COLS and height >= 32 * ROWS else 1
-        self.x0, self.y0 = (width - 8 * COLS * s) // 2, (height - 16 * ROWS * s) // 2
+        s = self.scale = min(asked, 8) or (2 if width >= 16 * COLS and height >= 32 * ROWS else 1)
+        self.ncol, self.nrow = min(COLS, width // (8 * s)), min(ROWS, height // (16 * s))
+        self.x0, self.y0 = (width - 8 * self.ncol * s) // 2, (height - 16 * self.nrow * s) // 2
         self.rows = [[b"".join((INK if g >> x & 1 else bytes(2)) * s for x in range(8)) for g in glyph]
                      for glyph in glyphs]
-        self.cells = bytearray(COLS * ROWS)
+        self.cells = bytearray(self.ncol * self.nrow)
         self.col = self.row = 0
 
     def paint(self, i):
         c = self.cells[i]
-        s, (r, k) = self.scale, divmod(i, COLS)
+        s, (r, k) = self.scale, divmod(i, self.ncol)
         at = (self.y0 + r * 16 * s) * self.pitch + (self.x0 + k * 8 * s) * 2
         for line in self.rows[c - 0x20 if 0x20 <= c <= 0x7e else 0]:
             for _ in range(2 * s):
@@ -47,10 +50,10 @@ class Screen:
 
     def down(self):
         self.col, self.row = 0, self.row + 1
-        if self.row == ROWS:
-            self.row = ROWS - 1
-            self.cells = self.cells[COLS:] + bytearray(COLS)
-            for i in range(COLS * ROWS):
+        if self.row == self.nrow:
+            self.row = self.nrow - 1
+            self.cells = self.cells[self.ncol:] + bytearray(self.ncol)
+            for i in range(self.ncol * self.nrow):
                 self.paint(i)
 
     def put(self, c):
@@ -61,9 +64,9 @@ class Screen:
         elif c == 8:
             self.col -= self.col > 0
         elif c >= 0x20 and c & 0xc0 != 0x80:
-            if self.col == COLS:
+            if self.col == self.ncol:
                 self.down()
-            i = self.row * COLS + self.col
+            i = self.row * self.ncol + self.col
             self.cells[i] = c if c < 0x7f else ord("?")
             self.paint(i)
             self.col += 1
@@ -71,7 +74,12 @@ class Screen:
     def run(self, script):
         i = 0
         while i < len(script):
-            if script[i] == 1:
+            if script[i] in (2, 3):                     # a size larger or smaller: a cleared screen at it
+                if self.on:
+                    self.__init__(self.glyphs, self.width, self.height, self.pitch,
+                                  max(1, self.scale + (1 if script[i] == 2 else -1)))
+                i += 1
+            elif script[i] == 1:
                 at, = struct.unpack_from("<I", script, i + 1)
                 self.fb[at:at + 2] = bytes(b ^ 0xff for b in self.fb[at:at + 2])
                 i += 5
@@ -110,6 +118,23 @@ def cases():
     yield "noise, 720x576", 720, 576, 1440, noise[::-1]
     for w, h in ((320, 200), (639, 480), (640, 399), (0, 0)):
         yield "%dx%d, no screen" % (w, h), w, h, w * 2, b"nothing\n" * 30
+    # a size asked for: columns and lines by what fits
+    yield "1920x1080 at 3: 80 x 22", 1920, 1080, 3840, lines, {"asked": 3}
+    yield "1920x1080 at 4: 60 x 16, noise", 1920, 1080, 3840, noise, {"asked": 4}
+    yield "1920x1080 at 1: 80 x 25, small", 1920, 1080, 3840, lines, {"asked": 1}
+    yield "1280x720 at 2: 80 x 22", 1280, 720, 2560, lines + noise[:2000], {"asked": 2}
+    yield "2560x1440 at 5: 64 x 18", 2560, 1440, 5120, lines + printable * 2, {"asked": 5}
+    yield "801x601 at 7: 14 x 5, odd margins", 801, 601, 1664, noise[:1500], {"asked": 7}
+    yield "640x480 at 8: 10 x 3", 640, 480, 1280, lines[:400], {"asked": 8}
+    yield "1920x1080 at 99 is at 8: 30 x 8", 1920, 1080, 3840, noise[:3000], {"asked": 99}
+    yield "640x400 at 6, a full line and the last cell", 640, 400, 1280, b"\n" * 3 + b"z" * 14 + b"\nb" + b"y" * 13, {"asked": 6}
+    # the size changed while it runs (bytes 2 and 3): a cleared screen, the text from the top at the new size
+    yield "1920x1080, larger twice, then text", 1920, 1080, 3840, lines[:600] + b"\x02\x02" + lines, {"asked": 0}
+    yield "1920x1080, smaller to 1 and no further", 1920, 1080, 3840, lines + b"\x03\x03\x03> " + printable, {"asked": 0}
+    yield "1280x800, larger to 8 and no further", 1280, 800, 2560, b"\x02" * 9 + noise[:800], {"asked": 0}
+    yield "640x480 at 3, smaller, larger, smaller", 640, 480, 1280, lines[:300] + b"\x03" + lines[:900] + b"\x02x\x03" + noise[:900], {"asked": 3}
+    yield "a stray pixel in the margin goes with a size", 640, 480, 1280, b"abc" + b"\x01" + struct.pack("<I", 5 * 1280 + 6) + b"\x02def", {"asked": 0}
+    yield "320x200, no screen, a size asked", 320, 200, 640, b"\x02nothing\x03\n", {"asked": 0}
     # a stray pixel in a cell stays while other cells are drawn, and goes when the text moves up; one in the
     # margin stays
     for w, h, pitch in ((640, 480, 1280), (1920, 1080, 3840)):
@@ -128,13 +153,14 @@ def main():
     a = ap.parse_args()
     glyphs, bad = font(), 0
     for name, w, h, pitch, script, *stray in cases():
-        screen = Screen(glyphs, w, h, pitch)
+        asked = stray.pop()["asked"] if stray and isinstance(stray[-1], dict) else 0
+        screen = Screen(glyphs, w, h, pitch, asked)
         want = b"\x5a" * GUARD + screen.run(script) + b"\x5a" * GUARD
         if stray:                                       # the case is what it says: one stray pixel is left
             clean = Screen(glyphs, w, h, pitch).run(re.sub(rb"\x01....", b"", script, flags=re.S))
             diff = [i for i in range(0, len(clean), 2) if clean[i:i + 2] != want[GUARD + i:GUARD + i + 2]]
             assert len(diff) == stray[0], diff
-        r = subprocess.run(a.run.split() + [a.driver], input=struct.pack("<III", w, h, pitch) + script,
+        r = subprocess.run(a.run.split() + [a.driver], input=struct.pack("<IIII", w, h, pitch, asked) + script,
                            capture_output=True)
         got, why = r.stdout, ""
         if r.returncode:

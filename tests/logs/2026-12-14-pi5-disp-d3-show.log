@@ -1,0 +1,66 @@
+
+[hw.py: /home/usr/VSCode/llm.asm-pi-display/build/rpi5/image.img, crc32 593f10a7, 2026-12-14 13:35:34]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 25324 bytes, bootargs: max_tokens=40 think=0 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> THIS IS SIZE 2, the usual one. Describe the sea in two sentences.
+The sea is vast and clear, reflecting the sky's colors and the endless horizon.
+[prefill] 29 tok in 179.11 ms (161.91 tok/s)
+[decode]  17 tok in 668.24 ms (23.94 tok/s, cores=4) ctx=48/2048
+
+asm-llm> /bigger
+
+asm-llm> THIS IS SIZE 3. Describe the sea in two sentences.
+The sea is deep and mysterious, with towering cliffs and endless waves that whisper secrets of the ocean's depths.
+[prefill] 25 tok in 163.19 ms (153.19 tok/s)
+[decode]  22 tok in 835.65 ms (25.13 tok/s, cores=4) ctx=97/2048
+
+asm-llm> /bigger
+
+asm-llm> THIS IS SIZE 4. Describe the sea in two sentences.
+The sea is calm and serene, with gentle waves that dance along the shore and a sky that paints the horizon in colors of blue and gold.
+[prefill] 25 tok in 171.06 ms (146.15 tok/s)
+[decode]  29 tok in 1162.26 ms (24.09 tok/s, cores=4) ctx=153/2048
+
+asm-llm> /bigger
+
+asm-llm> THIS IS SIZE 5. Describe the sea in two sentences.
+The sea is a vast and endless expanse, where the sun casts long shadows and the waves gently crash against the shore, creating a symphony of sound and motion.
+[prefill] 25 tok in 179.33 ms (139.41 tok/s)
+[decode]  34 tok in 1430.74 ms (23.06 tok/s, cores=4) ctx=214/2048
+
+asm-llm> /bigger
+
+asm-llm> THIS IS SIZE 6. Describe the sea in two sentences.
+The sea is a dynamic and ever-changing environment, where the waves rise and fall in rhythm with the tides, and the ocean's depths reveal hidden wonders beneath the surface.
+[prefill] 25 tok in 188.16 ms (132.86 tok/s)
+[decode]  35 tok in 1428.45 ms (23.80 tok/s, cores=4) ctx=276/2048
+
+asm-llm> /smaller
+
+asm-llm> /smaller
+
+asm-llm> /smaller
+
+asm-llm> BACK AT SIZE 3, and staying here. The test is over: flip back.
+Back at size 3, and staying here. The test is over: flip back.
+[prefill] 30 tok in 235.58 ms (127.35 tok/s)
+[decode]  18 tok in 526.29 ms (32.30 tok/s, cores=4) ctx=326/2048
+
+asm-llm> 

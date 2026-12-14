@@ -1,0 +1,41 @@
+
+[hw.py: /home/usr/VSCode/llm.asm-pi-display/build/rpi5/image.img, crc32 593f10a7, 2026-12-14 13:29:01]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 25324 bytes, bootargs: max_tokens=40 think=0 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> THIS IS SIZE 2, the usual one. Describe the sea in two sentences.
+The sea is vast and clear, reflecting the sky's colors and the endless horizon.
+[prefill] 29 tok in 179.24 ms (161.79 tok/s)
+[decode]  17 tok in 667.12 ms (23.98 tok/s, cores=4) ctx=48/2048
+
+asm-llm> /bigger
+
+asm-llm> THIS IS SIZE 3. Describe the sea in two sentences.
+The sea is deep and mysterious, with towering cliffs and endless waves that whisper secrets of the ocean's depths.
+[prefill] 25 tok in 163.13 ms (153.25 tok/s)
+[decode]  22 tok in 835.12 ms (25.15 tok/s, cores=4) ctx=97/2048
+
+asm-llm> /bigger
+
+asm-llm> THIS IS SIZE 4. Describe the sea in two sentences.
+The sea is calm and serene, with gentle waves that dance along the shore and a sky that paints the horizon in colors of blue and gold.
+[prefill] 25 tok in 171.29 ms (145.95 tok/s)
+[decode]  29 tok in 1162.88 ms (24.08 tok/s, cores=4) ctx=153/2048
+
+asm-llm> 
