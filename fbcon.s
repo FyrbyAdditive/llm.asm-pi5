@@ -134,6 +134,10 @@ fn fb_set
         str     x12, [x9, #ORIGIN]
 3:      ret
 
+// fb_size, and down and clean below, are linked behind the engine (.last in
+// link.ld): 216 bytes, what the text's sizes added to the routines that stay,
+// so that what follows this file is where it was timed (docs/DESIGN.md).
+        .pushsection .last, "ax"
 // void fb_size(i32 by)
 fn fb_size
         adrl    x9, g_fb
@@ -147,6 +151,7 @@ fn fb_size
         ldr     w3, [x9, #PITCH]
         b       fb_set
 1:      ret
+        .popsection
 
 // void fb_putc(u8 c)
 fn fb_putc
@@ -215,6 +220,7 @@ fn fb_putc
         ldp     x29, x30, [sp], #176
 9:      ret
 
+        .pushsection .last, "ax"
 // down: to the start of the next line (w1 column, w2 row). At the bottom the
 // characters move up a line and all of them are painted again. The lines
 // below the last there is are empty, so the move is of all ROWS whatever the
@@ -264,6 +270,7 @@ clean:  mov     x12, x3
         subs    w5, w5, #1
         b.ne    clean
         ret
+        .popsection
 
 // paint: w10 lines of w14 cells, the first cell at x13 and its first pixel at
 // x3: a pixel row of all the cells, left to right, then the next. A row of a
