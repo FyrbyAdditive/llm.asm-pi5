@@ -1,0 +1,280 @@
+
+[hw.py: console.py: build/rpi5/image.img crc32 5aa71d41, 2026-12-14 20:42:55]
+
+loader: send
+
+[hw.py: sent 25336 bytes, bootargs: max_tokens=192 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> Explain how a CPU cache works in 3 concise sentences.
+PROMPT_TOKENS:151644,872,198,840,20772,1246,264,13940,6500,4278,304,220,18,63594,22870,13,151645,198,151644,77091,198,151667,271,151668,271
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+GEN_TOKENS:32,13940,6500,374,264,2613,3311,315,4938,1483,311,3553,13814,24758,821,323,11221,13,1084,8609,4628,705,8692,553,27572,821,429,374,4363,311,387,1483,1549,13,576,6500,374,16645,304,264,1616,429,6147,432,311,6157,17179,821,504,4938,979,4362,13
+[prefill] 25 tok in 154.96 ms (161.33 tok/s)
+[decode]  53 tok in 2021.51 ms (25.72 tok/s, cores=4) ctx=80/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> /think
+[mode] think=1
+
+asm-llm> What is 17 * 23?
+PROMPT_TOKENS:151644,872,198,3838,374,220,16,22,353,220,17,18,30,151645,198,151644,77091,198
+<think>
+Okay, so I need to figure out what 17 multiplied by 23 is. Hmm, let me think. I remember that when you multiply two numbers, you can break them down into smaller parts to make it easier. Let me try that approach.
+
+First, maybe I can split 17 into 10 and 7. Then 23 into 20 and 3. So, 17*23 would be (10*20) + (7*3). Let me calculate each part separately. 
+
+10*20 is straightforward. 10 times 20 is 200. Then 7*3 is 21. Adding those together, 200 + 21 equals 221. Wait, so is the answer 221? Let me check if that makes sense.
+
+Alternatively, maybe I can use another method.
+GEN_TOKENS:151667,198,32313,11,773,358,1184,311,7071,700,1128,220,16,22,54916,553,220,17,18,374,13,88190,11,1077,752,1744,13,358,6099,429,979,498,30270,1378,5109,11,498,646,1438,1105,1495,1119,9155,5479,311,1281,432,8661,13,6771,752,1430,429,5486,382,5338,11,7196,358,646,6718,220,16,22,1119,220,16,15,323,220,22,13,5005,220,17,18,1119,220,17,15,323,220,18,13,2055,11,220,16,22,9,17,18,1035,387,320,16,15,9,17,15,8,488,320,22,9,18,568,6771,752,11047,1817,949,25156,13,4710,16,15,9,17,15,374,30339,13,220,16,15,3039,220,17,15,374,220,17,15,15,13,5005,220,22,9,18,374,220,17,16,13,30370,1846,3786,11,220,17,15,15,488,220,17,16,16819,220,17,17,16,13,13824,11,773,374,279,4226,220,17,17,16,30,6771,752,1779,421,429,3643,5530,382,92014,11,7196,358,646,990,2441,1714,13
+[prefill] 18 tok in 114.90 ms (156.66 tok/s)
+[decode]  192 tok in 7249.57 ms (26.35 tok/s, cores=4) ctx=212/2048
+
+asm-llm> /nothink
+[mode] think=0
+
+asm-llm> And 18 * 23?
+PROMPT_TOKENS:151644,872,198,3036,220,16,23,353,220,17,18,30,151645,198,151644,77091,198,151667,271,151668,271
+To find $ 18 \times 23 $, we can break it down as follows:
+
+$$
+18 \times 23 = (10 + 8) \times 23 = 10 \times 23 + 8 \times 23
+$$
+
+$$
+10 \times 23 = 230
+$$
+$$
+8 \times 23 = 184
+$$
+
+$$
+230 + 184 = 414
+$$
+
+So, the result of $ 18 \times 23 $ is:
+
+$$
+\boxed{414}
+$$
+GEN_TOKENS:1249,1477,400,220,16,23,1124,15136,220,17,18,400,11,582,646,1438,432,1495,438,11017,1447,14085,198,16,23,1124,15136,220,17,18,284,320,16,15,488,220,23,8,1124,15136,220,17,18,284,220,16,15,1124,15136,220,17,18,488,220,23,1124,15136,220,17,18,198,14085,271,14085,198,16,15,1124,15136,220,17,18,284,220,17,18,15,198,14085,198,14085,198,23,1124,15136,220,17,18,284,220,16,23,19,198,14085,271,14085,198,17,18,15,488,220,16,23,19,284,220,19,16,19,198,14085,271,4416,11,279,1102,315,400,220,16,23,1124,15136,220,17,18,400,374,1447,14085,198,59,79075,90,19,16,19,532,14085
+[prefill] 21 tok in 160.18 ms (131.11 tok/s)
+[decode]  141 tok in 5064.15 ms (27.65 tok/s, cores=4) ctx=376/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 25360 bytes, bootargs: max_tokens=40 print_tokens=1 temp=0.7 topp=0.9 seed=7 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> Explain how a CPU cache works in 3 concise sentences.
+PROMPT_TOKENS:151644,872,198,840,20772,1246,264,13940,6500,4278,304,220,18,63594,22870,13,151645,198,151644,77091,198,151667,271,151668,271
+The CPU cache is a type of memory used to store frequently used data and instructions temporarily to reduce the time needed to access them. It stores data and instructions that are most recently used, improving processing speed
+GEN_TOKENS:785,13940,6500,374,264,943,315,4938,1483,311,3553,13814,1483,821,323,11221,27092,311,7949,279,882,4362,311,2615,1105,13,1084,10533,821,323,11221,429,525,1429,5926,1483,11,18392,8692,4628
+[prefill] 25 tok in 158.14 ms (158.09 tok/s)
+[decode]  40 tok in 1621.33 ms (24.05 tok/s, cores=4) ctx=67/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 25364 bytes, bootargs: max_tokens=120 print_tokens=1 temp=1.0 topp=0.95 seed=123 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> Tell me a short story about a robot who learns to paint.
+PROMPT_TOKENS:151644,872,198,40451,752,264,2805,3364,911,264,12305,879,46210,311,6177,13,151645,198,151644,77091,198,151667,271,151668,271
+In a quiet town nestled between mountains, there was a curious robot named Leo. One day, he learned to paint by drawing with his hands, not just with a pen. Soon, he started creating beautiful art that inspired everyone. He became known as a painter to the town and even a symbol of hope for the people. Though he was a robot, he loved to paint and his journey to painting began with him.
+GEN_TOKENS:641,264,11340,6290,88677,1948,23501,11,1052,572,264,22208,12305,6941,36748,13,3776,1899,11,566,9498,311,6177,553,13330,448,806,6078,11,537,1101,448,264,5750,13,31762,11,566,3855,6825,6233,1947,429,14606,5019,13,1260,6116,3881,438,264,29481,311,279,6290,323,1496,264,7735,315,3900,369,279,1251,13,17594,566,572,264,12305,11,566,10245,311,6177,323,806,11618,311,18824,6009,448,1435,13
+[prefill] 25 tok in 158.33 ms (157.90 tok/s)
+[decode]  84 tok in 3541.80 ms (23.43 tok/s, cores=4) ctx=111/2048
+
+asm-llm> And then what happened?
+PROMPT_TOKENS:151644,872,198,3036,1221,1128,6932,30,151645,198,151644,77091,198,151667,271,151668,271
+And then, one day, Leo discovered a painting that he could paint on his own. It was a piece that told a story about the power of creativity and imagination. He realized that art could change the world. Though he was a robot, he felt the same emotions as a human painter. Soon, he began to share his art with the people and inspired them to find their own voices. His journey to painting became legend, and Leo became a true symbol of creativity and hope.
+GEN_TOKENS:3036,1221,11,825,1899,11,36748,11105,264,18824,429,566,1410,6177,389,806,1828,13,1084,572,264,6573,429,3229,264,3364,911,279,2355,315,27597,323,27799,13,1260,15043,429,1947,1410,2297,279,1879,13,17594,566,572,264,12305,11,566,6476,279,1852,21261,438,264,3738,29481,13,31762,11,566,6009,311,4332,806,1947,448,279,1251,323,14606,1105,311,1477,862,1828,23314,13,5301,11618,311,18824,6116,13016,11,323,36748,6116,264,830,7735,315,27597,323,3900,13
+[prefill] 17 tok in 125.79 ms (135.15 tok/s)
+[decode]  97 tok in 4295.48 ms (22.35 tok/s, cores=4) ctx=227/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 25344 bytes, bootargs: max_tokens=80 print_tokens=1 temp=0.8 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> Tell me a short story about a robot who learns to paint.
+PROMPT_TOKENS:151644,872,198,40451,752,264,2805,3364,911,264,12305,879,46210,311,6177,13,151645,198,151644,77091,198,151667,271,151668,271
+In a quiet village nestled between rolling hills, there lived a curious robot named Leo. One day, while exploring the village, Leo stumbled upon a dusty old painting studio tucked behind a barn. There, he met a wise old painter, Mr. Clara, who had long since retired.
+
+One morning, as the sun dipped below the horizon, Mr. Clara welcomed Leo into her studio. With a warm
+GEN_TOKENS:641,264,11340,14126,88677,1948,20097,34131,11,1052,12163,264,22208,12305,6941,36748,13,3776,1899,11,1393,23966,279,14126,11,36748,49057,5193,264,76873,2310,18824,14029,60118,4815,264,32319,13,2619,11,566,2270,264,23335,2310,29481,11,4392,13,50557,11,879,1030,1293,2474,21583,382,3966,6556,11,438,279,7015,72207,3685,279,34074,11,4392,13,50557,30969,36748,1119,1059,14029,13,3085,264,8205
+[prefill] 25 tok in 158.26 ms (157.97 tok/s)
+[decode]  80 tok in 3306.66 ms (23.89 tok/s, cores=4) ctx=107/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 25341 bytes, bootargs: max_tokens=64 print_tokens=1 raw=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> The capital of France is
+PROMPT_TOKENS:785,6722,315,9625,374
+ Paris. The capital of France is also the capital of the Republic of France. The capital of France is also the capital of the European Union. The capital of France is also the capital of the United States. The capital of France is also the capital of the United Kingdom. The capital of France is also the capital of
+GEN_TOKENS:12095,13,576,6722,315,9625,374,1083,279,6722,315,279,5429,315,9625,13,576,6722,315,9625,374,1083,279,6722,315,279,7513,9145,13,576,6722,315,9625,374,1083,279,6722,315,279,3639,4180,13,576,6722,315,9625,374,1083,279,6722,315,279,3639,15072,13,576,6722,315,9625,374,1083,279,6722,315
+[prefill] 5 tok in 50.66 ms (98.70 tok/s)
+[decode]  64 tok in 1698.72 ms (37.09 tok/s, cores=4) ctx=69/2048
+
+asm-llm> Once upon a time
+PROMPT_TOKENS:12522,5193,264,882
+, there was a country named France. The capital of France is also the capital of the United States. The capital of France is also the capital of the United Kingdom. The capital of France is also the capital of the European Union. The capital of France is also the capital of the Republic of France. The capital of
+GEN_TOKENS:11,1052,572,264,3146,6941,9625,13,576,6722,315,9625,374,1083,279,6722,315,279,3639,4180,13,576,6722,315,9625,374,1083,279,6722,315,279,3639,15072,13,576,6722,315,9625,374,1083,279,6722,315,279,7513,9145,13,576,6722,315,9625,374,1083,279,6722,315,279,5429,315,9625,13,576,6722,315
+[prefill] 4 tok in 54.93 ms (72.82 tok/s)
+[decode]  64 tok in 1522.23 ms (41.39 tok/s, cores=4) ctx=137/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 25349 bytes, bootargs: max_tokens=64 print_tokens=1 single_turn=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> Explain how a CPU cache works in 3 concise sentences.
+PROMPT_TOKENS:151644,872,198,840,20772,1246,264,13940,6500,4278,304,220,18,63594,22870,13,151645,198,151644,77091,198,151667,271,151668,271
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+GEN_TOKENS:32,13940,6500,374,264,2613,3311,315,4938,1483,311,3553,13814,24758,821,323,11221,13,1084,8609,4628,705,8692,553,27572,821,429,374,4363,311,387,1483,1549,13,576,6500,374,16645,304,264,1616,429,6147,432,311,6157,17179,821,504,4938,979,4362,13
+[prefill] 25 tok in 154.86 ms (161.44 tok/s)
+[decode]  53 tok in 2022.72 ms (25.71 tok/s, cores=4) ctx=0/2048
+
+asm-llm> And 18 * 23?
+PROMPT_TOKENS:151644,872,198,3036,220,16,23,353,220,17,18,30,151645,198,151644,77091,198,151667,271,151668,271
+18 multiplied by 23 is:
+
+**18 × 23 = 414**
+
+So, the answer is **414**.
+GEN_TOKENS:16,23,54916,553,220,17,18,374,1447,334,16,23,24768,220,17,18,284,220,19,16,19,56177,4416,11,279,4226,374,3070,19,16,19,334,13
+[prefill] 21 tok in 133.25 ms (157.60 tok/s)
+[decode]  33 tok in 1171.68 ms (27.31 tok/s, cores=4) ctx=0/2048
+
+asm-llm> Tell me a short story about a robot who learns to paint.
+PROMPT_TOKENS:151644,872,198,40451,752,264,2805,3364,911,264,12305,879,46210,311,6177,13,151645,198,151644,77091,198,151667,271,151668,271
+In a quiet town nestled between forests and mountains, there lived a robot named Leo. Leo was small and quiet, but he had a special talent: he could paint with his thoughts. One day, a young girl named Mia came to visit him. She asked him to paint something for her. Leo hesitated but agreed
+GEN_TOKENS:641,264,11340,6290,88677,1948,35558,323,23501,11,1052,12163,264,12305,6941,36748,13,36748,572,2613,323,11340,11,714,566,1030,264,3281,10772,25,566,1410,6177,448,806,11303,13,3776,1899,11,264,3908,3743,6941,60597,3697,311,3947,1435,13,2932,4588,1435,311,6177,2494,369,1059,13,36748,19779,32237,714,7230
+[prefill] 25 tok in 155.47 ms (160.81 tok/s)
+[decode]  64 tok in 2449.83 ms (25.72 tok/s, cores=4) ctx=0/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 25355 bytes, bootargs: max_tokens=48 print_tokens=1 raw=1 single_turn=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> 1, 2, 3, 4,
+PROMPT_TOKENS:16,11,220,17,11,220,18,11,220,19,11
+ 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 
+GEN_TOKENS:220,20,11,220,21,11,220,22,11,220,23,11,220,24,11,220,16,15,11,220,16,16,11,220,16,17,11,220,16,18,11,220,16,19,11,220,16,20,11,220,16,21,11,220,16,22,11,220
+[prefill] 11 tok in 77.07 ms (142.73 tok/s)
+[decode]  48 tok in 1679.08 ms (27.99 tok/s, cores=4) ctx=0/2048
+
+asm-llm> The opposite of hot is
+PROMPT_TOKENS:785,14002,315,4017,374
+ cold, and the opposite of cold is hot. So, the opposite of the opposite is...? Let's think.
+
+Okay, so the question is about finding the opposite of the opposite of something. Let me start by recalling the basic principle
+GEN_TOKENS:9255,11,323,279,14002,315,9255,374,4017,13,2055,11,279,14002,315,279,14002,374,1112,30,6771,594,1744,382,32313,11,773,279,3405,374,911,9271,279,14002,315,279,14002,315,2494,13,6771,752,1191,553,88646,279,6770,17508
+[prefill] 5 tok in 49.33 ms (101.36 tok/s)
+[decode]  48 tok in 1690.27 ms (27.81 tok/s, cores=4) ctx=0/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send

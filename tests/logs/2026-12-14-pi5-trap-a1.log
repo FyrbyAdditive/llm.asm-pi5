@@ -1,0 +1,24 @@
+
+[hw.py: trap.py: scratch image crc32 8ac7cecd (the tree's with /help reading 0x2000000000), 2026-12-14 20:46:06]
+
+loader: send
+
+[hw.py: sent 25306 bytes, bootargs: threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> /help
+
+trap: esr elr far 0000000096000005 0000000000601594 0000002000000000NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+loader: send

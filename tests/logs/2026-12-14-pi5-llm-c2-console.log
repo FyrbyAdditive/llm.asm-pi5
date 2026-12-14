@@ -1,0 +1,11 @@
+
+[hw.py: lb.start /tmp/claude-1000/s/352080694220/scratchpad/var/llm/build/rpi5/image.img, threads=4 max_tokens=5 llm_baud=460800, 2026-12-14 20:37:01]
+
+loader: send
+
+[hw.py: sent 25399 bytes, bootargs: threads=4 max_tokens=5 llm_baud=460800]
+loader: ok
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send

@@ -45,6 +45,9 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 | **LLM port protocol on a Raspberry Pi 5**, over a wire (12 Dec 2026) | The image with its LLM port on the debug connector's UART (a scratch build; three wires, 115200): the whole of `tests/protocol.py`, then 5,000 requests in 28 minutes | Pass; no framing error in either direction; replies repeat exactly |
 | Bytes lost by the Pi's UART (12 Dec 2026) | 300 replies with 40 to 2,059 bytes sent into each, a CANCEL after half of them | Every loss answered with BAD_FRAME within 3 tokens; every reply whole, or cancelled within 3 tokens of the bytes' end where a CANCEL followed; the port in step after each |
 | Idle receive on the Pi at 115,200, 230,400, 460,800 and 921,600 baud (`llm_baud=`, 12 Dec 2026) | 600 frames of the largest size, 2,050 bytes, at each rate | All whole |
+| LLM port protocol on the Pi, the tree of 14 Dec 2026, at four rates | The same scratch build of `f259930`: the whole of `tests/protocol.py` at 115,200 and at 921,600; its ready, parity, turns, cancel, host and lost checks at 460,800 and 230,400 | Pass at each; 1,000 requests in 314 s and in 309 s, no framing error |
+| Console on the Pi: the session, sampling, `raw=1`, `single_turn=1` (14 Dec 2026) | The card's image through the loader, lines typed at its prompt: seven cases, 14 turns, 1,061 reply tokens, each against the `virt` image under KVM with the same bootargs and lines; the session's two reference prompts against the oracle as well | Same prompt tokens, reply bytes and reply tokens |
+| The exception handler's line on the Pi (14 Dec 2026) | A scratch image whose `/help` reads an address that is not mapped | `esr`, `elr` and `far` as they should be; the watchdog's reset 21.3 s later |
 | Image in QEMU, six conversations typed turn by turn (`tests/expected/chat/`, 13 Dec 2026) | Under KVM at 4 cores, all six; under an emulated Cortex-A76 entered at EL2, two of them. 2,665 reply tokens, replies that repeat what was said, two ending at the context's end | Every turn's tokens are those of the oracle's `--chat` |
 | **The same six on a Raspberry Pi 5** (`tests/hw.py`, 13 Dec 2026) | After the five prompts, at 2.9 GHz (a build that asks for it, and the card's own setting) and at 3.0 GHz; the verification kernel at 3.0 | Match. At 3.0 GHz one run in eleven of the longest gave a wrong token: the rate, not the image (the log's entry) |
 | The Pi 5's arithmetic at a rate (`tests/passes.py`, 13 Dec 2026) | One pass of three rows and its logits 2,000 times after each turn, every number against the first time's | 2.4 GHz: 0 differences in 16,000 passes. 2.8: 0 in 8,000. 2.9: 0 in 32,000. 3.0: 17, 142 and 8 in 8,000. The same image under KVM: 0 in 24,000 |
@@ -56,16 +59,16 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 - The watchdog (12 Dec 2026) against a hang that was not made on purpose. The two it has ended were an endless loop and a trap. On the night before, two scratch images that fed the same watchdog hung and were not reset, so there is a kind of hang it does not end, or did not then. `fatal` has not been run on the board: the write that turns the watchdog off has, from a scratch command. A hang before the model is loaded is not covered.
 - That the two speeds of decode (12 Dec 2026, 1.3% apart, by the board's temperature) are the memory's refresh: inferred from how they behave, not read from the memory. What a heat sink or moving air on the memory chip would do has not been tried.
 - The addresses of `g_xq` and of the arena's start (12 Dec 2026) on any board but the bench's, at any rate but 3.0 and 2.4 GHz, and for a reply longer than 320 tokens. They were found by measuring, on a 16 GB board; why they are the fast ones is not known.
-- On the Raspberry Pi 5: nothing has been sent or received on the header UART's pins, so the LLM port's protocol has not run there. It has run on the debug connector's UART (12 Dec 2026), which is the SoC's own PL011; the header's is RP1's, and that it loses bytes and says so in the same way is assumed. Since boot loader 2026/12/02 the firmware may also print its own start-up lines on those pins before the image runs (`enable_rp1_uart=1`); not looked at. The console session, sampling and the failure paths have only run in QEMU.
+- On the Raspberry Pi 5: nothing has been sent or received on the header UART's pins, so the LLM port's protocol has not run there. It has run on the debug connector's UART (12 Dec 2026), which is the SoC's own PL011; the header's is RP1's, and that it loses bytes and says so in the same way is assumed. Since boot loader 2026/12/02 the firmware may also print its own start-up lines on those pins before the image runs (`enable_rp1_uart=1`); not looked at. The failure paths (`fatal`: no model, too little RAM) have only run in QEMU: on the board they halt with the watchdog off, and the board stays down until its power is cycled.
 - More than 7 cores, and a core that fails to start.
 - `disk_stop` (14 Dec 2026) in `nvme.s`, which has never met a drive; and that a USB stick sleeps once its controller is halted: the controller's halt was read back, the stick's current was not measured.
 - `fb_off` (the image built with `DISPLAY=0`, 14 Dec 2026) on a Raspberry Pi 5 whose scaler is not version 0x54: it does nothing there and the attached display's 1.8% stays. The older chip has the same registers at other addresses, known from Linux, and no such board was here. That the firmware never starts a channel again in a long session: they were read as off for 30 s, and decode says so for the five minutes the checks take. A display of another size, or one on HDMI1.
 - The screen on anything but the bench's monitor (1920 x 1080, HDMI0, behind a KVM switch): the size without doubling (below 1280 x 800) has only run in the host test, HDMI1 not at all. A display has to be there when the board starts; one that comes later is not looked for. The time from power to the prompt with a display. A display costs 1.8% of decode at 3.0 GHz, which is its frame read out of memory (12 Dec 2026); nothing is done about it.
 - The card reader (`sd.s`, `fat.s`) on cards other than the two tried (both 64 GB, UHS-I: a GPT, and an MBR laid out as cards are sold, 11 Dec 2026); a card of 32 GB or less has only been read in the host test. A card put in after the slot was empty is not read until a reset (11 Dec 2026): the host takes the card's bus power away and `sd.s` does not give it back. Nothing in the image waits for a card, so nothing was added. After a read error `fat_load` tries once more (11 Dec 2026): seen on the board with reads cut short by hand, not with an error of the card's own.
-- The exception handler's output in a test (it printed correctly once, for a bug during M4).
-- Two UARTs at once: QEMU 8.2.2 has one, so the console and the LLM port have only run in separate images. `llm_baud=` sets divisors that QEMU ignores (on the Pi's debug UART three rates above the default have carried frames to the idle image, 12 Dec 2026; a generation at those rates has not been tried). The Pi's LLM UART (RP1) will also need its pins and clock set up in M5.
+- The exception handler's output in a test of the suites: it printed correctly for a bug during M4, and on the board from a scratch image (14 Dec 2026, a data abort).
+- Two UARTs at once: QEMU 8.2.2 has one, so the console and the LLM port have only run in separate images. `llm_baud=` sets divisors that QEMU ignores (on the Pi's debug UART three rates above the default have carried frames to the idle image, 12 Dec 2026, and the suite's generations, 14 Dec 2026). The Pi's LLM UART (RP1) will also need its pins and clock set up in M5.
 - The plan's 24-hour soak of the LLM port: the longest is 5,000 requests in 28 minutes, twice (12 Dec 2026). Line noise: every damaged frame so far was damaged on purpose by the test, or by the UART's 32 bytes.
-- `raw=1` and `single_turn=1` beyond a smoke run.
+- `raw=1` and `single_turn=1` against the oracle, and in the suites beyond a smoke run: on the board they give what the same sources give under KVM (14 Dec 2026, two and three lines, and two with both set).
 
 ## Size
 
@@ -2029,3 +2032,39 @@ Decode is level: the first parity prompt 28.08 to 28.11 in both, the others with
 
 *What it says.* The image without the screen gives nothing up by where its routines lie, so nothing is put back in it. It is a little ahead on four prompts of five. Whether that is where its pool and kernel lie, where its engine lies (780 bytes lower), or the screen's code not being there at all, was not looked for; nothing is changed in either image by this entry.
 
+**With the bench left alone: the LLM port's suite on today's tree at four rates, the console's other paths, the handler's line (14 Dec 2026).** Tim Ellis: "do the bits from "board work" that you can do with me away - except the soak". Logs: `tests/logs/2026-12-14-pi5-llm-a1.log` (the way back to the loader), `-llm-b1-*.log`, `-llm-c1-*.log`, `-llm-c2-*.log`, `-llm-c3-*.log` (the suite's lines in `-protocol.log`, the board's console up to the image's start in `-console.log`), `-console-a1.log`, `-trap-a1.log`. The card in its slot, the board at the bench loader throughout; nothing was timed.
+
+*The LLM port.* A scratch build of `f259930` as on 12 Dec: `board.inc` puts the LLM port on the debug connector's UART and leaves the console out. With no console there is no `/reboot`, so the scratch `serial.s` also takes one frame more when idle, type 0x7e with the body `RESETNOW`, and resets the board (not kept; under QEMU a wrong body is answered ERROR 2 and the right one brings READY again in 0.5 s; on the board the loader asked again 5.1 s after it). Image crc32 `a657c10f`. `tests/protocol.py --port /dev/ttyUSB0`, the board back at its loader after each:
+
+| Rate | Checks | Result |
+| --- | --- | --- |
+| 115,200 | All ten | Pass. The soak: 1,000 requests in 314 s, no framing error. Bytes lost: 50 replies, 205 ERRORs, each reply whole or cancelled within 3 tokens |
+| 921,600 (`llm_baud=`) | All ten | Pass. 1,000 requests in 309 s, no framing error. 112 ERRORs |
+| 460,800 | ready, parity, turns, cancel, host, lost | Pass. 128 ERRORs, cancelled within 2 tokens |
+| 230,400 | The same six | Pass. 151 ERRORs |
+
+The five parity prompts match the oracle at each rate. Until today the rates above 115,200 had only carried frames to an idle image.
+
+*The console.* The card's image (`build/rpi5/image.img` of `f259930`, crc32 `5aa71d41`) sent through the loader, each line typed when the prompt shows, `print_tokens=1`; the reference is `build/virt/image.img` under KVM at 4 cores with the same bootargs and the same lines (a scratch script, not in `tests/`). Prompt tokens, reply bytes and reply tokens of every turn are compared.
+
+| Case | Bootargs | Lines | Turns, reply tokens |
+| --- | --- | --- | --- |
+| The session | `max_tokens=192` | en-concise-64, `/clear`, `/think`, think-mode-192, `/nothink`, a follow-up | 3, 386; the first two the oracle's as well; the three commands' lines seen |
+| Sampling | `temp=0.7 topp=0.9 seed=7`, 40 tokens | en-concise-64 | 1, 40 |
+| Sampling | `temp=1.0 topp=0.95 seed=123`, 120 tokens | A story asked for, and a follow-up | 2, 181 |
+| Sampling, no seed given | `temp=0.8`, 80 tokens | The story | 1, 80 |
+| `raw=1` | 64 tokens | Two lines to continue | 2, 128 |
+| `single_turn=1` | 64 tokens | en-concise-64, a follow-up, the story | 3, 150 |
+| `raw=1 single_turn=1` | 48 tokens | Two lines to continue | 2, 96 |
+
+All seven the same as under KVM. For `raw=1` and `single_turn=1` that is the board against the emulator, not against the oracle: no reference of the oracle's is kept for them.
+
+*The handler.* A scratch image, the tree's with two instructions at the head of `/help` that read 0x20_0000_0000 (crc32 `8ac7cecd`; the address of 12 Dec's scratch command). Typed at the prompt:
+
+    trap: esr elr far 0000000096000005 0000000000601594 0000002000000000
+
+A data abort from the same level, a translation fault at level 1; the `ldr`'s own address (the loader's shim puts the image at 0x60_0000, and the instruction is at 0x1594 in the scratch ELF); the address read. The loader asked again 21.3 s after the line was typed, by the watchdog. Under QEMU `virt` that address is mapped, so the same image prints its help there and no trap is made; the handler has no test in the suites.
+
+*Not done with the bench left alone.* `fatal` on the board (it halts with the watchdog off, and the board would stay down until its power is cycled); the header's pins (no wires); the 24-hour soak (left out by the word above).
+
+**The serial and emulated Cortex-A76 suites after the placement change (14 Dec 2026).** They were running through the entries above. Started on `fb140c3`; the commits since change `usb.s` and nothing else that is assembled, and no suite builds an image with it. `make test-serial` 11 ok, `make test-a76` 16 ok, `make test-qemu-a76` 15 ok, `make test-serial-a76` 11 ok; no failure in any. With `make test` (304 ok) and `make test-qemu` (20 ok) run again on the tree as it is, every suite has passed on it.
