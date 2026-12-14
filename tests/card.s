@@ -5,13 +5,15 @@
 //   card IMAGE ROOM [FIRST COUNT]
 //
 // fat_load with ROOM bytes of room (filled with 0xff first). What it loaded
-// goes to stdout; the numbers of disk_read and of disk_init calls, eight bytes
-// each, to stderr. Exit status 0, or 1 if fat_load returned 0.
+// goes to stdout; the numbers of disk_read, of disk_init and of disk_stop
+// calls, eight bytes each, to stderr. Exit status 0, or 1 if fat_load
+// returned 0.
 //
-// This file supplies sd.s's two routines: disk_read copies from the mapped
-// image and fails past its end. Both spoil every register sd.s may use.
-// Counting the calls of both from 1, the COUNT calls from FIRST on fail; and
-// once a call has failed, disk_read fails until disk_init has been called again.
+// This file supplies sd.s's three routines: disk_read copies from the mapped
+// image and fails past its end. The first two spoil every register sd.s may
+// use; disk_stop the one it uses. Counting the calls of the first two from 1,
+// the COUNT calls from FIRST on fail; and once a call has failed, or after
+// disk_stop, disk_read fails until disk_init has been called again.
 // ============================================================================
 
         .arch   armv8.2-a+dotprod
@@ -87,7 +89,9 @@ _start: adrl    x19, g_card
         mov     x22, x0
         mov     x0, #2
         add     x1, x19, #16
-        mov     x2, #16
+        ldr     x9, [x19, #56]                  // the three counts, side by side
+        str     x9, [x19, #32]
+        mov     x2, #24
         bl      write
         mov     x0, #1
         mov     x1, x21
@@ -161,6 +165,15 @@ fn disk_init
         str     xzr, [x9, #48]
         mov     x0, #0
         b       spoil
+fn disk_stop
+        adrl    x9, g_card
+        ldr     x12, [x9, #56]
+        add     x12, x12, #1
+        str     x12, [x9, #56]
+        mov     x12, #1
+        str     x12, [x9, #48]
+        mov     x9, #-1
+        ret
 broke:  mov     x12, #1
         str     x12, [x9, #48]
         mov     x0, #1
@@ -181,6 +194,7 @@ spoil:  mov     x1, #-1
 
         .bss
         .balign 8
-g_card: .space  56                              // the image, its size, disk_read calls, disk_init calls,
-                                                // the first call that fails, how many, a call has failed
+g_card: .space  64                              // the image, its size, disk_read calls, disk_init calls,
+                                                // the first call that fails, how many, a call has failed,
+                                                // disk_stop calls
 g_stat: .space  128

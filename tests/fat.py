@@ -246,16 +246,17 @@ def main():
                     sys.exit("fsck.vfat on %s: %s" % (image, r.stdout.decode()))
             r = subprocess.run(args.run.split() + [args.driver, image, str(room)] + [str(n) for n in fault],
                                capture_output=True)
-            calls, starts = struct.unpack("<QQ", r.stderr) if len(r.stderr) == 16 else (-1, -1)
+            calls, starts, stops = struct.unpack("<QQQ", r.stderr) if len(r.stderr) == 24 else (-1, -1, -1)
             if want is None:                    # nothing: two tries, and no more
                 bad = r.returncode != 1 or r.stdout != b"" or starts != 2 or calls > 2 * reads
             elif fault:                         # one failure: what the first try read up to it, and a whole try
                 bad = r.returncode != 0 or r.stdout != want or starts != 2 or calls > reads + fault[0] - 1
             else:
                 bad = r.returncode != 0 or r.stdout != want or starts != 1 or calls > reads
+            bad |= stops != 1                   # and the driver stopped, once, whatever came of it
             failed |= bad
             print(f"  {'FAIL' if bad else 'ok  '}  {name:28s} status {r.returncode}, {len(r.stdout)} bytes, "
-                  f"{calls} reads, {starts} starts")
+                  f"{calls} reads, {starts} starts, {stops} stops")
     return int(failed)
 
 
