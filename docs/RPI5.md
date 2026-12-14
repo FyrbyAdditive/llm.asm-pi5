@@ -2015,3 +2015,17 @@ Still not where they were: six command routines 8 bytes on (`/clear` to `/help`)
 
 *Not done.* The time from power to the prompt: the boot loader says nothing on the console and the moment of power-on was not recorded (the prompt was there 99 s after the listener started, most of it the swap). No drive in any socket; a hub; any other drive; a stick in a black socket as the only drive.
 
+**The image without the screen against the card's image, after the placement change (14 Dec 2026).** Logs: `tests/logs/2026-12-14-pi5-nosc-a1-screen.log` to `-nosc-a6-noscreen.log` (the five parity prompts, six rounds, the two images of `acdb94c` in turn, each from a reset; no display, the card in its slot). Asked by the entry "what the merge cost a prompt": in the image built with `DISPLAY=0` the pool lies 52 bytes lower than in the card's and the kernel's turn 56, and it had not been timed since. Every check matched the oracle.
+
+| Prompt | The card's image, tok/s | Without the screen | |
+|---|---|---|---|
+| phase1-cache-64 | 164.42, 164.53, 164.36, 164.54, 164.52, 164.48 | 164.48, 164.67, 164.42, 164.55, 164.48, 164.55 | level |
+| en-concise-64 | 161.21, 161.30, 161.40, 161.22, 161.41, 161.22 | 161.64, 161.67, 161.54, 161.56, 161.70, 161.71 | 0.21% higher |
+| ru-utf8-64 | 163.62, 163.71, 163.74, 163.75, 163.77, 163.63 | 163.95, 163.73, 163.82, 163.92, 163.85, 163.82 | 0.09% higher |
+| logic-math-96 | 163.76, 163.81, 164.02, 164.21, 164.13, 164.18 | 164.33, 164.41, 164.24, 164.17, 164.39, 164.29 | 0.17% higher |
+| think-mode-192 | 156.51, 156.54, 156.62, 156.43, 156.61, 156.59 | 156.61, 156.68, 156.78, 156.68, 156.83, 156.71 | 0.11% higher |
+
+Decode is level: the first parity prompt 28.08 to 28.11 in both, the others within 0.06%.
+
+*What it says.* The image without the screen gives nothing up by where its routines lie, so nothing is put back in it. It is a little ahead on four prompts of five. Whether that is where its pool and kernel lie, where its engine lies (780 bytes lower), or the screen's code not being there at all, was not looked for; nothing is changed in either image by this entry.
+
