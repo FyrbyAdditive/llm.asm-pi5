@@ -301,9 +301,12 @@ fn fb_init
         mov     w2, w20
         ldr     x4, [sp, #32]
         bl      fb_set
-1:      ldp     x19, x20, [sp, #16]
+1:      b       2f                              // the way out is in .last, so that this is as
+        .pushsection .last, "ax"
+2:      ldp     x19, x20, [sp, #16]             // long as it was before it took a size
         ldp     x29, x30, [sp], #48
         ret
+        .popsection
         .endif
 
         .ifdef  BOARD_RPI5

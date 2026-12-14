@@ -149,8 +149,11 @@ fn kernel_main
         stp     x9, x10, [x25, #O_LLM]
         bl      options
         .ifdef  DISPLAY
-        ldr     x0, [x25, #O_SCALE]             // and the screen, if there is one
-        bl      fb_init
+        bl      screen                          // and the screen, if there is one
+        .pushsection .last, "ax"
+screen: ldr     x0, [x25, #O_SCALE]             // at the size asked for
+        b       fb_init
+        .popsection
         .else
         .ifdef  BOARD_RPI5
         bl      fb_off                          // no screen: nor the firmware's reading of one
@@ -266,15 +269,20 @@ help:   adr     x0, s_help
 say:    bl      con_puts
         b       repl
         .ifdef  DISPLAY
+        .pushsection .last, "ax"
 bigger: mov     w0, #1                          // the screen's text a size larger, or smaller
         b       1f
 smaller:
         mov     w0, #-1
 1:      bl      fb_size
         b       repl
-        .endif
+reboot: bl      smp_stop                        // here with them: its 8 bytes are t_jump's
+        bl      sys_reset                       // two more entries
+        .popsection
+        .else
 reboot: bl      smp_stop
         bl      sys_reset
+        .endif
 halt:   bl      smp_stop
         bl      sys_off
 
@@ -895,10 +903,17 @@ s_ms:           .asciz  " ms ("
 s_tps:          .asciz  " tok/s)\n"
 s_cores:        .asciz  " tok/s, cores="
 s_ctx:          .asciz  ") ctx="
+        .ifdef  DISPLAY
+        .pushsection .last, "ax"                // 45 bytes for the 44 the screen's names took
+s_no_model:     .asciz  "\nfatal: no model (model.asmbin on the card)\n"
+        .balign 4
+        .popsection
+        .else
         .ifdef  BOARD_RPI5
 s_no_model:     .asciz  "\nfatal: no model (model.asmbin on the card)\n"
         .else
 s_no_model:     .asciz  "\nfatal: no model (pass it as the initrd)\n"
+        .endif
         .endif
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v2 Qwen3 Q8_0 model\n"
 s_bench:        .ascii  "Explain how a CPU cache works in 3 concise sentences."
