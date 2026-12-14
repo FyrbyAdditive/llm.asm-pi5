@@ -1,0 +1,12 @@
+[protocol.py --port /dev/ttyUSB0 --baud 115200 , 2026-12-14 20:19:53, image crc32 a657c10f]
+  ok    ready       0.0 s  protocol 1, 4 threads, context 2048
+  ok    parity     18.9 s  5 prompts match the oracle
+  ok    turns       5.1 s  follow-up, reset, default max_tokens, seeded sampling
+  ok    cancel      2.3 s  in decode after 4 tokens; in prefill after 47 and 94 prompt tokens
+  ok    host        4.9 s  BUSY in a reply, a damaged CANCEL in decode (5 tokens) and in prefill (141 prompt tokens, 0 generated), a damaged GENERATE, reset with cancel
+  ok    errors     31.5 s  5 bad frames, 6 bad types, 6 bad bodies, BUSY three times (the largest: bytes lost, BAD_FRAME each time and at the next zero), largest request
+  ok    resync      4.8 s  zeros, garbage, a cut frame, 280 single-bit flips
+  ok    fuzz       49.3 s  400 rounds of bytes, 400 of frames (79 generations)
+  ok    soak      314.3 s  1000 requests in 314 s, no framing error
+  ok    lost       74.1 s  50 replies with 40 to 2,059 bytes sent into them: 205 ERRORs, each reply whole, or cancelled where a CANCEL followed (25, at most 3 tokens after the bytes), the port in step after
+protocol exit 0
