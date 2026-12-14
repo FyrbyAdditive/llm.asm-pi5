@@ -142,6 +142,32 @@ The Pi reads the file when it starts, so power it again after a change.
 
 A key that is not in the table is ignored.
 
+## 6. Qwen3-1.7B (optional)
+
+A second image, for the larger model. Done on a 16 GB Pi 5: prompt 53.94 tok/s, decode 15.17, where the 0.6B gives 164.40 and 28.09. A restart from a blue USB socket takes 13 seconds to the prompt, where the 0.6B takes 11.
+
+In place of the 0.6B's file you need `model.asmbin`: Qwen3-1.7B Q4_K written by jpr5/llm.asm's `scripts/export_weights.py --quant q4_k --imatrix scripts/imatrix/qwen3-1.7b.npz`, 1,133,805,760 bytes, SHA-256 `0a7b480ed5d06cbdbb157b6825a875184e998a436e7a888b3a85668e96ad3cf8`. And a stick of 2 GB or more.
+
+```bash
+make BOARD=rpi5 DISK=usb MODEL=1.7b
+```
+
+It ends with:
+
+```text
+29720 build/rpi5-1.7b-usb/image.img
+```
+
+Then, the stick mounted:
+
+```bash
+IMAGE=build/rpi5-1.7b-usb/image.img tools/mksd.sh /media/you/STICK bcm2712-rpi-5-b.dtb model.asmbin
+```
+
+Boot as in step 3. The banner's `model :` line reads `1081 MiB`.
+
+For a card in place of the stick: `make BOARD=rpi5 MODEL=1.7b` (`27960 build/rpi5-1.7b/image.img`), and that image and the card's mount point in the `mksd.sh` line.
+
 ## If it does not work
 
 | You see | Do |
@@ -152,3 +178,4 @@ A key that is not in the table is ignored.
 | With a fan: replies that turn to nonsense or stop part-way | This Pi does not hold 2.9 GHz. On the card, in `config.txt`, make it `arm_freq=2800`. If that does not help, delete the `arm_freq`, `initial_turbo` and `over_voltage_delta` lines. |
 | The Pi stops answering, then starts again by itself | It hung, and its watchdog restarted it. With a fan: as the row above. |
 | `fatal: no model (model.asmbin on the card)` | The file is missing, misnamed, or the partition is not FAT32. Copy it again. |
+| `fatal: not a complete .asmbin ... model` | The file is the other model's, or was cut short. Each image reads its own: the 0.6B's the Q8_0 file, the 1.7B's the Q4_K file. |

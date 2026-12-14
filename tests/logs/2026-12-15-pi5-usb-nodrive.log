@@ -1,0 +1,14 @@
+
+[hw.py: build/rpi5-usb/image.img, crc32 615281b7, 2026-12-15 00:44:44: the USB image with no drive in any socket (the card holds the loader)]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 27066 bytes, bootargs: threads=4]
+loader: ok
+
+fatal: no model (model.asmbin on the card)
