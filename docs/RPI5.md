@@ -1740,3 +1740,5 @@ Every routine is at the address it had: the batch's loop and the fetch are in `.
 *Sizes.* The image 24,756 bytes, 44 fewer than with the tiles (24,800). By file: `engine/matmul.s` 2,872 for 2,916; the others as they were (`boot.s` 900, `fdt.s` 1,053, `drivers.s` 980, `runtime.s` 1,112, `smp.s` 1,084, `kernel.s` 3,530, `serial.s` 876, `sd.s` 828, `fat.s` 492, `fbcon.s` 1,500, `fan.s` 312, `engine/math.s` 3,300, `engine/head2.s` 2,952, `engine/tokenizer.s` 608, `engine/transformer.s` 2,276).
 
 *Gates.* `make test` 274 ok and `make test-qemu` 20 ok on the tree with it in; the Pi image is byte for byte the one the four rounds timed. The serial and emulated Cortex-A76 suites get their own entry.
+
+**The serial and emulated Cortex-A76 suites on the fetch's commit (14 Dec 2026).** They were running when the entry above was written. On `29e3e8a`: `make test-serial` 11 ok, `make test-a76` 16 ok, `make test-qemu-a76` 15 ok, `make test-serial-a76` 11 ok; no failure in any. With `make test` and `make test-qemu` before the commit, every suite has passed on it.
