@@ -74,6 +74,35 @@ Takes about 5 seconds off every power-on and 0.8 seconds off every restart. It c
 
 What you give up: holding Shift at power-on to install an operating system over the network, and the Pi's own boot text on the serial line: nothing is printed before the banner. To undo it, do the same with `BOOT_UART=1`, `NET_INSTALL_AT_POWER_ON=1` and without the `NET_INSTALL_ENABLED` line.
 
+## 5. Options (optional)
+
+They go in `cmdline.txt` on the card: one line, `key=value`, spaces between. The card ships with `threads=4`. For example:
+
+```text
+threads=4 max_tokens=256 temp=0.7
+```
+
+The Pi reads the file when it starts, so power it again after a change.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `prompt="..."` | none | Asks this first, before the `asm-llm>` prompt. Inside the quotes write `\"` for a quote and `\\` for a backslash |
+| `max_tokens=N` | 128 | The longest reply, in tokens |
+| `ctx=N` | 2048 | The conversation's room, in tokens. When it is nearly full the conversation starts again, and says so |
+| `threads=N` | all cores | Cores used |
+| `think=1` | off | Starts with thinking on, as `/think` does |
+| `temp=X` | 0 | 0 takes the likeliest token every time, so the same question gets the same reply. Above 0 the reply varies |
+| `topp=X` | 0.95 | With `temp` above 0: only the likeliest tokens that together make up this share are drawn from |
+| `seed=N` | 42 | With `temp` above 0: the same seed gives the same replies |
+| `single_turn=1` | off | Every question starts a new conversation |
+| `raw=1` | off | The text goes to the model as typed, without the chat's framing |
+| `print_tokens=1` | off | Prints the token numbers of each question and reply |
+| `shutdown=1` | off | Halts after the reply to `prompt=` |
+| `llm_port=frames`, `text` or `off` | `frames` | The second serial port, on the 40-pin header: `frames` for programs ([DESIGN.md](DESIGN.md)), `text` for a second console, `off` to leave it alone. Not yet tried on the Pi's header pins |
+| `llm_baud=N` | 115200 | That port's speed |
+
+A key that is not in the table is ignored.
+
 ## If it does not work
 
 | You see | Do |
