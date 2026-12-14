@@ -112,11 +112,12 @@ From reading other implementations on 12 Dec 2026, at Tim Ellis's word ("researc
 
 ### Possible later improvements that wait for a decision
 
-It changes no arithmetic. It was rejected with those below on 14 Dec 2026 and put back the same day at Tim Ellis's word ("ok put those two back"), once it was said that it rounds nothing. It is not started and needs his decision before it is built.
+Neither changes any arithmetic, neither is started, and each needs Tim Ellis's decision before it is built. The first was rejected with those below on 14 Dec 2026 and put back the same day at his word ("ok put those two back"), once it was said that it rounds nothing. The second is from a survey of how others use a drive beside RAM while a model runs (14 Dec 2026, `llm.asm-refs/ssd-hybrid/NOTES.md`, outside the tree): nothing in it makes a token faster for a model that is all in RAM, and this is the one idea that touches a prompt. "'Prompt state kept on the drive' sounds interesting though? add to list for further consideration."
 
 | Idea | What it could give | Effect on the output |
 | --- | --- | --- |
 | A coarser first pass of the output layer: codes of fewer than 4 bits in the coarse copy (D12) | At best about 6% of decode (the first pass is 6.9 ms of a token's 43). It can as well lose: wider limits mean more rows recomputed, each a read of 1 KiB somewhere in 165 MB | None. Every row that could hold the largest logit is still computed by the kernel, so a greedy pick is the same token. Listed here because it is unproven, not because it rounds anything |
+| A fixed opening's keys and values made beforehand on a host and read from the drive at start, in place of computing them (llama.cpp's prompt cache files, CachedAttention, LMCache) | Only for an opening that is the same at every start, and the image has none: no system prompt, and `prompt=` is whatever the card says. By arithmetic, not measured: a token's keys and values are 229,376 bytes, so an opening of 345 tokens is 79 MB, 0.8 s from the card at 94 MiB/s and 0.4 s from the stick at 179, where computing it takes 2.36 s. Once a start; nothing for decode or for any later prompt | None if the file holds what the image would compute, bit for bit, which a test can check. It needs a host tool that writes the file, a third kind of file on the drive (rule 1 names what the card holds), and a decision that there is a fixed opening at all |
 
 ### Build-time options, not built
 
