@@ -1,0 +1,51 @@
+
+[hw.py: build/rpi5-1.7b-usb/image.img, crc32 6b4205b6, 2026-12-14 23:08:32]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30017 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6954 MiB
+  model : 1081 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+Certainly! The **CPU cache** is a critical component of a computer's architecture that improves performance by reducing the time it takes for the CPU to access data. There are three main levels of cache memory, often referred to as **L1, L2, and L3**, each with different sizes, speeds, and
+GEN_TOKENS:95456,0,576,3070,31615,6500,334,374,264,9023,3692,315,264,6366,594,17646,429,34950,5068,553,17719,279,882,432,4990,369,279,13940,311,2615,821,13,2619,525,2326,1887,5866,315,6500,4938,11,3545,13862,311,438,3070,43,16,11,444,17,11,323,444,18,97219,1817,448,2155,12282,11,24722,11,323
+[prefill] 34 tok in 631.34 ms (53.85 tok/s)
+[decode]  64 tok in 4446.03 ms (14.17 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 29982 bytes, bootargs: prompt="Explain how a CPU cache works in 3 concise sentences." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6954 MiB
+  model : 1081 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,840,20772,1246,264,13940,6500,4278,304,220,18,63594,22870,13,151645,198,151644,77091,198,151667,271,151668,271
+A CPU cache is a small, fast memory used to store frequently accessed data. It reduces the time between the CPU and main memory, improving performance. The cache is organized into levels, with the fastest level being the least deep.
+GEN_TOKENS:32,13940,6500,374,264,2613,11,4937,4938,1483,311,3553,13814,24758,821,13,1084,25271,279,882,1948,279,13940,323,1887,4938,11,18392,5068,13,576,6500,374,16645,1119,5866,11,448,279,25648,2188,1660,279,3245,5538,13
+[prefill] 25 tok in 473.02 ms (52.85 tok/s)
+[decode]  46 tok in 3438.11 ms (13.09 tok/s, cores=4) ctx=73/2048
+
+asm-llm> 

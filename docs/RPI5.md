@@ -49,14 +49,15 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 | Console on the Pi: the session, sampling, `raw=1`, `single_turn=1` (14 Dec 2026) | The card's image through the loader, lines typed at its prompt: seven cases, 14 turns, 1,061 reply tokens, each against the `virt` image under KVM with the same bootargs and lines; the session's two reference prompts against the oracle as well | Same prompt tokens, reply bytes and reply tokens |
 | The exception handler's line on the Pi (14 Dec 2026) | A scratch image whose `/help` reads an address that is not mapped | `esr`, `elr` and `far` as they should be; the watchdog's reset 21.3 s later |
 | The 1.7B image's Q4_K kernel and quantiser (`make MODEL=1.7b test`, 14 Dec 2026; D17) | The oracle's vectors, recorded with its exact build: 255 cases of `matmul_q4k_range`, natively and under an emulated Cortex-A76, and 300 of the quantiser with its block sums | Byte for byte |
-| The 1.7B engine and image (14 Dec 2026), against the oracle on Qwen3-1.7B Q4_K (`.asmbin` v4, SHA-256 `0a7b480e...3cf8`) | The five prompts at 1, 2, 3, 4 and 8 threads; a prompt in one batch against a token at a time; the image under KVM at 1, 4 and 7 cores, its console session and the six conversations | Every token the oracle's. Not on a Raspberry Pi: see below |
+| The 1.7B engine and image (14 Dec 2026), against the oracle on Qwen3-1.7B Q4_K (`.asmbin` v4, SHA-256 `0a7b480e...3cf8`) | The five prompts at 1, 2, 3, 4 and 8 threads; a prompt in one batch against a token at a time; the image under KVM at 1, 4 and 7 cores, its console session and the six conversations | Every token the oracle's |
+| **The same on a Raspberry Pi 5** (`tests/hw.py` with `REFS=1.7b`, 14 Dec 2026) | The five prompts and the six conversations, the image sent through the loader, the model read from the stick; 4 cores at 2.9 GHz | Match, all eleven (`tests/logs/2026-12-14-pi5-q4k-m9-hw.log`) |
 | Image in QEMU, six conversations typed turn by turn (`tests/expected/chat/`, 13 Dec 2026) | Under KVM at 4 cores, all six; under an emulated Cortex-A76 entered at EL2, two of them. 2,665 reply tokens, replies that repeat what was said, two ending at the context's end | Every turn's tokens are those of the oracle's `--chat` |
 | **The same six on a Raspberry Pi 5** (`tests/hw.py`, 13 Dec 2026) | After the five prompts, at 2.9 GHz (a build that asks for it, and the card's own setting) and at 3.0 GHz; the verification kernel at 3.0 | Match. At 3.0 GHz one run in eleven of the longest gave a wrong token: the rate, not the image (the log's entry) |
 | The Pi 5's arithmetic at a rate (`tests/passes.py`, 13 Dec 2026) | One pass of three rows and its logits 2,000 times after each turn, every number against the first time's | 2.4 GHz: 0 differences in 16,000 passes. 2.8: 0 in 8,000. 2.9: 0 in 32,000. 3.0: 17, 142 and 8 in 8,000. The same image under KVM: 0 in 24,000 |
 
 ## Not verified
 
-- The image for Qwen3-1.7B (`MODEL=1.7b`, 14 Dec 2026; D17) on a Raspberry Pi 5: it has run under KVM and the suites only, and its kernel alone on the board, on one core. Not known there: its tokens, a prompt's and decode's rate, how many cores decode wants (it takes all of them; the 0.6B's rows take one), where `g_xq` and the arena should lie for it, and its weights' second copy, which QEMU's `virt` does not make for a file this size.
+- The image for Qwen3-1.7B (`MODEL=1.7b`, 14 Dec 2026; D17) on any board but the bench's, 16 GB, and from anything but the stick through the loader: not from a card, not as `kernel_2712.img` started by the boot loader. On a board with 8 GB the third copy of its weights would end past the RAM, and as `mem_copies` is written none is then made: decode would be about half (7.76 was measured without the copies). No such board was here. Where `g_xq` and the arena should lie for this model was not looked for: they are where the 0.6B's are. Three cores for a decoded token is this board's figure at 2.9 GHz.
 - The fan and the clock above 2.4 GHz on any board, fan or supply but the bench's. 3.0 GHz with 0.05 V added was taken for what this board's chip holds (11 Dec 2026). It is not: the same pass done twice gives different numbers there every minute or so, and once a wrong token (13 Dec 2026, the log's entry). 2.9 GHz gave none in 32,000 passes, which is one evening in one room, and is what `sdcard/config.txt` asks for from 13 Dec 2026. Another board may hold less, and what goes wrong is wrong tokens with nothing to show it. The longest run is an hour, in a room at about 20 C in the open air. A fan that stops while the image runs takes the rate down with it (12 Dec 2026), seen with the fan stopped from software; its plug pulled with the power on has not been tried, and what RP1 counts on an open pin is known only from starts without a fan (0). Three hangs at 3.0 GHz in a night, cause not known, each ended only by the power: the image of 11 Dec in the middle of a generation after some 90 boots at 3.0 GHz, the hour's soak among them (`tests/logs/2026-12-11-pi5-place-hang.log`); a scratch image with a display, at its first generation (`2026-12-12-pi5-display-hang.log`); and the same scratch image after the serial adapter was pulled and put back while it generated. The two scratch images fed the probe's watchdog and were not reset by it, which is not explained either.
 - That the board holds 2.9 GHz through a day of prompts: it hung twice on 14 Dec 2026, each time in a prompt's prefill, in about 170 boots and 1,100 prompts of that day (the log's entry). The cause is not known.
 - The watchdog (12 Dec 2026) against a hang that was not made on purpose. The two it has ended were an endless loop and a trap. On the night before, two scratch images that fed the same watchdog hung and were not reset, so there is a kind of hang it does not end, or did not then. `fatal` has not been run on the board: the write that turns the watchdog off has, from a scratch command. A hang before the model is loaded is not covered.
@@ -2109,3 +2110,47 @@ The steps between, each on the same bench:
 *Not measured: the whole model on the Pi.* No card or stick here holds the file, so there is no prompt or decode figure for it. Counted, not measured: decode is held by memory and the layers are 793 MB a token for the 0.6B's 467, so about 15 tok/s; a prompt is held by the kernel, 3.2 times the weights at 17.9 cycles for the Q8 kernel's 16.9, so about 48. To run it: `make BOARD=rpi5 MODEL=1.7b`, then `IMAGE=build/rpi5-1.7b/image.img tools/mksd.sh` with `models/qwen3-1.7b-q4_k.asmbin` as the model. `docs/CARD.md` gets its steps once they have been done on the board.
 
 *Size.* `BOARD=virt`: 23,924 bytes for the 0.6B's 21,172. The Pi's: 27,832 (25,080); with no screen 25,984 (23,232); USB 29,656 (26,840); USB with no screen 27,808 (24,992); NVMe 29,072 (26,320). Per file where it differs: `matmul4.s` 2,668 (new), `matmul.s` 2,924 (2,872), `smp.s` 1,104 (1,084), `transformer.s` 2,296 (2,276).
+
+**The 1.7B image on the Pi (14 Dec 2026).** Tim Ellis: "usb in computer, card out of pi, fix usb will put back in pi"; then "on", and after the stop below, "done". On the stick, by `tools/mksd.sh`: the bench's loader as `kernel_2712.img` and the 1.7B file as `model.asmbin`, each compared after a fresh mount; what it held before (the 0.6B file, the 0.6B USB image) was compared with the local copies first. No card in the board. The image is `build/rpi5-1.7b-usb/image.img`, sent through the loader. Whether a display was attached is not known (the KVM's position was not asked).
+
+prompt 53.94 tok/s, from 52.42; decode 15.17, from 7.76.
+The first parity prompt (phase1-cache-64, 34 prompt tokens, 64 generated), 4 cores at 2.9 GHz; "from" is the first image that ran, before the two changes below.
+
+*The first run stopped: `fatal: no model`.* The Pi's image loads the model into the longest free stretch of the first range of RAM, which is 1,020 MiB, and this file is 1,081: `fat_load` had no room. The 0.6B's 613 MiB fit, so it had never shown, and QEMU's `virt` gets the file from the emulator. It is also the first `fatal` on the board: its line printed, and the board then answered nothing until its power was cycled, as written (the watchdog is off there). Log `-m1-hw.log`.
+
+*Where the file goes.* With the first two ranges to choose from it went to 1 GiB: the tokens were right, prompt 52.42 and decode 7.76, and the banner's arena was the whole of the last range, 12,288 MiB: no copies of the weights. A copy 2 GiB after a file at 1 GiB crosses from the second range into the third, and `mem_copies` makes none if any does not lie in free RAM (`-m2-hw.log`; `-m3-hw.log` is the same image again, sent when the next build had not assembled). Loaded from an even 2 GiB instead, the copies are at 4, 6 and 8 GiB, the arena 6,954 MiB: prompt 53.85, decode 14.17 (`-m4-hw.log`). In `kernel.s`, with `Q4K` on the Pi only: 20 bytes.
+
+*Cores for a decoded token.* The same image with `threads=` 1, 2 and 3 (`-m5-t1.log` to `-t3.log`), and 4 from the run above:
+
+| Cores | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- |
+| Prompt, tok/s | 14.59 | 28.64 | 42.09 | 53.85 |
+| Decode, tok/s | 7.71 | 14.12 | 15.23 | 14.17 |
+
+One core is held by its arithmetic, two nearly so; three are at what memory gives (793 MB of layers a token at 15.2 is 12 GB/s; the 0.6B's one core takes 13), and a fourth lowers it. So one vector on Q4_K rows is shared among three cores at most (`ONE4` in `board.inc`, looked at in `share`, 44 bytes in `smp.s`); a prompt's batch keeps all four. With it: prompt 53.93, decode 15.18 (`-m6-hw.log`).
+
+*Tried and left: the kernel's own prefetch for one vector.* It asks for two lines half a row's weights ahead, as the Q8 kernel does. Without it decode is 14.47 (`-m7-nopf.log`). Three lines a super-block at a fixed distance, into L1: 15.10 at 1,152 bytes, 15.17 at 2,304, 14.54 at 4,608, 11.39 at 9,216; into L2: 14.82 at 4,608, 11.00 at 16,384 (`-m8-*.log`). Nothing above the 15.18 it had; left as it was.
+
+*All eleven checks* (`-m9-hw.log`), every token the oracle's:
+
+| Check | Prompt, tok/s | Decode, tok/s |
+| --- | --- | --- |
+| phase1-cache-64 | 53.94 | 15.17 |
+| en-concise-64 | 52.97 | 14.07 |
+| ru-utf8-64 | 53.70 | 14.31 |
+| logic-math-96 | 54.06 | 15.12 |
+| think-mode-192 | 51.28 | 15.08 |
+| edit, 4 turns | | 15.31 |
+| email, 4 turns | | 16.51 |
+| maths, 4 turns | | 13.47 |
+| maths-think, 4 turns | | 11.94 |
+| trip-full | | 14.09 |
+| hash-full | | 14.60 |
+
+What was counted before the run was about 48 for a prompt and about 15 for decode.
+
+*Size.* The 1.7B images now, with the 0.6B's beside them: `BOARD=virt` 23,988 (21,172); the Pi's 27,960 (25,080); with no screen 26,048 (23,232); USB 29,720 (26,840); USB with no screen 27,872 (24,992); NVMe 29,136 (26,320). `smp.s` is 1,148 (1,084) and on the Pi `kernel.s` 20 more than the 0.6B's; where the sections are aligned makes the rest. The seven 0.6B images are still byte for byte what they were.
+
+*Suites on this tree.* `make MODEL=1.7b test` 308 ok, `test-qemu` 20 ok, `test-serial` 11 ok; `make test` 304 ok, `make test-qemu` 20 ok. `make MODEL=1.7b test-a76` 16 ok on the commit before (`d61f83f`); the two emulated suites of the image have not run for this model.
+
+*Not done.* The image as `kernel_2712.img` on the stick or a card, started by the boot loader; the time from power to the prompt with this file; a display's cost; the addresses of `g_xq` and the arena for this model; any other board.
