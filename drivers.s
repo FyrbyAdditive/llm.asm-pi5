@@ -18,6 +18,8 @@
 //   u64  timer_ns(void)                 nanoseconds since the counter started
 //   u64  psci(u32 fn, u64 a, u64 b, u64 c)
 //   mbox(u32 tag, u32 a, u32 b)         Pi only: one request to the firmware
+//   void fb_off(void)                   Pi without the screen: the firmware's
+//                                       display channels stopped
 //   void wdog(void)                     Pi only: the board resets itself 16 s
 //                                       from now unless this is called again
 //   void cpu_off(void), cpu_halt(void), sys_off(void), sys_reset(void)
@@ -302,6 +304,37 @@ fn fb_init
 1:      ldp     x19, x20, [sp, #16]
         ldp     x29, x30, [sp], #48
         ret
+        .endif
+
+        .ifdef  BOARD_RPI5
+        .ifndef DISPLAY
+// void fb_off(void): the display channels the firmware started are stopped.
+// With a display there as the board started, the firmware leaves the scaler
+// reading a frame from memory over and over for each HDMI port, drawn on or
+// not, and decode is 1.8% slower for it. Each channel that is enabled
+// is reset and then not enabled, which is how Linux stops one. Only on the
+// scaler this was tried on, version 0x54 (a BCM2712 D0): any other is left
+// alone. Uses x9-x12.
+fn fb_off
+        mov     x9, #HVS & 0xffffffff
+        movk    x9, #HVS >> 32, lsl #32
+        ldr     w10, [x9]                       // the version, in its low byte
+        and     w10, w10, #0xff
+        cmp     w10, #0x54
+        b.ne    3f
+        add     x9, x9, #0x100                  // a channel's control: 0x100, 0x140, 0x180
+        mov     w11, #3
+1:      ldr     w10, [x9]
+        tbz     w10, #31, 2f                    // not enabled
+        orr     w12, w10, #1 << 30              // reset
+        str     w12, [x9]
+        and     w10, w10, #0x7fffffff
+        str     w10, [x9]
+2:      add     x9, x9, #0x40
+        subs    w11, w11, #1
+        b.ne    1b
+3:      ret
+        .endif
         .endif
 
         .ifdef  BOARD_RPI5

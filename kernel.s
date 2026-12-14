@@ -151,6 +151,10 @@ fn kernel_main
         .ifdef  DISPLAY
         ldr     x0, [x25, #O_SCALE]             // and the screen, if there is one
         bl      fb_init
+        .else
+        .ifdef  BOARD_RPI5
+        bl      fb_off                          // no screen: nor the firmware's reading of one
+        .endif
         .endif
 
         ldr     x0, [x25, #O_THREADS]

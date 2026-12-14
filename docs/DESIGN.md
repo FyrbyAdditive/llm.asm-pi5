@@ -110,7 +110,7 @@ A file may define a macro of its own for a kernel body that is repeated with dif
 | --- | --- | --- |
 | `boot.s` | Image header, entry at EL2 or EL1, drop to EL1, BSS clear, CPU feature check, page table, MMU and caches, exception vectors, call into `kernel_main` | Upstream `boot.asm`, written fresh |
 | `fdt.s` | Device-tree reader: `/memory`, `/reserved-memory` and the memory reservation block, `/chosen` bootargs and initrd range, `/cpus` core list, `/psci` method | None upstream (Multiboot); written fresh |
-| `drivers.s` | PL011 for two ports (the LLM port's receiver says when the UART has lost bytes), generic timer, mailbox property call, the firmware's frame buffer (`fb_init`), PSCI reset and power-off, the Pi's watchdog (`wdog`, and `sys_stop`, which ends it), `con_*` console output and line input | Upstream `drivers.asm`, written fresh |
+| `drivers.s` | PL011 for two ports (the LLM port's receiver says when the UART has lost bytes), generic timer, mailbox property call, the firmware's frame buffer (`fb_init`) or, in a Pi image built without the screen, the firmware's display channels stopped (`fb_off`), PSCI reset and power-off, the Pi's watchdog (`wdog`, and `sys_stop`, which ends it), `con_*` console output and line input | Upstream `drivers.asm`, written fresh |
 | `fbcon.s`, `font8x8.inc` | 80x25 text console on the firmware's frame buffer, 16-bit pixels (M7) | Upstream `fbcon.asm` |
 | `runtime.s` | Arena, model binding, bootargs parsing, number parsing and printing | Upstream `runtime.asm` |
 | `smp.s` | Core discovery and PSCI start, spin-barrier pool, `par_matmul`, `par_attn`, `par_silu`, `par_head2`, `smp_stop` | Upstream `smp.asm` |
