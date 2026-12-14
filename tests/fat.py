@@ -7,7 +7,7 @@ them, and fsck.vfat must find the result sound. The driver has to give back the 
 there is nothing to find, and never read the card more often than the pieces need.
 
 fat_load tries twice. Where there is nothing to find it has started the card twice and read at most twice what
-one try needs. With the driver failing calls of sd_init and sd_read (a first call and a count): one failure
+one try needs. With the driver failing calls of disk_init and disk_read (a first call and a count): one failure
 anywhere still gives the model, with the card started again; failures in both tries give nothing, and there is
 no third."""
 import argparse, os, struct, subprocess, sys, tempfile
@@ -138,7 +138,7 @@ def filler(v, count, first):
 
 
 def cases(tmp):
-    """(name, image, room, the bytes expected or None, the most sd_read calls of one try[, the first call
+    """(name, image, room, the bytes expected or None, the most disk_read calls of one try[, the first call
     that fails, how many])"""
     model = noise(300000, 7)
     path = lambda n: os.path.join(tmp, n + ".img")
@@ -221,7 +221,7 @@ def cases(tmp):
         f.write(noise(1 << 20, 3))
     yield "no partition table", p, 8 << 20, None, 4
 
-    for n in range(1, 7):                       # sd_init and the five reads of "mbr, one piece"
+    for n in range(1, 7):                       # disk_init and the five reads of "mbr, one piece"
         yield "call %d fails" % n, path("mbr"), 8 << 20, model, 5, n, 1
     yield "the last read and all after", path("mbr"), 8 << 20, None, 5, 6, 1000
     yield "every call fails", path("mbr"), 8 << 20, None, 5, 1, 1000

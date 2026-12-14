@@ -7,7 +7,7 @@
 // to `to`. x0 = its size in bytes, or 0: no card, no such file, or no room
 // for it below `end`. The partition table is an MBR or a GPT.
 //
-// Whatever goes wrong, it is all done once more: sd_init on a card it has
+// Whatever goes wrong, it is all done once more: disk_init on a card it has
 // already taken to 1.8 V leaves the card at 50 MHz, a quarter of the speed,
 // and that is the second try a card that fails at 200 MHz needs.
 //
@@ -52,7 +52,7 @@ load:   stp     x29, x30, [sp, #-96]!
         stp     x27, x28, [sp, #80]
         mov     x19, x0
         mov     x20, x1
-        bl      sd_init
+        bl      disk_init
         cbnz    x0, none
         mov     x0, #0                          // the partition table: its first
         bl      sector                          // entry's type, and where it starts
@@ -152,11 +152,11 @@ chain:  mov     x28, x30
         mov     x0, x26
         ret     x28
 
-// sector: the sector x0 to x19. read: sd_read, to `none` if it fails.
+// sector: the sector x0 to x19. read: disk_read, to `none` if it fails.
 sector: mov     x1, x19
         mov     x2, #1
 read:   mov     x25, x30
-        bl      sd_read
+        bl      disk_read
         cbnz    x0, none
         ret     x25
 
