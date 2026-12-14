@@ -149,8 +149,9 @@ test-a76: $(T)/run $(T)/run-exact
 # BOARD=virt (QEMU, the default) or BOARD=rpi5. EXACT=1 links the verification
 # kernel. Every platform file is also assembled with clang and compared.
 # DISPLAY=0: the Pi's image without its screen. fbcon.s and its font are not
-# linked, the firmware is not asked for a frame buffer, and the console is the
-# serial ports alone. The default, 1, is the image with the screen.
+# linked, the firmware is not asked for a frame buffer, the display channels
+# it started are stopped, and the console is the serial ports alone. The
+# default, 1, is the image with the screen.
 BOARD    ?= virt
 EXACT    ?= 0
 DISPLAY  ?= 1
