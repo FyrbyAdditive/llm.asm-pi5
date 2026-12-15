@@ -49,6 +49,18 @@ It ends with:
 26904 build/rpi5-usb/image.img
 ```
 
+Or, for an image that starts from an NVMe drive on the Pi's PCIe connector and reads the model from it, with no card:
+
+```bash
+make BOARD=rpi5 DISK=nvme
+```
+
+It ends with:
+
+```text
+26512 build/rpi5-nvme/image.img
+```
+
 ## 2. Copy the files
 
 Card in the reader, mounted. With its mount point in place of `/media/you/CARD`:
@@ -71,7 +83,15 @@ IMAGE=build/rpi5-usb/image.img tools/mksd.sh /media/you/STICK bcm2712-rpi-5-b.dt
 
 The stick goes straight into one of the Pi's blue USB sockets, no hub, and the card slot stays empty.
 
-The card, or the stick, then holds `kernel_2712.img`, `config.txt`, `cmdline.txt`, `bcm2712-rpi-5-b.dtb` and `model.asmbin`. Unmount it before you take it out.
+For the image that starts from an NVMe drive, everything goes on the drive (one FAT32 volume, in a USB enclosure on the computer, mounted here at `/media/you/SSD`):
+
+```bash
+IMAGE=build/rpi5-nvme/image.img tools/mksd.sh /media/you/SSD bcm2712-rpi-5-b.dtb model.asmbin
+```
+
+The drive goes on the Pi's PCIe connector (tested: one drive on a Pimoroni NVMe Base Duo) and the card slot stays empty.
+
+The card, the stick or the drive then holds `kernel_2712.img`, `config.txt`, `cmdline.txt`, `bcm2712-rpi-5-b.dtb` and `model.asmbin`. Unmount it before you take it out.
 
 ## 3. Boot
 
