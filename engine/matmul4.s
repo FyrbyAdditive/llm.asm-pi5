@@ -144,21 +144,23 @@
 // For a batch the weights are a byte each (open4) and the loops are
 // engine/matmul.s's for two vectors and for one:
 // half4 d, w, x, off: d += sixteen weights in w . the vector's sixteen at x + off.
-// blk4 n, a, b, c, d: sub-block n of four for the first vector (a, b) and the
+// dot4 n, a, b, c, d: sub-block n of four for the first vector (a, b) and the
 // second (c, d); x12 the weights, x13 and x9 the vectors' values.
-// acc4: v24 and v31 are their S.
+// sub4: those four sums as floats. acc4: v24 and v31 are their S.
 // blk1, acc1: the same for the first vector alone.
 .macro  half4 d, w, x, off
         ldr     q4, [\x, #\off]
         sdot    v\d\().4s, v4.16b, v\w\().16b
 .endm
-.macro  blk4 n, a, b, c, d
+.macro  dot4 n, a, b, c, d
         ldr     q6, [x12, #32 * \n]
         ldr     q7, [x12, #32 * \n + 16]
         half4   \a, 6, x13, 32 * \n
         half4   \b, 7, x13, 32 * \n + 16
         half4   \c, 6, x9, 32 * \n
         half4   \d, 7, x9, 32 * \n + 16
+.endm
+.macro  sub4 a, b, c, d
         fsub    v\a\().4s, v\a\().4s, v26.4s
         fsub    v\b\().4s, v\b\().4s, v26.4s
         fsub    v\c\().4s, v\c\().4s, v26.4s
@@ -428,10 +430,14 @@ rows4x1:
         movi    v\r\().2d, #0
         .endr
         lsr     x4, x2, #8
-2:      ldp     q4, q5, [x10], #32              // the minimum term
-        ldp     q6, q7, [x11], #32
+2:      ldr     q4, [x10]                       // the minimum term; an ldp of two
+        ldr     q5, [x10, #16]                  // vector registers is slower here
+        ldr     q6, [x11]
+        ldr     q7, [x11, #16]
         fmla    v8.4s, v4.4s, v6.4s
         fmla    v9.4s, v5.4s, v7.4s
+        add     x10, x10, #32
+        add     x11, x11, #32
         subs    x4, x4, #1
         b.ne    2b
 3:      ldr     q24, [x15], #16                 // four sub-blocks: 128 weights
@@ -490,13 +496,19 @@ rows4x2:
         .irp    r, 16, 17, 18, 19
         movi    v\r\().2d, #0
         .endr
-2:      ldp     q4, q5, [x10], #32              // the minimum terms
-        ldp     q6, q7, [x11], #32
+2:      ldr     q4, [x10]                       // the minimum terms
+        ldr     q5, [x10, #16]
+        ldr     q6, [x11]
+        ldr     q7, [x11, #16]
         fmla    v16.4s, v4.4s, v6.4s
         fmla    v17.4s, v5.4s, v7.4s
-        ldp     q6, q7, [x4], #32
+        ldr     q6, [x4]
+        ldr     q7, [x4, #16]
         fmla    v18.4s, v4.4s, v6.4s
         fmla    v19.4s, v5.4s, v7.4s
+        add     x10, x10, #32
+        add     x11, x11, #32
+        add     x4, x4, #32
         subs    x14, x14, #1
         b.ne    2b
         stp     q16, q17, [sp]
@@ -516,16 +528,20 @@ rows4x2:
         fmul    v24.4s, v24.4s, v25.4s          // and the first's
         ld1     {v16.16b, v17.16b, v18.16b, v19.16b}, [x3]
         ld1     {v27.16b, v28.16b, v29.16b, v30.16b}, [x3]
-        blk4    0, 16, 17, 27, 28
-        blk4    1, 18, 19, 29, 30
-        acc4    0, 16, 17, 27, 28, 8, 12
+        dot4    0, 16, 17, 27, 28               // both sub-blocks' sums before either's
+        dot4    1, 18, 19, 29, 30               // fsub, and the second's fmla first:
+        sub4    16, 17, 27, 28                  // each result has longer before it is
+        sub4    18, 19, 29, 30                  // asked for
         acc4    1, 18, 19, 29, 30, 9, 13
+        acc4    0, 16, 17, 27, 28, 8, 12
         ld1     {v16.16b, v17.16b, v18.16b, v19.16b}, [x3]
         ld1     {v27.16b, v28.16b, v29.16b, v30.16b}, [x3]
-        blk4    2, 16, 17, 27, 28
-        blk4    3, 18, 19, 29, 30
-        acc4    2, 16, 17, 27, 28, 10, 14
+        dot4    2, 16, 17, 27, 28
+        dot4    3, 18, 19, 29, 30
+        sub4    16, 17, 27, 28
+        sub4    18, 19, 29, 30
         acc4    3, 18, 19, 29, 30, 11, 15
+        acc4    2, 16, 17, 27, 28, 10, 14
         add     x12, x12, #128
         add     x13, x13, #128
         add     x9, x9, #128
