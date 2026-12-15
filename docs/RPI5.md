@@ -2379,6 +2379,16 @@ Not built. On the standard test it measured prompt 55.29 tok/s, from 55.22; deco
         acc1    1, 18, 19
 ```
 
-What it waits for: the board's power cycled, and all eleven checks.
+What it waits for: the board's power cycled, and all eleven checks. (Run on the same day: it stopped the board again and is dropped, the entry after the next.)
 
 **The 1.7B's suites under an emulated Cortex-A76 (15 Dec 2026).** Host only. `make MODEL=1.7b test-a76` 16 ok, on the tree as it is and on the tree two commits before (`bb79d71`); `test-qemu-a76` 15 ok and `test-serial-a76` 11 ok on `bb79d71`, whose kernel has the same instructions as today's in another order. The serial suite needed one change to pass: under emulation the 1.7B's largest request is silent for longer than the 600 s `tests/protocol.py` waited (its `errors` check took 2,220 s in all), so for a model over 1 GiB the wait is four times that. The 0.6B's wait is as it was.
+
+**The second vector first stops the board a second time: dropped (15 Dec 2026).** Tim Ellis, the board's power cycled: "power cycled, its on", "leave it at 2.9"; then "are they? it looks like its hung", "i think you made a bug", "light is red", and after a second power cycle "done". Logs: `tests/logs/2026-12-15-pi5-q4k-b4-up.log`, `-b4-hw.log`, `-b4-after.log`, `-b5-up.log`, `-b5-hw.log`.
+
+*What happened.* The order of two entries above was put back in the tree (the image the same bytes as before, crc32 `75f49498`) and the eleven checks run. Nine were ok. In the tenth (`trip-full`, `ctx=140`) the board stopped after the prompt's tokens were printed and before any reply; the last byte came at 11:55:28 and nothing in the ten minutes after. The board's light was red, which is how it shows when it is powered down, not when a core spins; that agrees with a dead console and a watchdog that never resets. The light was not looked at for the hang of the night or the earlier ones.
+
+*Counted.* This image: 18 boots, two stopped (one in a reply, one before a reply). The committed order's (crc32 `31723840`): 26 boots, none, of which eleven after this, on the board ten minutes from its power cycle, all ok (`-b5-hw.log`: 55.30 and 15.82 on the first prompt; the candidate's nine an hour before gave 55.39 and 15.84 there, a board just powered on being the faster of its two speeds). The day's other 1.7B images: about 300 boots, none. So the entry before last was wrong to say nothing pointed at the order: both stops are its.
+
+*Not known.* How. The two images are the same size, every routine at the same address, and differ only in the order of the pair loop's instructions; the dependences between them are kept, and the tokens were the oracle's to the byte where each run stopped, as in 308 host cases. No trap was printed. The image's own ways to power the board down are `/shutdown` (PSCI SYSTEM_OFF) and nothing else; a worker leaves through PSCI CPU_OFF only when told to stop. Nothing here says whether the board was powered down by a call or by its supply's protection at 2,900 MHz. The two scratch images that hung on 14 Dec were also the tree's work in another arrangement.
+
+*So.* The order is dropped and not to be sent again; `engine/matmul4.s` is the committed one, and the figures stay prompt 55.22 tok/s, decode 15.65 (`-b2-hw.log`). What it would have given was 0.13% of a prompt. The clock stays at 2,900 MHz, by the word above. Hangs stay on the list of what is left, now with this to go on: an image that stops the board about one boot in nine, and one beside it that does not.
