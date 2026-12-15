@@ -2295,3 +2295,61 @@ A pass by its vectors, before and with a row at a time (ms a pass): two 94.2 and
 - The minimum terms summed inside the main loop, in half-length chains, with loads by a register offset, or the opening loop a super-block at a time: the same or slower (`-kb-k1.log` to `-k11.log`).
 
 *Not tried on the 0.6B.* Its card was not in the Pi. Its kernel has no `ldp` of vector registers in a hot loop. Its output layer's first pass on three cores is the one thing here that could be timed on it.
+
+**The order of the 1.7B's pair loop (15 Dec 2026).** The same night and word; the card holds the loader and the 1.7B, no display, and no 0.6B image was sent.
+
+prompt 55.22 tok/s, from 54.58; decode 15.65, from 15.66.
+The first parity prompt (phase1-cache-64), 4 cores at 2.9 GHz, the card, through the loader, no display; "from" is the tree before (the entry above).
+
+Decode is the same: with 128 tokens generated, the tree before and this one in turn in one session, 8,560.8 and 8,556.6 ms, then 8,556.5 and 8,556.8. Prefill there is 623.0 and 615.8, twice (`tests/logs/2026-12-15-pi5-q4k-var3.log`).
+
+*What changed.* Only the order of the instructions in `rows4x2`'s loop over four sub-blocks (`engine/matmul4.s`); the same instructions, every sum as before; the second sub-block's weights have two registers of their own (v5, v25), since both sub-blocks' are now held at once. Two sub-blocks at a time: both sub-blocks' weights, the first vector's 1.5 x 2^23 and its four `sdot`, the second's, every `fsub`, every `fmla`. Before, the first sub-block's `sdot` for both vectors came before the second's weights were loaded. `matmul4.o` is 2,716 bytes and the image 27,960, as before.
+
+*How it was found.* A scratch generator wrote the loop in a given order and the kernel bench timed each (`tests/logs/2026-12-15-pi5-q4k-order.log`): one core, 32 vectors, cycles per 128 weights and vector. W is a sub-block's two loads of weights, M a vector's load of the four 1.5 x 2^23, D its four `sdot` with their loads of values, F its `fsub`, A its `fmla`; 1 and 2 are the vectors, a and b the sub-blocks.
+
+| Order | K 2,048, 7 rows | K 2,048, a chunk | K 6,144, a chunk | Memory, K 2,048 | Memory, K 6,144 |
+| --- | --- | --- | --- | --- | --- |
+| The tree before: M1 M2 Wa D1a D2a Wb D1b D2b F1a F2a F1b F2b A1b A2b A1a A2a | 17.81 | 17.69 | 17.93 | 17.78 | 18.00 |
+| By stage: M1 M2 Wa Wb D1a D1b D2a D2b F1a F1b F2a F2b A1a A1b A2a A2b | 17.87 | 17.70 | 17.87 | 17.79 | 17.94 |
+| Weights first: Wa Wb M1 M2 D1a D2a D1b D2b F1a F2a F1b F2b A1a A2a A1b A2b | 17.81 | 17.62 | 17.77 | 17.71 | 17.85 |
+| Weights first, M with its vector's `sdot`: Wa Wb M1 D1a D1b M2 D2a D2b F1a F1b F2a F2b A1a A1b A2a A2b | 17.68 | 17.48 | 17.61 | 17.56 | 17.68 |
+| **Built**: Wa Wb M1 D1a D1b M2 D2a D2b F1a F2a F1b F2b A1a A2a A1b A2b | 17.70 | 17.49 | 17.62 | 17.58 | 17.70 |
+| The second vector first: Wa Wb M2 D2a D2b M1 D1a D1b F2a F2b F1a F1b A2a A2b A1a A1b | 17.65 | 17.46 | 17.59 | 17.54 | 17.67 |
+| A vector at a time: M1 Wa Wb D1a D1b F1a F1b A1a A1b M2 D2a D2b F2a F2b A2a A2b | 18.95 | 18.80 | 18.77 | 18.90 | 18.84 |
+| A sub-block at a time: M1 M2 Wa D1a D2a F1a F2a A1a A2a Wb D1b D2b F1b F2b A1b A2b | 19.18 | 19.06 | 19.01 | 19.16 | 19.08 |
+| One stage behind: M1 M2 Wa D1a D2a Wb F1a F2a D1b D2b A1a A2a F1b F2b A1b A2b | 19.00 | 18.90 | 18.88 | 19.00 | 18.95 |
+| Seven orders drawn at random, the best and the worst | 17.96, 18.71 | 17.76, 18.56 | 17.81, 18.61 | 17.85, 18.66 | 17.87, 18.68 |
+
+What it is made of: both sub-blocks' weights before anything else (up to 0.1 under by stage), and each vector's M straight before its four `sdot` (about 0.15 more). With those, the order inside `fsub` and inside `fmla` changes nothing (three more orders, all within 0.01). The built one is the row that the file's macros write as they stand. In whole images it and the row above it measured the same prefill (615.8 and 615.4, then 615.8 and 615.6).
+
+*All eleven checks* (`tests/logs/2026-12-15-pi5-q4k-b2-hw.log`), every token the oracle's:
+
+| Check | Prompt, tok/s | Decode, tok/s |
+| --- | --- | --- |
+| phase1-cache-64 | 55.22 | 15.65 |
+| en-concise-64 | 54.23 | 14.46 |
+| ru-utf8-64 | 54.95 | 14.91 |
+| logic-math-96 | 55.28 | 16.05 |
+| think-mode-192 | 52.09 | 15.88 |
+| edit, 4 turns | | 16.42 |
+| email, 4 turns | | 17.74 |
+| maths, 4 turns | | 14.53 |
+| maths-think, 4 turns | | 12.84 |
+| trip-full | | 14.46 |
+| hash-full | | 15.03 |
+
+*Suites.* `make MODEL=1.7b test` 308 ok, `test-qemu` 20 ok, `test-serial` 11 ok; `make test` 304 ok. The six 0.6B images are byte for byte what they were.
+
+*The 0.6B's kernel in the same orders* (`tests/logs/2026-12-15-pi5-q8-order.log`; the bench only, its card was not in the Pi; `rows2`, 32 vectors, cycles per 128 weights and vector):
+
+| Order | K 1,024, cache | K 2,048, cache | K 3,072, cache | Memory, K 1,024 | Memory, K 3,072 |
+| --- | --- | --- | --- | --- | --- |
+| The tree's | 16.90 | 16.88 | 17.14 | 17.08 | 16.75 |
+| Weights first, M with its vector's `sdot` | 16.88 | 16.85 | 17.19 | 17.02 | 16.69 |
+| The 1.7B's before this entry | 17.00 | 16.93 | 17.17 | 17.16 | 16.82 |
+| By stage | 16.96 | 16.93 | 17.20 | 17.14 | 16.79 |
+| The second vector first | 16.89 | 16.84 | 17.10 | 17.02 | 16.65 |
+
+The 0.6B's loop is already where the 1.7B's has now come to; nothing is changed in it. The last row is 0.1 to 0.6% under the tree's on the bench: to be timed in a whole 0.6B image, with the output layer's first pass on three cores, when its card is in the Pi.
+
+*Looked at and left.* The kernel for two vectors on the rows as they lie (the entry above), written again in this order: 46.8 cycles per 128 weights for the pair, where it was 46.9 (`-kb-p2.log`). Counted over the recorded replies, one guess would need a pass of two at about 76 ms to pass the tree's two guesses, and it is 79.8. Not built.
