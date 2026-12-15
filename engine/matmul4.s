@@ -145,21 +145,22 @@
 // For a batch the weights are a byte each (open4) and the loops are
 // engine/matmul.s's for two vectors and for one:
 // half4 d, w, x, off: d += sixteen weights in w . the vector's sixteen at x + off.
-// dot4 n, a, b, c, d: sub-block n of four for the first vector (a, b) and the
-// second (c, d); x12 the weights, x13 and x9 the vectors' values.
-// sub4: those four sums as floats. acc4: v24 and v31 are their S.
-// blk1, acc1: the same for the first vector alone.
+// wts4 n, p, q: sub-block n of four's weights, at x12, to v\p and v\q.
+// dot4 x, n, p, q, a, b: (a, b) += those . the values of the vector at x.
+// sub4: four such sums as floats. acc4 n: sub-block n's for the first vector
+// (a, b) and the second (c, d); v24 and v31 are their S.
+// blk1, acc1: a sub-block for the first vector alone.
 .macro  half4 d, w, x, off
         ldr     q4, [\x, #\off]
         sdot    v\d\().4s, v4.16b, v\w\().16b
 .endm
-.macro  dot4 n, a, b, c, d
-        ldr     q6, [x12, #32 * \n]
-        ldr     q7, [x12, #32 * \n + 16]
-        half4   \a, 6, x13, 32 * \n
-        half4   \b, 7, x13, 32 * \n + 16
-        half4   \c, 6, x9, 32 * \n
-        half4   \d, 7, x9, 32 * \n + 16
+.macro  wts4 n, p, q
+        ldr     q\p, [x12, #32 * \n]
+        ldr     q\q, [x12, #32 * \n + 16]
+.endm
+.macro  dot4 x, n, p, q, a, b
+        half4   \a, \p, \x, 32 * \n
+        half4   \b, \q, \x, 32 * \n + 16
 .endm
 .macro  sub4 a, b, c, d
         fsub    v\a\().4s, v\a\().4s, v26.4s
@@ -530,22 +531,30 @@ rows4x2:
         ldr     q31, [x4], #16
         fmul    v31.4s, v24.4s, v31.4s          // S = (float(sc) d) xs, the second's
         fmul    v24.4s, v24.4s, v25.4s          // and the first's
-        ld1     {v16.16b, v17.16b, v18.16b, v19.16b}, [x3]
-        ld1     {v27.16b, v28.16b, v29.16b, v30.16b}, [x3]
-        dot4    0, 16, 17, 27, 28               // both sub-blocks' sums before either's
-        dot4    1, 18, 19, 29, 30               // fsub, and the second's fmla first:
-        sub4    16, 17, 27, 28                  // each result has longer before it is
-        sub4    18, 19, 29, 30                  // asked for
-        acc4    1, 18, 19, 29, 30, 9, 13
-        acc4    0, 16, 17, 27, 28, 8, 12
-        ld1     {v16.16b, v17.16b, v18.16b, v19.16b}, [x3]
-        ld1     {v27.16b, v28.16b, v29.16b, v30.16b}, [x3]
-        dot4    2, 16, 17, 27, 28
-        dot4    3, 18, 19, 29, 30
+        wts4    0, 6, 7                         // two sub-blocks at a time, by what is
+        wts4    1, 5, 25                        // done and not by sub-block: their
+        ld1     {v16.16b, v17.16b, v18.16b, v19.16b}, [x3]      // weights, the first
+        dot4    x13, 0, 6, 7, 16, 17            // vector's four sums, the second's,
+        dot4    x13, 1, 5, 25, 18, 19           // then every fsub, then every fmla
+        ld1     {v27.16b, v28.16b, v29.16b, v30.16b}, [x3]      // (the orders tried:
+        dot4    x9, 0, 6, 7, 27, 28             // docs/RPI5.md, 15 Dec 2026)
+        dot4    x9, 1, 5, 25, 29, 30
         sub4    16, 17, 27, 28
         sub4    18, 19, 29, 30
-        acc4    3, 18, 19, 29, 30, 11, 15
+        acc4    0, 16, 17, 27, 28, 8, 12
+        acc4    1, 18, 19, 29, 30, 9, 13
+        wts4    2, 6, 7
+        wts4    3, 5, 25
+        ld1     {v16.16b, v17.16b, v18.16b, v19.16b}, [x3]
+        dot4    x13, 2, 6, 7, 16, 17
+        dot4    x13, 3, 5, 25, 18, 19
+        ld1     {v27.16b, v28.16b, v29.16b, v30.16b}, [x3]
+        dot4    x9, 2, 6, 7, 27, 28
+        dot4    x9, 3, 5, 25, 29, 30
+        sub4    16, 17, 27, 28
+        sub4    18, 19, 29, 30
         acc4    2, 16, 17, 27, 28, 10, 14
+        acc4    3, 18, 19, 29, 30, 11, 15
         add     x12, x12, #128
         add     x13, x13, #128
         add     x9, x9, #128
