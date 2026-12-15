@@ -57,7 +57,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 
 ## Not verified
 
-- The image for Qwen3-1.7B (`MODEL=1.7b`, 14 Dec 2026; D17) on any board but the bench's, 16 GB, and started by the boot loader from anything but the stick: from a card it has run through the loader only (15 Dec 2026). On a board with 8 GB the third copy of its weights would end past the RAM, and as `mem_copies` is written none is then made: decode would be about half (7.76 was measured without the copies). No such board was here. Where `g_xq` and the arena should lie for this model was not looked for: they are where the 0.6B's are. Three cores for a decoded token is this board's figure at 2.9 GHz.
+- The image for Qwen3-1.7B (`MODEL=1.7b`, 14 Dec 2026; D17) on any board but the bench's, 16 GB, and started by the boot loader from anything but the stick: from a card it has run through the loader only (15 Dec 2026). On a board with 8 GB the third copy of its weights would end past the RAM, and as `mem_copies` is written none is then made: decode would be about half (7.76 was measured without the copies). No such board was here. Where `g_xq` lies for this model was looked for on this board only (15 Dec 2026, the log's entry). Three cores for a decoded token is this board's figure at 2.9 GHz.
 - The fan and the clock above 2.4 GHz on any board, fan or supply but the bench's. 3.0 GHz with 0.05 V added was taken for what this board's chip holds (11 Dec 2026). It is not: the same pass done twice gives different numbers there every minute or so, and once a wrong token (13 Dec 2026, the log's entry). 2.9 GHz gave none in 32,000 passes, which is one evening in one room, and is what `sdcard/config.txt` asks for from 13 Dec 2026. Another board may hold less, and what goes wrong is wrong tokens with nothing to show it. The longest run is an hour, in a room at about 20 C in the open air. A fan that stops while the image runs takes the rate down with it (12 Dec 2026), seen with the fan stopped from software; its plug pulled with the power on has not been tried, and what RP1 counts on an open pin is known only from starts without a fan (0). Three hangs at 3.0 GHz in a night, cause not known, each ended only by the power: the image of 11 Dec in the middle of a generation after some 90 boots at 3.0 GHz, the hour's soak among them (`tests/logs/2026-12-11-pi5-place-hang.log`); a scratch image with a display, at its first generation (`2026-12-12-pi5-display-hang.log`); and the same scratch image after the serial adapter was pulled and put back while it generated. The two scratch images fed the probe's watchdog and were not reset by it, which is not explained either.
 - That the board holds 2.9 GHz through a day of prompts: it hung twice on 14 Dec 2026, each time in a prompt's prefill, in about 170 boots and 1,100 prompts of that day (the log's entry). The cause is not known.
 - The watchdog (12 Dec 2026) against a hang that was not made on purpose. The two it has ended were an endless loop and a trap. On the night before, two scratch images that fed the same watchdog hung and were not reset, so there is a kind of hang it does not end, or did not then. `fatal` has not been run on the board: the write that turns the watchdog off has, from a scratch command. A hang before the model is loaded is not covered.
@@ -2185,3 +2185,50 @@ The first parity prompt (phase1-cache-64), 4 cores at 2.9 GHz, no display; "from
 | 1.7B, black socket | 30.72 s | |
 
 From power to the boot loader's first line is not measured for either.
+
+**Where `g_xq` lies for the 1.7B (15 Dec 2026).** Tim Ellis, going to sleep: "get what you can done but no releasing it and no 24 hour soak and optimise this 4 bit thing ensuring both 4 and 8 bit remain as optimal as possible". The card with the loader and the 1.7B file in the slot, no stick, no display; every image through the loader.
+
+prompt 53.95 tok/s, from 53.97; decode 15.32, from 15.18.
+The first parity prompt (phase1-cache-64), 4 cores at 2.9 GHz; "from" is the tree before, from the same card (the entry "The 1.7B from a card").
+
+*How.* As for the 0.6B on 12 Dec: scratch builds of the card image with one address moved, one boot a figure, the first parity prompt with 128 tokens generated, decode in ms (`tests/logs/2026-12-15-pi5-q4k-place.log`). Every boot's tokens were the oracle's. The tree's own image, 19 boots among the others: 8,851.8 to 8,865.0.
+
+| What was moved | Boots | Decode, ms |
+| --- | --- | --- |
+| `g_xq` within its page, 256 bytes apart (the tree's is 0x740) | 15 | 8,793.8 (0x840) to 8,894.6 (0x140) |
+| `g_xq` 4 to 96 KiB on | 7 | 8,851.6 to 8,884.3 |
+| `g_xsum` within its page, 256 bytes apart | 16 | 8,812.0 to 8,880.8 |
+| The arena's start within its page (the tree's is 0xd00) | 15 | 8,855.1 to 8,894.3 |
+| `g_xq` at 0x840, 0x040 or 0x440 with `g_xsum` at 0, 0x400 or 0x900 | 9 | 8,784.3 to 8,807.5 |
+| `g_xq` at 0x840 with `g_xsum` at 0x500 and 0xc00 | 2 | 8,788.0 and 8,787.0 |
+
+The faster places of `g_xq` are 1 KiB apart: 0x040, 0x440, 0x840 and 0xc40 gave 8,802.2, 8,806.6, 8,793.8 and 8,822.5. With `g_xq` at 0x840 the place of `g_xsum` no longer matters (five places, 8,784.3 to 8,790.0), and the arena is best where it is.
+
+*Again, in turns.* The tree and `g_xq` at 0x840, four boots each:
+
+| Boot | The tree: prompt, decode, ms | 0x840: prompt, decode, ms |
+| --- | --- | --- |
+| 1 | 630.37, 8,864.98 | 630.23, 8,796.70 |
+| 2 | 630.19, 8,859.31 | 630.37, 8,791.87 |
+| 3 | 630.17, 8,855.47 | 630.29, 8,788.91 |
+| 4 | 630.58, 8,855.41 | 630.06, 8,790.51 |
+
+*What is built.* `engine/matmul.s`: with `Q4K`, `g_xq` lies 0x840 after a multiple of 128 KiB; without, 0x740 as before. It is BSS: the image is the same 27,960 bytes. The six 0.6B images are byte for byte what they were.
+
+*All eleven checks* (`tests/logs/2026-12-15-pi5-q4k-q1-hw.log`), every token the oracle's:
+
+| Check | Prompt, tok/s | Decode, tok/s |
+| --- | --- | --- |
+| phase1-cache-64 | 53.95 | 15.32 |
+| en-concise-64 | 53.02 | 14.18 |
+| ru-utf8-64 | 53.67 | 14.43 |
+| logic-math-96 | 54.07 | 15.19 |
+| think-mode-192 | 51.19 | 15.19 |
+| edit, 4 turns | | 15.36 |
+| email, 4 turns | | 16.61 |
+| maths, 4 turns | | 13.53 |
+| maths-think, 4 turns | | 11.97 |
+| trip-full | | 14.23 |
+| hash-full | | 14.75 |
+
+*Suites.* `make MODEL=1.7b test` 308 ok, `test-qemu` 20 ok, `test-serial` 11 ok, run on a copy of the tree with the change, because the emulated suite of the commit before was still using the tree's build directory.
