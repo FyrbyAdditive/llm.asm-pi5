@@ -11,16 +11,19 @@
 // from: the caller starts again with disk_init, which resets the bridge and
 // the drive.
 //
-// NOT YET RUN ON THE BOARD.
+// Run on the bench's board with one drive (15 Dec 2026): an NVMe 1.3 drive
+// behind the switch of an adapter with two sockets. A drive with no switch
+// before it has not been met.
 //
 // The boot loader resets this bridge before it starts us, so the link is
 // brought up from nothing: the bridge out of reset, its PLL set for the
 // board's 54 MHz, the two windows (ours onto the drive's registers, the
 // drive's onto all of RAM), the drive's reset released, and the link waited
 // for. The calibration the two bridges share is the boot loader's, left
-// alone: the bridge to RP1 is working on it. The drive is the one device
-// behind the root port; its registers go at bus address WINDOW. The slot's
-// 3.3 V is the boot loader's to switch on (it does for a HAT+).
+// alone: the bridge to RP1 is working on it. The drive is the device behind
+// the root port, or the first found behind a switch there (an adapter with
+// two sockets); its registers go at bus address WINDOW. The slot's 3.3 V is
+// the boot loader's to switch on (it does for a HAT+).
 //
 // The drive is given one queue pair beside the admin one. A read is up to
 // 2 MiB a command, or the drive's own limit, DEPTH commands at once so that
@@ -55,7 +58,6 @@
         .equ    P_BUSES, 0x18
         .equ    P_MEMORY, 0x20                  // the window it passes on
         .equ    P_LINK2, 0xdc                   // link control 2: the speed aimed for
-        .equ    P_ROOT, 0xc8                    // root control: bit 4, "retry" is ours to see
         .equ    P_ENDIAN, 0x188
         .equ    P_CLASS, 0x43c
         .equ    P_LINKCAP, 0x4dc
@@ -245,11 +247,8 @@ fn disk_init
         orr     w9, w9, #1 << 20
         str     w9, [x21, #M_DEBUG]
 
-        ldr     w9, [x20, #P_ROOT]              // the root port: bus 1 is behind it, with 1 MiB
-        orr     w9, w9, #1 << 4                 // of bus addresses at WINDOW
-        str     w9, [x20, #P_ROOT]
-        mov     w9, #0x0100
-        movk    w9, #0x0001, lsl #16
+        mov     w9, #0x0100                     // the root port: every bus is behind it, with
+        movk    w9, #0x00ff, lsl #16            // 1 MiB of bus addresses at WINDOW
         str     w9, [x20, #P_BUSES]
         mov     w9, #WINDOW >> 16
         orr     w9, w9, w9, lsl #16
@@ -257,27 +256,81 @@ fn disk_init
         ldrh    w9, [x20, #P_COMMAND]
         orr     w9, w9, #6
         strh    w9, [x20, #P_COMMAND]
-        mov     w9, #1 << 20                    // the drive: bus 1, device 0. Five seconds for it
-        str     w9, [x22, #C_INDEX]             // to answer with who it is
+
+// The drive is the device on bus 1, or behind bridges there (an adapter with
+// a switch on it). Each device is asked its class. A bridge is given the next
+// bus number and every bus after it, and what is behind it is looked at; if
+// no drive is there its buses end with the last given out. A bus that is a link
+// (bus 1, and behind a switch's port downward) has one device, which answers
+// to every number; a switch's own bus has up to 32. w27 the bus, w9 the
+// device, w28 the last bus given out, x24 the way back (a bridge's bus and
+// device, 16 bits each: four deep), w26 odd on a switch's own bus. Five
+// seconds for a drive to answer with who it is.
         mov     w25, #500
-3:      ldrh    w9, [x22]
-        cmp     w9, #1
-        mov     w10, #0xffff
-        ccmp    w9, w10, #4, ne
-        b.ne    4f
-        mov     x0, #10
+3:      mov     w27, #1
+        mov     w28, #1
+        mov     x24, #0
+        mov     w26, #0
+        mov     w9, #0
+30:     lsl     w10, w27, #20
+        orr     w10, w10, w9, lsl #15
+        str     w10, [x22, #C_INDEX]
+        ldr     w10, [x22, #0x08]               // all ones where nothing is or is ready
+        lsr     w10, w10, #8
+        mov     w11, #0x0802                    // mass storage, non-volatile, NVMe
+        movk    w11, #0x01, lsl #16
+        cmp     w10, w11
+        b.eq    5f
+        lsr     w10, w10, #8
+        cmp     w10, #0x0604                    // a bridge
+        b.ne    31f
+        add     w28, w28, #1
+        mov     w10, #0xff0000
+        orr     w10, w10, w28, lsl #8
+        orr     w10, w10, w27
+        str     w10, [x22, #0x18]
+        orr     w10, w9, w27, lsl #8            // and behind it
+        orr     x24, x10, x24, lsl #16
+        mov     w27, w28
+        eor     w26, w26, #1
+        mov     w9, #0
+        b       30b
+31:     add     w9, w9, #1                      // the next device of a switch's own bus
+        tbz     w26, #0, 32f
+        cmp     w9, #32
+        b.lo    30b
+32:     cbz     x24, 33f                        // the bus is done: back to the bridge it is
+        and     w9, w24, #0xff                  // behind, which passes on nothing more
+        ubfx    w27, w24, #8, #8
+        lsr     x24, x24, #16
+        eor     w26, w26, #1
+        lsl     w10, w27, #20
+        orr     w10, w10, w9, lsl #15
+        str     w10, [x22, #C_INDEX]
+        strb    w28, [x22, #0x1a]
+        b       31b
+33:     mov     x0, #10                         // no drive anywhere yet
         bl      pause
         subs    w25, w25, #1
         b.ne    3b
         bl      fail
-4:      ldr     w9, [x22, #0x08]                // mass storage, non-volatile, NVMe
-        lsr     w9, w9, #8
-        mov     w10, #0x0802
-        movk    w10, #0x01, lsl #16
-        cmp     w9, w10
-        b.eq    5f
-        bl      fail
-5:      mov     w9, #WINDOW                     // its registers
+5:      lsl     w12, w27, #20                   // found. The bridges on the way to it pass the
+        orr     w12, w12, w9, lsl #15           // window on, and no other: a switch sends a write
+        mov     w11, #WINDOW >> 16              // to any port that has the window, open or not
+        orr     w11, w11, w11, lsl #16
+50:     cbz     x24, 51f
+        and     w9, w24, #0xff
+        ubfx    w10, w24, #8, #8
+        lsr     x24, x24, #16
+        lsl     w10, w10, #20
+        orr     w10, w10, w9, lsl #15
+        str     w10, [x22, #C_INDEX]
+        str     w11, [x22, #0x20]
+        mov     w10, #6
+        strh    w10, [x22, #0x04]
+        b       50b
+51:     str     w12, [x22, #C_INDEX]
+        mov     w9, #WINDOW                     // its registers
         str     w9, [x22, #0x10]
         str     wzr, [x22, #0x14]
         ldrh    w9, [x22, #0x04]                // memory, bus master, no interrupt line
@@ -509,8 +562,7 @@ fail:   adrl    x19, g_nvme
 // mdio: the PHY's register w0 >> 16 becomes the low half of w0. Uses x0,
 // x9-x14, x16.
 mdio:   mov     x16, x30
-        lsr     w9, w0, #16
-        orr     w9, w9, #1 << 21
+        lsr     w9, w0, #16                     // port 0, a write
         str     w9, [x20, #P_MDIO]
         ldr     w9, [x20, #P_MDIO]
         and     w9, w0, #0xffff
