@@ -69,7 +69,8 @@ class Machine:
             if os.path.exists(path):
                 break
             time.sleep(0.05)
-        self.llm = L.LLM("unix:" + path, timeout=600 if args.a76 else 120)
+        slow = 4 if os.path.getsize(args.model) > 1 << 30 else 1    # the 1.7B under emulation: its largest
+        self.llm = L.LLM("unix:" + path, timeout=600 * slow if args.a76 else 120)   # request is silent for longer
 
     def __enter__(self):
         return self.llm
