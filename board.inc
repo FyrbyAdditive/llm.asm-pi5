@@ -52,7 +52,8 @@
 // With Q4_K rows (the image for Qwen3-1.7B) one vector, a decoded token, is
 // more arithmetic than one core does at the rate memory gives the weights,
 // so it is shared out, to this many cores: on the Pi 5 a fourth lowers
-// decode (docs/RPI5.md, 14 Dec 2026).
+// decode (docs/RPI5.md, 14 Dec 2026). The first pass of its output layer
+// goes to as many, for the same reason (15 Dec 2026).
         .equ    ONE4, 3
 
         .equ    MAX_CPUS, 64

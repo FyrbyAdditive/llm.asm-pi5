@@ -2232,3 +2232,66 @@ The faster places of `g_xq` are 1 KiB apart: 0x040, 0x440, 0x840 and 0xc40 gave 
 | hash-full | | 14.75 |
 
 *Suites.* `make MODEL=1.7b test` 308 ok, `test-qemu` 20 ok, `test-serial` 11 ok, run on a copy of the tree with the change, because the emulated suite of the commit before was still using the tree's build directory.
+
+**The 1.7B's batch loops, its small batches and its output layer's first pass (15 Dec 2026).** The same night and word as the entry above; the card holds the loader and the 1.7B, no display, and no 0.6B image was sent.
+
+prompt 54.58 tok/s, from 53.95; decode 15.66, from 15.32.
+The first parity prompt (phase1-cache-64), 4 cores at 2.9 GHz, the card, through the loader, no display; "from" is the tree before (the entry above).
+
+*How.* Two tools, both scratch. The kernel bench (`tests/kbench.s`) with one file of `engine/matmul4.s` after another, one core, cycles per 128 weights (`tests/logs/2026-12-15-pi5-q4k-kb-*.log`; `-kb-ops.log` is single instructions in a loop). And whole card images with one change each, first run under KVM and sent only if their tokens were the tree's: the first parity prompt with 128 tokens generated, prefill and decode in ms (`tests/logs/2026-12-15-pi5-q4k-var.log`, `-var2.log`). To time a pass of n vectors the image was given guesses of token 0 at every token, which are always wrong: 128 passes of n vectors.
+
+*What the bench showed about the core.*
+
+| What | Figure |
+| --- | --- |
+| `ldr` of one vector register, 16 in a loop | 8.6 cycles: 1.9 registers a cycle |
+| `ldp` of two | 22.4 cycles for 32 registers: 1.4 a cycle |
+| `ld1` of two or of four | 2.0 a cycle; in the batch loops no faster than `ldr` (`-kb-l1.log` to `-l3.log`: 18.03 to 18.10 against 17.70) |
+| `movi` of zero | No vector pipe: 16 in 5.0 cycles |
+| `movi` of another value, `mov` of a register | A vector pipe each, as `sdot`, `fsub` and `fmla`: 2 a cycle. So 1.5 x 2^23 stays a load |
+| `scvtf` | One every two cycles |
+| The pair loop with one thing left out (wrong results; `-kb-ka.log` to `-kg.log`, `-m1.log` to `-m6.log`), from 17.70 | No `fsub` 15.09, no `fmla` 14.92, no `sdot` 14.84; no loads of the vectors' values 17.38, of the weights 17.69, of 1.5 x 2^23 17.23; loads alone 14.72; arithmetic alone 16.24 |
+| The same loop at other row lengths (`-kbk-c1t.log`), 256 to 4,096 wide | 22.7, 19.8, 18.2, 17.8, 18.0: 11.6 cycles a row and vector beside 16.9 per 128 weights |
+
+So the loop is not held by its loads or by its number of instructions; each kind of arithmetic costs about the same, and the two pipes give 1.7 operations a cycle on this chain where single instructions get 2. A vector's 128 weights are 24 such operations whatever the order.
+
+*What is built*, each timed alone and then together (ms, the tree 630.2 and 8,791):
+
+| Change | Prefill | Decode | Bytes |
+| --- | --- | --- | --- |
+| The batch loops: single `ldr` for the minimum terms where `ldp` was, and a pair's two sub-blocks summed before either's `fsub`, the second's `fmla` first (the commit before this one) | 624.0 | 8,788 | 40 |
+| A batch of six vectors or fewer opens one row at a time (`SMALL4`), where it opened 16,384 weights: a decoded token and its two guesses | 630.2 | 8,679 | 8 |
+| The output layer's first pass, and so the making of its coarse copy, on three cores (`ONE4`), as a decoded token's rows already are | 629.0 | 8,679 | 12 |
+| All three | 623.1 | 8,554 | 60 |
+
+A pass by its vectors, before and with a row at a time (ms a pass): two 94.2 and 82.7, three 108.1 and 96.5, four 115.2 and 109.9, six 146.2 and 144.2, eight 180.0 and 183.8, sixteen 321.1 and worse at every smaller chunk tried. Six is where it stops paying. The image is 27,960 bytes as before: `engine/matmul4.s` 2,716 from 2,668, `smp.s` 1,160 from 1,148, and where the sections are aligned takes the 60 back. The six 0.6B images are byte for byte what they were.
+
+*All eleven checks* (`tests/logs/2026-12-15-pi5-q4k-b1-hw.log`), every token the oracle's:
+
+| Check | Prompt, tok/s | Decode, tok/s |
+| --- | --- | --- |
+| phase1-cache-64 | 54.58 | 15.66 |
+| en-concise-64 | 53.62 | 14.46 |
+| ru-utf8-64 | 54.32 | 14.90 |
+| logic-math-96 | 54.63 | 16.04 |
+| think-mode-192 | 51.71 | 15.87 |
+| edit, 4 turns | | 16.41 |
+| email, 4 turns | | 17.72 |
+| maths, 4 turns | | 14.50 |
+| maths-think, 4 turns | | 12.83 |
+| trip-full | | 14.48 |
+| hash-full | | 15.02 |
+
+*Suites.* `make MODEL=1.7b test` 308 ok, `test-qemu` 20 ok, `test-serial` 11 ok; `make test` 304 ok. A prompt whose last batch is two to seven tokens, through `tests/run.s` at one and four threads: the same logits and cache as a token at a time, all six.
+
+*Looked at and left.*
+
+- A kernel of its own for two vectors on the rows as they lie (a token and one guess; each group of codes split once for both), with one guess in place of two. Written as a scratch, right to the bit on both vectors against the oracle's 255 cases and through the three suites. One core: 46.9 cycles per 128 weights for the pair, where one vector is 28.1 and the opened pair 52.6 (`-kb-p1.log`). A pass of two: 79.8 ms on three cores, 78.6 on four, 79.3 with the fourth given a small share, with the first pass on three cores; through the opened path it is 82.7 without that, which is worth about 1 ms. One vector is 66.2. It would have to be 72 to pay: counted over all the recorded replies at 79.8, one guess is 208,955 ms where two guesses are 207,521. On this prompt it measured 8,469 against 8,554. Not built: 1,296 bytes for nothing overall.
+- The number of guesses following how the last ones did (two, then more after a pass whose guesses were all right; one, then more), counted over the recorded replies with the pass costs above: none under the two the tree always takes.
+- No guesses at all: 8,478 on this prompt with the first pass on three cores, under the tree's 8,554, but 15% more over the recorded replies.
+- A pair or three vectors kept to three cores: slower (11,665 for 10,580; 14,819 for 12,355).
+- The next row asked for through the row and not in a burst, into L1, two rows on, or not at all: the same or slower.
+- A batch's vectors quantised by one job: nothing (629.5 for 630.2).
+- The minimum terms summed inside the main loop, in half-length chains, with loads by a register offset, or the opening loop a super-block at a time: the same or slower (`-kb-k1.log` to `-k11.log`).
+
+*Not tried on the 0.6B.* Its card was not in the Pi. Its kernel has no `ldp` of vector registers in a hot loop. Its output layer's first pass on three cores is the one thing here that could be timed on it.
