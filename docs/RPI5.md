@@ -59,7 +59,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 
 - The image for Qwen3-1.7B (`MODEL=1.7b`, 14 Dec 2026; D17) on any board but the bench's, 16 GB, and started by the boot loader from anything but the stick: from a card it has run through the loader only (15 Dec 2026). On a board with 8 GB the third copy of its weights would end past the RAM, and as `mem_copies` is written none is then made: decode would be about half (7.76 was measured without the copies). No such board was here. Where `g_xq` lies for this model was looked for on this board only (15 Dec 2026, the log's entry). Three cores for a decoded token is this board's figure at 2.9 GHz.
 - The fan and the clock above 2.4 GHz on any board, fan or supply but the bench's. 3.0 GHz with 0.05 V added was taken for what this board's chip holds (11 Dec 2026). It is not: the same pass done twice gives different numbers there every minute or so, and once a wrong token (13 Dec 2026, the log's entry). 2.9 GHz gave none in 32,000 passes, which is one evening in one room, and is what `sdcard/config.txt` asks for from 13 Dec 2026. Another board may hold less, and what goes wrong is wrong tokens with nothing to show it. The longest run is an hour, in a room at about 20 C in the open air. A fan that stops while the image runs takes the rate down with it (12 Dec 2026), seen with the fan stopped from software; its plug pulled with the power on has not been tried, and what RP1 counts on an open pin is known only from starts without a fan (0). Three hangs at 3.0 GHz in a night, cause not known, each ended only by the power: the image of 11 Dec in the middle of a generation after some 90 boots at 3.0 GHz, the hour's soak among them (`tests/logs/2026-12-11-pi5-place-hang.log`); a scratch image with a display, at its first generation (`2026-12-12-pi5-display-hang.log`); and the same scratch image after the serial adapter was pulled and put back while it generated. The two scratch images fed the probe's watchdog and were not reset by it, which is not explained either.
-- That the board holds 2.9 GHz through a day of prompts: it hung twice on 14 Dec 2026, each time in a prompt's prefill, in about 170 boots and 1,100 prompts of that day (the log's entry). The cause is not known.
+- That the board holds 2.9 GHz through a day of prompts: it hung twice on 14 Dec 2026, each time in a prompt's prefill, in about 170 boots and 1,100 prompts of that day (the log's entry). The cause is not known. It hung once more on 15 Dec 2026, about 25 tokens into a reply of the 1.7B image, in 328 boots of that day (the log's entry); the watchdog did not end it.
 - The watchdog (12 Dec 2026) against a hang that was not made on purpose. The two it has ended were an endless loop and a trap. On the night before, two scratch images that fed the same watchdog hung and were not reset, so there is a kind of hang it does not end, or did not then. `fatal` has not been run on the board: the write that turns the watchdog off has, from a scratch command. A hang before the model is loaded is not covered.
 - That the two speeds of decode (12 Dec 2026, 1.3% apart, by the board's temperature) are the memory's refresh: inferred from how they behave, not read from the memory. What a heat sink or moving air on the memory chip would do has not been tried.
 - The addresses of `g_xq` and of the arena's start (12 Dec 2026) on any board but the bench's, at any rate but 3.0 and 2.4 GHz, and for a reply longer than 320 tokens. They were found by measuring, on a 16 GB board; why they are the fast ones is not known.
@@ -2353,3 +2353,30 @@ What it is made of: both sub-blocks' weights before anything else (up to 0.1 und
 The 0.6B's loop is already where the 1.7B's has now come to; nothing is changed in it. The last row is 0.1 to 0.6% under the tree's on the bench: to be timed in a whole 0.6B image, with the output layer's first pass on three cores, when its card is in the Pi.
 
 *Looked at and left.* The kernel for two vectors on the rows as they lie (the entry above), written again in this order: 46.8 cycles per 128 weights for the pair, where it was 46.9 (`-kb-p2.log`). Counted over the recorded replies, one guess would need a pass of two at about 76 ms to pass the tree's two guesses, and it is 79.8. Not built.
+
+**A hang in a reply at 2.9 GHz, and the pair loop's second vector first: timed, not built (15 Dec 2026).** The same night and word; the card holds the loader and the 1.7B, no display. Logs: `tests/logs/2026-12-15-pi5-q4k-var4.log`, `-order.log` (its last twelve runs), `-b3-hw.log`, `-b3-after.log`.
+
+*The hang.* In the sixth of the eleven checks (`edit`, its first turn) the board stopped about 25 tokens into a reply of 88: the last bytes are `**"I and my`, every token to there the oracle's. Nothing more came; 30 s of listening, a return and `/reboot` were not answered (`-b3-after.log`), and the watchdog, which the image feeds once a second and which resets at sixteen, did not reset it. The board is down until its power is cycled; no board work was done after it. The image was the tree's with the order below, sent through the loader at the card's 2,900 MHz. Before it that image had run seven boots that night (two of 128 tokens, five checks), all right; the day's logs have 328 boots, 274 replies and 102 runs of the kernel bench, and this is its one hang. The two of 14 Dec were in a prompt's prefill; this is in a reply, and the first of the 1.7B image. The cause is not known, as for the two of 14 Dec; whether the order has a part in it cannot be said from one hang, and nothing in it suggests so: the same instructions and registers, and the tokens to there were right. It is in "Not verified", and hangs are back on the list of what is left.
+
+*The order.* The entry above left one row of its table 0.02 to 0.03 under the built one on the bench: the second vector's M and `sdot` before the first's, and so its `fsub` and `fmla`. In whole images, in turn in one session, prefill of the first parity prompt with 128 tokens generated: built 616.8 and 615.8 ms, this 614.9 and 615.0, the row between them 615.4 and 615.4; decode the same in all (8,554 to 8,558; one of 8,539). Twelve more runs of the bench around it (the names q1 to q12 in `-order.log`): the same order again 17.61 17.45 17.62 17.54 17.69; the first vector's `fmla` first, the second sub-block first throughout, and `fmla` by sub-block all within 0.01 of it; every other one worse, and the second vector's `fmla` before the first's `fsub` much worse (18.87 18.70 18.58 18.80 18.65). So it is where this search ends.
+
+Not built. On the standard test it measured prompt 55.29 tok/s, from 55.22; decode 15.66, from 15.65 (phase1-cache-64, the card, through the loader, no display). With it in the tree: `make MODEL=1.7b test` 308 ok, `test-qemu` 20 ok, `test-serial` 11 ok, `matmul4.o` 2,716 bytes and the image 27,960 as before; the first five checks ok (55.29 15.66, 54.30 14.47, 55.03 14.92, 55.39 16.05, 52.17 15.87), then the hang. The other six have not run, so it is not in: the tree's `engine/matmul4.s` is the entry above's, and its image the one all eleven passed (crc32 `31723840`). To build it, `acc4` becomes the second vector's half (`acc2 n, c, d, lo, hi`: the two `fmla` by v31), and each half of the loop reads, here for sub-blocks 0 and 1:
+
+```
+        wts4    0, 6, 7
+        wts4    1, 5, 25
+        ld1     {v27.16b, v28.16b, v29.16b, v30.16b}, [x3]
+        dot4    x9, 0, 6, 7, 27, 28
+        dot4    x9, 1, 5, 25, 29, 30
+        ld1     {v16.16b, v17.16b, v18.16b, v19.16b}, [x3]
+        dot4    x13, 0, 6, 7, 16, 17
+        dot4    x13, 1, 5, 25, 18, 19
+        sub4    27, 28, 29, 30
+        sub4    16, 17, 18, 19
+        acc2    0, 27, 28, 8, 12
+        acc2    1, 29, 30, 9, 13
+        acc1    0, 16, 17
+        acc1    1, 18, 19
+```
+
+What it waits for: the board's power cycled, and all eleven checks.
