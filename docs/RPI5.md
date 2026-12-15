@@ -2380,3 +2380,5 @@ Not built. On the standard test it measured prompt 55.29 tok/s, from 55.22; deco
 ```
 
 What it waits for: the board's power cycled, and all eleven checks.
+
+**The 1.7B's suites under an emulated Cortex-A76 (15 Dec 2026).** Host only. `make MODEL=1.7b test-a76` 16 ok, on the tree as it is and on the tree two commits before (`4fc5fc2`); `test-qemu-a76` 15 ok and `test-serial-a76` 11 ok on `4fc5fc2`, whose kernel has the same instructions as today's in another order. The serial suite needed one change to pass: under emulation the 1.7B's largest request is silent for longer than the 600 s `tests/protocol.py` waited (its `errors` check took 2,220 s in all), so for a model over 1 GiB the wait is four times that. The 0.6B's wait is as it was.
