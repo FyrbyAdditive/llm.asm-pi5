@@ -99,7 +99,7 @@ The image for Qwen3-1.7B (14 Dec 2026; D17) is 2,752 bytes more than the 0.6B's 
 
 ## Speed
 
-On the Pi 5, 4 cores at 2,400 MHz (10 Dec 2026; the log entries below have each step): 122 to 129 tok/s for a prompt, 22.8 to 23.3 decode, 18.4 over a 1000-token reply. With a fan on the board's connector the image asks for 3,000 MHz (11 Dec 2026; D15): the first parity prompt goes from 128 tok/s prompt and 23.3 decode to 150 and 25.9. With `g_xq` and the arena's start at fixed addresses (12 Dec 2026): 150 and 26.3. With the last layer's unread work left out of a prompt (12 Dec 2026): 153 and 26.2. With the next tokens guessed from the conversation (13 Dec 2026): 153 and 27.9, and 19.9 to 34.4 over whole conversations that were 18.1 to 24.6. At 2,900 MHz, what the card asks for from 13 Dec 2026 because the board does not hold 3,000: 149.65 and 27.95. With the exponential rewritten for the A76 (13 Dec 2026; D16): 150.13 and 28.06, and the longest recorded conversation 20.34 from 19.77. With the rotation made once a position, softmax's largest in two running maxima, the four-vector exponential's upper clamp gone and the sampler's two loops in NEON (13 Dec 2026): 150.45 and 28.10, the longest conversation 20.40, and a sampled reply 22.76 from 22.64. The kernels pinned as well gave 150.42 and 28.13 in one run; the pin lowers the prompt's rate (150.41 against 150.59 over four runs each) and is not in. The tokeniser, which runs before a prompt's clock starts, takes at most 0.42 ms a request where it took 7.2 (13 Dec 2026); the rates are as they were. With the sampler's two sums passing sixteen probabilities at a time (13 Dec 2026): a sampled reply 22.81 from 22.76, the rest as it was. With a batch too large for the L1 cache taken in tiles (14 Dec 2026): 150.90 and 28.09, and a prompt of 345 tokens in 2,515 ms where it took 2,521. With a batch asking for its next chunk of weights while it uses this one, and the tiles out again (14 Dec 2026): 164.40 and 28.09, and the prompt of 345 tokens in 2,360 ms. For orientation only, the image under KVM on the development machine decodes at roughly 90 to 115 tok/s on 4 cores and 23 tok/s on 1.
+On the Pi 5, 4 cores at 2,400 MHz (10 Dec 2026; the log entries below have each step): 122 to 129 tok/s for a prompt, 22.8 to 23.3 decode, 18.4 over a 1000-token reply. With a fan on the board's connector the image asks for 3,000 MHz (11 Dec 2026; D15): the first parity prompt goes from 128 tok/s prompt and 23.3 decode to 150 and 25.9. With `g_xq` and the arena's start at fixed addresses (12 Dec 2026): 150 and 26.3. With the last layer's unread work left out of a prompt (12 Dec 2026): 153 and 26.2. With the next tokens guessed from the conversation (13 Dec 2026): 153 and 27.9, and 19.9 to 34.4 over whole conversations that were 18.1 to 24.6. At 2,900 MHz, what the card asks for from 13 Dec 2026 because the board does not hold 3,000: 149.65 and 27.95. With the exponential rewritten for the A76 (13 Dec 2026; D16): 150.13 and 28.06, and the longest recorded conversation 20.34 from 19.77. With the rotation made once a position, softmax's largest in two running maxima, the four-vector exponential's upper clamp gone and the sampler's two loops in NEON (13 Dec 2026): 150.45 and 28.10, the longest conversation 20.40, and a sampled reply 22.76 from 22.64. The kernels pinned as well gave 150.42 and 28.13 in one run; the pin lowers the prompt's rate (150.41 against 150.59 over four runs each) and is not in. The tokeniser, which runs before a prompt's clock starts, takes at most 0.42 ms a request where it took 7.2 (13 Dec 2026); the rates are as they were. With the sampler's two sums passing sixteen probabilities at a time (13 Dec 2026): a sampled reply 22.81 from 22.76, the rest as it was. With a batch too large for the L1 cache taken in tiles (14 Dec 2026): 150.90 and 28.09, and a prompt of 345 tokens in 2,515 ms where it took 2,521. With a batch asking for its next chunk of weights while it uses this one, and the tiles out again (14 Dec 2026): 164.40 and 28.09, and the prompt of 345 tokens in 2,360 ms. With the output layer's first pass on three cores (15 Dec 2026): 164.69 and 28.17. For orientation only, the image under KVM on the development machine decodes at roughly 90 to 115 tok/s on 4 cores and 23 tok/s on 1.
 
 ### Possible later improvements that keep the output
 
@@ -2392,3 +2392,66 @@ What it waits for: the board's power cycled, and all eleven checks. (Run on the 
 *Not known.* How. The two images are the same size, every routine at the same address, and differ only in the order of the pair loop's instructions; the dependences between them are kept, and the tokens were the oracle's to the byte where each run stopped, as in 308 host cases. No trap was printed. The image's own ways to power the board down are `/shutdown` (PSCI SYSTEM_OFF) and nothing else; a worker leaves through PSCI CPU_OFF only when told to stop. Nothing here says whether the board was powered down by a call or by its supply's protection at 2,900 MHz. The two scratch images that hung on 14 Dec were also the tree's work in another arrangement.
 
 *So.* The order is dropped and not to be sent again; `engine/matmul4.s` is the committed one, and the figures stay prompt 55.22 tok/s, decode 15.65 (`-b2-hw.log`). What it would have given was 0.13% of a prompt. The clock stays at 2,900 MHz, by the word above. Hangs stay on the list of what is left, now with this to go on: an image that stops the board about one boot in nine, and one beside it that does not.
+
+**The 0.6B's output layer's first pass on three cores (15 Dec 2026).** Tim Ellis: "stick is in for the 0.6b ideas". The card with the loader in the slot, the stick with the 0.6B's file in a blue socket, no display, 2,900 MHz. Logs: `tests/logs/2026-12-15-pi5-q8-c0-up.log`, `-q8-h3.log`, `-q8-n7.log`, `-q8-h3-before-hw.log`, `-q8-h3-after-hw.log`, `-q8-h3-think.log`.
+
+prompt 164.69 tok/s, from 164.20; decode 28.17, from 28.08.
+The first parity prompt (phase1-cache-64), 4 cores at 2.9 GHz, the USB image through the loader, the model read from the stick, no display; "from" is the tree before, in the same hour.
+
+*How.* Whole USB images with one change each (scratch), each first run under KVM and sent only if its tokens were the tree's: the first parity prompt with 128 tokens generated, three rounds turn about, prefill and decode in ms.
+
+| Image | Prefill | Decode |
+| --- | --- | --- |
+| The tree before | 206.93, 206.73, 206.82 | 4,667.54, 4,670.34, 4,668.63 |
+| The first pass and the making of the coarse copy on three cores | 206.41, 206.50, 206.71 | 4,651.92, 4,653.02, 4,651.69 |
+| On two | 206.54, 206.75, 207.00 | 4,672.95, 4,676.88, 4,677.60 |
+| On one | 208.26, 208.21, 208.18 | 4,855.46, 4,859.72, 4,858.81 |
+
+And a second three rounds, with the same instructions and a limit of four, which limits nothing, to see what the 64 bytes do by lying there:
+
+| Image | Prefill | Decode |
+| --- | --- | --- |
+| The tree before | 206.59, 206.97, 206.77 | 4,667.73, 4,668.37, 4,670.32 |
+| A limit of four | 206.81, 206.87, 206.88 | 4,670.03, 4,671.41, 4,669.86 |
+| On three | 206.58, 206.67, 206.90 | 4,650.17, 4,651.12, 4,651.87 |
+| The pair loop's second vector first | 206.21, 206.02, 205.92 | 4,668.03, 4,667.69, 4,669.09 |
+| Both | 206.30, 206.10, 206.21 | 4,654.74, 4,652.69, 4,652.51 |
+
+Three cores take 17 ms off 128 tokens, 0.36% of decode, every round; the bytes alone give nothing. It is part of what was seen on 10 Dec and not found ("the fourth core costs about 2% somewhere"). A prompt is within what the rounds vary by.
+
+*What is built.* In `share` (`smp.s`) the limit the 1.7B image has had since `4fc5fc2`, `ONE4` cores for the output layer's first pass and for the making of its coarse copy, is assembled into every image; the 1.7B's own part of it, one vector on Q4_K rows, stays under `Q4K`. 36 bytes of `smp.s` (1,120 from 1,084), for 0.36% of decode. The 1.7B images are byte for byte what they were (the Pi's crc32 `31723840`).
+
+| Image | Bytes | Before |
+| --- | --- | --- |
+| `build/virt` | 21,172 | 21,172 |
+| `build/rpi5` | 25,144 | 25,080 |
+| `build/rpi5-noscreen` | 23,296 | 23,232 |
+| `build/rpi5-usb` | 26,904 | 26,840 |
+| `build/rpi5-usb-noscreen` | 25,056 | 24,992 |
+| `build/rpi5-nvme` | 26,320 | 26,320 |
+
+By file, `build/rpi5`: `boot.o` 900, `fdt.o` 1,053, `drivers.o` 992, `runtime.o` 1,112, `smp.o` 1,120, `kernel.o` 3,613, `serial.o` 876, `sd.o` 840, `fat.o` 492, `fbcon.o` 1,716, `fan.o` 312, `math.o` 3,300, `matmul.o` 2,872, `head2.o` 2,952, `tokenizer.o` 608, `transformer.o` 2,276.
+
+*All eleven checks,* the tree before and the image as built (crc32 `6b4bbe61`, the bytes of the scratch image timed above), every token the oracle's:
+
+| Check | Prompt before, tok/s | Built | Decode before, tok/s | Built |
+| --- | --- | --- | --- | --- |
+| phase1-cache-64 | 164.20 | 164.69 | 28.08 | 28.17 |
+| en-concise-64 | 161.38 | 161.53 | 25.70 | 25.80 |
+| ru-utf8-64 | 163.63 | 163.76 | 26.60 | 26.70 |
+| logic-math-96 | 164.02 | 164.15 | 26.61 | 26.72 |
+| think-mode-192 | 156.69 | 156.85 | 26.32 | 26.38 |
+| edit, 4 turns | | | 32.39 | 32.54 |
+| email, 4 turns | | | 34.76 | 34.93 |
+| maths, 4 turns | | | 27.07 | 27.17 |
+| maths-think, 4 turns | | | 20.49 | 20.44 |
+| trip-full | | | 26.18 | 26.28 |
+| hash-full | | | 26.36 | 26.45 |
+
+`maths-think` read low in that run, as it has on other days (20.36, 20.35). Twice more, the two images turn about (`-q8-h3-think.log`): 20.49 and 20.49 before, 20.55 and 20.55 built; `email` 34.90 and 34.89 before, 34.95 and 35.06 built. The prompt's 0.1 to 0.3% in the table is not the change's: the rounds above have prefill level.
+
+*Suites.* `make test` 304 ok, `test-qemu` 20 ok, `test-serial` 11 ok.
+
+*The pair loop's second vector first: timed, not built.* The order of the 1.7B's entries above, in `rows2`: 0.35% of a prompt in the rounds above, nothing on decode, the tree's tokens under KVM, and none of its six boots stopped. It is the order whose image stopped the board twice in 18 boots in the 1.7B's loop, by a way that is not known, and six boots say little about one in nine. It would also leave the verification kernel on the present order: `EXACT`'s form of the loop uses v5 and v25, which this order needs for the second sub-block's weights. Waits for Tim Ellis's word.
+
+*Not done.* The stick and the cards hold the images of before this entry. The card's image (`build/rpi5`) is not timed by itself: it is the USB image without the drive's driver, and the two timed alike when the USB image was made.

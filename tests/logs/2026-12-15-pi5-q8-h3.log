@@ -1,0 +1,416 @@
+
+[hw.py: tree, crc32 615281b7, 2026-12-15 17:27:19]
+
+loader: send
+
+[hw.py: sent 27202 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=128 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+- **Purpose**: Stores the most frequently accessed data and instructions.
+- **Size**: Typically smaller than L2 and L3 caches.
+- **Access Time**: L1 cache is the fastest, with the smallest access time.
+- **Cache Line Size**: Usually 64–128 bytes.
+- **Cache Memory
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12,3070,74033,95518,38302,279,1429,13814,24758,821,323,11221,624,12,3070,1695,95518,45302,9155,1091,444,17,323,444,18,53588,624,12,3070,6054,4120,95518,444,16,6500,374,279,25648,11,448,279,24632,2615,882,624,12,3070,8233,7083,8478,95518,32967,220,21,19,4142,16,17,23,5820,624,12,3070,8233,13850
+[prefill] 34 tok in 206.93 ms (164.31 tok/s)
+[decode]  128 tok in 4667.54 ms (27.21 tok/s, cores=4) ctx=164/2048
+
+asm-llm> 
+[hw.py: h3, crc32 6b4bbe61, 2026-12-15 17:27:34]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 27266 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=128 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+- **Purpose**: Stores the most frequently accessed data and instructions.
+- **Size**: Typically smaller than L2 and L3 caches.
+- **Access Time**: L1 cache is the fastest, with the smallest access time.
+- **Cache Line Size**: Usually 64–128 bytes.
+- **Cache Memory
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12,3070,74033,95518,38302,279,1429,13814,24758,821,323,11221,624,12,3070,1695,95518,45302,9155,1091,444,17,323,444,18,53588,624,12,3070,6054,4120,95518,444,16,6500,374,279,25648,11,448,279,24632,2615,882,624,12,3070,8233,7083,8478,95518,32967,220,21,19,4142,16,17,23,5820,624,12,3070,8233,13850
+[prefill] 34 tok in 206.41 ms (164.72 tok/s)
+[decode]  128 tok in 4651.92 ms (27.30 tok/s, cores=4) ctx=164/2048
+
+asm-llm> 
+[hw.py: h2, crc32 e3a88e9f, 2026-12-15 17:27:56]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 27266 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=128 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+- **Purpose**: Stores the most frequently accessed data and instructions.
+- **Size**: Typically smaller than L2 and L3 caches.
+- **Access Time**: L1 cache is the fastest, with the smallest access time.
+- **Cache Line Size**: Usually 64–128 bytes.
+- **Cache Memory
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12,3070,74033,95518,38302,279,1429,13814,24758,821,323,11221,624,12,3070,1695,95518,45302,9155,1091,444,17,323,444,18,53588,624,12,3070,6054,4120,95518,444,16,6500,374,279,25648,11,448,279,24632,2615,882,624,12,3070,8233,7083,8478,95518,32967,220,21,19,4142,16,17,23,5820,624,12,3070,8233,13850
+[prefill] 34 tok in 206.54 ms (164.61 tok/s)
+[decode]  128 tok in 4672.95 ms (27.18 tok/s, cores=4) ctx=164/2048
+
+asm-llm> 
+[hw.py: h1, crc32 a1fcd9dc, 2026-12-15 17:28:20]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 27266 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=128 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+- **Purpose**: Stores the most frequently accessed data and instructions.
+- **Size**: Typically smaller than L2 and L3 caches.
+- **Access Time**: L1 cache is the fastest, with the smallest access time.
+- **Cache Line Size**: Usually 64–128 bytes.
+- **Cache Memory
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12,3070,74033,95518,38302,279,1429,13814,24758,821,323,11221,624,12,3070,1695,95518,45302,9155,1091,444,17,323,444,18,53588,624,12,3070,6054,4120,95518,444,16,6500,374,279,25648,11,448,279,24632,2615,882,624,12,3070,8233,7083,8478,95518,32967,220,21,19,4142,16,17,23,5820,624,12,3070,8233,13850
+[prefill] 34 tok in 208.26 ms (163.26 tok/s)
+[decode]  128 tok in 4855.46 ms (26.16 tok/s, cores=4) ctx=164/2048
+
+asm-llm> 
+[hw.py: tree, crc32 615281b7, 2026-12-15 17:28:39]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 27202 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=128 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+- **Purpose**: Stores the most frequently accessed data and instructions.
+- **Size**: Typically smaller than L2 and L3 caches.
+- **Access Time**: L1 cache is the fastest, with the smallest access time.
+- **Cache Line Size**: Usually 64–128 bytes.
+- **Cache Memory
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12,3070,74033,95518,38302,279,1429,13814,24758,821,323,11221,624,12,3070,1695,95518,45302,9155,1091,444,17,323,444,18,53588,624,12,3070,6054,4120,95518,444,16,6500,374,279,25648,11,448,279,24632,2615,882,624,12,3070,8233,7083,8478,95518,32967,220,21,19,4142,16,17,23,5820,624,12,3070,8233,13850
+[prefill] 34 tok in 206.73 ms (164.47 tok/s)
+[decode]  128 tok in 4670.34 ms (27.19 tok/s, cores=4) ctx=164/2048
+
+asm-llm> 
+[hw.py: h3, crc32 6b4bbe61, 2026-12-15 17:28:59]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 27266 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=128 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+- **Purpose**: Stores the most frequently accessed data and instructions.
+- **Size**: Typically smaller than L2 and L3 caches.
+- **Access Time**: L1 cache is the fastest, with the smallest access time.
+- **Cache Line Size**: Usually 64–128 bytes.
+- **Cache Memory
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12,3070,74033,95518,38302,279,1429,13814,24758,821,323,11221,624,12,3070,1695,95518,45302,9155,1091,444,17,323,444,18,53588,624,12,3070,6054,4120,95518,444,16,6500,374,279,25648,11,448,279,24632,2615,882,624,12,3070,8233,7083,8478,95518,32967,220,21,19,4142,16,17,23,5820,624,12,3070,8233,13850
+[prefill] 34 tok in 206.50 ms (164.65 tok/s)
+[decode]  128 tok in 4653.02 ms (27.29 tok/s, cores=4) ctx=164/2048
+
+asm-llm> 
+[hw.py: h2, crc32 e3a88e9f, 2026-12-15 17:29:18]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 27266 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=128 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+- **Purpose**: Stores the most frequently accessed data and instructions.
+- **Size**: Typically smaller than L2 and L3 caches.
+- **Access Time**: L1 cache is the fastest, with the smallest access time.
+- **Cache Line Size**: Usually 64–128 bytes.
+- **Cache Memory
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12,3070,74033,95518,38302,279,1429,13814,24758,821,323,11221,624,12,3070,1695,95518,45302,9155,1091,444,17,323,444,18,53588,624,12,3070,6054,4120,95518,444,16,6500,374,279,25648,11,448,279,24632,2615,882,624,12,3070,8233,7083,8478,95518,32967,220,21,19,4142,16,17,23,5820,624,12,3070,8233,13850
+[prefill] 34 tok in 206.75 ms (164.45 tok/s)
+[decode]  128 tok in 4676.88 ms (27.15 tok/s, cores=4) ctx=164/2048
+
+asm-llm> 
+[hw.py: h1, crc32 a1fcd9dc, 2026-12-15 17:29:37]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 27266 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=128 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+- **Purpose**: Stores the most frequently accessed data and instructions.
+- **Size**: Typically smaller than L2 and L3 caches.
+- **Access Time**: L1 cache is the fastest, with the smallest access time.
+- **Cache Line Size**: Usually 64–128 bytes.
+- **Cache Memory
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12,3070,74033,95518,38302,279,1429,13814,24758,821,323,11221,624,12,3070,1695,95518,45302,9155,1091,444,17,323,444,18,53588,624,12,3070,6054,4120,95518,444,16,6500,374,279,25648,11,448,279,24632,2615,882,624,12,3070,8233,7083,8478,95518,32967,220,21,19,4142,16,17,23,5820,624,12,3070,8233,13850
+[prefill] 34 tok in 208.21 ms (163.30 tok/s)
+[decode]  128 tok in 4859.72 ms (26.13 tok/s, cores=4) ctx=164/2048
+
+asm-llm> 
+[hw.py: tree, crc32 615281b7, 2026-12-15 17:29:57]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 27202 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=128 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+- **Purpose**: Stores the most frequently accessed data and instructions.
+- **Size**: Typically smaller than L2 and L3 caches.
+- **Access Time**: L1 cache is the fastest, with the smallest access time.
+- **Cache Line Size**: Usually 64–128 bytes.
+- **Cache Memory
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12,3070,74033,95518,38302,279,1429,13814,24758,821,323,11221,624,12,3070,1695,95518,45302,9155,1091,444,17,323,444,18,53588,624,12,3070,6054,4120,95518,444,16,6500,374,279,25648,11,448,279,24632,2615,882,624,12,3070,8233,7083,8478,95518,32967,220,21,19,4142,16,17,23,5820,624,12,3070,8233,13850
+[prefill] 34 tok in 206.82 ms (164.39 tok/s)
+[decode]  128 tok in 4668.63 ms (27.20 tok/s, cores=4) ctx=164/2048
+
+asm-llm> 
+[hw.py: h3, crc32 6b4bbe61, 2026-12-15 17:30:16]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 27266 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=128 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+- **Purpose**: Stores the most frequently accessed data and instructions.
+- **Size**: Typically smaller than L2 and L3 caches.
+- **Access Time**: L1 cache is the fastest, with the smallest access time.
+- **Cache Line Size**: Usually 64–128 bytes.
+- **Cache Memory
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12,3070,74033,95518,38302,279,1429,13814,24758,821,323,11221,624,12,3070,1695,95518,45302,9155,1091,444,17,323,444,18,53588,624,12,3070,6054,4120,95518,444,16,6500,374,279,25648,11,448,279,24632,2615,882,624,12,3070,8233,7083,8478,95518,32967,220,21,19,4142,16,17,23,5820,624,12,3070,8233,13850
+[prefill] 34 tok in 206.71 ms (164.48 tok/s)
+[decode]  128 tok in 4651.69 ms (27.30 tok/s, cores=4) ctx=164/2048
+
+asm-llm> 
+[hw.py: h2, crc32 e3a88e9f, 2026-12-15 17:30:35]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 27266 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=128 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+- **Purpose**: Stores the most frequently accessed data and instructions.
+- **Size**: Typically smaller than L2 and L3 caches.
+- **Access Time**: L1 cache is the fastest, with the smallest access time.
+- **Cache Line Size**: Usually 64–128 bytes.
+- **Cache Memory
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12,3070,74033,95518,38302,279,1429,13814,24758,821,323,11221,624,12,3070,1695,95518,45302,9155,1091,444,17,323,444,18,53588,624,12,3070,6054,4120,95518,444,16,6500,374,279,25648,11,448,279,24632,2615,882,624,12,3070,8233,7083,8478,95518,32967,220,21,19,4142,16,17,23,5820,624,12,3070,8233,13850
+[prefill] 34 tok in 207.00 ms (164.25 tok/s)
+[decode]  128 tok in 4677.60 ms (27.15 tok/s, cores=4) ctx=164/2048
+
+asm-llm> 
+[hw.py: h1, crc32 a1fcd9dc, 2026-12-15 17:30:55]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 27266 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=128 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 9535 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+- **Purpose**: Stores the most frequently accessed data and instructions.
+- **Size**: Typically smaller than L2 and L3 caches.
+- **Access Time**: L1 cache is the fastest, with the smallest access time.
+- **Cache Line Size**: Usually 64–128 bytes.
+- **Cache Memory
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12,3070,74033,95518,38302,279,1429,13814,24758,821,323,11221,624,12,3070,1695,95518,45302,9155,1091,444,17,323,444,18,53588,624,12,3070,6054,4120,95518,444,16,6500,374,279,25648,11,448,279,24632,2615,882,624,12,3070,8233,7083,8478,95518,32967,220,21,19,4142,16,17,23,5820,624,12,3070,8233,13850
+[prefill] 34 tok in 208.18 ms (163.32 tok/s)
+[decode]  128 tok in 4858.81 ms (26.14 tok/s, cores=4) ctx=164/2048
+
+asm-llm> 

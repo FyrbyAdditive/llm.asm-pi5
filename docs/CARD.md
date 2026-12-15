@@ -22,7 +22,7 @@ make BOARD=rpi5
 It ends with:
 
 ```text
-25080 build/rpi5/image.img
+25144 build/rpi5/image.img
 ```
 
 Or, for an image with no screen (serial only; a monitor that is plugged in stays dark):
@@ -34,7 +34,7 @@ make BOARD=rpi5 DISPLAY=0
 It ends with:
 
 ```text
-23232 build/rpi5-noscreen/image.img
+23296 build/rpi5-noscreen/image.img
 ```
 
 Or, for an image that starts from a USB stick and reads the model from it, with no card:
@@ -46,7 +46,7 @@ make BOARD=rpi5 DISK=usb
 It ends with:
 
 ```text
-26840 build/rpi5-usb/image.img
+26904 build/rpi5-usb/image.img
 ```
 
 ## 2. Copy the files
@@ -144,7 +144,7 @@ A key that is not in the table is ignored.
 
 ## 6. Qwen3-1.7B (optional)
 
-A second image, for the larger model. Done on a 16 GB Pi 5: prompt 55.22 tok/s, decode 15.65, where the 0.6B gives 164.40 and 28.09. A restart from a blue USB socket takes 13 seconds to the prompt, where the 0.6B takes 11.
+A second image, for the larger model. Done on a 16 GB Pi 5: prompt 55.22 tok/s, decode 15.65, where the 0.6B gives 164.69 and 28.17. A restart from a blue USB socket takes 13 seconds to the prompt, where the 0.6B takes 11.
 
 In place of the 0.6B's file you need `model.asmbin`: Qwen3-1.7B Q4_K written by jpr5/llm.asm's `scripts/export_weights.py --quant q4_k --imatrix scripts/imatrix/qwen3-1.7b.npz`, 1,133,805,760 bytes, SHA-256 `0a7b480ed5d06cbdbb157b6825a875184e998a436e7a888b3a85668e96ad3cf8`. And a stick of 2 GB or more.
 

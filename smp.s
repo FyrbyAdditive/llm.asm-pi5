@@ -252,15 +252,16 @@ share:  adrl    x9, g_pool
         cmp     x10, #0
         csinc   x10, x10, xzr, ne               // n, at least 1
         ldp     x11, x12, [x9, #POOL_M]         // M, K
-        .ifdef  Q4K
         cmp     x12, #3                         // ONE4 cores at most, the rest
         b.eq    8f                              // have no part (board.inc): the
         cmp     x12, #5                         // output layer's first pass, and so
-        b.eq    8f                              // its coarse copy, whose rows lie
-        b.lo    9f                              // where their core's share is; and
-        tbz     x12, #0, 9f                     // one vector on Q4_K rows, which is
-        ldr     x13, [x9, #POOL_N]              // what a decoded token is
+        .ifdef  Q4K                             // its coarse copy, whose rows lie
+        b.eq    8f                              // where their core's share is; with
+        b.lo    9f                              // Q4K one vector on Q4_K rows too,
+        tbz     x12, #0, 9f                     // which is what a decoded token is
+        ldr     x13, [x9, #POOL_N]
         cmp     x13, #1
+        .endif
         b.ne    9f
 8:      mov     x13, #ONE4
         cmp     x10, x13
@@ -268,7 +269,6 @@ share:  adrl    x9, g_pool
         cmp     x0, x10
         b.hs    1f
 9:
-        .endif
         sub     x13, x10, #1
         madd    x3, x0, x11, x13
         udiv    x3, x3, x10                     // first = ceil(t M / n)
