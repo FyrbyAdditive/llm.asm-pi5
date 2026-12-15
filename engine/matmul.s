@@ -745,10 +745,15 @@ k_magic:        .fill   16, 4, 0x4b400000       // 1.5 x 2^23, for four register
 // g_xq's address is fixed, 0x740 after a multiple of 128 KiB: a decoded
 // token's matmuls take their weights from memory on one core, and how fast
 // they come depends on where the vector they are multiplied by lies. Not on
-// what lies around it (docs/RPI5.md, 12 Dec 2026).
+// what lies around it (docs/RPI5.md, 12 Dec 2026). With Q4K it is 0x840: the
+// 1.7B's decode is 0.8% slower at 0x740 (docs/RPI5.md, 15 Dec 2026).
         .bss
         .balign 131072
+        .ifdef  Q4K
+        .space  0x840
+        .else
         .space  0x740
+        .endif
         .ifdef  Q4K
         .global g_xq                            // engine/matmul4.s reads it too
         .endif
