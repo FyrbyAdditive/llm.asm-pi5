@@ -126,38 +126,66 @@
 .endm
 
 // The same for two vectors at once, a row's weights loaded once for both.
-// half d, w, x, off: d += sixteen weights in w . the vector's sixteen at x + off.
-// blk2 n, a, b, c, d: block n for the first vector (a, b) and the second (c, d);
-// x13 and x9 are their activations. acc2: v24 and v31 are their scales.
+// wts2 n, p, q: block n's weights into vp, vq. sums2 x, n, p, q, a, b: (a, b)
+// += them . the vector's at x (half: sixteen of them). sub2: four sums made
+// floats. acc2 n, a, b, lo, hi, s: accumulator (lo, hi) of block n += (a, b)
+// times vs.s[n], the vector's scales. x13 and v24 are the first vector's
+// activations and scales, x9 and v31 the second's. A group's blocks go two at
+// a time: both blocks' weights, then the second vector's sums and the first's,
+// each vector's eight sdot together, then every fsub and every fmla, the
+// second vector's first (docs/RPI5.md, 15 Dec 2026).
 .macro  half d, w, x, off
         ldr     q4, [\x, #\off]
         .if     EXACT
-        cmlt    v25.16b, v4.16b, #0
-        abs     v4.16b, v4.16b
-        neg     v5.16b, v\w\().16b
-        bsl     v25.16b, v5.16b, v\w\().16b
-        sdot    v\d\().4s, v4.16b, v25.16b
+        cmlt    v4.16b, v4.16b, #0              // x86: |x| . sign(w, x), where
+        eor     v\w\().16b, v\w\().16b, v4.16b  // sign() negates w with wrap. No
+        sub     v\w\().16b, v\w\().16b, v4.16b  // register is free here but v4,
+        ldr     q4, [\x, #\off]                 // so w is negated where it lies
+        abs     v4.16b, v4.16b                  // and put back after
+        sdot    v\d\().4s, v4.16b, v\w\().16b
+        ldr     q4, [\x, #\off]
+        cmlt    v4.16b, v4.16b, #0
+        add     v\w\().16b, v\w\().16b, v4.16b
+        eor     v\w\().16b, v\w\().16b, v4.16b
         .else
         sdot    v\d\().4s, v4.16b, v\w\().16b
         .endif
 .endm
-.macro  blk2 n, a, b, c, d
-        ldr     q6, [x12, #32 * \n]
-        ldr     q7, [x12, #32 * \n + 16]
-        half    \a, 6, x13, 32 * \n
-        half    \b, 7, x13, 32 * \n + 16
-        half    \c, 6, x9, 32 * \n
-        half    \d, 7, x9, 32 * \n + 16
+.macro  wts2 n, p, q
+        ldr     q\p, [x12, #32 * \n]
+        ldr     q\q, [x12, #32 * \n + 16]
+.endm
+.macro  sums2 x, n, p, q, a, b
+        half    \a, \p, \x, 32 * \n
+        half    \b, \q, \x, 32 * \n + 16
+.endm
+.macro  sub2 a, b, c, d
         fsub    v\a\().4s, v\a\().4s, v26.4s
         fsub    v\b\().4s, v\b\().4s, v26.4s
         fsub    v\c\().4s, v\c\().4s, v26.4s
         fsub    v\d\().4s, v\d\().4s, v26.4s
 .endm
-.macro  acc2 n, a, b, c, d, lo, hi
-        fmla    v2\n\().4s, v\a\().4s, v24.s[\n]
-        fmla    v\n\().4s, v\b\().4s, v24.s[\n]
-        fmla    v\lo\().4s, v\c\().4s, v31.s[\n]
-        fmla    v\hi\().4s, v\d\().4s, v31.s[\n]
+.macro  acc2 n, a, b, lo, hi, s
+        fmla    v\lo\().4s, v\a\().4s, v\s\().s[\n]
+        fmla    v\hi\().4s, v\b\().4s, v\s\().s[\n]
+.endm
+// two2 m, n, l0, h0, l1, h1: blocks m and n of a group for both vectors; (l0,
+// h0) and (l1, h1) are the second vector's accumulators for them.
+.macro  two2 m, n, l0, h0, l1, h1
+        wts2    \m, 6, 7
+        wts2    \n, 5, 25
+        ld1     {v27.16b, v28.16b, v29.16b, v30.16b}, [x3]
+        sums2    x9, \m, 6, 7, 27, 28
+        sums2    x9, \n, 5, 25, 29, 30
+        ld1     {v16.16b, v17.16b, v18.16b, v19.16b}, [x3]
+        sums2    x13, \m, 6, 7, 16, 17
+        sums2    x13, \n, 5, 25, 18, 19
+        sub2    27, 28, 29, 30
+        sub2    16, 17, 18, 19
+        acc2    \m, 27, 28, \l0, \h0, 31
+        acc2    \n, 29, 30, \l1, \h1, 31
+        acc2    \m, 16, 17, 2\m, \m, 24
+        acc2    \n, 18, 19, 2\n, \n, 24
 .endm
 // rsum: a row's eight accumulators to one float in w5, upstream's order.
 .macro  rsum l0, l1, l2, l3, h0, h1, h2, h3
@@ -552,18 +580,8 @@ rows2:  adrl    x9, g_xq
         ldr     q31, [x4], #16
         fmul    v31.4s, v24.4s, v31.4s
         fmul    v24.4s, v24.4s, v25.4s
-        ld1     {v16.16b, v17.16b, v18.16b, v19.16b}, [x3]
-        ld1     {v27.16b, v28.16b, v29.16b, v30.16b}, [x3]
-        blk2    0, 16, 17, 27, 28
-        blk2    1, 18, 19, 29, 30
-        acc2    0, 16, 17, 27, 28, 8, 12
-        acc2    1, 18, 19, 29, 30, 9, 13
-        ld1     {v16.16b, v17.16b, v18.16b, v19.16b}, [x3]
-        ld1     {v27.16b, v28.16b, v29.16b, v30.16b}, [x3]
-        blk2    2, 16, 17, 27, 28
-        blk2    3, 18, 19, 29, 30
-        acc2    2, 16, 17, 27, 28, 10, 14
-        acc2    3, 18, 19, 29, 30, 11, 15
+        two2    0, 1, 8, 12, 9, 13
+        two2    2, 3, 10, 14, 11, 15
         add     x12, x12, #128
         add     x13, x13, #128
         add     x9, x9, #128
