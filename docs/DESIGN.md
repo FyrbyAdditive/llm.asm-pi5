@@ -237,7 +237,7 @@ The pool is upstream's: lock-free, the boot core working alongside the others. O
 - **Worker.** Waits, in `wfe` between looks, reading the generation with `ldar` (upstream: plain load, sufficient under x86 ordering). On a change it checks the stop flag, runs its slice if its thread number is below the active count, and writes the generation it served to its own done flag with `stlr`. Each done flag has a 64-byte line to itself.
 - **Boot core.** Runs slice 0, then spins on each worker's done flag in turn until it equals the new generation.
 - **Partition.** Upstream's balanced split, unchanged: thread `t` of `n` takes rows `[ceil(t*M/n), ceil((t+1)*M/n))`, and the last thread ends at `M`.
-- **One thread.** With one active thread, `par_matmul` and `par_attn` tail-call the range routine directly and the pool is not touched. `par_matmul` does the same for a single vector at any thread count: on the Pi 5 one core reads weights from memory as fast as four. `par_attn` does it for a pass of up to three tokens, a decoded token and its guesses (section 8): the keys and values come from memory too, and four cores reading the one cache get half of what one does (D11).
+- **One thread.** With one active thread, `par_matmul` and `par_attn` tail-call the range routine directly and the pool is not touched. `par_matmul` does the same for a single vector at any thread count: on the Pi 5 one core reads weights from memory as fast as four. `par_attn` does it for a pass of up to three tokens, a decoded token and its guesses (section 8): the keys and values come from memory too, and four cores reading the one cache get half of what one does (D11). In the 1.7B image (D17) a single vector's rows go to three cores, since one core's arithmetic on Q4_K rows is slower than memory, and so does the output layer's first pass; a fourth lowers decode (`ONE4` in `board.inc`; `docs/RPI5.md`, 14 and 15 Dec 2026).
 - **Stop.** `smp_stop` sets the stop flag and bumps the generation; each worker then calls PSCI `CPU_OFF`. It is called before power-off and reboot.
 
 `par_matmul` quantises each input vector before the rows, as a job of its own.
@@ -489,7 +489,7 @@ Stripped bytes of `.text` plus `.rodata`. The estimates were made before the cod
 | `engine/tokenizer.s` | 800 | jpr5: 764 |
 | `engine/transformer.s` | 4,500 | jpr5: 7,076 including v3 and Qwen3.5 |
 | `engine/head2.s` | 3,000 | Added 10 Dec 2026 (D12); measured, 2,952 |
-| `engine/matmul4.s` | none made | Added 14 Dec 2026 (D17), in the 1.7B image only; measured, 2,668 |
+| `engine/matmul4.s` | none made | Added 14 Dec 2026 (D17), in the 1.7B image only; measured, 2,668; 2,716 since 15 Dec 2026 |
 | **Total** | **32,520** | |
 
 For scale: upstream's x86 image is 27,164 bytes, and jpr5's Linux engine alone is 53,680. Until 9 Dec 2026 the total had a budget of 40,000 and each file's estimate was a line to stay under. Tim Ellis replaced that with the rule as it now stands: "as minimal as possible to enable optimum performance without losing quality". What is asked of a change is that it says what its bytes buy.

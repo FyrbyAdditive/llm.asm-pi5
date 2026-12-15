@@ -253,13 +253,16 @@ share:  adrl    x9, g_pool
         csinc   x10, x10, xzr, ne               // n, at least 1
         ldp     x11, x12, [x9, #POOL_M]         // M, K
         .ifdef  Q4K
-        cmp     x12, #5                         // one vector on Q4_K rows, which
-        b.ls    9f                              // is what a decoded token is:
-        tbz     x12, #0, 9f                     // ONE4 cores at most, the rest
-        ldr     x13, [x9, #POOL_N]              // have no part (board.inc)
+        cmp     x12, #3                         // ONE4 cores at most, the rest
+        b.eq    8f                              // have no part (board.inc): the
+        cmp     x12, #5                         // output layer's first pass, and so
+        b.eq    8f                              // its coarse copy, whose rows lie
+        b.lo    9f                              // where their core's share is; and
+        tbz     x12, #0, 9f                     // one vector on Q4_K rows, which is
+        ldr     x13, [x9, #POOL_N]              // what a decoded token is
         cmp     x13, #1
         b.ne    9f
-        mov     x13, #ONE4
+8:      mov     x13, #ONE4
         cmp     x10, x13
         csel    x10, x13, x10, hi
         cmp     x0, x10

@@ -59,6 +59,7 @@
         .equ    CHUNK4, 16384                   // weights opened at a time for a batch,
         .equ    BIG4, 20                        // and for one of this many vectors
         .equ    CHUNK4B, 32768                  // or more
+        .equ    SMALL4, 6                       // one row at a time for this many or fewer
         .equ    OPEN4, 32768                    // the most; no less than MAX_K
         .equ    SCR4, OPEN4 + OPEN4 / 4         // and what that takes on the stack
 
@@ -218,7 +219,8 @@
 //
 // One vector, which is what a decoded token is, takes each row as it lies
 // (rows4). A batch takes the rows a chunk at a time, CHUNK4 weights or, for
-// BIG4 vectors or more, CHUNK4B: open4 writes the chunk's codes a byte each
+// BIG4 vectors or more, CHUNK4B, and for SMALL4 or fewer, which a decoded
+// token with its guesses is, one row: open4 writes the chunk's codes a byte each
 // and its headers as floats to the stack, once, and every vector then goes
 // through that from the cache with engine/matmul.s's loops, two at a time
 // (rows4x2) after the odd one (rows4x1). While a chunk is used the next is
@@ -256,9 +258,11 @@ fn matmul4_range
         mov     x10, #CHUNK4B
         cmp     x25, #BIG4
         csel    x9, x10, x9, hs
-        udiv    x28, x9, x21                    // rows in a chunk: at least one
-        cmp     x28, #0
+        udiv    x28, x9, x21                    // rows in a chunk: at least one,
+        cmp     x28, #0                         // and one for a few vectors
         cinc    x28, x28, eq
+        cmp     x25, #SMALL4
+        csinc   x28, x28, xzr, hi
         lsr     x9, x21, #1
         add     x9, x9, x21, lsr #4
         lsr     x10, x25, #1                    // a pair's share at each row, and one
