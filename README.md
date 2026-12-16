@@ -1,0 +1,67 @@
+# llm.asm-pi
+
+Qwen3 chat on a bare Raspberry Pi 5: a card, a USB stick or an SSD that boots the board straight into the model, with no operating system, in 25 KB of A64 assembly.
+
+It is a port of [llm.asm](https://github.com/alesha-pro/llm.asm) by Alexey Fateev (alesha-pro), of its bare-metal system [02-baremetal-os](https://github.com/alesha-pro/llm.asm/tree/main/02-baremetal-os), to the Raspberry Pi 5 (BCM2712, four Cortex-A76 cores). The engine came by way of the A64 translation in [jpr5/llm.asm](https://github.com/jpr5/llm.asm) by Jordan Ritter. The design, the engine, the model format and the console are upstream's; what is new here is the board underneath, the drivers that read the model, the screen, the arithmetic laid out for the Cortex-A76, a second image for Qwen3-1.7B and the port for programs.
+
+- **25,144 bytes** of code and constants for Qwen3-0.6B; 27,960 for Qwen3-1.7B.
+- **164.89 tok/s** reading a prompt and **28.18 tok/s** writing the reply with Qwen3-0.6B; **55.22** and **15.65** with Qwen3-1.7B.
+- **Every token is the reference engine's**, for both models, in QEMU and on the board.
+- **8.4 seconds** from a restart to the `asm-llm>` prompt, with the model on an SSD.
+- The same text on a monitor, and a second serial port with a framed protocol for programs, with a Python client, `tools/llmserial.py`.
+
+## Benchmarks
+
+One Raspberry Pi 5 with 16 GB, four cores, a fan, no display attached. The prompt is the first of upstream's five parity prompts, 34 tokens in and 64 out.
+
+| Model | Image | Prompt, tok/s | Decode, tok/s |
+| --- | --- | --- | --- |
+| Qwen3-0.6B, Q8_0 | 25,144 bytes | 164.89 | 28.18 |
+| Qwen3-1.7B, Q4_K | 27,960 bytes | 55.22 | 15.65 |
+
+| The model read from | Rate | Qwen3-0.6B, 614 MiB | A restart to the prompt |
+| --- | --- | --- | --- |
+| A microSD card | 94 MiB/s | 6.7 s | about 12 s |
+| A USB stick in a blue socket | 179 MiB/s | 3.4 s | 10.65 s |
+| An NVMe SSD | 354 MiB/s | 1.7 s | 8.4 s |
+
+No other engine has been timed on this board. The other prompts, the 1.7B's times and how the figures were reached are under [Speed](docs/RPI5.md#speed).
+
+Before you rely on it:
+
+- It has run on one board, the 16 GB one. The 1.7B image has not run on a board with less.
+- With a fan the card runs the cores at 2.9 GHz with 0.05 V added, where Raspberry Pi's rate is 2.4 GHz. The bench's board hung three times in two days at that rate, and the cause is not known. Without a fan the image keeps to 2.4 GHz.
+- It needs the Pi 5's own 27 W supply: on two others the board stopped at the first question.
+- The port for programs has not been tried on the 40-pin header's pins.
+
+## Start here
+
+**To make a card and run it: [docs/CARD.md](docs/CARD.md).** Four steps, commands to paste.
+
+**[docs/RPI5.md](docs/RPI5.md)** is the full guide: how it is built, running it in QEMU, the card's files, the console's commands and settings, the protocol, speed, size, and what has and has not been verified.
+
+```bash
+make BOARD=rpi5                             # the board's image
+make model                                  # fetch Qwen3-0.6B and convert it
+make parts                                  # fetch Raspberry Pi's device tree
+make BOARD=rpi5 card CARD=/media/you/CARD   # copy it all to a mounted FAT32 card
+make run                                    # or: the same program in QEMU, at a chat prompt
+```
+
+Neither the model nor Raspberry Pi's device tree is in this repository: `make model` and `make parts` fetch them from their owners and check them, and you fill the card yourself.
+
+| | |
+| --- | --- |
+| [docs/CARD.md](docs/CARD.md) | Making the card, step by step |
+| [docs/CARD-INTERNALS.md](docs/CARD-INTERNALS.md) | What those steps fetch, check and copy, for engineers |
+| [docs/RPI5.md](docs/RPI5.md) | The guide, and below it the log of what was done and measured |
+| [docs/DESIGN.md](docs/DESIGN.md) | The design, its decisions and the protocol's bytes |
+| [docs/PLAN.md](docs/PLAN.md) | The plan and the eight design rules |
+| [NOTICE](NOTICE) | Credits: where each file comes from, and the two projects it is built on |
+| [LICENSE](LICENSE) | MIT |
+
+## Licence and credit
+
+MIT. Copyright (c) 2026 Timothy Ellis, Fyrby Additive Manufacturing & Engineering, and, for the work this is a port of, Copyright (c) 2026 Alexey Fateev (alesha-pro). Both notices are in [LICENSE](LICENSE); [NOTICE](NOTICE) says file by file what came from where.
+
+The models, Qwen3-0.6B and Qwen3-1.7B, are Alibaba Cloud's Qwen team's, under Apache-2.0. The card also carries a device tree from Raspberry Pi's firmware, under its own licence; the guide lists it.
