@@ -287,7 +287,7 @@ size: $(I)/image.img
 # Chat with the image in QEMU (KVM, 4 cores). Ctrl-A X leaves QEMU.
 run: $(I)/image.img
 	qemu-system-aarch64 -M virt -accel kvm -cpu host -smp 4 -m 4G -nographic \
-	  -kernel $< -initrd $(FILE) -append "$(ARGS)"
+	  -kernel $< -initrd $(FILE) -append '$(ARGS)'
 
 clean:
 	rm -rf $(BUILD)/engine* $(BUILD)/clang* $(BUILD)/test* $(BUILD)/virt* $(BUILD)/rpi5*
