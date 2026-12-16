@@ -44,7 +44,7 @@ Card in the reader. `lsblk -o NAME,FSTYPE,SIZE,MOUNTPOINTS` shows where it is mo
 make BOARD=rpi5 card CARD=/media/you/CARD
 ```
 
-It lists the card's five files: `kernel_2712.img`, `config.txt`, `cmdline.txt`, `bcm2712-rpi-5-b.dtb` and `model.asmbin`. Eject the card before you take it out.
+It lists the card's seven files: `kernel_2712.img`, `config.txt`, `cmdline.txt`, `bcm2712-rpi-5-b.dtb`, `model.asmbin`, `README.txt` and `LICENSE.txt`. Eject the card before you take it out.
 
 ## 3. Connect the adapter
 
@@ -103,4 +103,4 @@ Each row replaces the `make BOARD=rpi5` of step 1 and the `make ... card` of ste
 
 **Note.** With a fan the card runs the cores faster than Raspberry Pi sets them, tested on one board. A board that cannot keep up fails as in those two rows. On the card, in `config.txt`, make it `arm_freq=2800`; if that does not help, delete the `arm_freq`, `initial_turbo` and `over_voltage_delta` lines. Nothing is written to the Pi: take the card out and it is as it was. [CARD-INTERNALS.md](CARD-INTERNALS.md) has the settings.
 
-Options are one line in `cmdline.txt` on the card; [RPI5.md](RPI5.md#settings) lists them. Credits and licence: [README.md](../README.md).
+Options are one line in `cmdline.txt` on the card; `README.txt` beside it names them and [RPI5.md](RPI5.md#settings) explains them. Credits and licence: [README.md](../README.md).

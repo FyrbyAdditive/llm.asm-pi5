@@ -59,6 +59,7 @@ Neither the model nor Raspberry Pi's device tree is in this repository: `make mo
 | [docs/PLAN.md](docs/PLAN.md) | The plan and the eight design rules |
 | [NOTICE](NOTICE) | Credits: where each file comes from, and the two projects it is built on |
 | [LICENSE](LICENSE) | MIT |
+| [sdcard/README.txt](sdcard/README.txt) | The sheet that goes on the card, for whoever is handed one |
 
 ## Licence and credit
 
