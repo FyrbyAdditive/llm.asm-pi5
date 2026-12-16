@@ -324,9 +324,11 @@ fn matmul_range
         mov     x23, x4
         mov     x25, x5
         mov     x26, x6
+        .ifndef Q4K                             // (Q4K: every vector alone, below)
         b       90f                             // a batch has a loop of its own;
 0:      tst     x21, #127                       // x28 = n & 1. Vectors taken alone: the
         csel    x28, x28, x25, eq               // odd one, or all of them when K is not
+        .endif
 1:      cmp     x22, x23                        // in whole groups; the rest go in twos
         b.hs    3f
         add     x9, x21, x21, lsr #4            // rows in a chunk: at least one
@@ -344,13 +346,17 @@ fn matmul_range
         mov     x3, x22
         mov     x4, x24
         mov     x7, x27
+        .ifndef Q4K
         cmp     x27, x28
         b.hs    4f
+        .endif
         bl      rows
         add     x27, x27, #1
+        .ifndef Q4K
         b       5f
 4:      bl      rows2
         add     x27, x27, #2
+        .endif
 5:      cmp     x27, x25
         b.lo    2b
         mov     x22, x24
@@ -375,6 +381,11 @@ fn matmul_range
 // past the range's last row at the end; a prefetch of what is not there does
 // nothing. This is linked after everything else (link.ld), so that writing it
 // moved no kernel.
+//
+// Not with Q4K: that model's layers are Q4_K rows (engine/matmul4.s), and the
+// only Q8_0 rows it meets here are the output layer's, for one vector. So its
+// image has neither this loop nor rows2, and every vector goes through rows.
+        .ifndef Q4K
         .pushsection .late, "ax"
 90:     and     x28, x25, #1
         mov     x29, #0
@@ -423,6 +434,7 @@ fn matmul_range
         mov     x22, x24
         b       91b
         .popsection
+        .endif
 
 // ----------------------------------------------------------------------------
 // void matmul_list(const void *W, float *out, u64 K, const u32 *list, u64 c0,
@@ -554,7 +566,8 @@ rows:   adrl    x9, g_xq
 // cache and moves x8 past them (matmul_range's batch). Nothing is prefetched
 // of the rows themselves: a chunk a pair meets first comes as fast without
 // (docs/RPI5.md).
-// Uses x3-x17, v8-v15; x8 and x29 as said.
+// Uses x3-x17, v8-v15; x8 and x29 as said. Not with Q4K (matmul_range).
+        .ifndef Q4K
 rows2:  adrl    x9, g_xq
         add     x17, x2, x2, lsr #3
         madd    x7, x7, x17, x9
@@ -605,6 +618,7 @@ rows2:  adrl    x9, g_xq
         b.lo    31b
         b       11b
         .popsection
+        .endif
 
 // ----------------------------------------------------------------------------
 // void dequant_row(const void *row, float *out, u64 K)      out = row as floats
