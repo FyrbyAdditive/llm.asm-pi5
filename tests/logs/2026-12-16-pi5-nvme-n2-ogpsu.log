@@ -1,0 +1,31 @@
+/bench
+A CPU cache is a small, fast memory used to store frequently accessed data. It reduces the time between the CPU and main memory, improving performance. The cache is organized into levels, with the fastest level being the least deep.
+[prefill] 25 tok in 460.94 ms (54.24 tok/s)
+[decode]  46 tok in 3075.96 ms (14.63 tok/s, cores=4) ctx=73/2048
+
+asm-llm> /bench
+A CPU cache is a small, fast memory used to store frequently accessed data. It reduces the time between the CPU and main memory, improving performance. The cache is organized into levels, with the fastest level being the least deep.
+[prefill] 25 tok in 461.30 ms (54.19 tok/s)
+[decode]  46 tok in 3073.24 ms (14.64 tok/s, cores=4) ctx=73/2048
+
+asm-llm> /bench
+A CPU cache is a small, fast memory used to store frequently accessed data. It reduces the time between the CPU and main memory, improving performance. The cache is organized into levels, with the fastest level being the least deep.
+[prefill] 25 tok in 461.16 ms (54.21 tok/s)
+[decode]  46 tok in 3080.11 ms (14.61 tok/s, cores=4) ctx=73/2048
+
+asm-llm> /bench
+A CPU cache is a small, fast memory used to store frequently accessed data. It reduces the time between the CPU and main memory, improving performance. The cache is organized into levels, with the fastest level being the least deep.
+[prefill] 25 tok in 460.69 ms (54.27 tok/s)
+[decode]  46 tok in 3076.08 ms (14.63 tok/s, cores=4) ctx=73/2048
+
+asm-llm> /bench
+A CPU cache is a small, fast memory used to store frequently accessed data. It reduces the time between the CPU and main memory, improving performance. The cache is organized into levels, with the fastest level being the least deep.
+[prefill] 25 tok in 461.22 ms (54.20 tok/s)
+[decode]  46 tok in 3107.29 ms (14.48 tok/s, cores=4) ctx=73/2048
+
+asm-llm> /bench
+A CPU cache is a small, fast memory used to store frequently accessed data. It reduces the time between the CPU and main memory, improving performance. The cache is organized into levels, with the fastest level being the least deep.
+[prefill] 25 tok in 462.04 ms (54.11 tok/s)
+[decode]  46 tok in 3109.06 ms (14.47 tok/s, cores=4) ctx=73/2048
+
+asm-llm> 
