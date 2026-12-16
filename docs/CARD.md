@@ -175,7 +175,7 @@ make BOARD=rpi5 DISK=usb MODEL=1.7b
 It ends with:
 
 ```text
-29720 build/rpi5-1.7b-usb/image.img
+29784 build/rpi5-1.7b-usb/image.img
 ```
 
 Then, the stick mounted:
