@@ -1,0 +1,18 @@
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6954 MiB
+  model : 1081 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> /help
+commands: /clear /think /nothink /bench /bigger /smaller /reboot /halt /help
+
+asm-llm> /bench
+A CPU cache is a small, fast memory used to store frequently accessed data. It reduces the time between the CPU and main memory, improving performance. The cache is organized into levels, with the fastest level being the least deep.
+[prefill] 25 tok in 460.73 ms (54.26 tok/s)
+[decode]  46 tok in 3077.57 ms (14.62 tok/s, cores=4) ctx=73/2048
+
+asm-llm> 

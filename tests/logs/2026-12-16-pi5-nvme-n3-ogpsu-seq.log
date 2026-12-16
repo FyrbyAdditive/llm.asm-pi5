@@ -1,0 +1,85 @@
+
+[20:50:42 A: /bench as the board stands, after a power-on]
+/bench
+A CPU cache is a small, fast memory used to store frequently accessed data. It reduces the time between the CPU and main memory, improving performance. The cache is organized into levels, with the fastest level being the least deep.
+[prefill] 25 tok in 461.79 ms (54.14 tok/s)
+[decode]  46 tok in 3111.98 ms (14.46 tok/s, cores=4) ctx=73/2048
+
+asm-llm> 
+[20:50:46 B: /reboot, 15 s at the prompt, /bench]
+/reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6954 MiB
+  model : 1081 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> /bench
+A CPU cache is a small, fast memory used to store frequently accessed data. It reduces the time between the CPU and main memory, improving performance. The cache is organized into levels, with the fastest level being the least deep.
+[prefill] 25 tok in 460.87 ms (54.25 tok/s)
+[decode]  46 tok in 3097.43 ms (14.53 tok/s, cores=4) ctx=73/2048
+
+asm-llm> 
+[20:51:15 C1: /reboot, /bench at once]
+/reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6954 MiB
+  model : 1081 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> /bench
+A CPU cache is a small, fast memory used to store frequently accessed data. It reduces the time between the CPU and main memory, improving performance. The cache is organized into levels, with the fastest level being the least deep.
+[prefill] 25 tok in 461.67 ms (54.15 tok/s)
+[decode]  46 tok in 3112.22 ms (14.46 tok/s, cores=4) ctx=73/2048
+
+asm-llm> 
+[20:51:28 C2: /reboot, /bench at once]
+/reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6954 MiB
+  model : 1081 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> /bench
+A CPU cache is a small, fast memory used to store frequently accessed data. It reduces the time between the CPU and main memory, improving performance. The cache is organized into levels, with the fastest level being the least deep.
+[prefill] 25 tok in 461.84 ms (54.13 tok/s)
+[decode]  46 tok in 3104.59 ms (14.49 tok/s, cores=4) ctx=73/2048
+
+asm-llm> 
+[20:51:42 C3: /reboot, /bench at once]
+/reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6954 MiB
+  model : 1081 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> /bench
+A CPU cache is a small, fast memory used to store frequently accessed data. It reduces the time between the CPU and main memory, improving performance. The cache is organized into levels, with the fastest level being the least deep.
+[prefill] 25 tok in 461.90 ms (54.12 tok/s)
+[decode]  46 tok in 3110.92 ms (14.47 tok/s, cores=4) ctx=73/2048
+
+asm-llm> 
+[20:51:56 all answered]
