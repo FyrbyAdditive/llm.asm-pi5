@@ -106,7 +106,7 @@ Optional. It takes about 5 seconds off every power-on and 0.8 seconds off every 
 3. Save, leave the editor, then `sudo reboot`.
 4. Run `rpi-eeprom-config`. It prints the three lines as you set them.
 
-What you give up: holding Shift at power-on to install an operating system over the network, and the Pi's own boot text on the serial line, so nothing is printed before the banner. To undo it, do the same with `BOOT_UART=1`, `NET_INSTALL_AT_POWER_ON=1` and without the `NET_INSTALL_ENABLED` line.
+What you give up: holding Shift at power-on to install an operating system over the network, the boot menu that Space opens at power-on (on the bench's board it does not come up with these settings), and the Pi's own boot text on the serial line, so nothing is printed before the banner. To undo it, do the same with `BOOT_UART=1`, `NET_INSTALL_AT_POWER_ON=1` and without the `NET_INSTALL_ENABLED` line.
 
 Tested on boot loader release 2026/12/02; 2025/03/10 behaves the same.
 
