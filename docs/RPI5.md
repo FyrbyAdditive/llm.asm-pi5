@@ -14,7 +14,7 @@ Three things to know before anything else:
 - With a fan, the card runs the cores at **2.9 GHz with 0.05 V added**, where Raspberry Pi's rate is 2.4 GHz. The bench's board hung three times in two days at that rate and the cause is not known. See [The card](#the-card).
 - The boot loader is Raspberry Pi's, in the board, not ours. The image starts where a Linux kernel would.
 
-Other documents: `docs/PLAN.md` is the plan and the eight design rules; `docs/DESIGN.md` is the design, the decisions D1 to D18 and the protocol's bytes; the [Log](#log) at the end of this file is what was done and measured, day by day, each entry naming its serial log under `tests/logs/`.
+Other documents: `docs/PLAN.md` is the plan and the eight design rules; `docs/DESIGN.md` is the design, the decisions D1 to D19 and the protocol's bytes; the [Log](#log) at the end of this file is what was done and measured, day by day, each entry naming its serial log under `tests/logs/`.
 
 ## What you need
 
@@ -109,9 +109,9 @@ python3 tools/llmserial.py unix:/tmp/llm.sock chat
 
 ### The card
 
-`make model`, `make parts` and `make BOARD=rpi5 card CARD=...` put five files on a FAT32 card: the image as `kernel_2712.img`, `config.txt`, `cmdline.txt`, Raspberry Pi's device tree and the model. There is no operating system on it and no card image to write. [CARD.md](CARD.md) is the steps. [CARD-INTERNALS.md](CARD-INTERNALS.md) is what they fetch and check, the card's files, how it boots, the settings outside Raspberry Pi's figures, the boot loader settings for a faster start, and the licences of what is on it.
+`make model`, `make parts` and `make BOARD=rpi5 card CARD=...` put seven files on a FAT32 card: the image as `kernel_2712.img`, `config.txt`, `cmdline.txt`, Raspberry Pi's device tree, the model, and a sheet and the licence for whoever is handed the card (D19). There is no operating system on it and no card image to write. [CARD.md](CARD.md) is the steps. [CARD-INTERNALS.md](CARD-INTERNALS.md) is what they fetch and check, the card's files, how it boots, the settings outside Raspberry Pi's figures, the boot loader settings for a faster start, and the licences of what is on it.
 
-A USB stick or an NVMe SSD takes the same five files, with the image built for it (`DISK=usb`, `DISK=nvme`), and the card slot stays empty.
+A USB stick or an NVMe SSD takes the same seven files, with the image built for it (`DISK=usb`, `DISK=nvme`), and the card slot stays empty.
 
 The card runs this board's fast settings, by decision (Tim Ellis, 11 and 13 Dec 2026): with a fan turning, the cores at 2,900 MHz with 0.05 V added. Without a fan, or with one that has stopped, the image keeps to Raspberry Pi's 2,400 MHz.
 
@@ -2974,3 +2974,5 @@ prompt 54.13 tok/s, from 54.15; decode 14.49, from 14.46.
 *Tried.* `make parts` fetched the file and its sum is right. `make model` for both models in a scratch copy of the tree, the checkpoints those already on this machine (nothing of theirs was downloaded): both files come out with the right sums. `make card`: its three refusals (no `BOARD=rpi5`, no `CARD=`, a directory that is not a mount point); not run onto a volume. The QEMU lines of the guide are this tree's output of today.
 
 *Not as the fork.* No sheet on the card (`sdcard/README.txt` there): rule 1 says what the card holds, and a sixth file would need Tim Ellis's word. No card image: the Pi's card is five files on FAT32, with nothing before the partition. No comparison with llama.cpp: it has not been run on this board. The fork is untouched.
+
+**A sheet and the licence on the card (16 Dec 2026; D19).** Told that the Pi's card had neither, where the fork's has both, that rule 1 lists what the card holds, and that MIT asks for its notice with every copy, Tim Ellis: "yes". The tag `five-files` is the commit before. `sdcard/README.txt` is the sheet: what the card is, what it needs, the commands, the settings, the port, whose each file is, and the clock with the way back to 2.4 GHz. `tools/mksd.sh` copies it and `LICENSE` (as `LICENSE.txt`) with the other five. No image changed. Tried on a FAT32 volume made in a file and mounted: `make BOARD=rpi5 card` put the seven files there, each the same bytes as its source. Not on the board: the stick and the SSD hold what they held, and neither has the two files yet.

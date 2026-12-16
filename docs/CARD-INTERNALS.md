@@ -12,7 +12,7 @@ The card holds two things this repository does not: the model and Raspberry Pi's
 | `make model` | `Qwen/Qwen3-0.6B` at revision `c1899de` from Hugging Face (1.5 GB); `alesha-pro/llm.asm` at `31ec3af` into `build/upstream` | `models/qwen3-0.6b-q8_0.asmbin`, 643,469,504 bytes | SHA-256 `14dc92c1...2796` (`FILE_SHA` in the Makefile) |
 | `make MODEL=1.7b model` | `Qwen/Qwen3-1.7B` at revision `70d244c` (4.1 GB); `jpr5/llm.asm` at `251f38d` into `build/oracle` | `models/qwen3-1.7b-q4_k.asmbin`, 1,133,805,760 bytes | SHA-256 `0a7b480e...3cf8` |
 | `make parts` | `bcm2712-rpi-5-b.dtb` from `raspberrypi/firmware` at `c9b4ab9` (80 KB) | `build/parts/bcm2712-rpi-5-b.dtb` | SHA-256 `5dc2627a...6945` (`DTB_SHA`) |
-| `make BOARD=rpi5 card CARD=DIR` | Nothing | Five files in `DIR` | `DIR` must be a mounted volume; nothing else |
+| `make BOARD=rpi5 card CARD=DIR` | Nothing | Seven files in `DIR` | `DIR` must be a mounted volume; nothing else |
 
 `make ... card` builds the image itself, so the first row is not a separate step. Downloads of the checkpoint resume.
 
@@ -31,8 +31,10 @@ The card holds two things this repository does not: the model and Raspberry Pi's
 | `cmdline.txt` | The image's own settings, one line; `sdcard/cmdline.txt` is `threads=4` |
 | `bcm2712-rpi-5-b.dtb` | Raspberry Pi's device tree for the Pi 5 |
 | `model.asmbin` | The model |
+| `README.txt` | The sheet for whoever is handed the card, `sdcard/README.txt` (D19) |
+| `LICENSE.txt` | The tree's `LICENSE` |
 
-Nothing else: no firmware files, since the Pi 5 keeps its boot loader in the board, and no operating system. A stick or an SSD holds the same five files, with the image built for it.
+Nothing else: no firmware files, since the Pi 5 keeps its boot loader in the board, and no operating system. A stick or an SSD holds the same seven files, with the image built for it.
 
 `config.txt`, line by line:
 
@@ -121,7 +123,7 @@ Tested on boot loader release 2026/12/02; 2025/03/10 behaves the same.
 
 | On the card | Whose | Terms |
 | --- | --- | --- |
-| `kernel_2712.img`, `config.txt`, `cmdline.txt` | This project and upstream | MIT, [LICENSE](../LICENSE) |
+| `kernel_2712.img`, `config.txt`, `cmdline.txt`, `README.txt` | This project and upstream | MIT, `LICENSE.txt` on the card |
 | `model.asmbin` | Alibaba Cloud's Qwen team | Apache-2.0 |
 | `bcm2712-rpi-5-b.dtb` | Raspberry Pi, built from its Linux kernel's device tree sources | That kernel's, GPL-2.0 |
 
