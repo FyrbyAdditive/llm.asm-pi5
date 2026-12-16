@@ -1,106 +1,320 @@
-# llm.asm-pi: status and results
+# llm.asm-pi: Qwen3 on a bare Raspberry Pi 5, in 25 KB of A64 assembly
 
-This file records what has been built and verified, milestone by milestone. It becomes the project's README-style guide in M9. On a Raspberry Pi 5 the image matches the oracle on the five parity prompts (log, 10 Dec 2026).
+A card, a USB stick or an SSD that boots a Raspberry Pi 5 (BCM2712, four Cortex-A76 cores) straight into a chat with **Qwen/Qwen3-0.6B**, or as a second image **Qwen/Qwen3-1.7B**. There is **no operating system on it: no Linux, no C, no libc**. It is a port of [alesha-pro/llm.asm, 02-baremetal-os](https://github.com/alesha-pro/llm.asm/tree/main/02-baremetal-os), by Alexey Fateev, to this board, by way of the A64 engine in [jpr5/llm.asm](https://github.com/jpr5/llm.asm), by Jordan Ritter. MIT licence: `LICENSE` carries this project's copyright notice and upstream's, and `NOTICE` says what came from where.
 
-Development machine: aarch64, Ubuntu 24.04, 20 cores (Cortex-X925 and A725), KVM available. GNU binutils 2.42, clang 18.1.3, QEMU 8.2.2.
+- **25,144 bytes** of code and constants in the 0.6B's image, 27,960 in the 1.7B's, with 2.09 and 5.18 MiB of zeroed data beside them. Per file under [Size](#size).
+- **164.89 tok/s** reading a prompt and **28.18 tok/s** writing the reply with Qwen3-0.6B; **55.22** and **15.65** with Qwen3-1.7B. On four cores at 2.9 GHz; the tables are under [Speed](#speed).
+- **8.4 seconds** from a restart to the `asm-llm>` prompt with the model on an SSD, 10.65 from a USB stick, about 12 from a card.
+- **Three ways in**: a chat prompt on the debug serial port, the same text on a monitor, and a second serial port that carries a framed protocol for programs, with a Python client.
+- **Checked against a reference engine.** Every image gives jpr5/llm.asm's tokens on upstream's five parity prompts and on six recorded conversations, in QEMU and on the board, for both models.
 
-## Milestones
+Three things to know before anything else:
 
-| | Milestone | State |
+- Everything here has run on **one board**, the 16 GB one.
+- With a fan, the card runs the cores at **2.9 GHz with 0.05 V added**, where Raspberry Pi's rate is 2.4 GHz. The bench's board hung three times in two days at that rate and the cause is not known. See [The card](#the-card).
+- The boot loader is Raspberry Pi's, in the board, not ours. The image starts where a Linux kernel would.
+
+Other documents: `docs/PLAN.md` is the plan and the eight design rules; `docs/DESIGN.md` is the design, the decisions D1 to D18 and the protocol's bytes; the [Log](#log) at the end of this file is what was done and measured, day by day, each entry naming its serial log under `tests/logs/`.
+
+## What you need
+
+For the board:
+
+- A Raspberry Pi 5 with its 27 W supply and a heat sink. The bench's has 16 GB, and neither image has run on a board with less.
+- A microSD card of 1 GB or more, FAT32; or a USB stick; or an NVMe drive on the PCIe connector. Each has an image of its own.
+- A Raspberry Pi Debug Probe, or another 3.3 V serial adapter for the 3-pin debug connector, at 115,200 baud. A second adapter for the header if the port for programs is wanted.
+- A four-wire fan on the Pi's fan connector, if the cores are to run at 2.9 GHz. Without one they run at 2.4 GHz.
+- Optional: a monitor on HDMI0.
+
+For building:
+
+- An aarch64 Linux host. The Makefile uses the host's own `as`, `ld` and `objcopy`. The QEMU targets use KVM. Built with GNU binutils 2.42, clang 18.1.3 and QEMU 8.2.2 on Ubuntu 24.04.
+
+  ```bash
+  sudo apt install git make binutils clang qemu-system-arm qemu-user python3-numpy python3-serial curl
+  ```
+
+- The model. It is not in this repository. `make model` fetches the Qwen3-0.6B checkpoint from Hugging Face (1.5 GB, at a fixed revision), runs upstream's exporter on it (cloned into `build/upstream` at a fixed commit; it needs numpy) and checks the result: `models/qwen3-0.6b-q8_0.asmbin`, 614 MiB, SHA-256 `14dc92c18dfd4182be6627558f716b9e7c5ebf9bc657b0ff700304e5a6502796`. `make MODEL=1.7b model` does the same for Qwen3-1.7B with the exporter in jpr5/llm.asm, as Q4_K rows: `models/qwen3-1.7b-q4_k.asmbin`, 1,081 MiB, SHA-256 `0a7b480ed5d06cbdbb157b6825a875184e998a436e7a888b3a85668e96ad3cf8`. Both exports give the same bytes every time, and the recorded replies in `tests/expected/` belong to them.
+- For a card only: Raspberry Pi's device tree, which is not in this repository either. `make parts` fetches it. See [The card](#the-card).
+
+Someone who only wants a working card should follow [CARD.md](CARD.md).
+
+## Build
+
+```bash
+make BOARD=rpi5             # the board's image, build/rpi5/image.img
+make BOARD=rpi5 size        # its bytes, per file
+make                        # the same program for QEMU's virt machine, build/virt/image.img
+```
+
+`make BOARD=rpi5` ends with:
+
+```text
+25144 build/rpi5/image.img
+```
+
+Every file is assembled twice, with GNU `as` and with clang, and the build stops if the two give different bytes. The image is one flat binary with an arm64 Linux Image header and no relocations.
+
+Building needs nothing but the tools. The tests need more: the model (`make model`), and for `make test` the kernel test vectors, files recorded from the reference engine (jpr5/llm.asm, exact build) that are not in the repository; `tests/expected/kernels/MANIFEST.json` holds their hashes. A fresh clone therefore builds the images and runs `make test-qemu` and `make test-serial`, but stops in `make test` until those vectors are recorded again.
+
+| Variable | Values | What it builds |
 | --- | --- | --- |
-| M0 | Workstation, repository, oracle | Done |
-| M1 | Design document | Reviewed 30 Nov 2026 |
-| M2 | Engine port | Done |
-| M3 | Bare metal on QEMU `virt` | Done |
-| M4 | LLM serial port in QEMU | Done; reviewed 12 Dec 2026 |
-| M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs (changed in M8: the image reads the card), the facts table corrected. Open: an echo seen on the header UART's pins |
-| M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
-| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 122 to 129 tok/s prompt (a 196-token one 121), 22.8 to 23.3 decode (from 14.9 and 10.9); the model read from the card in 6.7 s, where the firmware took 31: a reset to the prompt in about 12.3 s, from 38, and power to the prompt 12.4 s with the board's boot loader settings of `docs/CARD.md`, step 4 (about 18 s without). With a fan (11 Dec 2026) the cores run at 3.0 GHz: 150 tok/s prompt and 25.9 decode on the first parity prompt, where 2.4 GHz gives 128 and 23.3; with the vector and the arena at fixed addresses (12 Dec 2026) 150 and 26.3 |
-| M7 | HDMI console | Done (10 Dec 2026): the banner and a chat turn on a 1920 x 1080 monitor, photographed; text moving up, photographed. Done after M8 was started, at Tim Ellis's word. The drawing rewritten 11 Dec 2026 (all the text painted again in memory order when it moves up), and seen on the monitor |
-| M9 | Release | Not started |
+| `BOARD` | `virt` (default) | The image for QEMU's `virt` machine: console on its one UART, the model as an initrd |
+| | `virt-llm` | The same with that UART as the port for programs; the protocol tests run on it |
+| | `rpi5` | The board's image |
+| `MODEL` | `0.6b` (default) | Qwen3-0.6B, Q8_0 |
+| | `1.7b` | Qwen3-1.7B with Q4_K layers (D17): a second image, with a second kernel in it, and tests of its own |
+| `DISK` | `sd` (default) | With `BOARD=rpi5`: the model read from the card slot |
+| | `usb` | From a USB drive. No card reader in the image |
+| | `nvme` | From an NVMe drive on the PCIe connector. No card reader in the image |
+| `DISPLAY` | `0` | With `BOARD=rpi5`: no screen in the image, and the firmware's display channels stopped |
+| `EXACT` | `1` | The verification kernel: upstream's arithmetic in its simplest form, which the shipped kernel is held to. Slower; never on a card |
 
-## Verified
+Each choice is made when the image is built; an image selects nothing while it runs. The images and their sizes are under [Size](#size).
 
-All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exact build, on Qwen3-0.6B Q8_0 exported with upstream's exporter (`.asmbin` SHA-256 `14dc92c1...2796`).
+## Run it in QEMU
 
-| What | How | Result |
+```bash
+make run
+make run ARGS='prompt="Explain how a CPU cache works in 3 concise sentences." max_tokens=64 shutdown=1'
+```
+
+The first is a chat at `asm-llm>` under KVM with four cores; Ctrl-A X leaves QEMU. The second runs one prompt and powers off:
+
+```text
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  arena : 966 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 53.58 ms (466.56 tok/s)
+[decode]  53 tok in 963.66 ms (53.96 tok/s, cores=4) ctx=80/2048
+```
+
+Those rates are the development machine's (Cortex-X925 cores), not the board's. `make MODEL=1.7b run` is the larger model.
+
+The port for programs, in QEMU, is a Unix socket:
+
+```bash
+make BOARD=virt-llm
+qemu-system-aarch64 -M virt -accel kvm -cpu host -smp 4 -m 4G -display none \
+  -kernel build/virt-llm/image.img -initrd models/qwen3-0.6b-q8_0.asmbin \
+  -serial unix:/tmp/llm.sock,server=on,wait=off &
+python3 tools/llmserial.py unix:/tmp/llm.sock chat
+```
+
+## Run it on the board
+
+### The card
+
+`make model`, `make parts` and `make BOARD=rpi5 card CARD=...` put five files on a FAT32 card: the image as `kernel_2712.img`, `config.txt`, `cmdline.txt`, Raspberry Pi's device tree and the model. There is no operating system on it and no card image to write. [CARD.md](CARD.md) is the steps. [CARD-INTERNALS.md](CARD-INTERNALS.md) is what they fetch and check, the card's files, how it boots, the settings outside Raspberry Pi's figures, the boot loader settings for a faster start, and the licences of what is on it.
+
+A USB stick or an NVMe SSD takes the same five files, with the image built for it (`DISK=usb`, `DISK=nvme`), and the card slot stays empty.
+
+The card runs this board's fast settings, by decision (Tim Ellis, 11 and 13 Dec 2026): with a fan turning, the cores at 2,900 MHz with 0.05 V added. Without a fan, or with one that has stopped, the image keeps to Raspberry Pi's 2,400 MHz.
+
+### Wiring
+
+| Where | To the adapter | Port |
 | --- | --- | --- |
-| 19 engine routines | Kernel vectors, natively and under `qemu-aarch64 -cpu cortex-a76` | Match |
-| Engine as a Linux program, five parity prompts | Verification kernel at 1 and 4 threads; shipped `sdot` kernel at 1, 2, 3, 4, 8 threads | Match |
-| The same under an emulated Cortex-A76 | Both kernels, 4 threads | Match |
-| Image in QEMU under KVM, five prompts from bootargs | 1 and 4 cores; one prompt at 7 cores | Match |
-| Image in QEMU under KVM, console session | Two reference prompts with `/clear` and `/think` between, a follow-up turn, `/halt` | Match; conversation continues |
-| Image with the verification kernel, under KVM | Five prompts and the session, 4 cores | Match |
-| Image under an emulated Cortex-A76 (`-cpu cortex-a76`), entered at EL1 and at EL2 | Five prompts at 4 cores at each level; one prompt at 1 core at each level; the console session at EL2 | Match |
-| Sampling (`temp=0.7 topp=0.9 seed=7`) | Image under KVM against the oracle, 40 tokens | Same tokens |
-| Failure paths | No model; 1 GiB of RAM | Stops with a message |
-| **Image on a Raspberry Pi 5**, five parity prompts from bootargs, 4 cores (`tests/hw.py`, 10 Dec 2026) | Verification kernel, then the shipped `sdot` kernel; prompt tokens, reply bytes and reply tokens | Match, all ten |
-| LLM port, five parity prompts through `tools/llmserial.py` | `virt-llm` image under KVM, 4 cores | TOKEN bytes and DONE counts match the oracle |
-| LLM port protocol | READY and PING; follow-up turn, reset flag, default `max_tokens`, seeded sampling; CANCEL in decode and in prefill; 5 kinds of bad frame, 6 bad types, 6 bad bodies, BUSY, CONTEXT_FULL, stop reason 3; the port taking the model from the console | Pass |
-| The same protocol checks on an emulated Cortex-A76 | Shorter fuzz (40 + 40 rounds) and soak (20 requests) | Pass |
-| LLM port resynchronisation | Zeros, garbage, a cut frame, each of the 280 single-bit flips of a GENERATE frame | Only BAD_FRAME comes back; the next frame is served |
-| LLM port fuzz | 400 rounds of random bytes; 400 random well-formed frames checked against a model of the protocol, including wild sampler settings | Pass |
-| LLM port soak | 1,000 requests on the real model, 156 s | No framing error in either direction; replies repeat exactly |
-| `llm_port=text`, `llm_port=off` | `virt-llm` image | The console REPL on the port matches the oracle; off sends nothing |
-| **LLM port protocol on a Raspberry Pi 5**, over a wire (12 Dec 2026) | The image with its LLM port on the debug connector's UART (a scratch build; three wires, 115200): the whole of `tests/protocol.py`, then 5,000 requests in 28 minutes | Pass; no framing error in either direction; replies repeat exactly |
-| Bytes lost by the Pi's UART (12 Dec 2026) | 300 replies with 40 to 2,059 bytes sent into each, a CANCEL after half of them | Every loss answered with BAD_FRAME within 3 tokens; every reply whole, or cancelled within 3 tokens of the bytes' end where a CANCEL followed; the port in step after each |
-| Idle receive on the Pi at 115,200, 230,400, 460,800 and 921,600 baud (`llm_baud=`, 12 Dec 2026) | 600 frames of the largest size, 2,050 bytes, at each rate | All whole |
-| LLM port protocol on the Pi, the tree of 14 Dec 2026, at four rates | The same scratch build of `38e26a8`: the whole of `tests/protocol.py` at 115,200 and at 921,600; its ready, parity, turns, cancel, host and lost checks at 460,800 and 230,400 | Pass at each; 1,000 requests in 314 s and in 309 s, no framing error |
-| Console on the Pi: the session, sampling, `raw=1`, `single_turn=1` (14 Dec 2026) | The card's image through the loader, lines typed at its prompt: seven cases, 14 turns, 1,061 reply tokens, each against the `virt` image under KVM with the same bootargs and lines; the session's two reference prompts against the oracle as well | Same prompt tokens, reply bytes and reply tokens |
-| The exception handler's line on the Pi (14 Dec 2026) | A scratch image whose `/help` reads an address that is not mapped | `esr`, `elr` and `far` as they should be; the watchdog's reset 21.3 s later |
-| The 1.7B image's Q4_K kernel and quantiser (`make MODEL=1.7b test`, 14 Dec 2026; D17) | The oracle's vectors, recorded with its exact build: 255 cases of `matmul_q4k_range`, natively and under an emulated Cortex-A76, and 300 of the quantiser with its block sums | Byte for byte |
-| The 1.7B engine and image (14 Dec 2026), against the oracle on Qwen3-1.7B Q4_K (`.asmbin` v4, SHA-256 `0a7b480e...3cf8`) | The five prompts at 1, 2, 3, 4 and 8 threads; a prompt in one batch against a token at a time; the image under KVM at 1, 4 and 7 cores, its console session and the six conversations | Every token the oracle's |
-| **The same on a Raspberry Pi 5** (`tests/hw.py` with `REFS=1.7b`, 14 Dec 2026) | The five prompts and the six conversations, the image sent through the loader, the model read from the stick; 4 cores at 2.9 GHz | Match, all eleven (`tests/logs/2026-12-14-pi5-q4k-m9-hw.log`) |
-| Image in QEMU, six conversations typed turn by turn (`tests/expected/chat/`, 13 Dec 2026) | Under KVM at 4 cores, all six; under an emulated Cortex-A76 entered at EL2, two of them. 2,665 reply tokens, replies that repeat what was said, two ending at the context's end | Every turn's tokens are those of the oracle's `--chat` |
-| **The same six on a Raspberry Pi 5** (`tests/hw.py`, 13 Dec 2026) | After the five prompts, at 2.9 GHz (a build that asks for it, and the card's own setting) and at 3.0 GHz; the verification kernel at 3.0 | Match. At 3.0 GHz one run in eleven of the longest gave a wrong token: the rate, not the image (the log's entry) |
-| The Pi 5's arithmetic at a rate (`tests/passes.py`, 13 Dec 2026) | One pass of three rows and its logits 2,000 times after each turn, every number against the first time's | 2.4 GHz: 0 differences in 16,000 passes. 2.8: 0 in 8,000. 2.9: 0 in 32,000. 3.0: 17, 142 and 8 in 8,000. The same image under KVM: 0 in 24,000 |
-| **The image that reads an NVMe drive, on a Raspberry Pi 5** (`make BOARD=rpi5 DISK=nvme`, `tests/hw.py`, 15 Dec 2026) | The five prompts and the six conversations, the image sent through the loader, the model read from the bench's SSD behind its adapter's switch; 4 cores at 2.9 GHz | Match, all eleven (`tests/logs/2026-12-15-pi5-nvme-c1-hw.log`) |
-| **The 1.7B image that reads an NVMe drive, on a Raspberry Pi 5** (`make BOARD=rpi5 DISK=nvme MODEL=1.7b`, `tests/hw.py` with `REFS=1.7b`, 16 Dec 2026) | The five prompts and the six conversations, the image sent through the loader, the model read from the bench's SSD; 4 cores at 2.9 GHz | Match, all eleven (`tests/logs/2026-12-16-pi5-nvme-g1-hw.log`) |
+| The 3-pin debug connector, between the two micro-HDMI sockets | A Raspberry Pi Debug Probe's cable | Console: 115,200 baud, 8N1, no flow control |
+| Header pin 6, ground | GND | For programs |
+| Header pin 8, transmit | RX | For programs: 115,200 baud, 8N1, no flow control |
+| Header pin 10, receive | TX | For programs |
 
-## Not verified
+The header is at 3.3 V; leave the adapter's power pins unconnected. The port for programs has not been tried on the header's pins: its protocol has run on the board over the debug connector's UART, in a scratch build. `llm_port=off` in `cmdline.txt` leaves the pins alone.
 
-- The image for Qwen3-1.7B (`MODEL=1.7b`, 14 Dec 2026; D17) on any board but the bench's, 16 GB, and started by the boot loader from anything but the stick and the bench's SSD (16 Dec 2026): from a card it has run through the loader only (15 Dec 2026). On a board with 8 GB the third copy of its weights would end past the RAM, and as `mem_copies` is written none is then made: decode would be about half (7.76 was measured without the copies). No such board was here. Where `g_xq` lies for this model was looked for on this board only (15 Dec 2026, the log's entry). Three cores for a decoded token is this board's figure at 2.9 GHz.
-- The fan and the clock above 2.4 GHz on any board, fan or supply but the bench's. 3.0 GHz with 0.05 V added was taken for what this board's chip holds (11 Dec 2026). It is not: the same pass done twice gives different numbers there every minute or so, and once a wrong token (13 Dec 2026, the log's entry). 2.9 GHz gave none in 32,000 passes, which is one evening in one room, and is what `sdcard/config.txt` asks for from 13 Dec 2026. Another board may hold less, and what goes wrong is wrong tokens with nothing to show it. The longest run is an hour, in a room at about 20 C in the open air. A fan that stops while the image runs takes the rate down with it (12 Dec 2026), seen with the fan stopped from software; its plug pulled with the power on has not been tried, and what RP1 counts on an open pin is known only from starts without a fan (0). Three hangs at 3.0 GHz in a night, cause not known, each ended only by the power: the image of 11 Dec in the middle of a generation after some 90 boots at 3.0 GHz, the hour's soak among them (`tests/logs/2026-12-11-pi5-place-hang.log`); a scratch image with a display, at its first generation (`2026-12-12-pi5-display-hang.log`); and the same scratch image after the serial adapter was pulled and put back while it generated. The two scratch images fed the probe's watchdog and were not reset by it, which is not explained either.
-- That the board holds 2.9 GHz through a day of prompts: it hung twice on 14 Dec 2026, each time in a prompt's prefill, in about 170 boots and 1,100 prompts of that day (the log's entry). The cause is not known. It hung once more on 15 Dec 2026, about 25 tokens into a reply of the 1.7B image, in 328 boots of that day (the log's entry); the watchdog did not end it. The six stops of the evening of 16 Dec 2026 are not of this kind: the board was on another power supply, and on its own again it answered (the log's entries). Whether the supply was already changed at the hangs of 14 and 15 Dec is not known; at the one of 15 Dec the light was red, as it was that evening. On the original supply it then went through 100 restarts and 800 prompts in 67 minutes with no stop (the log's entry).
-- The watchdog (12 Dec 2026) against a hang that was not made on purpose. The two it has ended were an endless loop and a trap. On the night before, two scratch images that fed the same watchdog hung and were not reset, so there is a kind of hang it does not end, or did not then. `fatal` has not been run on the board: the write that turns the watchdog off has, from a scratch command. A hang before the model is loaded is not covered.
-- That the two speeds of decode (12 Dec 2026, 1.3% apart, by the board's temperature) are the memory's refresh: inferred from how they behave, not read from the memory. What a heat sink or moving air on the memory chip would do has not been tried. The 1.7B image shows a step of 2.3% under steady work, back to the fast speed after each restart (16 Dec 2026, the log's entry): taken for the same thing, not shown to be.
-- The addresses of `g_xq` and of the arena's start (12 Dec 2026) on any board but the bench's, at any rate but 3.0 and 2.4 GHz, and for a reply longer than 320 tokens. They were found by measuring, on a 16 GB board; why they are the fast ones is not known.
-- On the Raspberry Pi 5: nothing has been sent or received on the header UART's pins, so the LLM port's protocol has not run there. It has run on the debug connector's UART (12 Dec 2026), which is the SoC's own PL011; the header's is RP1's, and that it loses bytes and says so in the same way is assumed. Since boot loader 2026/12/02 the firmware may also print its own start-up lines on those pins before the image runs (`enable_rp1_uart=1`); not looked at. The failure paths (`fatal`: no model, too little RAM) have only run in QEMU: on the board they halt with the watchdog off, and the board stays down until its power is cycled.
-- More than 7 cores, and a core that fails to start.
-- That a USB stick sleeps once its controller is halted (`disk_stop`, 14 Dec 2026): the controller's halt was read back, the stick's current was not measured.
-- `nvme.s` (15 Dec 2026) with anything but the bench's one drive and adapter: an SK hynix NVMe 1.3 drive of 512 GB behind the ASMedia switch of a Pimoroni NVMe Base Duo. A drive with no switch before it (the walk's short way) has only been assembled; so has a drive in the adapter's other socket, two drives, a drive with blocks of 4,096 bytes (refused, by the code), and no drive at all. The files copied to an NVMe drive from a computer, as `docs/CARD.md` now says: the bench's were written from the Pi (D18).
-- `fb_off` (the image built with `DISPLAY=0`, 14 Dec 2026) on a Raspberry Pi 5 whose scaler is not version 0x54: it does nothing there and the attached display's 1.8% stays. The older chip has the same registers at other addresses, known from Linux, and no such board was here. That the firmware never starts a channel again in a long session: they were read as off for 30 s, and decode says so for the five minutes the checks take. A display of another size, or one on HDMI1.
-- The screen on anything but the bench's monitor (1920 x 1080, HDMI0, behind a KVM switch): the size without doubling (below 1280 x 800) has only run in the host test, HDMI1 not at all. A display has to be there when the board starts; one that comes later is not looked for. The time from power to the prompt with a display. A display costs 1.8% of decode at 3.0 GHz, which is its frame read out of memory (12 Dec 2026); nothing is done about it.
-- The card reader (`sd.s`, `fat.s`) on cards other than the two tried (both 64 GB, UHS-I: a GPT, and an MBR laid out as cards are sold, 11 Dec 2026); a card of 32 GB or less has only been read in the host test. A card put in after the slot was empty is not read until a reset (11 Dec 2026): the host takes the card's bus power away and `sd.s` does not give it back. Nothing in the image waits for a card, so nothing was added. After a read error `fat_load` tries once more (11 Dec 2026): seen on the board with reads cut short by hand, not with an error of the card's own.
-- The exception handler's output in a test of the suites: it printed correctly for a bug during M4, and on the board from a scratch image (14 Dec 2026, a data abort).
-- Two UARTs at once: QEMU 8.2.2 has one, so the console and the LLM port have only run in separate images. `llm_baud=` sets divisors that QEMU ignores (on the Pi's debug UART three rates above the default have carried frames to the idle image, 12 Dec 2026, and the suite's generations, 14 Dec 2026). The Pi's LLM UART (RP1) will also need its pins and clock set up in M5.
-- The plan's 24-hour soak of the LLM port: the longest is 5,000 requests in 28 minutes, twice (12 Dec 2026). Line noise: every damaged frame so far was damaged on purpose by the test, or by the UART's 32 bytes.
-- `raw=1` and `single_turn=1` against the oracle, and in the suites beyond a smoke run: on the board they give what the same sources give under KVM (14 Dec 2026, two and three lines, and two with both set).
+### First boot
 
-## Size
+Card in, console adapter connected (`picocom -b 115200 /dev/ttyACM0`), power on. The model is read before anything is printed, then:
 
-Bytes of code and constants per file in the `BOARD=virt` image, after M4.
+```text
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6954 MiB
+  model : 1081 MiB, 28 layers, ctx=2048
+==============================================================
 
-| File | Bytes | Estimate |
+asm-llm> /bench
+A CPU cache is a small, fast memory used to store frequently accessed data. It reduces the time between the CPU and main memory, improving performance. The cache is organized into levels, with the fastest level being the least deep.
+[prefill] 25 tok in 461.88 ms (54.13 tok/s)
+[decode]  46 tok in 3104.82 ms (14.49 tok/s, cores=4) ctx=73/2048
+```
+
+That is the board's own output, the 1.7B image started from the SSD, from `tests/logs/2026-12-16-pi5-nvme-p1-soak.log`. The 0.6B's banner reads `model : 613 MiB`. The `clock :` line is 2400 MHz when no fan turns.
+
+A monitor shows the same text. It has to be connected and on its input when the Pi is powered. Typing is on the serial line only: there is no keyboard driver.
+
+## The console
+
+A chat with a memory: each turn is added to the conversation, and only the new text is read. After each reply two lines give the prompt's and the reply's speed and how much of the context is used (`ctx=73/2048`). When the context is nearly full, the console says `[chat] context full, starting over` and starts a new conversation.
+
+Type a message and press Enter, or a command:
+
+| Command | What it does |
+| --- | --- |
+| `/clear`, `/new`, `/reset` | Start a new conversation |
+| `/think` | Let the model reason in `<think>...</think>` before it answers |
+| `/nothink` | Turn that off (the default) |
+| `/bench` | Start a new conversation and run a fixed prompt: "Explain how a CPU cache works in 3 concise sentences." |
+| `/bigger`, `/smaller` | The screen's text a size larger or smaller; the screen is cleared. Not in an image built with `DISPLAY=0` |
+| `/reboot` | Restart. The board starts again from its card, stick or drive |
+| `/halt` | Stop. After it, it is safe to cut the power |
+| `/help` | List the commands |
+
+Upstream's `/more`, `/quit` and its reset by Ctrl-R are not here (D6): a reply cut at `max_tokens` is closed, and the conversation goes on from there.
+
+### Settings
+
+Settings are words of `key=value` on the image's command line. On the card that is the one line of `cmdline.txt`; in QEMU it is `ARGS='...'` to `make run`. The Pi reads the file when it starts, so power it again after a change. The card ships with `threads=4`. Words the image does not know are ignored.
+
+| Setting | Default | Meaning |
 | --- | --- | --- |
-| `boot.s` | 900 | 1,500 |
-| `fdt.s` | 1,053 | 900 |
-| `drivers.s` | 596 | 1,600 |
-| `runtime.s` | 692 | 1,800 |
-| `smp.s` | 644 | 1,100 |
-| `kernel.s` | 3,142 | 6,000 |
-| `serial.s` | 828 | 1,400 |
-| `engine/math.s` | 2,168 | 3,400 |
-| `engine/matmul.s` | 956 | 1,400 |
-| `engine/tokenizer.s` | 436 | 800 |
-| `engine/transformer.s` | 1,508 | 4,500 |
-| **Image** | **12,948** | 29,300 with the files still to come |
+| `prompt="..."` | none | Asks this first, before the `asm-llm>` prompt. Inside the quotes write `\"` for a quote and `\\` for a backslash |
+| `max_tokens=N` | 128 | The longest reply, in tokens |
+| `ctx=N` | 2048 | The conversation's room, in tokens. When it is nearly full the conversation starts again, and says so |
+| `threads=N` | all cores | Cores used |
+| `think=1` | off | Starts with thinking on, as `/think` does |
+| `temp=X` | 0 | 0 takes the likeliest token every time, so the same question gets the same reply. Above 0 the reply varies |
+| `topp=X` | 0.95 | With `temp` above 0: only the likeliest tokens that together make up this share are drawn from |
+| `seed=N` | 42 | With `temp` above 0: the same seed gives the same replies |
+| `single_turn=1` | off | Every question starts a new conversation |
+| `raw=1` | off | The text goes to the model as typed, without the chat's framing |
+| `print_tokens=1` | off | Prints the token numbers of each question and reply |
+| `shutdown=1` | off | Halts after the reply to `prompt=` |
+| `llm_port=frames`, `text` or `off` | `frames` | The second serial port, on the 40-pin header: `frames` for programs ([the protocol](#the-protocol)), `text` for a second console, `off` to leave it alone. Not yet tried on the Pi's header pins |
+| `llm_baud=N` | 115200 | That port's speed |
+| `scale=N` | by the display | The screen's text at N times the font's size, 1 to 8. From 3 up there are fewer columns and lines: as many as fit. `/bigger` and `/smaller` at the prompt change it while it runs, and clear the screen. Not in an image built with `DISPLAY=0` |
 
-The estimates are the design's, made before the code; they are not limits (rule 2). Of `fdt.s`, 150 bytes are the property and node names it looks for. Still to come: `fbcon.s` and font, the mailbox in `drivers.s`, and `sd.s` if gate G1 requires it. (Since written: `sd.s` and `fat.s`, then `fbcon.s`, 10 Dec 2026; the Pi image's sizes are in the log entries, the latest in M7's.)
+For example: `threads=4 max_tokens=256 temp=0.7`.
 
-The image for Qwen3-1.7B (14 Dec 2026; D17) is 2,752 bytes more than the 0.6B's in every form but the USB one (2,816): `engine/matmul4.s` 2,668, the block sums in `matmul.s` 52, `smp.s` 20, `transformer.s` 20. That is 2,760; where the sections are aligned takes 8 back. They buy the 4-bit rows; the 0.6B image has none of them.
+On the board, the card's own `cmdline.txt` has been booted; `raw=1`, `single_turn=1` and sampling have been run through the loader against the same lines in QEMU (14 Dec 2026); `llm_baud=` at four rates.
+
+## The port for programs
+
+The second serial port (RP1's UART0, header pins 8 and 10, 115,200 baud) does not speak text. It carries frames with a checksum, so that a program can send a request, read the reply token by token, cancel it, and know from the counts and times at the end what happened.
+
+### The client
+
+`tools/llmserial.py` is a command and a library. It needs pyserial for a real port.
+
+```bash
+python3 tools/llmserial.py /dev/ttyUSB0 ping
+python3 tools/llmserial.py /dev/ttyUSB0 ask "What is a cache?"
+python3 tools/llmserial.py /dev/ttyUSB0 chat       # /clear starts over; Ctrl-C stops a reply
+python3 tools/llmserial.py /dev/ttyUSB0 bench
+```
+
+Options: `--max-tokens`, `--temp`, `--top-p`, `--seed`, `--think`, `--baud`. In QEMU, on the development machine:
+
+```text
+$ python3 tools/llmserial.py unix:/tmp/llm.sock ping
+READY: protocol 1, 4 threads, context 2048
+$ python3 tools/llmserial.py unix:/tmp/llm.sock --max-tokens 64 bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[end of turn] prefill 25 tok 460.17 tok/s, decode 53 tok 53.25 tok/s, ctx 80
+```
+
+As a library, with `tools/` on Python's path:
+
+```python
+from llmserial import LLM
+
+with LLM("/dev/ttyUSB0") as llm:
+    r = llm.generate("Hello", max_tokens=64, reset=True,
+                     on_token=lambda b: print(b.decode(errors="replace"), end="", flush=True))
+    print(r.reason, r.prompt_tokens, r.gen_tokens, r.position)    # r.text is the reply's bytes
+```
+
+`on_token` may call `llm.cancel()`. A refused request raises `ProtocolError` with the board's error code.
+
+### The protocol
+
+In short; `docs/DESIGN.md`, section 9, fixes every byte, and the client is 300 lines of Python.
+
+A frame is a type byte, a body of 0 to 2,043 bytes and a CRC-32 (zlib's) of the two, least significant byte first, all COBS-encoded and ended by a zero byte:
+
+```text
+wire = COBS( type | body | crc32 ) 0x00
+```
+
+| Type | Name | Direction | Body |
+| --- | --- | --- | --- |
+| `0x01` | GENERATE | To the board | 16 bytes of flags and sampler settings, then the user's text, 1 to 2,027 bytes of UTF-8. The board adds the chat template |
+| `0x02` | CANCEL | To the board | Empty |
+| `0x03` | PING | To the board | Empty |
+| `0x81` | READY | From the board | Protocol version, threads, context length. Sent at power-on and in answer to PING |
+| `0x82` | TOKEN | From the board | One token's bytes. A token may end inside a UTF-8 character |
+| `0x83` | DONE | From the board | 24 bytes: why it stopped, prompt and reply token counts, context position, prompt and reply times in nanoseconds |
+| `0x84` | ERROR | From the board | One byte: 1 BAD_FRAME, 2 BAD_TYPE, 3 BAD_BODY, 4 BUSY, 5 CONTEXT_FULL |
+
+```text
+power-on            board: READY
+PING                board: READY
+GENERATE            board: TOKEN* DONE              or  board: ERROR
+GENERATE, CANCEL    board: TOKEN* DONE(cancelled)
+```
+
+- Every GENERATE is answered by exactly one DONE or one ERROR.
+- While a reply is being written the board acts on CANCEL only. Any other frame is answered BUSY, in the middle of the TOKEN stream, and the reply runs on to its DONE.
+- The port does not start a new conversation by itself when the context fills, as the console does: it answers CONTEXT_FULL, and the program sends the request again with the reset flag.
+- There is one model and one conversation. When a request comes from the other port than the one before, the conversation is reset first, and the console prints a line saying so.
+- A damaged frame is answered BAD_FRAME and dropped; the next zero byte starts a clean one.
+- Everything is polled: the UART holds 32 bytes and is looked at once a forward pass while a reply is written. So a program sends nothing but CANCEL until it has its DONE. If more arrives than the UART holds, the board says so with BAD_FRAME at once, and the program starts its next frame with a zero byte. There is no flow control.
+
+No existing program speaks this protocol; a bridge to an HTTP interface would be a project of its own.
+
+## How it works
+
+The engine is upstream's, routine by routine, rewritten in A64 to this project's conventions; the platform under it is written fresh for this board, one file per concern as upstream has it. About 9,400 lines of assembly in all.
+
+- **Boot (`boot.s`, `link.ld`).** The firmware enters at EL2 with the device tree's address. The image drops to EL1, clears its data, checks that the cores have the instructions the engine uses, maps memory one to one in large blocks, turns the caches on and installs exception vectors that print the fault and stop. Interrupts stay masked for the life of the image.
+- **Device tree (`fdt.s`).** RAM, reservations, the cores, the firmware's call method and the settings all come from the device tree the firmware hands over, not from constants.
+- **Memory (`runtime.s`).** Working memory is carved from the largest free range of RAM by a pointer that only moves up. The weights are copied three times at start, 2 GiB apart, so that each core reads a copy of its own (D11): four cores reading one copy get about half of what the memory gives.
+- **Cores (`smp.s`).** The other three cores are started through the firmware (PSCI) and wait for jobs: a job is published, every core takes its share, and the boot core waits for the last. Idle cores sleep.
+- **Drivers (`drivers.s`).** Two PL011 UARTs, the timer, the firmware's mailbox, reset and the watchdog. Everything is polled.
+- **The model's file (`sd.s`, `usb.s` or `nvme.s`, and `fat.s`).** One driver in an image, each written here and reading only: the card slot at 1.8 V and 200 MHz, a USB drive on one of RP1's xHCI controllers, or an NVMe drive behind the PCIe bridge. `fat.s` finds `model.asmbin` in a FAT32 partition and reads it in runs of clusters. The drive is stopped once the model is in RAM (D14).
+- **Fan and clock (`fan.s`).** Once a second: the watchdog fed, the fan's speed set by the chip's temperature, and the cores' rate by whether the fan turns (D15). An image that hangs is reset within 16 seconds.
+- **Screen (`fbcon.s`, `font8x8.inc`).** Characters drawn on the frame buffer the firmware gives, 16 bits a pixel, at a size that follows the display. Left out by `DISPLAY=0`.
+- **Engine (`engine/`).** `math.s`, `tokenizer.s` and `transformer.s` are upstream's routines; the exponential is laid out for the Cortex-A76, several vectors a call (D16). `matmul.s` is one `sdot` kernel for Q8_0 rows, with a loop that takes a prompt's vectors two at a time over weights held in the L1 cache (D13). `matmul4.s`, in the 1.7B's image only, is the same for Q4_K rows (D17). `head2.s` (D12) finds the likeliest token in two passes over the 151,936-row output layer, a coarse one over all rows and the kernel's own over the few that could win, so the token is the one the kernel alone would give. A prompt goes through the layers up to 48 tokens at a time.
+- **Chat (`kernel.s`) and the port (`serial.s`).** One generation loop serves both: it is given the text, the sampler's settings, where to write tokens and what to poll for a stop.
+
+None of the additions changes a token: every image is held to the reference engine's output (rule 8).
 
 ## Speed
+
+On the board, one Raspberry Pi 5 with 16 GB: four cores at 2,900 MHz with a fan, no display attached, each image sent through the development loader. The 0.6B is the USB image with the model read from the stick (`tests/logs/2026-12-15-pi5-q8-t7-hw.log`); the 1.7B is the card's image (`tests/logs/2026-12-15-pi5-q4k-b2-hw.log`). The prompts are upstream's five parity prompts; every token in every run is the reference engine's.
+
+| Prompt | Tokens in | 0.6B prompt, tok/s | 0.6B decode, tok/s | 1.7B prompt, tok/s | 1.7B decode, tok/s |
+| --- | --- | --- | --- | --- | --- |
+| phase1-cache-64 | 34 | 164.89 | 28.18 | 55.22 | 15.65 |
+| en-concise-64, which is `/bench` | 25 | 161.82 | 25.80 | 54.23 | 14.46 |
+| ru-utf8-64 | 33 | 164.16 | 26.71 | 54.95 | 14.91 |
+| logic-math-96 | 39 | 164.48 | 26.70 | 55.28 | 16.05 |
+| think-mode-192 | 18 | 157.35 | 26.39 | 52.09 | 15.88 |
+
+The figures quoted elsewhere are the first row's. No other engine has been timed on this board: a like-for-like run of llama.cpp under Linux, as the Radxa fork has, is not done.
+
+Where the model is read from changes the start, not the rates:
+
+| The model read from | Rate | Qwen3-0.6B read in | `/reboot` to the prompt, 0.6B | The same, 1.7B |
+| --- | --- | --- | --- | --- |
+| A microSD card | 94 MiB/s | 6.7 s | about 12 s | Not timed |
+| A USB stick in a blue socket | 179 MiB/s | 3.4 s | 10.65 s | 13.35 s |
+| An NVMe SSD | 354 MiB/s | 1.7 s | 8.4 s | 10.1 s |
+
+What moves the rates on one board:
+
+- **The clock.** Without a fan the cores run at 2,400 MHz: the first prompt at 128 tok/s and decode at 23.3, measured on 10 Dec 2026, before most of the work below.
+- **A display.** One that is attached costs 1.8% of decode while the firmware shows its frame, drawn on or not. An image built with `DISPLAY=0` stops the firmware's display channels and does not pay it.
+- **Heat.** Decode has two speeds by the board's temperature, a step of 1.3% on the 0.6B (12 Dec 2026) and of 2.3% on the 1.7B under steady work (16 Dec 2026). It is most likely the memory's refresh rate; not shown.
+- **The context.** A reply late in a long conversation is slower: the longest recorded conversation, to a context of 1,700, decodes at 20.40 tok/s on the 0.6B (13 Dec 2026).
+
+How it got there, from 14.9 and 10.9 tok/s on 10 Dec 2026:
 
 On the Pi 5, 4 cores at 2,400 MHz (10 Dec 2026; the log entries below have each step): 122 to 129 tok/s for a prompt, 22.8 to 23.3 decode, 18.4 over a 1000-token reply. With a fan on the board's connector the image asks for 3,000 MHz (11 Dec 2026; D15): the first parity prompt goes from 128 tok/s prompt and 23.3 decode to 150 and 25.9. With `g_xq` and the arena's start at fixed addresses (12 Dec 2026): 150 and 26.3. With the last layer's unread work left out of a prompt (12 Dec 2026): 153 and 26.2. With the next tokens guessed from the conversation (13 Dec 2026): 153 and 27.9, and 19.9 to 34.4 over whole conversations that were 18.1 to 24.6. At 2,900 MHz, what the card asks for from 13 Dec 2026 because the board does not hold 3,000: 149.65 and 27.95. With the exponential rewritten for the A76 (13 Dec 2026; D16): 150.13 and 28.06, and the longest recorded conversation 20.34 from 19.77. With the rotation made once a position, softmax's largest in two running maxima, the four-vector exponential's upper clamp gone and the sampler's two loops in NEON (13 Dec 2026): 150.45 and 28.10, the longest conversation 20.40, and a sampled reply 22.76 from 22.64. The kernels pinned as well gave 150.42 and 28.13 in one run; the pin lowers the prompt's rate (150.41 against 150.59 over four runs each) and is not in. The tokeniser, which runs before a prompt's clock starts, takes at most 0.42 ms a request where it took 7.2 (13 Dec 2026); the rates are as they were. With the sampler's two sums passing sixteen probabilities at a time (13 Dec 2026): a sampled reply 22.81 from 22.76, the rest as it was. With a batch too large for the L1 cache taken in tiles (14 Dec 2026): 150.90 and 28.09, and a prompt of 345 tokens in 2,515 ms where it took 2,521. With a batch asking for its next chunk of weights while it uses this one, and the tiles out again (14 Dec 2026): 164.40 and 28.09, and the prompt of 345 tokens in 2,360 ms. With the output layer's first pass on three cores (15 Dec 2026): 164.69 and 28.17. With the pair loop's second vector first (15 Dec 2026): 164.89 and 28.18. For orientation only, the image under KVM on the development machine decodes at roughly 90 to 115 tok/s on 4 cores and 23 tok/s on 1.
 
@@ -167,6 +381,124 @@ Decided by Tim Ellis, 10 Dec 2026. The measurements are in the log entry on the 
 | --- | --- | --- |
 | Ship our EL3 stage (`tests/el3.s`) to set the L2 stride prefetch distance to 34 lines | Decode +0.4%, prompt 0 to -0.2% | "this optimisation is almost pointless": a third file of ours on the card and EL3 to keep right, for 0.4%. The stage stays a bench tool |
 | The core's max-power throttle off (`MXP_EN`), which the firmware turns on | Nothing: two prompts, decode and the 196-token prompt the same to the second decimal with it off | "leave it on": it costs nothing here and is the board maker's limit on peak power. It only ever slows the vector and load-store units; it does not power anything down |
+
+## Size
+
+Bytes of code and constants per file in the `BOARD=rpi5` images, on 16 Dec 2026 (`make BOARD=rpi5 size`, and with `MODEL=1.7b`). The rule is that the image is as small as it can be while giving the best performance without losing quality, with no fixed limit, and that a change which adds bytes says what they buy. For scale, upstream's x86 image is 27,164 bytes.
+
+| File | Qwen3-0.6B | Qwen3-1.7B |
+| --- | --- | --- |
+| `boot.s` | 900 | 900 |
+| `fdt.s` | 1,053 | 1,053 |
+| `drivers.s` | 992 | 992 |
+| `runtime.s` | 1,112 | 1,112 |
+| `smp.s` | 1,120 | 1,160 |
+| `kernel.s` | 3,613 | 3,633 |
+| `serial.s` | 876 | 876 |
+| `sd.s` | 840 | 840 |
+| `fat.s` | 492 | 492 |
+| `fbcon.s` and the font | 1,716 | 1,716 |
+| `fan.s` | 312 | 312 |
+| `engine/math.s` | 3,300 | 3,300 |
+| `engine/matmul.s` | 2,872 | 2,924 |
+| `engine/matmul4.s` | | 2,716 |
+| `engine/head2.s` | 2,952 | 2,952 |
+| `engine/tokenizer.s` | 608 | 608 |
+| `engine/transformer.s` | 2,276 | 2,296 |
+| **Image** | **25,144** | **27,960** |
+
+The files add up to 110 bytes less than the 0.6B's image and 78 less than the 1.7B's: the rest is where sections are aligned. The zeroed data is 2,190,216 bytes more for the 0.6B and 5,434,504 for the 1.7B, none of it in the file.
+
+| Image | Qwen3-0.6B | Qwen3-1.7B |
+| --- | --- | --- |
+| `BOARD=rpi5`, the card | 25,144 | 27,960 |
+| `DISPLAY=0` | 23,296 | 26,112 |
+| `DISK=usb` | 26,904 | 29,784 |
+| `DISK=nvme` | 26,512 | 29,392 |
+| `DISK=usb DISPLAY=0` | 25,056 | 27,936 |
+| `DISK=nvme DISPLAY=0` | 24,664 | 27,544 |
+| `BOARD=virt` | 21,172 | 24,052 |
+
+What the larger additions are for, each a numbered decision in `docs/DESIGN.md` with what it measured: the card reader and FAT (D14, 1,332 bytes) for a start that is 24 seconds shorter than the firmware's load; the two-stage output layer (D12, 2,952) for decode; the pair loop in `matmul.s` (D13) for prompts; the exponential in two forms (D16) for both; the fan and the clock (D15, 312) for 2.9 GHz; the USB driver (1,760 more than the card's) and the NVMe driver (1,368 more) for a faster read of the model; `matmul4.s` (D17, 2,716) for the 1.7B.
+
+The image for Qwen3-1.7B (D17) is 2,816 bytes more than the 0.6B's for a card, with or without the screen, and 2,880 more in the other forms: `engine/matmul4.s` 2,716, the block sums in `matmul.s` 52, `smp.s` 40, `kernel.s` 20, `transformer.s` 20. That is 2,848; where the sections are aligned takes 32 back in the card's forms and adds 32 in the others. They buy the 4-bit rows; the 0.6B image has none of them.
+
+The design's estimates, made before the code, are in `docs/DESIGN.md`, section 11; they are not limits (rule 2).
+
+## Verified
+
+All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exact build, on Qwen3-0.6B Q8_0 exported with upstream's exporter (`.asmbin` SHA-256 `14dc92c1...2796`).
+
+| What | How | Result |
+| --- | --- | --- |
+| 19 engine routines | Kernel vectors, natively and under `qemu-aarch64 -cpu cortex-a76` | Match |
+| Engine as a Linux program, five parity prompts | Verification kernel at 1 and 4 threads; shipped `sdot` kernel at 1, 2, 3, 4, 8 threads | Match |
+| The same under an emulated Cortex-A76 | Both kernels, 4 threads | Match |
+| Image in QEMU under KVM, five prompts from bootargs | 1 and 4 cores; one prompt at 7 cores | Match |
+| Image in QEMU under KVM, console session | Two reference prompts with `/clear` and `/think` between, a follow-up turn, `/halt` | Match; conversation continues |
+| Image with the verification kernel, under KVM | Five prompts and the session, 4 cores | Match |
+| Image under an emulated Cortex-A76 (`-cpu cortex-a76`), entered at EL1 and at EL2 | Five prompts at 4 cores at each level; one prompt at 1 core at each level; the console session at EL2 | Match |
+| Sampling (`temp=0.7 topp=0.9 seed=7`) | Image under KVM against the oracle, 40 tokens | Same tokens |
+| Failure paths | No model; 1 GiB of RAM | Stops with a message |
+| **Image on a Raspberry Pi 5**, five parity prompts from bootargs, 4 cores (`tests/hw.py`, 10 Dec 2026) | Verification kernel, then the shipped `sdot` kernel; prompt tokens, reply bytes and reply tokens | Match, all ten |
+| LLM port, five parity prompts through `tools/llmserial.py` | `virt-llm` image under KVM, 4 cores | TOKEN bytes and DONE counts match the oracle |
+| LLM port protocol | READY and PING; follow-up turn, reset flag, default `max_tokens`, seeded sampling; CANCEL in decode and in prefill; 5 kinds of bad frame, 6 bad types, 6 bad bodies, BUSY, CONTEXT_FULL, stop reason 3; the port taking the model from the console | Pass |
+| The same protocol checks on an emulated Cortex-A76 | Shorter fuzz (40 + 40 rounds) and soak (20 requests) | Pass |
+| LLM port resynchronisation | Zeros, garbage, a cut frame, each of the 280 single-bit flips of a GENERATE frame | Only BAD_FRAME comes back; the next frame is served |
+| LLM port fuzz | 400 rounds of random bytes; 400 random well-formed frames checked against a model of the protocol, including wild sampler settings | Pass |
+| LLM port soak | 1,000 requests on the real model, 156 s | No framing error in either direction; replies repeat exactly |
+| `llm_port=text`, `llm_port=off` | `virt-llm` image | The console REPL on the port matches the oracle; off sends nothing |
+| **LLM port protocol on a Raspberry Pi 5**, over a wire (12 Dec 2026) | The image with its LLM port on the debug connector's UART (a scratch build; three wires, 115200): the whole of `tests/protocol.py`, then 5,000 requests in 28 minutes | Pass; no framing error in either direction; replies repeat exactly |
+| Bytes lost by the Pi's UART (12 Dec 2026) | 300 replies with 40 to 2,059 bytes sent into each, a CANCEL after half of them | Every loss answered with BAD_FRAME within 3 tokens; every reply whole, or cancelled within 3 tokens of the bytes' end where a CANCEL followed; the port in step after each |
+| Idle receive on the Pi at 115,200, 230,400, 460,800 and 921,600 baud (`llm_baud=`, 12 Dec 2026) | 600 frames of the largest size, 2,050 bytes, at each rate | All whole |
+| LLM port protocol on the Pi, the tree of 14 Dec 2026, at four rates | The same scratch build of `38e26a8`: the whole of `tests/protocol.py` at 115,200 and at 921,600; its ready, parity, turns, cancel, host and lost checks at 460,800 and 230,400 | Pass at each; 1,000 requests in 314 s and in 309 s, no framing error |
+| Console on the Pi: the session, sampling, `raw=1`, `single_turn=1` (14 Dec 2026) | The card's image through the loader, lines typed at its prompt: seven cases, 14 turns, 1,061 reply tokens, each against the `virt` image under KVM with the same bootargs and lines; the session's two reference prompts against the oracle as well | Same prompt tokens, reply bytes and reply tokens |
+| The exception handler's line on the Pi (14 Dec 2026) | A scratch image whose `/help` reads an address that is not mapped | `esr`, `elr` and `far` as they should be; the watchdog's reset 21.3 s later |
+| The 1.7B image's Q4_K kernel and quantiser (`make MODEL=1.7b test`, 14 Dec 2026; D17) | The oracle's vectors, recorded with its exact build: 255 cases of `matmul_q4k_range`, natively and under an emulated Cortex-A76, and 300 of the quantiser with its block sums | Byte for byte |
+| The 1.7B engine and image (14 Dec 2026), against the oracle on Qwen3-1.7B Q4_K (`.asmbin` v4, SHA-256 `0a7b480e...3cf8`) | The five prompts at 1, 2, 3, 4 and 8 threads; a prompt in one batch against a token at a time; the image under KVM at 1, 4 and 7 cores, its console session and the six conversations | Every token the oracle's |
+| **The same on a Raspberry Pi 5** (`tests/hw.py` with `REFS=1.7b`, 14 Dec 2026) | The five prompts and the six conversations, the image sent through the loader, the model read from the stick; 4 cores at 2.9 GHz | Match, all eleven (`tests/logs/2026-12-14-pi5-q4k-m9-hw.log`) |
+| Image in QEMU, six conversations typed turn by turn (`tests/expected/chat/`, 13 Dec 2026) | Under KVM at 4 cores, all six; under an emulated Cortex-A76 entered at EL2, two of them. 2,665 reply tokens, replies that repeat what was said, two ending at the context's end | Every turn's tokens are those of the oracle's `--chat` |
+| **The same six on a Raspberry Pi 5** (`tests/hw.py`, 13 Dec 2026) | After the five prompts, at 2.9 GHz (a build that asks for it, and the card's own setting) and at 3.0 GHz; the verification kernel at 3.0 | Match. At 3.0 GHz one run in eleven of the longest gave a wrong token: the rate, not the image (the log's entry) |
+| The Pi 5's arithmetic at a rate (`tests/passes.py`, 13 Dec 2026) | One pass of three rows and its logits 2,000 times after each turn, every number against the first time's | 2.4 GHz: 0 differences in 16,000 passes. 2.8: 0 in 8,000. 2.9: 0 in 32,000. 3.0: 17, 142 and 8 in 8,000. The same image under KVM: 0 in 24,000 |
+| **The image that reads an NVMe drive, on a Raspberry Pi 5** (`make BOARD=rpi5 DISK=nvme`, `tests/hw.py`, 15 Dec 2026) | The five prompts and the six conversations, the image sent through the loader, the model read from the bench's SSD behind its adapter's switch; 4 cores at 2.9 GHz | Match, all eleven (`tests/logs/2026-12-15-pi5-nvme-c1-hw.log`) |
+| **The 1.7B image that reads an NVMe drive, on a Raspberry Pi 5** (`make BOARD=rpi5 DISK=nvme MODEL=1.7b`, `tests/hw.py` with `REFS=1.7b`, 16 Dec 2026) | The five prompts and the six conversations, the image sent through the loader, the model read from the bench's SSD; 4 cores at 2.9 GHz | Match, all eleven (`tests/logs/2026-12-16-pi5-nvme-g1-hw.log`) |
+
+## Not verified
+
+- The image for Qwen3-1.7B (`MODEL=1.7b`, 14 Dec 2026; D17) on any board but the bench's, 16 GB, and started by the boot loader from anything but the stick and the bench's SSD (16 Dec 2026): from a card it has run through the loader only (15 Dec 2026). On a board with 8 GB the third copy of its weights would end past the RAM, and as `mem_copies` is written none is then made: decode would be about half (7.76 was measured without the copies). No such board was here. Where `g_xq` lies for this model was looked for on this board only (15 Dec 2026, the log's entry). Three cores for a decoded token is this board's figure at 2.9 GHz.
+- The fan and the clock above 2.4 GHz on any board, fan or supply but the bench's. 3.0 GHz with 0.05 V added was taken for what this board's chip holds (11 Dec 2026). It is not: the same pass done twice gives different numbers there every minute or so, and once a wrong token (13 Dec 2026, the log's entry). 2.9 GHz gave none in 32,000 passes, which is one evening in one room, and is what `sdcard/config.txt` asks for from 13 Dec 2026. Another board may hold less, and what goes wrong is wrong tokens with nothing to show it. The longest run is an hour, in a room at about 20 C in the open air. A fan that stops while the image runs takes the rate down with it (12 Dec 2026), seen with the fan stopped from software; its plug pulled with the power on has not been tried, and what RP1 counts on an open pin is known only from starts without a fan (0). Three hangs at 3.0 GHz in a night, cause not known, each ended only by the power: the image of 11 Dec in the middle of a generation after some 90 boots at 3.0 GHz, the hour's soak among them (`tests/logs/2026-12-11-pi5-place-hang.log`); a scratch image with a display, at its first generation (`2026-12-12-pi5-display-hang.log`); and the same scratch image after the serial adapter was pulled and put back while it generated. The two scratch images fed the probe's watchdog and were not reset by it, which is not explained either.
+- That the board holds 2.9 GHz through a day of prompts: it hung twice on 14 Dec 2026, each time in a prompt's prefill, in about 170 boots and 1,100 prompts of that day (the log's entry). The cause is not known. It hung once more on 15 Dec 2026, about 25 tokens into a reply of the 1.7B image, in 328 boots of that day (the log's entry); the watchdog did not end it. The six stops of the evening of 16 Dec 2026 are not of this kind: the board was on another power supply, and on its own again it answered (the log's entries). Whether the supply was already changed at the hangs of 14 and 15 Dec is not known; at the one of 15 Dec the light was red, as it was that evening. On the original supply it then went through 100 restarts and 800 prompts in 67 minutes with no stop (the log's entry).
+- The watchdog (12 Dec 2026) against a hang that was not made on purpose. The two it has ended were an endless loop and a trap. On the night before, two scratch images that fed the same watchdog hung and were not reset, so there is a kind of hang it does not end, or did not then. `fatal` has not been run on the board: the write that turns the watchdog off has, from a scratch command. A hang before the model is loaded is not covered.
+- That the two speeds of decode (12 Dec 2026, 1.3% apart, by the board's temperature) are the memory's refresh: inferred from how they behave, not read from the memory. What a heat sink or moving air on the memory chip would do has not been tried. The 1.7B image shows a step of 2.3% under steady work, back to the fast speed after each restart (16 Dec 2026, the log's entry): taken for the same thing, not shown to be.
+- The addresses of `g_xq` and of the arena's start (12 Dec 2026) on any board but the bench's, at any rate but 3.0 and 2.4 GHz, and for a reply longer than 320 tokens. They were found by measuring, on a 16 GB board; why they are the fast ones is not known.
+- On the Raspberry Pi 5: nothing has been sent or received on the header UART's pins, so the LLM port's protocol has not run there. It has run on the debug connector's UART (12 Dec 2026), which is the SoC's own PL011; the header's is RP1's, and that it loses bytes and says so in the same way is assumed. Since boot loader 2026/12/02 the firmware may also print its own start-up lines on those pins before the image runs (`enable_rp1_uart=1`); not looked at. The failure paths (`fatal`: no model, too little RAM) have only run in QEMU: on the board they halt with the watchdog off, and the board stays down until its power is cycled.
+- More than 7 cores, and a core that fails to start.
+- That a USB stick sleeps once its controller is halted (`disk_stop`, 14 Dec 2026): the controller's halt was read back, the stick's current was not measured.
+- `nvme.s` (15 Dec 2026) with anything but the bench's one drive and adapter: an SK hynix NVMe 1.3 drive of 512 GB behind the ASMedia switch of a Pimoroni NVMe Base Duo. A drive with no switch before it (the walk's short way) has only been assembled; so has a drive in the adapter's other socket, two drives, a drive with blocks of 4,096 bytes (refused, by the code), and no drive at all. The files copied to an NVMe drive from a computer, as `docs/CARD.md` now says: the bench's were written from the Pi (D18).
+- `fb_off` (the image built with `DISPLAY=0`, 14 Dec 2026) on a Raspberry Pi 5 whose scaler is not version 0x54: it does nothing there and the attached display's 1.8% stays. The older chip has the same registers at other addresses, known from Linux, and no such board was here. That the firmware never starts a channel again in a long session: they were read as off for 30 s, and decode says so for the five minutes the checks take. A display of another size, or one on HDMI1.
+- The screen on anything but the bench's monitor (1920 x 1080, HDMI0, behind a KVM switch): the size without doubling (below 1280 x 800) has only run in the host test, HDMI1 not at all. A display has to be there when the board starts; one that comes later is not looked for. The time from power to the prompt with a display. A display costs 1.8% of decode at 3.0 GHz, which is its frame read out of memory (12 Dec 2026); nothing is done about it.
+- The card reader (`sd.s`, `fat.s`) on cards other than the two tried (both 64 GB, UHS-I: a GPT, and an MBR laid out as cards are sold, 11 Dec 2026); a card of 32 GB or less has only been read in the host test. A card put in after the slot was empty is not read until a reset (11 Dec 2026): the host takes the card's bus power away and `sd.s` does not give it back. Nothing in the image waits for a card, so nothing was added. After a read error `fat_load` tries once more (11 Dec 2026): seen on the board with reads cut short by hand, not with an error of the card's own.
+- The exception handler's output in a test of the suites: it printed correctly for a bug during M4, and on the board from a scratch image (14 Dec 2026, a data abort).
+- Two UARTs at once: QEMU 8.2.2 has one, so the console and the LLM port have only run in separate images. `llm_baud=` sets divisors that QEMU ignores (on the Pi's debug UART three rates above the default have carried frames to the idle image, 12 Dec 2026, and the suite's generations, 14 Dec 2026). The Pi's LLM UART (RP1) will also need its pins and clock set up in M5.
+- The plan's 24-hour soak of the LLM port: the longest is 5,000 requests in 28 minutes, twice (12 Dec 2026). Line noise: every damaged frame so far was damaged on purpose by the test, or by the UART's 32 bytes.
+- `raw=1` and `single_turn=1` against the oracle, and in the suites beyond a smoke run: on the board they give what the same sources give under KVM (14 Dec 2026, two and three lines, and two with both set).
+
+## Milestones
+
+Milestones 0 to 4 were done in QEMU before a board was here. The first power-on of the Pi was on 9 Dec 2026.
+
+| | Milestone | State |
+| --- | --- | --- |
+| M0 | Workstation, repository, oracle | Done |
+| M1 | Design document | Reviewed 30 Nov 2026 |
+| M2 | Engine port | Done |
+| M3 | Bare metal on QEMU `virt` | Done |
+| M4 | LLM serial port in QEMU | Done; reviewed 12 Dec 2026 |
+| M5 | First light on the Pi | Booted, 4 of 4 cores, gate G1 decided for the firmware's initramfs (changed in M8: the image reads the card), the facts table corrected. Open: an echo seen on the header UART's pins |
+| M6 | Model on the Pi | Done: the five parity prompts match the oracle on the board, in both builds |
+| M8 | Performance and hardening | Started ahead of M7 at Tim Ellis's word (10 Dec 2026). So far: 122 to 129 tok/s prompt (a 196-token one 121), 22.8 to 23.3 decode (from 14.9 and 10.9); the model read from the card in 6.7 s, where the firmware took 31: a reset to the prompt in about 12.3 s, from 38, and power to the prompt 12.4 s with the board's boot loader settings of `docs/CARD.md`, step 4 (about 18 s without). With a fan (11 Dec 2026) the cores run at 3.0 GHz: 150 tok/s prompt and 25.9 decode on the first parity prompt, where 2.4 GHz gives 128 and 23.3; with the vector and the arena at fixed addresses (12 Dec 2026) 150 and 26.3 |
+| M7 | HDMI console | Done (10 Dec 2026): the banner and a chat turn on a 1920 x 1080 monitor, photographed; text moving up, photographed. Done after M8 was started, at Tim Ellis's word. The drawing rewritten 11 Dec 2026 (all the text painted again in memory order when it moves up), and seen on the monitor |
+| M9 | Documentation and release | Documentation: this guide, the root `README.md`, `LICENSE`, [CARD.md](CARD.md) cut to four steps, [CARD-INTERNALS.md](CARD-INTERNALS.md), and `make model`, `make parts` and `make card` (16 Dec 2026, in the form of the Radxa fork's, at Tim Ellis's word). No card image is published: users fill the card themselves. Release: not done; the issue upstream is not opened |
 
 ## Log
 
@@ -2627,6 +2959,18 @@ So the six stops of that evening were the supply giving way as four cores went t
 prompt 54.13 tok/s, from 54.15; decode 14.49, from 14.46.
 `/bench` (the second parity prompt), the first of the 800; whether a display was attached was not asked; "from" is the same prompt on the morning of that day (`-h1-ssd-only.log`).
 
-*Seen on the way: a slower speed under steady work.* The first 54 prompts all decoded at the figure above. From the seventh restart on, the last prompts of each eight were slower, and from about the twentieth it was the same every time: the first three prompts after a restart at the figure above, the fifth to the eighth at the slow one (the 800th: prompt 53.78, decode 14.16), the fourth at either. That is 2.3% of decode and 0.6% of the prompt, in one step, and a restart of 10 s takes it back. It has the shape of the two speeds of 12 Dec (a step by temperature, decode changed by more than the prompt), and is nearly twice their 1.3%; the 1.7B waits for memory more. The image prints no temperature, so none was read; the fan is held at 2,600 turns a minute as on 12 Dec. Whether the fan at full would keep the fast speed for this model is not tried: it needs a scratch image, and so a loader on the board.
+*Seen on the way: a slower speed under steady work.* The first 54 prompts all decoded at the figure above. From the seventh restart on, the last prompts of each eight were slower, and from about the twentieth it was the same every time: the first three prompts after a restart at the figure above, the fifth to the eighth at the slow one (the 800th: prompt 53.78, decode 14.16), the fourth at either. That is 2.3% of decode and 0.6% of the prompt, in one step, and a restart of 10 s takes it back. It has the shape of the two speeds of 12 Dec (a step by temperature, decode changed by more than the prompt), and is nearly twice their 1.3%; the 1.7B waits for memory more. The image prints no temperature, so none was read; the fan's speed follows the chip's temperature (`fan.s`), and what it turned at was not read either. Whether the fan at full would keep the fast speed for this model is not tried: it needs a scratch image, and so a loader on the board.
 
 **The stick set to bring every restart back to its loader (16 Dec 2026).** Tim Ellis: "the usb is in the computer - lets set this up to complete any missing steps that can use it". The stick's `config.txt` now has one line more than `sdcard/config.txt`: `set_reboot_order=0xf64`, the boot loader's option of 2025-01-14 (the boot order for the next restart only: USB, then NVMe), which the firmware sets each time it reads that file. So once the loader on the stick has been started, a `/reboot` or the watchdog should come back to the loader and not to the SSD's image; with the power off and on, or the stick out, the board starts from the SSD as before. The first start from the stick still needs a hand: Space held at power-on, with a keyboard and a monitor on the Pi, and USB chosen. The tree's `sdcard/config.txt` is unchanged and the EEPROM is not touched. The rest of the stick is as it was and was read back: the loader (456 bytes, the tree's build), `cmdline.txt`, the device tree, the 1.7B's file (crc32 `3d805dc5`). Not yet tried on the board.
+
+**The stick in the Pi, a plain restart: the SSD's image, as the boot order has it (16 Dec 2026).** Tim Ellis: "stick in pi and restarted". Log: `tests/logs/2026-12-16-pi5-stick-q0-up.log`. `/help` was answered at the image's prompt: the boot loader tries NVMe before USB, so the stick is reached through the boot menu only (Space at power-on). Not done yet; the loader's first restart will show whether the stick's `set_reboot_order` line holds. Built and waiting for it: the candidate `rows2-out` (28,476 bytes, crc32 `bbe67b4b`), the 1.7B's probe, and two scratch images that print the chip's temperature before each rate, one with the fan held at full.
+
+**M9: the documentation in the form of the Radxa fork's (16 Dec 2026).** Tim Ellis: "prepare the documentation in the style of the radxa one. include benchmarks and reorganise the project the same as that one." No hardware run; no source file changed, and the six images checked have the bytes they had (crc32 `2fe4c516`, `10263f72`, `888901b7`, `fde3ece8`, `2e50be5f`, `7b5c2e0c`), so no suite was run.
+
+*What there is now.* A root `README.md` with the figures and a benchmark table. `LICENSE`: MIT with this project's notice and upstream's, the Radxa fork's text; `NOTICE` says so and names what the drivers were written from. `docs/CARD.md` cut to four steps of commands; what they do, the card's files, `config.txt` line by line, how it boots, the clock, the boot loader settings for a faster start, limits and licences are in the new `docs/CARD-INTERNALS.md`. This file: the guide first, in the fork's order (what you need, build, QEMU, the board, the console and its settings, the port and its protocol, how it works, speed, size, verified, not verified, milestones), and this log after it unchanged. The table of sizes is the Pi's images as they are, per file and per form; the table after M4 with the design's estimates is gone from here (`docs/DESIGN.md`, section 11, has the estimates).
+
+*Three targets, as the fork has.* `make model` (and `make MODEL=1.7b model`): the checkpoint at a fixed revision, the exporter from a clone at a fixed commit in `build/`, the result checked against the SHA-256 of the file the board ran. `make parts`: Raspberry Pi's device tree from its firmware repository at the commit the bench's copy came from, checked. `make BOARD=rpi5 card CARD=DIR`: `tools/mksd.sh` with the image, the device tree and the model, into a mounted volume; nothing opens a device. `make run` now takes `ARGS='prompt="..."'` as the Makefile's own header writes it: the recipe quoted it twice and QEMU was handed the prompt's second word as a file.
+
+*Tried.* `make parts` fetched the file and its sum is right. `make model` for both models in a scratch copy of the tree, the checkpoints those already on this machine (nothing of theirs was downloaded): both files come out with the right sums. `make card`: its three refusals (no `BOARD=rpi5`, no `CARD=`, a directory that is not a mount point); not run onto a volume. The QEMU lines of the guide are this tree's output of today.
+
+*Not as the fork.* No sheet on the card (`sdcard/README.txt` there): rule 1 says what the card holds, and a sixth file would need Tim Ellis's word. No card image: the Pi's card is five files on FAT32, with nothing before the partition. No comparison with llama.cpp: it has not been run on this board. The fork is untouched.
