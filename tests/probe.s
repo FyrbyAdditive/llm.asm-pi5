@@ -102,12 +102,23 @@ fn kernel_main
         adrl    x1, __bss_end
         bl      mem_exclude
         .ifdef  BOARD_RPI5
-        mov     x0, #1                          // and the model, from the card
+        .ifdef  Q4K                             // and the model, from the card,
+        mov     x0, #2                          // where kernel.s puts it: the
+        .else                                   // 1.7B's from 2 GiB on, in the
+        mov     x0, #1                          // second range of RAM
+        .endif
         bl      arena_init
         bl      timer_ns
         mov     x23, x0
         adrl    x9, g_arena
         ldp     x21, x1, [x9]
+        .ifdef  Q4K
+        mov     x10, #0x80000000
+        add     x10, x10, #0xd00
+        cmp     x21, x10
+        ccmp    x10, x1, #2, lo
+        csel    x21, x10, x21, lo
+        .endif
         mov     x0, x21
         bl      fat_load
         add     x22, x21, x0
@@ -455,6 +466,9 @@ t_mbox: .long   0x00000001, 0
 
 // The pool's work, of which the probe has none.
 fn matmul_range
+        .ifdef  Q4K
+fn matmul4_range
+        .endif
 fn quant_x
 fn attn_range
 fn silu_mul
