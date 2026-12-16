@@ -188,6 +188,8 @@ Boot as in step 3. The banner's `model :` line reads `1081 MiB`.
 
 For a card in place of the stick: `make BOARD=rpi5 MODEL=1.7b` (`27960 build/rpi5-1.7b/image.img`), and that image and the card's mount point in the `mksd.sh` line.
 
+For an SSD on the PCIe connector: `make BOARD=rpi5 DISK=nvme MODEL=1.7b` (`29392 build/rpi5-1.7b-nvme/image.img`), and that image and the drive's mount point in the `mksd.sh` line. A restart takes 10 seconds to the prompt.
+
 ## If it does not work
 
 | You see | Do |
