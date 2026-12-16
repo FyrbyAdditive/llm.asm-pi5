@@ -1,0 +1,18 @@
+ /help
+commands: /clear /think /nothink /bench /bigger /smaller /reboot /halt /help
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6954 MiB
+  model : 1081 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> /bench
+
+[a return typed at 19:20:45, 10 s listened]
