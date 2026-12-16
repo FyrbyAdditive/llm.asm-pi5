@@ -2,7 +2,16 @@ llm.asm-pi
 ==========
 
 A bare-metal image for the Raspberry Pi 5 that runs Qwen3-0.6B, or as a
-second image Qwen3-1.7B, written in A64 assembly. This file credits the work it is built on.
+second image Qwen3-1.7B, written in A64 assembly. Copyright (c) 2026 Timothy
+Ellis, Fyrby Additive Manufacturing & Engineering, under the MIT licence in
+the file LICENSE. This file credits the work it is built on.
+
+It is a port of llm.asm by Alexey Fateev (alesha-pro),
+https://github.com/alesha-pro/llm.asm: the design of the bare-metal system,
+the inference engine, the .asmbin model format and its exporter, and the
+console's commands and behaviour are his. The A64 form of the engine is by
+Jordan Ritter (jpr5), https://github.com/jpr5/llm.asm, a port of the same
+project.
 
 The platform is written after alesha-pro/llm.asm, 02-baremetal-os. The
 inference engine in engine/ is a port of alesha-pro/llm.asm shared/*.asm,
@@ -35,9 +44,22 @@ No file was copied; every routine was rewritten to docs/DESIGN.md.
   font8x8.inc           the glyphs of font8x8_basic.h by Daniel Hepper
                         (github.com/dhepper/font8x8), public domain; the
                         table upstream's font8x8.inc holds
+  sd.s, fat.s           ours; the SD host and FAT from their specifications,
+                        the BCM2712's differences from Linux's
+                        sdhci-brcmstb.c, read as a reference
+  usb.s, nvme.s         ours; where the registers are and the order of
+                        bringing the bridges and drives up, from Linux
+                        (pcie-brcmstb.c, the xHCI and NVMe headers,
+                        nvme/host/pci.c), U-Boot and Circle, read as
+                        references, GPL-2.0; no code of theirs
+  fan.s                 ours; RP1's registers from Raspberry Pi's device
+                        tree and Linux (pwm-rp1.c, clk-rp1.c,
+                        pinctrl-rp1.c), read as references; no code of theirs
   tests/kt.s        record format of jpr5/llm.asm aarch64/tests (test-time only)
 
-Both projects are distributed under the MIT licence below.
+Both projects are distributed under the MIT licence below, with the
+copyright notice below. That notice is kept in LICENSE beside this project's
+own.
 
 ------------------------------------------------------------------------------
 MIT License

@@ -16,6 +16,10 @@
 #   make probe      the first-light probe for BOARD (tests/probe.s)
 #   make kbench     the kernel bench for BOARD (tests/kbench.s, tests/kbench.py)
 #   make loader     the development loader for BOARD (tests/loader.s)
+#   make model      fetch the model's checkpoint and export it (MODEL=1.7b for the larger)
+#   make parts      fetch Raspberry Pi's device tree for the Pi 5
+#   make card       with BOARD=rpi5 and CARD=/where/it/is/mounted: the image, the
+#                   model and the parts onto a mounted FAT32 card, stick or drive
 
 AS      := as
 ASFLAGS := -march=armv8.2-a+dotprod -I.
@@ -288,5 +292,54 @@ run: $(I)/image.img
 clean:
 	rm -rf $(BUILD)/engine* $(BUILD)/clang* $(BUILD)/test* $(BUILD)/virt* $(BUILD)/rpi5*
 
+# What a card needs and this repository does not hold. Each target checks what
+# it made or fetched against the sum of the file the bench's board ran.
+#
+# make model: the checkpoint from Hugging Face at a fixed revision (1.5 GB; the
+# 1.7B's 4.1 GB), exported to .asmbin by the exporter of a clone at a fixed
+# commit, kept in build/: upstream's for the 0.6B, the oracle's for the 1.7B's
+# Q4_K rows (docs/DESIGN.md, D17).
+SRC      := https://github.com/$(if $(Q4K),jpr5,alesha-pro)/llm.asm
+SRC_REV  := $(if $(Q4K),251f38dca6edf69a41511019fc9fd577b86b4144,31ec3af03ce17c3179488357e24adcf0b3db738e)
+SRC_DIR  := $(BUILD)/$(if $(Q4K),oracle,upstream)
+QWEN     := https://huggingface.co/Qwen/Qwen3-$(if $(Q4K),1.7B/resolve/70d244cc86ccca08cf5af4e1e306ecf908b1ad5e,0.6B/resolve/c1899de289a04d12100db370d81485cdf75e47ca)
+QWEN_DIR := models/qwen3-$(MODEL)-bf16
+QWEN_SET := config.json tokenizer.json $(if $(Q4K),tokenizer_config.json model.safetensors.index.json \
+            model-00001-of-00002.safetensors model-00002-of-00002.safetensors,model.safetensors)
+EXPORT   := $(if $(Q4K),--quant q4_k --imatrix $(SRC_DIR)/scripts/imatrix/qwen3-1.7b.npz,--scale-dtype fp16)
+FILE_SHA := $(if $(Q4K),0a7b480ed5d06cbdbb157b6825a875184e998a436e7a888b3a85668e96ad3cf8,14dc92c18dfd4182be6627558f716b9e7c5ebf9bc657b0ff700304e5a6502796)
+model:
+	@mkdir -p $(QWEN_DIR) $(BUILD)
+	@test -d $(SRC_DIR) || git clone -q $(SRC) $(SRC_DIR)
+	@git -C $(SRC_DIR) checkout -q $(SRC_REV)
+	@for f in $(QWEN_SET); do \
+	  test -s $(QWEN_DIR)/$$f || { echo "fetching $$f"; curl -L --fail -C - -o $(QWEN_DIR)/$$f.part $(QWEN)/$$f \
+	    && mv $(QWEN_DIR)/$$f.part $(QWEN_DIR)/$$f; } || exit 1; done
+	python3 $(SRC_DIR)/scripts/export_weights.py --model-dir $(QWEN_DIR) --out $(FILE) $(EXPORT)
+	@echo "$(FILE_SHA)  $(FILE)" | sha256sum -c -
+
+# make parts: the Pi 5's device tree, from Raspberry Pi's firmware repository
+# at the commit the bench's copy came from.
+PARTS   := $(BUILD)/parts
+DTB     := bcm2712-rpi-5-b.dtb
+DTB_URL := https://raw.githubusercontent.com/raspberrypi/firmware/c9b4ab934a9057605176e4cd059ba64d20876c5f/boot/$(DTB)
+DTB_SHA := 5dc2627ac581eb9f82366bc28011e1e70a7da41a63a10ecca908ab2719766945
+parts:
+	@mkdir -p $(PARTS)
+	@test -s $(PARTS)/$(DTB) || { echo "fetching $(DTB)"; curl -L --fail -o $(PARTS)/$(DTB).part $(DTB_URL) \
+	  && mv $(PARTS)/$(DTB).part $(PARTS)/$(DTB); }
+	@echo "$(DTB_SHA)  $(PARTS)/$(DTB)" | sha256sum -c -
+
+# make BOARD=rpi5 card CARD=/media/you/CARD: the image, the two text files, the
+# device tree and the model onto a mounted FAT32 volume: a card, or with
+# DISK=usb or DISK=nvme a stick or a drive. tools/mksd.sh copies files and
+# nothing else; nothing here opens a device.
+card: $(I)/image.img
+	@test "$(BOARD)" = rpi5 || { echo "a card is for the Pi: make BOARD=rpi5 card CARD=/media/you/CARD"; exit 1; }
+	@test -n "$(CARD)" || { echo "name the mounted volume: make BOARD=rpi5 card CARD=/media/you/CARD"; exit 1; }
+	@test -s $(FILE) || { echo "no model at $(FILE): run 'make$(if $(Q4K), MODEL=1.7b) model' first"; exit 1; }
+	@test -s $(PARTS)/$(DTB) || { echo "no device tree in $(PARTS): run 'make parts' first"; exit 1; }
+	IMAGE=$(I)/image.img tools/mksd.sh $(CARD) $(PARTS)/$(DTB) $(FILE)
+
 .DELETE_ON_ERROR:
-.PHONY: all probe kbench loader el3 test test-a76 test-qemu test-qemu-a76 test-serial test-serial-a76 size run clean image
+.PHONY: all probe kbench loader el3 test test-a76 test-qemu test-qemu-a76 test-serial test-serial-a76 size run clean image model parts card
