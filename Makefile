@@ -172,7 +172,7 @@ SCREEN   := $(if $(filter rpi5,$(BOARD)),$(if $(filter 0,$(DISPLAY)),,fbcon))
 PLATFORM := boot fdt drivers runtime smp kernel serial $(if $(filter rpi5,$(BOARD)),$(DISK) fat $(SCREEN) fan)
 I        := $(BUILD)/$(BOARD)$(V)$(if $(filter-out sd,$(DISK)),-$(DISK))$(if $(filter rpi5,$(BOARD)),$(if $(SCREEN),,-noscreen))$(if $(filter 1,$(EXACT)),-exact)
 BOARDSYM := $(if $(filter rpi5,$(BOARD)),BOARD_RPI5,$(if $(filter virt-llm,$(BOARD)),BOARD_VIRT_LLM,BOARD_VIRT))
-SYMS     := $(BOARDSYM) $(if $(SCREEN),DISPLAY) $(QSYM)
+SYMS     := $(BOARDSYM) $(if $(SCREEN),DISPLAY) $(if $(filter-out sd,$(DISK)),DRIVE) $(QSYM)
 IMAGE_O  := $(PLATFORM:%=$(I)/%.o) $(ENGINE:%=$(I)/%.o)
 
 $(I)/%.o: %.s macros.inc board.inc engine/constants.inc

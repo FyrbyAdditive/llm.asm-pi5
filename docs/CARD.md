@@ -199,5 +199,5 @@ For an SSD on the PCIe connector: `make BOARD=rpi5 DISK=nvme MODEL=1.7b` (`29392
 | Text on the serial line, a black screen | The monitor was not there when the Pi was powered (a KVM switch pointing elsewhere counts as not there). Power the Pi again with the monitor on its input. |
 | With a fan: replies that turn to nonsense or stop part-way | This Pi does not hold 2.9 GHz. On the card, in `config.txt`, make it `arm_freq=2800`. If that does not help, delete the `arm_freq`, `initial_turbo` and `over_voltage_delta` lines. |
 | The Pi stops answering, then starts again by itself | It hung, and its watchdog restarted it. With a fan: as the row above. |
-| `fatal: no model (model.asmbin on the card)` | The file is missing, misnamed, or the partition is not FAT32. Copy it again. |
+| `fatal: no model (model.asmbin on the card)`, or `on the drive` from a stick's or an SSD's image | The file is missing, misnamed, or the partition is not FAT32. Copy it again. |
 | `fatal: not a complete .asmbin ... model` | The file is the other model's, or was cut short. Each image reads its own: the 0.6B's the Q8_0 file, the 1.7B's the Q4_K file. |

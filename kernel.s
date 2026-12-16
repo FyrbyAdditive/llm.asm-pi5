@@ -914,17 +914,21 @@ s_ms:           .asciz  " ms ("
 s_tps:          .asciz  " tok/s)\n"
 s_cores:        .asciz  " tok/s, cores="
 s_ctx:          .asciz  ") ctx="
+        .ifdef  BOARD_RPI5
         .ifdef  DISPLAY
         .pushsection .last, "ax"                // 45 bytes for the 44 the screen's names took
+        .endif
+        .ifdef  DRIVE                           // DISK=usb, DISK=nvme
+s_no_model:     .asciz  "\nfatal: no model (model.asmbin on the drive)\n"
+        .else
 s_no_model:     .asciz  "\nfatal: no model (model.asmbin on the card)\n"
+        .endif
+        .ifdef  DISPLAY
         .balign 4
         .popsection
-        .else
-        .ifdef  BOARD_RPI5
-s_no_model:     .asciz  "\nfatal: no model (model.asmbin on the card)\n"
+        .endif
         .else
 s_no_model:     .asciz  "\nfatal: no model (pass it as the initrd)\n"
-        .endif
         .endif
         .ifdef  Q4K
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v4 Qwen3 Q4_K model\n"
