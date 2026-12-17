@@ -9,9 +9,13 @@ stick or an NVMe drive, with the program built for that.
 
 What you need
 -------------
-- A Raspberry Pi 5 with its own 27 W power supply and a heat sink. It was
-  built and measured on one board, with 16 GB of memory. On two other
-  supplies that board stopped at the first question.
+- A Raspberry Pi 5 with 8 GB or 16 GB of memory, its own 27 W power supply
+  and a heat sink. It was built and measured on a 16 GB board and checked
+  on an 8 GB one; Qwen3-1.7B needs the 16 GB one. On two other
+  supplies the 16 GB board stopped at the first question.
+- The Pi's boot loader dated 4 Aug 2026 or later. With a monitor and no
+  card in, the top of the screen gives its date. On an older one a reply
+  now and then comes slower; Raspberry Pi Imager has a card that updates it.
 - A Raspberry Pi Debug Probe, or another 3.3 V USB serial adapter, on the
   Pi's 3-pin debug connector between the two micro-HDMI sockets. Not on the
   40-pin header.

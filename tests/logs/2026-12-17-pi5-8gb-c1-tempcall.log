@@ -1,0 +1,411 @@
+
+[hw.py: boots2.py: /tmp/claude-1000/s/352080694220/scratchpad/t-fanlog/build/rpi5/image.img, crc32 0a96af61, 2026-12-17 22:50:27]
+
+loader: send
+
+[hw.py: sent 25690 bytes, bootargs: threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 1352 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+[st T 31235 thr  0000000000000000 hz 0 calls_ns 12426]
+
+asm-llm> [fan  0000000000000002]
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 152.27 ms (164.18 tok/s)
+[decode]  53 tok in 2012.59 ms (25.84 tok/s, cores=4) ctx=80/2048
+[st T 38929 thr  0000000000000000 hz 0 calls_ns 5648]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 152.36 ms (164.09 tok/s)
+[decode]  53 tok in 2021.00 ms (25.73 tok/s, cores=4) ctx=80/2048
+[st T 43325 thr  0000000000000000 hz 0 calls_ns 7648]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 152.19 ms (164.26 tok/s)
+[decode]  53 tok in 2028.50 ms (25.63 tok/s, cores=4) ctx=80/2048
+[st T 42226 thr  0000000000000000 hz 0 calls_ns 7796]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 152.29 ms (164.16 tok/s)
+[decode]  53 tok in 2034.05 ms (25.56 tok/s, cores=4) ctx=80/2048
+[st T 43325 thr  0000000000000000 hz 0 calls_ns 7630]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 152.26 ms (164.19 tok/s)
+[decode]  53 tok in 2028.03 ms (25.64 tok/s, cores=4) ctx=80/2048
+[st T 43875 thr  0000000000000000 hz 0 calls_ns 7426]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 152.43 ms (164.01 tok/s)
+[decode]  53 tok in 2034.74 ms (25.56 tok/s, cores=4) ctx=80/2048
+[st T 45523 thr  0000000000000000 hz 0 calls_ns 120148]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 152.29 ms (164.16 tok/s)
+[decode]  53 tok in 2028.21 ms (25.64 tok/s, cores=4) ctx=80/2048
+[st T 44424 thr  0000000000000000 hz 0 calls_ns 130926]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 153.07 ms (163.32 tok/s)
+[decode]  53 tok in 2038.14 ms (25.51 tok/s, cores=4) ctx=80/2048
+[st T 45523 thr  0000000000000000 hz 0 calls_ns 7629]
+
+asm-llm> 
+[st T 41127 thr  0000000000000000 hz 0 calls_ns 7444]
+
+asm-llm> /reboot
+
+  0.94 RPi: BOOTSYS release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  0.94 MFG_VER: 3
+  0.94 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev d04171 stc 948241
+  0.95 AON_RESET: 00000000 PM_RSTS 00000020
+  0.96 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.96 EEPROM ID 0x852015
+  0.97 SFDP v1.0 Param v1.0 Capacity 4096KB
+  0.97 RP1_BOOT chip ID: 0x20001927
+  0.98 PCIEx1: PWR 0 DET_WAKE 0
+  0.98 part 00000000 reset_info 00000000
+  0.98 PMIC power-on reset-event 00000000 rtc 00000055 alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  1.00 SDRAM_CONFIG: 14 board-rev 00000001
+  1.00 Initialising SDRAM rank 2 total-size: 64Gbit part: 0 (0x14 0x14) odt: 0
+  1.00 memsys_init: 0 64Gbit MCB 0x80015ff0: 7920
+  1.01 DDR 4267 Mbps dual-rank:1 byte-mode:0 size-gbit:64 part-config:0 odt:0 lpddr4x:1
+  1.71 RP1 FW: load 0
+  1.73 RP1_BOOT chip ID: 0x20001927
+  2.91 RP1 FW: load 1
+  3.17 SDC start - success
+  3.40 OTP boardrev d04171 bootrom a a
+  3.40 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  3.40 VC-JTAG unlocked
+  3.43 RP1_BOOT chip ID: 0x20001927
+
+  4.18 AB: P:N C:1
+  4.22 PCI2 init
+  4.22 PCI2 reset
+  4.24 PCI2 inbound window 3b000000 8192KB
+  4.26 PCIe scan 00001de4:00000001
+  4.26 RP1_CHIP_INFO 20001927
+
+  4.27 RPi: BOOTLOADER release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  4.27 MFG_VER: 3
+  4.27 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev d04171 stc 4278970
+  4.28 EEPROM ID 0x852015
+  4.29 SFDP v1.0 Param v1.0 Capacity 4096KB
+  4.29 PCIEx1: PWR 0 DET_WAKE 0
+  4.29 M.2 PCIe HAT not detected.
+  4.30  state 03
+  4.30 usb_pd_init status 3
+  4.30 USB_PD CONFIG 0 43
+  4.32 XHCI-STOP
+  4.32 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.33 USBSTS 1
+  4.33 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.34 xHC0 ports 3 slots 31 intrs 4
+  4.35 XHCI-STOP
+  4.35 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.36 USBSTS 1
+  4.36 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.36 xHC1 ports 3 slots 31 intrs 4
+  4.37 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.37 Current 5000 mA
+  4.37 Voltage 5000 mV
+  4.38 USB-PD: src-cap PDO object2 0x0002d12c
+  4.38 Current 3000 mA
+  4.38 Voltage 9000 mV
+  4.39 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.39 Current 2250 mA
+  4.39 Voltage 12000 mV
+  4.39 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.40 Current 1800 mA
+  4.40 Voltage 15000 mV
+  4.44 SD_OC: 0
+  4.44 Boot mode: SD (01) order f4
+  4.96 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.97 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  5.16 OCR c0ff8000 [286]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  5.17 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  5.18 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  5.19 MBR: 0x00000001, 1325055 type: 0xee
+  5.19 MBR: 0x00000000,       0 type: 0x00
+  5.20 MBR: 0x00000000,       0 type: 0x00
+  5.20 MBR: 0x00000000,       0 type: 0x00
+  5.20 Trying partition: 0
+  5.21 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.22 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.22 Matched GUID bootable-part-idx 0 want partition 0
+  5.23 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.23 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.24 FAT32 clusters 160960
+  5.25 [sdcard] autoboot.txt not found
+  5.25 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.25 Trying partition: 1
+  5.26 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.27 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.27 Matched GUID bootable-part-idx 0 want partition 0
+  5.28 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.28 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.29 FAT32 clusters 160960
+  5.30 Read config.txt bytes      164 hnd 0x27029
+  5.30 pieeprom.sig
+  5.30 hash: fe6328c136ec79210c8f025b2889b3b924e0a04b1af6f427d7cf078295ca1adc
+  5.31 ts: 1797544148
+  5.57 SELF-UPDATE timestamp current 1797544148 new 1797544148 skip
+  5.57 MFG ver device 1 image 3 
+  5.58 usb_max_current_enable default 0 max-current 5000
+
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 25690 bytes, bootargs: threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 1352 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+[st T 34532 thr  0000000000000000 hz 0 calls_ns 12241]
+
+asm-llm> [fan  0000000000000002]
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 152.30 ms (164.15 tok/s)
+[decode]  53 tok in 2026.52 ms (25.66 tok/s, cores=4) ctx=80/2048
+[st T 42226 thr  0000000000000000 hz 0 calls_ns 6019]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 152.26 ms (164.20 tok/s)
+[decode]  53 tok in 2033.26 ms (25.57 tok/s, cores=4) ctx=80/2048
+[st T 44424 thr  0000000000000000 hz 0 calls_ns 7648]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 152.98 ms (163.42 tok/s)
+[decode]  53 tok in 2038.42 ms (25.51 tok/s, cores=4) ctx=80/2048
+[st T 44974 thr  0000000000000000 hz 0 calls_ns 7426]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 152.94 ms (163.46 tok/s)
+[decode]  53 tok in 2038.12 ms (25.51 tok/s, cores=4) ctx=80/2048
+[st T 44974 thr  0000000000000000 hz 0 calls_ns 7482]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 153.00 ms (163.40 tok/s)
+[decode]  53 tok in 2038.14 ms (25.51 tok/s, cores=4) ctx=80/2048
+[st T 46073 thr  0000000000000000 hz 0 calls_ns 7630]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 153.00 ms (163.40 tok/s)
+[decode]  53 tok in 2037.86 ms (25.52 tok/s, cores=4) ctx=80/2048
+[st T 46073 thr  0000000000000000 hz 0 calls_ns 7611]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 153.01 ms (163.38 tok/s)
+[decode]  53 tok in 2038.14 ms (25.51 tok/s, cores=4) ctx=80/2048
+[st T 46622 thr  0000000000000000 hz 0 calls_ns 7612]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 152.96 ms (163.44 tok/s)
+[decode]  53 tok in 2038.52 ms (25.51 tok/s, cores=4) ctx=80/2048
+[st T 46073 thr  0000000000000000 hz 0 calls_ns 7648]
+
+asm-llm> 
+[st T 42776 thr  0000000000000000 hz 0 calls_ns 7703]
+
+asm-llm> /reboot
+
+  0.94 RPi: BOOTSYS release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  0.94 MFG_VER: 3
+  0.94 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev d04171 stc 949876
+  0.95 AON_RESET: 00000000 PM_RSTS 00000020
+  0.96 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.96 EEPROM ID 0x852015
+  0.97 SFDP v1.0 Param v1.0 Capacity 4096KB
+  0.97 RP1_BOOT chip ID: 0x20001927
+  0.98 PCIEx1: PWR 0 DET_WAKE 0
+  0.98 part 00000000 reset_info 00000000
+  0.98 PMIC power-on reset-event 00000000 rtc 00000084 alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  1.00 SDRAM_CONFIG: 14 board-rev 00000001
+  1.00 Initialising SDRAM rank 2 total-size: 64Gbit part: 0 (0x14 0x14) odt: 0
+  1.01 memsys_init: 0 64Gbit MCB 0x80015ff0: 7920
+  1.01 DDR 4267 Mbps dual-rank:1 byte-mode:0 size-gbit:64 part-config:0 odt:0 lpddr4x:1
+  1.71 RP1 FW: load 0
+  1.73 RP1_BOOT chip ID: 0x20001927
+  2.91 RP1 FW: load 1
+  3.17 SDC start - success
+  3.40 OTP boardrev d04171 bootrom a a
+  3.40 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  3.41 VC-JTAG unlocked
+  3.43 RP1_BOOT chip ID: 0x20001927
+
+  4.19 AB: P:N C:1
+  4.22 PCI2 init
+  4.22 PCI2 reset
+  4.24 PCI2 inbound window 3b000000 8192KB
+  4.26 PCIe scan 00001de4:00000001
+  4.27 RP1_CHIP_INFO 20001927
+
+  4.27 RPi: BOOTLOADER release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  4.27 MFG_VER: 3
+  4.28 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev d04171 stc 4281561
+  4.29 EEPROM ID 0x852015
+  4.29 SFDP v1.0 Param v1.0 Capacity 4096KB
+  4.29 PCIEx1: PWR 0 DET_WAKE 0
+  4.30 M.2 PCIe HAT not detected.
+  4.30  state 03
+  4.30 usb_pd_init status 3
+  4.30 USB_PD CONFIG 0 43
+  4.33 XHCI-STOP
+  4.33 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.33 USBSTS 1
+  4.33 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.34 xHC0 ports 3 slots 31 intrs 4
+  4.35 XHCI-STOP
+  4.35 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.36 USBSTS 1
+  4.36 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.37 xHC1 ports 3 slots 31 intrs 4
+  4.37 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.38 Current 5000 mA
+  4.38 Voltage 5000 mV
+  4.38 USB-PD: src-cap PDO object2 0x0002d12c
+  4.38 Current 3000 mA
+  4.39 Voltage 9000 mV
+  4.39 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.39 Current 2250 mA
+  4.39 Voltage 12000 mV
+  4.40 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.40 Current 1800 mA
+  4.40 Voltage 15000 mV
+  4.45 SD_OC: 0
+  4.45 Boot mode: SD (01) order f4
+  4.96 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.97 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  5.17 OCR c0ff8000 [286]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  5.17 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  5.18 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  5.19 MBR: 0x00000001, 1325055 type: 0xee
+  5.19 MBR: 0x00000000,       0 type: 0x00
+  5.20 MBR: 0x00000000,       0 type: 0x00
+  5.20 MBR: 0x00000000,       0 type: 0x00
+  5.21 Trying partition: 0
+  5.21 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.22 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.23 Matched GUID bootable-part-idx 0 want partition 0
+  5.23 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.24 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.24 FAT32 clusters 160960
+  5.25 [sdcard] autoboot.txt not found
+  5.25 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.26 Trying partition: 1
+  5.26 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.27 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.28 Matched GUID bootable-part-idx 0 want partition 0
+  5.28 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.29 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.29 FAT32 clusters 160960
+  5.30 Read config.txt bytes      164 hnd 0x27029
+  5.30 pieeprom.sig
+  5.30 hash: fe6328c136ec79210c8f025b2889b3b924e0a04b1af6f427d7cf078295ca1adc
+  5.31 ts: 1797544148
+  5.57 SELF-UPDATE timestamp current 1797544148 new 1797544148 skip
+  5.58 MFG ver device 1 image 3 
+  5.58 usb_max_current_enable default 0 max-current 5000
+
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 25690 bytes, bootargs: threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 1352 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+[st T 36181 thr  0000000000000000 hz 0 calls_ns 12278]
+
+asm-llm> [fan  0000000000000002]
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 153.20 ms (163.19 tok/s)
+[decode]  53 tok in 2038.58 ms (25.51 tok/s, cores=4) ctx=80/2048
+[st T 44424 thr  0000000000000000 hz 0 calls_ns 5852]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 153.05 ms (163.34 tok/s)
+[decode]  53 tok in 2038.54 ms (25.51 tok/s, cores=4) ctx=80/2048
+[st T 44974 thr  0000000000000000 hz 0 calls_ns 7611]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 152.96 ms (163.44 tok/s)
+[decode]  53 tok in 2038.58 ms (25.51 tok/s, cores=4) ctx=80/2048
+[st T 47722 thr  0000000000000000 hz 0 calls_ns 7426]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 153.02 ms (163.38 tok/s)
+[decode]  53 tok in 2039.59 ms (25.50 tok/s, cores=4) ctx=80/2048
+[st T 47722 thr  0000000000000000 hz 0 calls_ns 7907]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 152.87 ms (163.53 tok/s)
+[decode]  53 tok in 2038.56 ms (25.51 tok/s, cores=4) ctx=80/2048
+[st T 47722 thr  0000000000000000 hz 0 calls_ns 7426]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 153.00 ms (163.40 tok/s)
+[decode]  53 tok in 2038.44 ms (25.51 tok/s, cores=4) ctx=80/2048
+[st T 48821 thr  0000000000000000 hz 0 calls_ns 7629]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 153.04 ms (163.36 tok/s)
+[decode]  53 tok in 2038.51 ms (25.51 tok/s, cores=4) ctx=80/2048
+[st T 47172 thr  0000000000000000 hz 0 calls_ns 7444]
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 153.13 ms (163.26 tok/s)
+[decode]  53 tok in 2038.37 ms (25.51 tok/s, cores=4) ctx=80/2048
+[st T 47722 thr  0000000000000000 hz 0 calls_ns 7630]
+
+asm-llm> 

@@ -1,6 +1,6 @@
 # llm.asm-pi: Qwen3 on a bare Raspberry Pi 5, in 25 KB of A64 assembly
 
-A card, a USB stick or an SSD that boots a Raspberry Pi 5 (BCM2712, four Cortex-A76 cores) straight into a chat with **Qwen/Qwen3-0.6B**, or as a second image **Qwen/Qwen3-1.7B**. There is **no operating system on it: no Linux, no C, no libc**. It is a port of [alesha-pro/llm.asm, 02-baremetal-os](https://github.com/alesha-pro/llm.asm/tree/main/02-baremetal-os), by Alexey Fateev, to this board, by way of the A64 engine in [jpr5/llm.asm](https://github.com/jpr5/llm.asm), by Jordan Ritter. MIT licence: `LICENSE` carries this project's copyright notice and upstream's, and `NOTICE` says what came from where.
+For the Raspberry Pi 5 with **8 GB or 16 GB** of memory. A card, a USB stick or an SSD that boots a Raspberry Pi 5 (BCM2712, four Cortex-A76 cores) straight into a chat with **Qwen/Qwen3-0.6B**, or as a second image **Qwen/Qwen3-1.7B**. There is **no operating system on it: no Linux, no C, no libc**. It is a port of [alesha-pro/llm.asm, 02-baremetal-os](https://github.com/alesha-pro/llm.asm/tree/main/02-baremetal-os), by Alexey Fateev, to this board, by way of the A64 engine in [jpr5/llm.asm](https://github.com/jpr5/llm.asm), by Jordan Ritter. MIT licence: `LICENSE` carries this project's copyright notice and upstream's, and `NOTICE` says what came from where.
 
 - **25,144 bytes** of code and constants in the 0.6B's image, 27,960 in the 1.7B's, with 2.09 and 5.18 MiB of zeroed data beside them. Per file under [Size](#size).
 - **164.89 tok/s** reading a prompt and **28.18 tok/s** writing the reply with Qwen3-0.6B; **55.22** and **15.65** with Qwen3-1.7B. On four cores at 2.9 GHz; the tables are under [Speed](#speed).
@@ -8,9 +8,10 @@ A card, a USB stick or an SSD that boots a Raspberry Pi 5 (BCM2712, four Cortex-
 - **Three ways in**: a chat prompt on the debug serial port, the same text on a monitor, and a second serial port that carries a framed protocol for programs, with a Python client.
 - **Checked against a reference engine.** Every image gives jpr5/llm.asm's tokens on upstream's five parity prompts and on six recorded conversations, in QEMU and on the board, for both models.
 
-Three things to know before anything else:
+Four things to know before anything else:
 
-- Everything here has run on **one board**, the 16 GB one.
+- Everything here was built and measured on **one board**, the 16 GB one. An 8 GB board starts the 0.6B card and passes the eleven checks at the same speed (17 Dec 2026), and nothing else has run on it. The 1.7B image is for the 16 GB board.
+- The Pi's **boot loader** has to be Raspberry Pi's release of 4 Aug 2026 or later, or a reply now and then comes 5% slower. [CARD.md](CARD.md) has the check.
 - With a fan, the card runs the cores at **2.9 GHz with 0.05 V added**, where Raspberry Pi's rate is 2.4 GHz. The bench's board hung three times in two days at that rate and the cause is not known. See [The card](#the-card).
 - The boot loader is Raspberry Pi's, in the board, not ours. The image starts where a Linux kernel would.
 
@@ -2994,3 +2995,74 @@ Why, most likely: the board's boot loader has `NET_INSTALL_ENABLED=0` and `NET_I
 *The fork.* GitHub does not fork a repository into the account that owns it, so it is not one there. The first ten commits are the Radxa repository's, hash for hash (the fork point is `36b1045` in both), since that history was given the same address on 9 Dec. Pushed: `main`, the branches `rows2-out` and `drive-wording`, and the ten tags.
 
 *Joined the same day.* Tim Ellis, of the commit list: "there are lots of consecutive log entries that are noisy and could be consolidated in git", "ones prefixed with \"Log:\"", "dont consolidate all of them maybe try and do it intelligently in groups or soemthing". 24 `Log:` commits that sat next to each other on one subject are now 9, each with the last one's files and date and the messages of all of them: the card reader by hand (11 Dec), the run-to-run speed (12 Dec), the three timings against other implementations (13 Dec), the tokeniser's ranks, the tiles, the placement (13 and 14 Dec), the starts of 15 Dec, and the evening of the power supply in two (16 Dec). `main` goes from 198 commits to 183. No commit with a tag or a branch on it, or named by its hash anywhere, was joined into a later one; the files at every commit that is left are the files it had, and no entry of this log changed. Commits from 11 Dec on have new hashes for the second time, the ones named here changed with them, and the first push was replaced.
+
+**A second board: an 8 GB Pi 5 starts the guide's card (17 Dec 2026).** With Tim Ellis at the board: "got the pi 8Gb here. a card is in the slot. ensure card is setup right."
+
+*The card.* It was the bench's 0.6B card in this computer's reader: the model and the device tree right by their sums, the kernel file the 456-byte loader, and five files left from the Radxa. Those and the loader were copied aside and taken off, and `make BOARD=rpi5 card` wrote the rest: seven files, the kernel the tree's image (25,144 bytes, CRC-32 `2fe4c516`), each compared with its source after the card was mounted again.
+
+*The board.* Revision `d04171`, boot loader 2026/05/11 as it came, its lines on the serial port; its settings were not read. Its memory by the boot loader: `SDRAM_CONFIG: 14`, 64 Gbit in two ranks, `DDR 4267 Mbps dual-rank:1 byte-mode:0`; the bench's 16 GB board is `1b`, 128 Gbit, `byte-mode:1`. A supply that offers 5 V at 5 A, and a fan (Tim Ellis: "it does have a fan"). Its HDMI goes to the KVM switch, which was not pointing at it (Tim Ellis: "it is in the KVM but not selevted"); how many displays the image saw was not asked.
+
+*What ran.* The first start, listened to and nothing sent (the boot loader's lines before 9.07 s of its clock are not in the log): the banner with 4 cores, 2,900 MHz, the model 613 MiB, and an arena of 1,352 MiB where the 16 GB board has 9,536, so the three copies of the weights were made. `/bench` five times: the reply's text is the 16 GB board's of 15 Dec in all five (25 tokens in, 53 out). The first: prompt 163.84 tok/s, from 161.82; decode 25.85, from 25.80 ("from" is the Speed table's `/bench` row, the 16 GB board through the loader with no display; the 8 GB board's HDMI in the KVM, not selected); the other four are in the log. `/reboot`: back at the prompt 13.1 s later, the whole of the boot loader's start in the log.
+
+*The eleven checks, through the loader* (the loader put back on the card for it): every one gives the oracle's tokens. The first parity prompt: prompt 166.80 tok/s, from 164.89; decode 28.16, from 28.18 ("from" is the Speed table's first row, the 16 GB board's USB image; here the card's image).
+
+*Decode is not steady on this board, and why.* The same prompt's decode differed by up to 5% from one start to the next (`-b2`), and in eight starts with `/bench` three times in each the first was 24.42 every time and the second 25.7 (`-b3`). Scratch images, not kept, each printing one more thing at the prompt:
+
+| Printed | Seen |
+| --- | --- |
+| Each state the fan rule sets the clock by (`-b4`) | Set once at the start, never again, and decode dipped all the same |
+| The firmware's throttle flags, the ARM clock as it measures it, the longest of the second's firmware calls (`-b5`) | No flag, 2,900 MHz at every look, and a call of 117 ms beside every dip |
+| The temperature call alone, timed (`-b6`) | 0.86 ms, or 4.86 ms, or 103 to 104 ms; each long one beside a decode about 1.2 tok/s lower |
+
+`fan_poll` asks the firmware for the temperature once a second and waits for the answer on the core that runs the generation, so the other three wait with it. Raspberry Pi's release notes for the boot loader of 4 Aug 2026 have it: "arm_mbox: Avoid slow calls every mbox message. They are only meant to be called every 100ms (arm_loader_update_throttled_status) or 20ms (power_monitor_execute) but are called once per mbox message." This board's boot loader was 2026/05/11; the bench's is 2026/12/02, and its decode repeats. Not the memory, then.
+
+*The boot loader updated, and that ends it.* On Tim Ellis's word ("yes, card in computer"): Raspberry Pi's 2026/12/02 image (`8f766213`) unchanged, its settings the factory ones, on the card as `pieeprom.upd` and `pieeprom.sig` beside the loader. The board's lines (`-c0`): `SELF-UPDATE timestamp current 0 new 1797544148`, `Writing EEPROM`, `Verify BOOT EEPROM`, `BOOT-EEPROM: UPDATED`, a restart by itself; the new boot loader wrote once more (`MFG ver device 1 image 3`), restarted, then `skip` and the loader. The two files are still on the card and are skipped at each start. After it:
+
+| | Boot loader 2026/05/11 | 2026/12/02 |
+| --- | --- | --- |
+| The temperature call, timed by the scratch image (`-b6`, `-c1`) | 0.86 ms, 4.86 ms, or 103 to 104 ms | 5.6 to 7.9 millionths of a second, the longest in 24 runs 0.13 ms |
+| `/bench` in the scratch image, three starts of eight | A dip in every start | None; 25.84 at the first, 25.51 once the board is warm |
+| The tree's image, the first `/bench` of a start (`-b3`, `-c2`) | 24.42 in eight starts of eight | 25.52 to 25.55 in four of four |
+| The eleven checks (`-b1`, `-c3`) | All the oracle's tokens | All the oracle's tokens |
+
+The first parity prompt on the new boot loader: prompt 166.74 tok/s, from 164.89; decode 27.83, from 28.18 ("from" as above, the 16 GB board). The guides now tell a reader to check the boot loader before anything else.
+
+*Looked at, not built.* The temperature asked for at one look and read at the next, so that no call is waited for: it would take the image out of the firmware's hands on any boot loader, for some bytes; on 2026/12/02 a call is some millionths of a second, so there it buys nothing.
+
+*Not done on this board.* The 1.7B (its third copy does not fit in 8 GB, and the image then makes none), a drive, the port for programs, a pass repeated to show that 2.9 GHz holds, any other place for the copies or the two fixed addresses.
+
+*Asked for, not built.* Tim Ellis: "if we need a separate code path to make this optimal for this RAM chip (probably first port of call for optimisation) then perhaps we should fix it so it builds alternate versions for each board." A build per board would be a decision under rule 3, like `DISK=` and `MODEL=`; nothing measured says the 0.6B needs one.
+
+Logs: `tests/logs/2026-12-17-pi5-8gb-a0-first-start.log`, `-a1-bench.log`, `-a2-reboot.log`, `-b1-hw.log`, `-b2-hw-again.log`, `-b3-starts.log`, `-b4-fanlog.log`, `-b5-status.log`, `-b6-tempcall.log`, `-c0-update.log`, `-c1-tempcall.log`, `-c2-starts.log`, `-c3-hw.log`, the board's and the card's serial numbers replaced as in the others.
+
+**The 8 GB board: 2.9 GHz holds, its memory's regions are 1 GiB, and the 1.7B makes no copies there (17 Dec 2026).** With Tim Ellis at the board. Three of the things the entry above left as not done on it.
+
+*2.9 GHz.* `tests/passes.py` with the 0.6B on the `edit` conversation: 8,000 passes, none differing, the clock set once, the chip at 66.4 to 68.6 °C, the model and its three copies the file's CRC-32 at every turn (`-d1`).
+
+*Memory.* A scratch probe, not kept: `b BASE GAP LEN N` gives N of the four cores 256 MiB each to read, GAP apart from BASE, and prints MiB/s for all of them together (`-e1`, `-e2`). The figures compare places on this board with each other; the table of 10 Dec was another probe's.
+
+| Streams | MiB/s in all |
+| --- | --- |
+| 1, at 1 GiB, 4 GiB or 6 GiB | 10,158 |
+| 2 in one GiB (64, 256, 512 or 768 MiB apart from 4 GiB; 4.5 and 4.75 GiB) | 9,815 to 9,851 |
+| 2 in two GiB (1 or 2 GiB apart; 4.75 and 5.0 GiB; 4.5 and 5.0 GiB) | 10,156 to 10,162 |
+| 3 in one GiB | 8,156 |
+| 3, 1 GiB apart | 10,130 |
+| 4 in one GiB | 7,069 |
+| 4, two to a GiB | 9,931 |
+| 4, each in a GiB of its own (nine places, among them 1 GiB apart from 4 GiB, 2 GiB apart from 1 GiB, and 1.5 GiB apart from 1 GiB) | 10,053 to 10,089 |
+
+Streams hold each other up when they lie in the same GiB, counted from an even GiB, and not otherwise: two that touch at 5 GiB, one each side, do not. Four in one GiB lose 30%, three 20%, two 3%. On the 16 GB board the same is true of 2 GiB (10 Dec), which is where `COPY_GAP` comes from. This board's RAM is three ranges by the device tree: below `0x3fc00000`, 1 GiB to 4 GiB, and 4 GiB to 8 GiB.
+
+*The card, formatted again.* Its one partition was 630 MB and the 1.7B's file is 1,081 MiB. Tim Ellis: "reformat the card when this bench is done", and of the step that does it, "4 is authorised". That sets the plan's rule aside (nothing of ours writes to a block device) for this one card, once. Done from this computer through udisks, no `sudo`: the device checked first as the 59.5 GB card in the reader by its model, size and label, its small files already copied aside; then an MBR with one FAT32 partition from 4 MiB over the whole card, label `LLMASM`, 64 sectors a cluster; then the loader as `kernel_2712.img`, the 1.7B as `model.asmbin`, `config.txt`, `cmdline.txt`, the device tree, the sheet and the licence, each compared with its source after a remount. The firmware and the loader start from it (`-f0`). The 0.6B is no longer on this card, nor the boot loader's update files.
+
+*The 1.7B, the tree's image* (`fde3ece8`, through the loader, `-f1`): the oracle's tokens on both prompts sent. The banner's arena is 4,096 MiB: the image puts the model at 2 GiB and a copy every 2 GiB after, the third would start at 8 GiB, and `mem_copies` then makes none, so four cores read one file.
+
+*A scratch image, two bytes from it* (`c82f81fb`, `-f2`): the model from 1 GiB and `COPY_GAP` 1.5 GiB, so the four lie at 1.0, 2.5, 4.0 and 5.5 GiB, each in GiB of its own and none across 4 GiB. Arena 1,322 MiB, the oracle's tokens on the same two prompts.
+
+prompt 55.54 tok/s, from 54.22; decode 14.71, from 9.14
+(the first parity prompt, the 1.7B on the 8 GB board, the card's loader and the image sent to it, its HDMI in a KVM that is not switched to it; "from" is the tree's image on this board.)
+
+The 16 GB board's figures for the prompt are 55.22 and 15.65 (the Speed table: its USB image, no display). Why this board is 6% under on decode is not known; `ONE4` and the other constants of the 1.7B were set on the 16 GB board.
+
+Logs: `tests/logs/2026-12-17-pi5-8gb-d1-passes.log`, `-e1-streams.log`, `-e2-streams.log`, `-f0-card-1.7b.log`, `-f1-1.7b-tree.log`, `-f2-1.7b-gap15.log`; and `tests/logs/2026-12-16-pi5-stick-r2-update.log`, a third listen of 16 Dec beside `-r0` and `-r1`: the bench board's banner twice and nothing of an update.

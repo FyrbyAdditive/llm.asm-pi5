@@ -1,6 +1,8 @@
 # llm.asm-pi
 
-Qwen3 chat on a bare Raspberry Pi 5: a card, a USB stick or an SSD that boots the board straight into the model, with no operating system, in 25 KB of A64 assembly.
+Qwen3 chat on a bare Raspberry Pi 5 with 8 GB or 16 GB of memory: a card, a USB stick or an SSD that boots the board straight into the model, with no operating system, in 25 KB of A64 assembly.
+
+**For the Raspberry Pi 5 with 8 GB or 16 GB.** Qwen3-0.6B runs on both. The Qwen3-1.7B image is for the 16 GB board. Boards with less memory are not catered for.
 
 It is a port of [llm.asm](https://github.com/alesha-pro/llm.asm) by Alexey Fateev (alesha-pro), of its bare-metal system [02-baremetal-os](https://github.com/alesha-pro/llm.asm/tree/main/02-baremetal-os), to the Raspberry Pi 5 (BCM2712, four Cortex-A76 cores). The engine came by way of the A64 translation in [jpr5/llm.asm](https://github.com/jpr5/llm.asm) by Jordan Ritter. The design, the engine, the model format and the console are upstream's; what is new here is the board underneath, the drivers that read the model, the screen, the arithmetic laid out for the Cortex-A76, a second image for Qwen3-1.7B and the port for programs.
 
@@ -29,7 +31,8 @@ No other engine has been timed on this board. The other prompts, the 1.7B's time
 
 Before you rely on it:
 
-- It has run on one board, the 16 GB one. The 1.7B image has not run on a board with less.
+- **Check the Pi's boot loader first.** It has to be Raspberry Pi's release of 4 Aug 2026 or later; both boards here run 2026/12/02. On an older one (2026/05/11, as the 8 GB board came) a reply now and then comes 5% slower, because each of the image's calls to the firmware can take a tenth of a second; updated, that board is steady. The check and the update are at the top of [docs/CARD.md](docs/CARD.md).
+- It has run on two boards. Everything was built and measured on a 16 GB one. An 8 GB one starts the 0.6B card and gives the reference's tokens in all eleven checks, at the 16 GB board's speed; nothing else has run on it. The 1.7B image has not run on 8 GB, where its layout does not fit and it would be about half as fast.
 - With a fan the card runs the cores at 2.9 GHz with 0.05 V added, where Raspberry Pi's rate is 2.4 GHz. The bench's board hung three times in two days at that rate, and the cause is not known. Without a fan the image keeps to 2.4 GHz.
 - It needs the Pi 5's own 27 W supply: on two others the board stopped at the first question.
 - The port for programs has not been tried on the 40-pin header's pins.
