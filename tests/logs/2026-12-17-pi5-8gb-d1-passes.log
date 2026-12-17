@@ -1,0 +1,268 @@
+
+[hw.py: passes.py --port /dev/ttyUSB0 --log tests/logs/2026-12-17-pi5-8gb-d1-passes.log: crc32 b8f31da9, 2026-12-17 23:09:46]
+
+
+asm-llm> /reboot
+
+  0.94 RPi: BOOTSYS release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  0.94 MFG_VER: 3
+  0.94 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev d04171 stc 948974
+  0.95 AON_RESET: 00000000 PM_RSTS 00000020
+  0.96 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.96 EEPROM ID 0x852015
+  0.97 SFDP v1.0 Param v1.0 Capacity 4096KB
+  0.97 RP1_BOOT chip ID: 0x20001927
+  0.98 PCIEx1: PWR 0 DET_WAKE 0
+  0.98 part 00000000 reset_info 00000000
+  0.98 PMIC power-on reset-event 00000000 rtc 000004b6 alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  1.00 SDRAM_CONFIG: 14 board-rev 00000001
+  1.00 Initialising SDRAM rank 2 total-size: 64Gbit part: 0 (0x14 0x14) odt: 0
+  1.00 memsys_init: 0 64Gbit MCB 0x80015ff0: 7920
+  1.01 DDR 4267 Mbps dual-rank:1 byte-mode:0 size-gbit:64 part-config:0 odt:0 lpddr4x:1
+  1.71 RP1 FW: load 0
+  1.73 RP1_BOOT chip ID: 0x20001927
+  2.92 RP1 FW: load 1
+  3.17 SDC start - success
+  3.40 OTP boardrev d04171 bootrom a a
+  3.40 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  3.41 VC-JTAG unlocked
+  3.43 RP1_BOOT chip ID: 0x20001927
+
+  4.19 AB: P:N C:1
+  4.22 PCI2 init
+  4.22 PCI2 reset
+  4.24 PCI2 inbound window 3b000000 8192KB
+  4.27 PCIe scan 00001de4:00000001
+  4.27 RP1_CHIP_INFO 20001927
+
+  4.27 RPi: BOOTLOADER release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  4.28 MFG_VER: 3
+  4.28 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev d04171 stc 4282176
+  4.29 EEPROM ID 0x852015
+  4.29 SFDP v1.0 Param v1.0 Capacity 4096KB
+  4.29 PCIEx1: PWR 0 DET_WAKE 0
+  4.30 M.2 PCIe HAT not detected.
+  4.30  state 03
+  4.30 usb_pd_init status 3
+  4.30 USB_PD CONFIG 0 43
+  4.33 XHCI-STOP
+  4.33 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.33 USBSTS 1
+  4.33 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.34 xHC0 ports 3 slots 31 intrs 4
+  4.35 XHCI-STOP
+  4.35 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.36 USBSTS 1
+  4.36 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.37 xHC1 ports 3 slots 31 intrs 4
+  4.38 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.38 Current 5000 mA
+  4.38 Voltage 5000 mV
+  4.38 USB-PD: src-cap PDO object2 0x0002d12c
+  4.38 Current 3000 mA
+  4.39 Voltage 9000 mV
+  4.39 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.39 Current 2250 mA
+  4.39 Voltage 12000 mV
+  4.40 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.40 Current 1800 mA
+  4.40 Voltage 15000 mV
+  4.45 SD_OC: 0
+  4.45 Boot mode: SD (01) order f4
+  4.96 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.98 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  5.17 OCR c0ff8000 [286]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  5.17 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  5.18 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  5.19 MBR: 0x00000001, 1325055 type: 0xee
+  5.20 MBR: 0x00000000,       0 type: 0x00
+  5.20 MBR: 0x00000000,       0 type: 0x00
+  5.20 MBR: 0x00000000,       0 type: 0x00
+  5.21 Trying partition: 0
+  5.21 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.22 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.23 Matched GUID bootable-part-idx 0 want partition 0
+  5.23 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.24 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.24 FAT32 clusters 160960
+  5.25 [sdcard] autoboot.txt not found
+  5.25 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.26 Trying partition: 1
+  5.26 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.27 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.28 Matched GUID bootable-part-idx 0 want partition 0
+  5.28 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.29 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.29 FAT32 clusters 160960
+  5.30 Read config.txt bytes      164 hnd 0x27029
+  5.30 pieeprom.sig
+  5.30 hash: fe6328c136ec79210c8f025b2889b3b924e0a04b1af6f427d7cf078295ca1adc
+  5.31 ts: 1797544148
+  5.57 SELF-UPDATE timestamp current 1797544148 new 1797544148 skip
+  5.58 MFG ver device 1 image 3 
+  5.58 usb_max_current_enable default 0 max-current 5000
+
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 26176 bytes, bootargs: max_tokens=300 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 1352 MiB
+  model : 613 MiB, 28 layers, ctx=2048
+==============================================================
+
+asm-llm> Fix the grammar of this paragraph: me and my freind goes to the market yesterday and we buyed three apple, two bread and a bottle of milks, but when we come home we realise that we forget the eggs so we must to go back again.
+PROMPT_TOKENS:151644,872,198,25958,279,31428,315,419,14311,25,752,323,847,3457,484,5780,311,279,3081,13671,323,582,3695,291,2326,23268,11,1378,16002,323,264,16486,315,7473,2787,11,714,979,582,2525,2114,582,38156,429,582,10667,279,18805,773,582,1969,311,728,1182,1549,13,151645,198,151644,77091,198,151667,271,151668,271
+Me and my friend went to the market yesterday and bought three apples, two bread, and a bottle of milk. But when we came home, we realized we forgot the eggs, so we had to go back again.
+GEN_TOKENS:7823,323,847,4238,3937,311,279,3081,13671,323,10788,2326,40676,11,1378,16002,11,323,264,16486,315,14074,13,1988,979,582,3697,2114,11,582,15043,582,28595,279,18805,11,773,582,1030,311,728,1182,1549,13
+[prefill] 65 tok in 387.36 ms (167.80 tok/s)
+[decode]  44 tok in 1568.59 ms (27.41 tok/s, cores=4) ctx=111/2048
+CRC 000000002e1495b4 000000002e1495b4 000000002e1495b4 000000002e1495b4
+ST 2000 0 F1 T67506
+
+asm-llm> Make it more formal.
+PROMPT_TOKENS:151644,872,198,8078,432,803,15908,13,151645,198,151644,77091,198,151667,271,151668,271
+I and my friend went to the market yesterday and purchased three apples, two bread, and a bottle of milk. However, when we returned home, we discovered that we had forgotten the eggs, so we had to go back again.
+GEN_TOKENS:40,323,847,4238,3937,311,279,3081,13671,323,14733,2326,40676,11,1378,16002,11,323,264,16486,315,14074,13,4354,11,979,582,5927,2114,11,582,11105,429,582,1030,24547,279,18805,11,773,582,1030,311,728,1182,1549,13
+[prefill] 17 tok in 121.02 ms (140.47 tok/s)
+[decode]  47 tok in 1435.46 ms (32.05 tok/s, cores=4) ctx=177/2048
+CRC 000000002e1495b4 000000002e1495b4 000000002e1495b4 000000002e1495b4
+ST 2000 0 F1 T66956
+
+asm-llm> Shorten it to one sentence.
+PROMPT_TOKENS:151644,872,198,12472,268,432,311,825,11652,13,151645,198,151644,77091,198,151667,271,151668,271
+I and my friend went to the market and bought apples, bread, and milk, but forgot the eggs and had to go back again.
+GEN_TOKENS:40,323,847,4238,3937,311,279,3081,323,10788,40676,11,16002,11,323,14074,11,714,28595,279,18805,323,1030,311,728,1182,1549,13
+[prefill] 19 tok in 140.53 ms (135.20 tok/s)
+[decode]  28 tok in 942.19 ms (28.66 tok/s, cores=4) ctx=226/2048
+CRC 000000002e1495b4 000000002e1495b4 000000002e1495b4 000000002e1495b4
+ST 2000 0 F1 T68605
+
+asm-llm> Now write the original corrected paragraph again, but in the future tense.
+PROMPT_TOKENS:151644,872,198,7039,3270,279,4024,35965,14311,1549,11,714,304,279,3853,42687,13,151645,198,151644,77091,198,151667,271,151668,271
+I and my friend went to the market yesterday and bought three apples, two bread, and a bottle of milk. But when we came home, we realized we forgot the eggs, so we had to go back again.
+GEN_TOKENS:40,323,847,4238,3937,311,279,3081,13671,323,10788,2326,40676,11,1378,16002,11,323,264,16486,315,14074,13,1988,979,582,3697,2114,11,582,15043,582,28595,279,18805,11,773,582,1030,311,728,1182,1549,13
+[prefill] 26 tok in 191.70 ms (135.63 tok/s)
+[decode]  44 tok in 1216.16 ms (35.36 tok/s, cores=4) ctx=298/2048
+CRC 000000002e1495b4 000000002e1495b4 000000002e1495b4 000000002e1495b4
+ST 2000 0 F1 T66407
+
+asm-llm> 
+
+asm-llm> /reboot
+
+  0.94 RPi: BOOTSYS release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  0.94 MFG_VER: 3
+  0.94 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev d04171 stc 948560
+  0.95 AON_RESET: 00000000 PM_RSTS 00000020
+  0.96 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.96 EEPROM ID 0x852015
+  0.97 SFDP v1.0 Param v1.0 Capacity 4096KB
+  0.97 RP1_BOOT chip ID: 0x20001927
+  0.98 PCIEx1: PWR 0 DET_WAKE 0
+  0.98 part 00000000 reset_info 00000000
+  0.98 PMIC power-on reset-event 00000000 rtc 000006f6 alarm 00000000 enabled 0
+  0.99 uSD voltage 3.3V
+  1.00 SDRAM_CONFIG: 14 board-rev 00000001
+  1.00 Initialising SDRAM rank 2 total-size: 64Gbit part: 0 (0x14 0x14) odt: 0
+  1.00 memsys_init: 0 64Gbit MCB 0x80015ff0: 7920
+  1.01 DDR 4267 Mbps dual-rank:1 byte-mode:0 size-gbit:64 part-config:0 odt:0 lpddr4x:1
+  1.71 RP1 FW: load 0
+  1.73 RP1_BOOT chip ID: 0x20001927
+  2.92 RP1 FW: load 1
+  3.17 SDC start - success
+  3.40 OTP boardrev d04171 bootrom a a
+  3.40 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  3.41 VC-JTAG unlocked
+  3.43 RP1_BOOT chip ID: 0x20001927
+
+  4.19 AB: P:N C:1
+  4.22 PCI2 init
+  4.22 PCI2 reset
+  4.24 PCI2 inbound window 3b000000 8192KB
+  4.27 PCIe scan 00001de4:00000001
+  4.27 RP1_CHIP_INFO 20001927
+
+  4.27 RPi: BOOTLOADER release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  4.28 MFG_VER: 3
+  4.28 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev d04171 stc 4285505
+  4.29 EEPROM ID 0x852015
+  4.29 SFDP v1.0 Param v1.0 Capacity 4096KB
+  4.30 PCIEx1: PWR 0 DET_WAKE 0
+  4.30 M.2 PCIe HAT not detected.
+  4.30  state 03
+  4.31 usb_pd_init status 3
+  4.31 USB_PD CONFIG 0 43
+  4.33 XHCI-STOP
+  4.33 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.33 USBSTS 1
+  4.34 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.34 xHC0 ports 3 slots 31 intrs 4
+  4.36 XHCI-STOP
+  4.36 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.36 USBSTS 1
+  4.36 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.37 xHC1 ports 3 slots 31 intrs 4
+  4.38 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.38 Current 5000 mA
+  4.38 Voltage 5000 mV
+  4.38 USB-PD: src-cap PDO object2 0x0002d12c
+  4.39 Current 3000 mA
+  4.39 Voltage 9000 mV
+  4.39 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.40 Current 2250 mA
+  4.40 Voltage 12000 mV
+  4.40 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.40 Current 1800 mA
+  4.41 Voltage 15000 mV
+  4.45 SD_OC: 0
+  4.45 Boot mode: SD (01) order f4
+  4.97 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.98 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  5.17 OCR c0ff8000 [285]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  5.18 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  5.19 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  5.20 MBR: 0x00000001, 1325055 type: 0xee
+  5.20 MBR: 0x00000000,       0 type: 0x00
+  5.20 MBR: 0x00000000,       0 type: 0x00
+  5.21 MBR: 0x00000000,       0 type: 0x00
+  5.21 Trying partition: 0
+  5.21 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.22 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.23 Matched GUID bootable-part-idx 0 want partition 0
+  5.23 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.24 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.25 FAT32 clusters 160960
+  5.25 [sdcard] autoboot.txt not found
+  5.25 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.26 Trying partition: 1
+  5.26 GPT 2e6d6c6c73612d6d7261647861337700 000000001 0001437ff num-partitions 128 entry-size 128 pentry 2 first 0
+  5.27 GPT partition: 0 ebd0a0a2-b9e5-4433-87c0-68b6b72699c7 000008000..000142fff
+  5.28 Matched GUID bootable-part-idx 0 want partition 0
+  5.28 type: 32 lba: 32768 'mkfs.fat' ' LLMASM     ' clusters 160960 (8)
+  5.29 rsc 32 fat-sectors 1264 root dir cluster 2 sectors 0 entries 0
+  5.30 FAT32 clusters 160960
+  5.30 Read config.txt bytes      164 hnd 0x27029
+  5.30 pieeprom.sig
+  5.31 hash: fe6328c136ec79210c8f025b2889b3b924e0a04b1af6f427d7cf078295ca1adc
+  5.31 ts: 1797544148
+  5.58 SELF-UPDATE timestamp current 1797544148 new 1797544148 skip
+  5.58 MFG ver device 1 image 3 
+  5.58 usb_max_current_enable default 0 max-current 5000
+
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send

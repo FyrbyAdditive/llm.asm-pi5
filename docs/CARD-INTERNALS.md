@@ -112,7 +112,7 @@ Tested on boot loader release 2026/12/02; 2025/03/10 behaves the same.
 
 ## Limits
 
-- Run on one board, the 16 GB one. The 1.7B image on a board with 8 GB is untried: the third copy of its weights would not fit, and as the image is written it then makes none, where decode without the copies measured about half.
+- Built and measured on one board, the 16 GB one; an 8 GB board starts the 0.6B card and passes the eleven checks (17 Dec 2026). The 1.7B image on a board with 8 GB is untried: the third copy of its weights would not fit, and as the image is written it then makes none, where decode without the copies measured about half.
 - A card: the bench's two. A card that keeps to 3.3 V runs at 50 MHz, a quarter of the rate.
 - A stick: one, straight in a socket. No hub, no second drive.
 - An SSD: one, with 512-byte blocks, behind the switch of a Pimoroni NVMe Base Duo. A drive with no switch before it, a second drive and 4,096-byte blocks are untried.

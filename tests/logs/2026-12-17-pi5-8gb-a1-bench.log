@@ -1,0 +1,26 @@
+/bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 152.59 ms (163.84 tok/s)
+[decode]  53 tok in 2011.89 ms (25.85 tok/s, cores=4) ctx=80/2048
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 152.56 ms (163.87 tok/s)
+[decode]  53 tok in 2012.76 ms (25.84 tok/s, cores=4) ctx=80/2048
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 152.55 ms (163.88 tok/s)
+[decode]  53 tok in 2012.66 ms (25.84 tok/s, cores=4) ctx=80/2048
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 152.50 ms (163.93 tok/s)
+[decode]  53 tok in 2012.46 ms (25.84 tok/s, cores=4) ctx=80/2048
+
+asm-llm> /bench
+A CPU cache is a small amount of memory used to store frequently accessed data and instructions. It helps speed up processing by storing data that is likely to be used again. The cache is organized in a way that allows it to quickly retrieve data from memory when needed.
+[prefill] 25 tok in 152.47 ms (163.97 tok/s)
+[decode]  53 tok in 2015.81 ms (25.80 tok/s, cores=4) ctx=80/2048
+
+asm-llm> 

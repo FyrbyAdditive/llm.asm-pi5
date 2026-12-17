@@ -1,15 +1,33 @@
 # Make the card
 
-About ten minutes, most of it one download. What the commands do: [CARD-INTERNALS.md](CARD-INTERNALS.md).
+For a Raspberry Pi 5 with 8 GB or 16 GB. About ten minutes, most of it one download. What the commands do: [CARD-INTERNALS.md](CARD-INTERNALS.md).
 
 ## You need
 
-- A Raspberry Pi 5 with its **27 W** power supply and a heat sink. The bench's board has 16 GB.
+- A Raspberry Pi 5 with **8 GB or 16 GB**, its **27 W** power supply and a heat sink. Qwen3-1.7B needs the 16 GB one.
+- The Pi's boot loader dated **4 Aug 2026 or later**. Check it before anything else: see below.
 - A microSD card, 1 GB or more, formatted FAT32 with one partition. Raspberry Pi Imager's "Erase" does that.
 - A Raspberry Pi Debug Probe, or any 3.3 V USB serial adapter that fits the Pi's 3-pin debug connector.
 - A 64-bit Arm computer with Ubuntu 24.04 or a recent Debian, and 3 GB free.
 - Optional: a four-wire fan on the Pi's fan connector, such as Raspberry Pi's Active Cooler. With one the cores run at 2.9 GHz, without at 2.4 GHz.
 - Optional: a monitor on HDMI0, the socket next to the USB-C power socket.
+
+## First: check the Pi's boot loader
+
+Power the Pi with a monitor and no card: the top of the screen gives the boot loader's date. Or, on the Pi under Raspberry Pi OS:
+
+```bash
+sudo rpi-eeprom-update
+```
+
+`CURRENT` has to be 4 Aug 2026 or later. If it is older, update it and restart:
+
+```bash
+sudo rpi-eeprom-update -a
+sudo reboot
+```
+
+With no Raspberry Pi OS: in Raspberry Pi Imager choose Raspberry Pi 5, then Misc utility images, Bootloader, SD Card Boot; start the Pi once from that card, wait for a green screen, and format the card again for step 2.
 
 ## 1. Build
 
@@ -99,6 +117,7 @@ Each row replaces the `make BOARD=rpi5` of step 1 and the `make ... card` of ste
 | The Pi stops at the first question, every time; its light turns red | The power supply does not hold four cores at full load. Use the Pi 5's own 27 W supply. |
 | With a fan: replies that turn to nonsense or stop part-way | See the note below. |
 | The Pi stops answering, then starts again by itself | It hung, and its watchdog restarted it. With a fan: see the note below. |
+| A reply now and then a twentieth slower than the last | The Pi's boot loader is older than 4 Aug 2026. Update it: the top of this page. |
 | `make` says a file is `FAILED` | Delete the file the message names and run the command again. |
 
 **Note.** With a fan the card runs the cores faster than Raspberry Pi sets them, tested on one board. A board that cannot keep up fails as in those two rows. On the card, in `config.txt`, make it `arm_freq=2800`; if that does not help, delete the `arm_freq`, `initial_turbo` and `over_voltage_delta` lines. Nothing is written to the Pi: take the card out and it is as it was. [CARD-INTERNALS.md](CARD-INTERNALS.md) has the settings.
