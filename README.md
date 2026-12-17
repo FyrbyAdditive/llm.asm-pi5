@@ -65,4 +65,6 @@ Neither the model nor Raspberry Pi's device tree is in this repository: `make mo
 
 MIT. Copyright (c) 2026 Timothy Ellis, Fyrby Additive Manufacturing & Engineering, and, for the work this is a port of, Copyright (c) 2026 Alexey Fateev (alesha-pro). Both notices are in [LICENSE](LICENSE); [NOTICE](NOTICE) says file by file what came from where.
 
+The port to the Radxa ZERO 3W, [llm.asm-radxa3w](https://github.com/FyrbyAdditive/llm.asm-radxa3w), began from this repository at its fourth milestone; the two share their first ten commits.
+
 The models, Qwen3-0.6B and Qwen3-1.7B, are Alibaba Cloud's Qwen team's, under Apache-2.0. The card also carries a device tree from Raspberry Pi's firmware, under its own licence; the guide lists it.
