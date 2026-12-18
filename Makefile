@@ -8,7 +8,7 @@
 #   MODEL=lfm3      the same for LFM3-1.7B (docs/DESIGN.md, D22). It has no oracle:
 #                   its tests compare with tests/expected/lfm3, the engine's own
 #                   tokens held to a NumPy model of it (tests/lfm3_record.py).
-#   RAM=8           with BOARD=rpi5 MODEL=1.7b: the image for the Pi 5 with 8 GB
+#   RAM=8           with BOARD=rpi5 and MODEL=1.7b or lfm3: the image for the Pi 5 with 8 GB
 #                   (docs/DESIGN.md, D20). Without it, the one for 16 GB.
 #   make run        chat with it in QEMU; ARGS='prompt="..." max_tokens=64' for bootargs
 #   make test-qemu  boot it in QEMU and compare with the oracle
@@ -192,11 +192,12 @@ BOARD    ?= virt
 EXACT    ?= 0
 DISPLAY  ?= 1
 DISK     ?= sd
-# RAM=8: the 1.7B's image for the Pi 5 with 8 GB, where the model and its
-# copies lie closer (board.inc's RAM8). Nothing else has a second layout.
+# RAM=8: the 1.7B's or LFM3's image for the Pi 5 with 8 GB, where the model
+# and its copies lie closer (board.inc's RAM8). Nothing else has a second
+# layout.
 ifneq ($(RAM),)
-ifneq ($(RAM)/$(BOARD)/$(MODEL),8/rpi5/1.7b)
-$(error RAM=8 goes with BOARD=rpi5 MODEL=1.7b, and there is no other RAM=)
+ifeq ($(filter 8/rpi5/1.7b 8/rpi5/lfm3,$(RAM)/$(BOARD)/$(MODEL)),)
+$(error RAM=8 goes with BOARD=rpi5 and MODEL=1.7b or MODEL=lfm3, and there is no other RAM=)
 endif
 endif
 SCREEN   := $(if $(filter rpi5,$(BOARD)),$(if $(filter 0,$(DISPLAY)),,fbcon))
