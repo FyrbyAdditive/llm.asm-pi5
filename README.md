@@ -20,7 +20,7 @@ Two Raspberry Pi 5 boards, each with four cores at 2.9 GHz, a fan and nothing on
 | --- | --- | --- | --- | --- |
 | 16 GB | Qwen3-0.6B, Q8_0 | 25,144 bytes | 164.89 | 28.18 |
 | 16 GB | Qwen3-1.7B, Q4_K | 27,960 bytes | 55.22 | 15.65 |
-| 16 GB | LFM3-1.7B, Q4_0 | 29,240 bytes | 93.14 | 15.69 |
+| 16 GB | LFM3-1.7B, Q4_0 | 29,240 bytes | 93.28 | 16.08 |
 | 8 GB | Qwen3-0.6B, Q8_0 | the same image | 166.74 | 27.83 |
 | 8 GB | Qwen3-1.7B, Q4_K | 27,960 bytes, built with `RAM=8` | 55.54 | 14.93 |
 
@@ -41,7 +41,7 @@ Before you rely on it:
 - With a fan the card runs the cores at 2.9 GHz with 0.05 V added, where Raspberry Pi's rate is 2.4 GHz. The bench's board hung three times in two days at that rate, and the cause is not known. Without a fan the image keeps to 2.4 GHz.
 - It needs the Pi 5's own 27 W supply: on two others the board stopped at the first question.
 - The port for programs has not been tried on the 40-pin header's pins.
-- A third image, for Liquid AI's LFM3-1.7B (`make MODEL=lfm3`, 29,240 bytes), is in the tree since 18 Dec 2026. It passes its tests on the development machine and under QEMU, and on the 16 GB board its five prompts and six conversations give the recorded tokens (93.14 and 15.69 tok/s). That was through the development loader only: it has not been started from a card on its own, only its 4-bit kernel is tuned for the model, and there is no card guide. That model has no reference engine, so its tests are of another kind; [docs/DESIGN.md](docs/DESIGN.md), D22 and section 7, say which.
+- A third image, for Liquid AI's LFM3-1.7B (`make MODEL=lfm3`, 29,240 bytes), is in the tree since 18 Dec 2026. It passes its tests on the development machine and under QEMU, and on the 16 GB board its five prompts and six conversations give the recorded tokens (93.28 and 16.08 tok/s). That was through the development loader only: it has not been started from a card on its own, its 4-bit kernel and its cores for a reply are tuned for the model and nothing else is, and there is no card guide. That model has no reference engine, so its tests are of another kind; [docs/DESIGN.md](docs/DESIGN.md), D22 and section 7, say which.
 
 ## Start here
 
