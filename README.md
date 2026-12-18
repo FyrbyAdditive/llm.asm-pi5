@@ -1,10 +1,8 @@
-# llm.asm-pi
+# llm.asm-pi5
 
-Qwen3 chat on a bare Raspberry Pi 5 with 8 GB or 16 GB of memory: a card, a USB stick or an SSD that boots the board straight into the model, with no operating system, in 25 KB of A64 assembly.
+LLM chat on a bare Raspberry Pi 5 8/16 GB over-engineered for performance but not at a loss of quality. Supports booting read-only (runs from RAM) from either an SD card, USB stick or SSD that boots straight into the model with no operating system, in around 25 KB of A64 assembly.
 
-**For the Raspberry Pi 5 with 8 GB or 16 GB.** Qwen3-0.6B is one image for both. Qwen3-1.7B has an image for each, and so has LFM3-1.7B: the 8 GB board's is built with `RAM=8`. Boards with less memory are not catered for.
-
-It is a port of [llm.asm](https://github.com/alesha-pro/llm.asm) by Alexey Fateev (alesha-pro), of its bare-metal system [02-baremetal-os](https://github.com/alesha-pro/llm.asm/tree/main/02-baremetal-os), to the Raspberry Pi 5 (BCM2712, four Cortex-A76 cores). The engine came by way of the A64 translation in [jpr5/llm.asm](https://github.com/jpr5/llm.asm) by Jordan Ritter. The design, the engine, the model format and the console are upstream's; what is new here is the board underneath, the drivers that read the model, the screen, the arithmetic laid out for the Cortex-A76, a second image for Qwen3-1.7B and the port for programs.
+This is a port of [llm.asm](https://github.com/alesha-pro/llm.asm) by Alexey Fateev (alesha-pro) to the Raspberry Pi 5 (BCM2712, four Cortex-A76 cores). The engine came via the A64 translation in [jpr5/llm.asm](https://github.com/jpr5/llm.asm) by Jordan Ritter. The design, the engine, the model format and the console are upstream's; what is new here is the board underneath, the drivers that read the model, the screen, the arithmetic laid out for the Cortex-A76, a second image for Qwen3-1.7B and the port for programs.
 
 - **25,144 bytes** of code and constants for Qwen3-0.6B; 27,960 for Qwen3-1.7B.
 - **164.89 tok/s** reading a prompt and **28.18 tok/s** writing the reply with Qwen3-0.6B; **55.22** and **15.65** with Qwen3-1.7B. On the 16 GB board; the 8 GB one is in the table below.
@@ -14,7 +12,7 @@ It is a port of [llm.asm](https://github.com/alesha-pro/llm.asm) by Alexey Fatee
 
 ## Benchmarks
 
-Two Raspberry Pi 5 boards, each with four cores at 2.9 GHz, a fan and nothing on a display. The prompt is the first of upstream's five parity prompts, 34 tokens in and 64 out (33 in for LFM3).
+Two Pi 5 boards, a matching heatsink and fan and no display connected. The prompt is the first of upstream's five parity prompts, 34 tokens in and 64 out (33 in for LFM3).
 
 | Board | Model | Image | Prompt, tok/s | Decode, tok/s |
 | --- | --- | --- | --- | --- |
@@ -39,10 +37,10 @@ No other engine has been timed on this board. The other prompts, the 1.7B's time
 
 Before you rely on it:
 
-- **Check the Pi's boot loader first.** It has to be Raspberry Pi's release of 4 Aug 2026 or later; both boards here run 2026/12/02. On an older one (2026/05/11, as the 8 GB board came) a reply now and then comes 5% slower, because each of the image's calls to the firmware can take a tenth of a second; updated, that board is steady. The check and the update are at the top of [docs/CARD.md](docs/CARD.md).
+- **Check the Pi's boot loader first.** It has to be Raspberry Pi's release of 4 Aug 2026 or later. An older board (version 2026/05/11) a certain sensors response often spiked up to 5% slower affecting performance. The check and the update are at the top of [docs/CARD.md](docs/CARD.md).
 - It has run on two boards. Everything was built and tuned on a 16 GB one. An 8 GB one starts the 0.6B card, and gives the reference's tokens in all eleven checks with each model; its 1.7B image has run there through the development loader only, not started from a card, and no drive and no port for programs has run on it.
-- With a fan the card runs the cores at 2.9 GHz with 0.05 V added, where Raspberry Pi's rate is 2.4 GHz. The bench's board hung three times in two days at that rate, and the cause is not known. Without a fan the image keeps to 2.4 GHz.
-- It needs the Pi 5's own 27 W supply: on two others the board stopped at the first question.
+- With a fan the card runs the cores at 2.9 GHz with 0.05 V added, where Raspberry Pi's rate is 2.4 GHz. This may or may not be a warranty issue and is on you to work out. Without a fan the image keeps to 2.4 GHz.
+- It needs a proper, Pi 5 compatible power supply.
 - The port for programs has not been tried on the 40-pin header's pins.
 - A third image, for Liquid AI's LFM3-1.7B (`make MODEL=lfm3`, 29,624 bytes), is in the tree since 18 Dec 2026. It passes its tests on the development machine and under QEMU, and on each board, with that board's image, its five prompts and six conversations give the recorded tokens (96.64 and 16.10 tok/s on the 16 GB one). Since then its model's file is in the order its kernel takes it (`.asmbin` v6: export the model again), which is timed on the 8 GB board, 99.66 and 16.22, and has not run on the 16 GB one. All of that was through the development loader only: it has not been started from a card on its own, its 4-bit kernel, its cores for a reply and its feed-forward's job are tuned for the model and nothing else is, and there is no card guide. That model has no reference engine, so its tests are of another kind; [docs/DESIGN.md](docs/DESIGN.md), D22 and section 7, say which.
 
