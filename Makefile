@@ -343,7 +343,7 @@ LFM_URL  := https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/cd0c74c575b5c
 LFM_GGUF := models/lfm3-1.7b-gguf/LFM3-1.7B-QAD-Q4_0.gguf
 LFM_SHA  := 43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452
 ifneq ($(LFM),)
-FILE_SHA := 49a943c10f6af046b5f3d84a3de51d1afbd92eabf13bafcad4ec312c158e4487
+FILE_SHA := 06144ac855cc5ea28390c09044b40b20949069d8d4d6604ac8247812c96c012a
 model:
 	@mkdir -p $(dir $(LFM_GGUF))
 	@test -s $(LFM_GGUF) || { echo "fetching $(notdir $(LFM_GGUF))"; curl -L --fail -C - -o $(LFM_GGUF).part $(LFM_URL)/$(notdir $(LFM_GGUF)) \

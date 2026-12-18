@@ -343,6 +343,6 @@ s_trap: .asciz  "kbench: trap\n"
         .bss
         .balign 64
 g_w:    .space  65536
-g_out:  .space  1 << 20
+g_out:  .space  1 << 21                         // 15,360 rows of 32 vectors
         .global g_h2
 g_h2:   .space  32
