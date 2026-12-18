@@ -48,7 +48,7 @@
 // A layer in the file starts on a 64-byte boundary with its kind, a u32,
 // and 60 bytes of zeros; then four norm vectors [dim] and, with attention,
 // q's and k's [head_dim]; then, each on a 64-byte boundary, its matrices in
-// the order they are used, 4-bit rows (engine/matmul4.s) but for the taps,
+// the order they are used, 4-bit rows (engine/lfm3mm.s) but for the taps,
 // which are [TAPS][dim] floats. The layers are not of one size: the cursor
 // that walks a layer's matrices ends at the next layer.
 //

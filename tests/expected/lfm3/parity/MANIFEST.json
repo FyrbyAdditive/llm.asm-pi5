@@ -42,11 +42,11 @@
       "think": false,
       "prompt_tokens": 33,
       "gen_tokens": 64,
-      "text_sha256": "b982fe692c1c72e158bdf0a6e85722ccb1f75aed5f40d1f57d490303fb669a28",
+      "text_sha256": "fe254476021bf6dcc2ab38aa656b7bf268fe0f3610e76eda44c5cb5f036e139a",
       "reference": {
         "picks": 64,
-        "not_its_first": 2,
-        "furthest_behind": 0.2039
+        "not_its_first": 1,
+        "furthest_behind": 0.053
       }
     },
     {
@@ -55,12 +55,12 @@
       "max_tokens": 96,
       "think": false,
       "prompt_tokens": 38,
-      "gen_tokens": 60,
-      "text_sha256": "39980c80bbb98119a5b64f893485f2bcb3eb40f6ac95660f8237a238ad6c3831",
+      "gen_tokens": 54,
+      "text_sha256": "b14ae0b91d1c843ba2238ba09a9ca251389cafd8d6d6391b2b252177cc97b387",
       "reference": {
-        "picks": 61,
-        "not_its_first": 0,
-        "furthest_behind": 0.0
+        "picks": 55,
+        "not_its_first": 2,
+        "furthest_behind": 0.0116
       }
     },
     {

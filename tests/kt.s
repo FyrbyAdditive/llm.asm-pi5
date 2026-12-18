@@ -264,7 +264,8 @@ h_quant:                                        // output: g_xq: K values, K/32 
         bl      copy
         b       after
         .ifdef  Q4K
-h_quant4:                                       // output: K values, K/32 scales, K/32 sums
+h_quant4:                                       // output: K values, K/32 scales, K/32 sums;
+                                                // with LFM3 the vector as g_xt has it
         buf     x0, A0
         mov     x1, #0
         mov     x2, #0
@@ -276,9 +277,14 @@ h_quant4:                                       // output: K values, K/32 scales
         ldr     x2, [x19, #A1]
         add     x2, x2, x2, lsr #3
         bl      copy
-        adrl    x1, g_xsum
         ldr     x2, [x19, #A1]
+        .ifdef  LFM3
+        adrl    x1, g_xt
+        add     x2, x2, x2, lsr #3
+        .else
+        adrl    x1, g_xsum
         lsr     x2, x2, #3
+        .endif
         bl      copy
         b       after
 h_matmul4:                                      // a0: 2, Q4_K rows
@@ -297,6 +303,31 @@ h_matmul4:                                      // a0: 2, Q4_K rows
         mov     x6, #0
         call    matmul4_range
         b       after
+        .ifdef  LFM3
+h_matmul4n:                                     // a0 vectors of K, one after another;
+        mov     x22, #0                         // each one's out is 4 a5 bytes on
+1:      buf     x0, A2
+        ldr     x4, [x19, #A3]
+        mul     x9, x22, x4
+        add     x0, x0, x9, lsl #2
+        mov     x1, x22
+        mov     x2, #0
+        lsr     x3, x4, #5
+        call    quant_x
+        add     x22, x22, #1
+        ldr     x9, [x19, #A0]
+        cmp     x22, x9
+        b.lo    1b
+        buf     x0, A1
+        buf     x1, OUT_OFF
+        ldr     x2, [x19, #A3]
+        ldr     x3, [x19, #A4]
+        ldr     x4, [x19, #A5]
+        ldr     x5, [x19, #A0]
+        lsl     x6, x4, #2
+        call    matmul4_range
+        b       after
+        .endif
         .endif
 h_dequant:                                      // a0: scale format, fp16 only
         buf     x0, A1
@@ -450,6 +481,9 @@ ops:
         .ifdef  Q4K
         op      26, h_quant4
         op      28, h_matmul4
+        .ifdef  LFM3
+        op      30, h_matmul4n
+        .endif
         .endif
         op      40, h_head2
         .word   0, 0

@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""LFM3's 4-bit rows (engine/matmul4.s assembled with LFM3) against NumPy, bit for bit.
+"""LFM3's 4-bit rows (engine/lfm3mm.s) against NumPy, bit for bit.
 
-The oracle's Q4_K vectors are for another header, so this build's kernel has
-its own check: random rows in the file's form (tools/lfm3_export.py: K/2
-bytes of codes, then eight fp16 scales for each 256 weights, a weight its
-scale times (code - 8)), random vectors, and the kernel's arithmetic written
-out here operation for operation: the quantised vector as engine/matmul.s
-makes it, each fused multiply-add rounded once, the sums in the kernel's
-order. Every float has to come out with the same bits.
+The oracle's Q4_K vectors are for another kernel, so this one has its own
+check: random rows in the file's form (tools/lfm3_export.py: K/2 bytes of
+codes, then eight fp16 scales for each 256 weights, a weight its scale times
+(code - 8)), random vectors, and the kernel's arithmetic written out here
+operation for operation: the quantised vector as engine/matmul.s makes it,
+with its second copy in the order a batch takes it; each sub-block's sum an
+integer; each fused multiply-add rounded once; the sums in the kernel's
+order. Every float has to come out with the same bits, for one vector on the
+rows as they lie and for batches of 2 to 48, which go four, two and one at a
+time through chunks of one row and of 16,384 weights.
 
 Usage: lfm3_kernel.py --driver build/test-lfm3/kt [--run "qemu-aarch64 -cpu cortex-a76"]
 """
@@ -50,32 +53,40 @@ def fma(a, b, c):
 
 
 def quant(x):
-    """quant_x: per block of 32 the values, the scale, and float(the values' sum) times the scale."""
+    """quant_x: per block of 32 the values and the scale, and both again as g_xt has them."""
     b = x.reshape(-1, 32)
     amax = np.abs(b).max(axis=1)
     xs = (amax * INV127).astype(f32)
     mult = np.where(amax > 0, f32(127) / np.where(amax > 0, amax, f32(1)), f32(0)).astype(f32)
     q = np.maximum(np.rint(b * mult[:, None]), -127).astype(np.int32)
-    return q, xs, (q.sum(axis=1).astype(f32) * xs).astype(f32)
+    # a four of sub-blocks: eight sixteens, sixteen t the values 4t to 4t + 3 of each in turn; then the scales
+    t = q.astype(np.int8).reshape(-1, 4, 8, 4).transpose(0, 2, 1, 3).reshape(-1, 128)
+    xt = b"".join(t[u].tobytes() + xs[4 * u:4 * u + 4].tobytes() for u in range(len(t)))
+    return q, xs, xt
 
 
-def rows(W, n, k, q, xs, xsum):
+def rows(W, n, k, q, xs):
     """matmul4_range's rows for one vector."""
     b = np.frombuffer(W, np.uint8).reshape(n, k // 2 + k // 16)
     c = b[:, :k // 2].reshape(n, k // 64, 32)
-    codes = np.stack([c & 15, c >> 4], axis=2).reshape(n, k // 32, 8, 4).astype(np.int32)
+    codes = np.stack([c & 15, c >> 4], axis=2).reshape(n, k // 32, 32).astype(np.int32) - 8
     d = np.ascontiguousarray(b[:, k // 2:]).view("<f2").astype(f32)                # [n, k/32]
-    dots = (codes * q.reshape(k // 32, 8, 4)).sum(axis=3).astype(f32)             # four adjacent products a lane
+    dots = (codes * q.reshape(k // 32, 32)).sum(axis=2).astype(f32)               # a sub-block's sum, exact
     s = (d * xs).astype(f32)
-    m = (d * f32(8)).astype(f32)
-    acc = np.zeros((n, 4, 8), f32)
-    low = np.zeros((n, 8), f32)
+    acc = np.zeros((n, 4), f32)
     for j in range(k // 32):
-        if j % 8 == 0:
-            low = fma(m[:, j:j + 8], xsum[None, j:j + 8], low)
-        acc[:, j % 4] = fma(dots[:, j], s[:, j, None], acc[:, j % 4])
-    t = ((acc[:, 0] + acc[:, 1]) + (acc[:, 2] + acc[:, 3])) - low
-    return ((t[:, 0] + t[:, 1]) + (t[:, 2] + t[:, 3])) + ((t[:, 4] + t[:, 5]) + (t[:, 6] + t[:, 7]))
+        acc[:, j % 4] = fma(dots[:, j], s[:, j], acc[:, j % 4])
+    return (acc[:, 0] + acc[:, 1]) + (acc[:, 2] + acc[:, 3])
+
+
+def weights(rng, n, k, largest=False):
+    codes = rng.integers(0, 16, (n, k // 64, 2, 32), dtype=np.uint8)
+    if largest:
+        codes[:] = rng.choice(np.array([0, 15], np.uint8), codes.shape)
+    d = (rng.standard_normal((n, k // 32)) * rng.uniform(0.001, 0.2)).astype(np.float16)    # either sign
+    d[rng.integers(0, n), rng.integers(0, k // 32)] = 0
+    return np.concatenate([(codes[:, :, 0] | codes[:, :, 1] << 4).reshape(n, k // 2),
+                           d.astype("<f2").view(np.uint8).reshape(n, k // 16)], axis=1).tobytes()
 
 
 def main():
@@ -87,9 +98,7 @@ def main():
     recs, want, names = [], [], []
     for n, k in ((48, 256), (33, 2048), (16, 7680), (7, 1024)):
         for case in range(6):
-            codes = rng.integers(0, 16, (n, k // 64, 2, 32), dtype=np.uint8)
-            d = (rng.standard_normal((n, k // 32)) * rng.uniform(0.001, 0.2)).astype(np.float16)    # either sign
-            d[rng.integers(0, n), rng.integers(0, k // 32)] = 0
+            W = weights(rng, n, k, case == 4)                                       # 4: the largest weights
             x = (rng.standard_normal(k) * rng.uniform(0.05, 30)).astype(f32)
             if case == 1:
                 x[rng.integers(0, k, 3)] *= 200                                     # outliers
@@ -97,19 +106,22 @@ def main():
                 x[:64] = 0                                                         # blocks of zeros
             if case == 3:
                 x = (x * 1e-4).astype(f32)                                         # small, as a convolution's are
-            if case == 4:
-                codes[:] = rng.choice(np.array([0, 15], np.uint8), codes.shape)    # the largest weights
             if case == 5:
                 x = np.round(x * 3).astype(f32) / f32(3)                           # values that tie when rounded
-            W = np.concatenate([(codes[:, :, 0] | codes[:, :, 1] << 4).reshape(n, k // 2),
-                                d.astype("<f2").view(np.uint8).reshape(n, k // 16)], axis=1).tobytes()
-            q, xs, xsum = quant(x)
-            recs.append(record(26, [("b", 0), k], [x.tobytes()], k + k // 4))
-            want.append(q.astype(np.int8).tobytes() + xs.tobytes() + xsum.tobytes())
+            q, xs, xt = quant(x)
+            recs.append(record(26, [("b", 0), k], [x.tobytes()], 2 * k + k // 4))
+            want.append(q.astype(np.int8).tobytes() + xs.tobytes() + xt)
             names.append(f"the vector, {k} values, case {case}")
             recs.append(record(28, [2, ("b", 0), ("b", 1), k, 0, n], [W, x.tobytes()], 4 * n))
-            want.append(rows(W, n, k, q, xs, xsum).astype("<f4").tobytes())
+            want.append(rows(W, n, k, q, xs).astype("<f4").tobytes())
             names.append(f"{n} rows of {k}, case {case}")
+    for n, k, vs in ((19, 256, (2, 3, 4, 7)), (11, 2048, (2, 3, 5, 6, 33)), (5, 7680, (3, 7, 21, 22, 48)), (9, 1024, (20, 31))):
+        for v in vs:
+            W = weights(rng, n, k)
+            x = (rng.standard_normal((v, k)) * rng.uniform(0.05, 30, (v, 1))).astype(f32)
+            recs.append(record(30, [v, ("b", 0), ("b", 1), k, 0, n], [W, x.tobytes()], 4 * n * v))
+            want.append(b"".join(rows(W, n, k, *quant(x[i])[:2]).astype("<f4").tobytes() for i in range(v)))
+            names.append(f"{n} rows of {k}, a batch of {v}")
     r = subprocess.run(shlex.split(args.run) + [os.path.abspath(args.driver)], input=b"".join(recs), capture_output=True)
     if r.returncode:
         sys.exit(f"driver exit status {r.returncode}")

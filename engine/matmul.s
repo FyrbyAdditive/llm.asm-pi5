@@ -31,7 +31,8 @@
 // touched):
 //   void  quant_x(const float *x, u64 v, u64 b0, u64 b1, u64 K)
 //                              -> blocks b0 <= b < b1 of vector v's part of g_xq
-//                              (assembled with Q4K: and of g_xsum)
+//                              (assembled with Q4K: and of g_xsum, or with
+//                              LFM3 of g_xt, engine/lfm3mm.s's)
 //   void  matmul_range(const void *W, float *out, u64 K, u64 r0, u64 r1,
 //                      u64 n, u64 stride)
 //                              out[r] for r0 <= r < r1, for vectors 0 .. n - 1;
@@ -82,6 +83,11 @@
         .endif
         .equ    MAX_K, 16384
         .equ    XQ_ROW, MAX_K + MAX_K / 8       // g_xq: room for a vector of MAX_K
+        .ifdef  Q4K                             // Q4_K rows take each block's sum
+        .ifndef LFM3                            // (engine/matmul4.s); LFM3's do not
+        .equ    XSUM, 1
+        .endif
+        .endif
         .equ    CHUNK, 8192
         .equ    BIG, 20                         // a batch of this many vectors or more
         .equ    CHUNK2, 16384                   // takes chunks of CHUNK2 bytes
@@ -225,7 +231,17 @@ fn quant_x
         adrl    x11, g_xq
         add     x9, x4, x4, lsr #3              // a vector: K values, K/32 scales
         madd    x11, x1, x9, x11
-        .ifdef  Q4K
+        .ifdef  LFM3
+        adrl    x15, g_xt                       // the image for LFM3: the values a
+        madd    x15, x1, x9, x15                // second time, as its batches take
+        lsr     x16, x2, #2                     // them (engine/lfm3mm.s). x15 is
+        mov     x17, #144                       // the block's place in its four's
+        madd    x15, x16, x17, x15              // 144 bytes, x16 the block
+        and     x16, x2, #3
+        add     x15, x15, x16, lsl #2
+        mov     x16, x2
+        .endif
+        .ifdef  XSUM
         adrl    x14, g_xsum                     // the image for Q4_K layers: each
         lsr     x9, x4, #3                      // block's sum too (engine/matmul4.s)
         madd    x14, x1, x9, x14
@@ -264,12 +280,15 @@ fn quant_x
         fcsel   s0, s0, s1, gt                  // max |x|
         fmul    s1, s0, s25
         str     s1, [x12], #4
+        .ifdef  LFM3
+        str     s1, [x15, #128]
+        .endif
         movi    d30, #0                         // multiplier, 0 for an all-zero block
         fcmp    s0, #0.0
         b.le    2f
         fdiv    s30, s26, s0
 2:      mov     w13, #8
-        .ifdef  Q4K
+        .ifdef  XSUM
         movi    v31.2d, #0
         .endif
 3:      ldr     q0, [x0], #16
@@ -281,12 +300,23 @@ fn quant_x
         sqxtn   v1.8b, v1.8h
         smax    v1.8b, v1.8b, v27.8b
         str     s1, [x11], #4
-        .ifdef  Q4K
+        .ifdef  LFM3
+        str     s1, [x15], #16
+        .endif
+        .ifdef  XSUM
         saddw   v31.8h, v31.8h, v1.8b           // four values, and four zeros
         .endif
         subs    w13, w13, #1
         b.ne    3b
-        .ifdef  Q4K
+        .ifdef  LFM3
+        sub     x15, x15, #124                  // the next block's place
+        add     x16, x16, #1
+        tst     x16, #3
+        b.ne    5f
+        add     x15, x15, #128
+5:
+        .endif
+        .ifdef  XSUM
         addv    h31, v31.8h                     // float(the 32 values' sum) x the scale
         smov    w13, v31.h[0]
         scvtf   s31, w13
