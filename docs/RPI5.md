@@ -3,25 +3,25 @@
 For the Raspberry Pi 5 with **8 GB or 16 GB** of memory. A card, a USB stick or an SSD that boots a Raspberry Pi 5 (BCM2712, four Cortex-A76 cores) straight into a chat with **Qwen/Qwen3-0.6B**, or as a second image **Qwen/Qwen3-1.7B**. There is **no operating system on it: no Linux, no C, no libc**. It is a port of [alesha-pro/llm.asm, 02-baremetal-os](https://github.com/alesha-pro/llm.asm/tree/main/02-baremetal-os), by Alexey Fateev, to this board, by way of the A64 engine in [jpr5/llm.asm](https://github.com/jpr5/llm.asm), by Jordan Ritter. MIT licence: `LICENSE` carries this project's copyright notice and upstream's, and `NOTICE` says what came from where.
 
 - **25,144 bytes** of code and constants in the 0.6B's image, 27,960 in the 1.7B's, with 2.09 and 5.18 MiB of zeroed data beside them. Per file under [Size](#size).
-- **164.89 tok/s** reading a prompt and **28.18 tok/s** writing the reply with Qwen3-0.6B; **55.22** and **15.65** with Qwen3-1.7B. On four cores at 2.9 GHz; the tables are under [Speed](#speed).
+- **164.89 tok/s** reading a prompt and **28.18 tok/s** writing the reply with Qwen3-0.6B; **55.22** and **15.65** with Qwen3-1.7B. On four cores at 2.9 GHz, on the 16 GB board; the 8 GB board's 166.74 and 27.83, 55.54 and 14.93, and the tables, are under [Speed](#speed).
 - **8.4 seconds** from a restart to the `asm-llm>` prompt with the model on an SSD, 10.65 from a USB stick, about 12 from a card.
 - **Three ways in**: a chat prompt on the debug serial port, the same text on a monitor, and a second serial port that carries a framed protocol for programs, with a Python client.
 - **Checked against a reference engine.** Every image gives jpr5/llm.asm's tokens on upstream's five parity prompts and on six recorded conversations, in QEMU and on the board, for both models.
 
 Four things to know before anything else:
 
-- Everything here was built and measured on **one board**, the 16 GB one. An 8 GB board starts the 0.6B card and passes the eleven checks at the same speed (17 Dec 2026), and nothing else has run on it. The 1.7B image is for the 16 GB board.
+- Everything here was built and tuned on **one board**, the 16 GB one. An 8 GB board starts the 0.6B card and passes the eleven checks with it (17 Dec 2026). The 1.7B has an image for each board: `make BOARD=rpi5 MODEL=1.7b RAM=8` is the 8 GB one (18 Dec 2026; `docs/DESIGN.md`, D20), which has passed the eleven checks there through the development loader and has not been started from a card. That board writes a reply 1 to 2% slower with the 0.6B and 3 to 5% slower with the 1.7B.
 - The Pi's **boot loader** has to be Raspberry Pi's release of 4 Aug 2026 or later, or a reply now and then comes 5% slower. [CARD.md](CARD.md) has the check.
 - With a fan, the card runs the cores at **2.9 GHz with 0.05 V added**, where Raspberry Pi's rate is 2.4 GHz. The bench's board hung three times in two days at that rate and the cause is not known. See [The card](#the-card).
 - The boot loader is Raspberry Pi's, in the board, not ours. The image starts where a Linux kernel would.
 
-Other documents: `docs/PLAN.md` is the plan and the eight design rules; `docs/DESIGN.md` is the design, the decisions D1 to D19 and the protocol's bytes; the [Log](#log) at the end of this file is what was done and measured, day by day, each entry naming its serial log under `tests/logs/`.
+Other documents: `docs/PLAN.md` is the plan and the eight design rules; `docs/DESIGN.md` is the design, the decisions D1 to D21 and the protocol's bytes; the [Log](#log) at the end of this file is what was done and measured, day by day, each entry naming its serial log under `tests/logs/`.
 
 ## What you need
 
 For the board:
 
-- A Raspberry Pi 5 with its 27 W supply and a heat sink. The bench's has 16 GB, and neither image has run on a board with less.
+- A Raspberry Pi 5 with 8 GB or 16 GB, its 27 W supply and a heat sink. The bench's has 16 GB; the 1.7B's image for 8 GB is built with `RAM=8`. Nothing has run on a board with less.
 - A microSD card of 1 GB or more, FAT32; or a USB stick; or an NVMe drive on the PCIe connector. Each has an image of its own.
 - A Raspberry Pi Debug Probe, or another 3.3 V serial adapter for the 3-pin debug connector, at 115,200 baud. A second adapter for the header if the port for programs is wanted.
 - A four-wire fan on the Pi's fan connector, if the cores are to run at 2.9 GHz. Without one they run at 2.4 GHz.
@@ -298,7 +298,19 @@ On the board, one Raspberry Pi 5 with 16 GB: four cores at 2,900 MHz with a fan,
 | logic-math-96 | 39 | 164.48 | 26.70 | 55.28 | 16.05 |
 | think-mode-192 | 18 | 157.35 | 26.39 | 52.09 | 15.88 |
 
-The figures quoted elsewhere are the first row's. No other engine has been timed on this board: a like-for-like run of llama.cpp under Linux, as the Radxa fork has, is not done.
+The same on the other board, a Raspberry Pi 5 with 8 GB: the same clock and a fan, its HDMI in a KVM that is not switched to it, each image sent through the development loader on its card. The 0.6B is the card's image, the one image for both boards (`tests/logs/2026-12-17-pi5-8gb-c3-hw.log`); the 1.7B is the image built with `RAM=8` (`tests/logs/2026-12-18-pi5-8gb-i1-ram8-hw.log`). Every token is the reference engine's here too.
+
+| Prompt | Tokens in | 0.6B prompt, tok/s | 0.6B decode, tok/s | 1.7B prompt, tok/s | 1.7B decode, tok/s |
+| --- | --- | --- | --- | --- | --- |
+| phase1-cache-64 | 34 | 166.74 | 27.83 | 55.54 | 14.93 |
+| en-concise-64, which is `/bench` | 25 | 163.72 | 25.56 | 54.55 | 13.78 |
+| ru-utf8-64 | 33 | 166.14 | 26.38 | 55.29 | 14.34 |
+| logic-math-96 | 39 | 166.57 | 26.25 | 55.68 | 15.53 |
+| think-mode-192 | 18 | 159.22 | 25.91 | 52.47 | 15.30 |
+
+Against the 16 GB board, prompt for prompt: a prompt is read 1.1 to 1.3% faster with the 0.6B and 0.6 to 0.7% faster with the 1.7B; the reply is written 0.9 to 1.8% slower with the 0.6B and 3.2 to 4.7% slower with the 1.7B. Three things it is not, each timed on the 8 GB board with the 1.7B (18 Dec 2026, the log's entry): where the `RAM=8` image puts the model (the 16 GB image's spacing with the two copies that fit there is no faster, and nor is a wider one), the screen (the image built with `DISPLAY=0` decodes the same), and the number of cores a decoded token gets (two is the best of one to four there, and is what `RAM=8` builds). What is left is the board. Its memory is another part (64 Gbit in two ranks, where the 16 GB board's is 128 Gbit), and why it gives less is not known: the scratch probe that measured it has not run on the 16 GB board. The 16 GB board's 1.7B image on the 8 GB board makes no copies and decodes at 9.14.
+
+The figures quoted elsewhere are the first row's. No other engine has been timed on either board: a like-for-like run of llama.cpp under Linux, as the Radxa fork has, is not done.
 
 Where the model is read from changes the start, not the rates:
 
@@ -352,6 +364,7 @@ Asked for by Tim Ellis on 14 Dec 2026: "add a new section for build time options
 | The model read from the SD card only | What the image is today: `sd.s` (840 bytes with the stop of 14 Dec 2026) and `fat.s` (492), linked for the Pi | 643 MB in 6.74 s, 94 MiB/s (10 Dec 2026, the log's entry) | Nothing to build. It becomes one of three once another exists |
 | The model read from a USB drive only | Built on the branch `storage` (14 Dec 2026): `make BOARD=rpi5 DISK=usb`, 26,484 bytes. One stick tried: the model in 3.4 s (179 MiB/s; the card 94), the eleven checks ok, prompt 164.41 and decode 28.08 (the log's entry). In a USB 2 socket the same stick reads at 38 MiB/s (16.1 s) and the eleven checks are ok, 164.33 and 28.08. With the start-up files on the stick and no card in the board, the board starts from the stick: the eleven checks ok through the loader, and the image itself as `kernel_2712.img` comes to its prompt and answers as from the card (the log's entries). Before it the image could not read a USB drive | It needs a driver for RP1's xHCI controller and USB mass storage, polled, in place of `sd.s`; `fat.s` stays. Its size and speed are not known. The firmware loading the model, as it did before 10 Dec 2026 (the tag `firmware-load`, 31 s from a card), is ruled out | The driver; the time from power to the prompt; the suites, and prompt and decode timed on that build |
 | The model read from a drive on the PCIe connector only (read here as NVMe) | Built (15 Dec 2026): `make BOARD=rpi5 DISK=nvme`, 26,512 bytes. One drive tried, behind an adapter's switch: the model in 1.7 s (354 MiB/s; the stick 179, the card 94), the eleven checks ok through the loader, prompt 164.98 and decode 28.21 (the log's entry). Before it the driver had never met a drive | The firmware's load is ruled out here too. With the card and the stick out the board starts from the SSD and answers (15 Dec 2026, the log's entry). The 1.7B NVMe image, 29,392 bytes: the eleven checks ok through the loader, 55.12 and 15.68, and the board starts with it from the SSD alone (16 Dec 2026) | Nothing more to build |
+| The 1.7B's image for the Pi 5 with 8 GB | Built (18 Dec 2026; D20): `make BOARD=rpi5 MODEL=1.7b RAM=8`, 27,960 bytes, three of them not the 16 GB image's. The model from 1 GiB, a copy every 1.5 GiB, a decoded token on two cores | On the 8 GB board, through the loader: the eleven checks ok, prompt 55.54 and decode 14.93, where the 16 GB image makes no copies there and gives 54.22 and 9.14 (the log's entry) | Not started from a card yet. With `DISK=usb` or `DISK=nvme` it builds (29,784 and 29,392 bytes) and has not run: that board has had no drive |
 
 ### Rejected: improvements that change the arithmetic or the output
 
@@ -418,6 +431,7 @@ The files add up to 110 bytes less than the 0.6B's image and 78 less than the 1.
 | `DISK=nvme` | 26,512 | 29,392 |
 | `DISK=usb DISPLAY=0` | 25,056 | 27,936 |
 | `DISK=nvme DISPLAY=0` | 24,664 | 27,544 |
+| `RAM=8`, the card | | 27,960 |
 | `BOARD=virt` | 21,172 | 24,052 |
 
 What the larger additions are for, each a numbered decision in `docs/DESIGN.md` with what it measured: the card reader and FAT (D14, 1,332 bytes) for a start that is 24 seconds shorter than the firmware's load; the two-stage output layer (D12, 2,952) for decode; the pair loop in `matmul.s` (D13) for prompts; the exponential in two forms (D16) for both; the fan and the clock (D15, 312) for 2.9 GHz; the USB driver (1,760 more than the card's) and the NVMe driver (1,368 more) for a faster read of the model; `matmul4.s` (D17, 2,716) for the 1.7B.
@@ -466,9 +480,9 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 
 ## Not verified
 
-- The image for Qwen3-1.7B (`MODEL=1.7b`, 14 Dec 2026; D17) on any board but the bench's, 16 GB, and started by the boot loader from anything but the stick and the bench's SSD (16 Dec 2026): from a card it has run through the loader only (15 Dec 2026). On a board with 8 GB the third copy of its weights would end past the RAM, and as `mem_copies` is written none is then made: decode would be about half (7.76 was measured without the copies). No such board was here. Where `g_xq` lies for this model was looked for on this board only (15 Dec 2026, the log's entry). Three cores for a decoded token is this board's figure at 2.9 GHz.
+- The image for Qwen3-1.7B (`MODEL=1.7b`, 14 Dec 2026; D17) on any board but the bench's, 16 GB, and started by the boot loader from anything but the stick and the bench's SSD (16 Dec 2026): from a card it has run through the loader only (15 Dec 2026). On a board with 8 GB the third copy of its weights would end past the RAM, and as `mem_copies` is written none is then made: 9.14 tok/s there (17 Dec 2026). That board's image is `RAM=8` (18 Dec 2026; D20): it has run through the loader on one 8 GB board, not started by the boot loader from a card, and not from a drive. Where `g_xq` lies for this model was looked for on this board only (15 Dec 2026, the log's entry). Three cores for a decoded token is this board's figure at 2.9 GHz, from 14 Dec 2026: it was taken with `threads=`, which moves every job, and before the decode changes of 15 Dec. Two cores for the token's rows with the rest on four, which is the best on the 8 GB board, is 5% slower than three on the 16 GB board (18 Dec 2026, the log's second entry of that day): three is qualified there with the code as it is. The `RAM=8` image on the 16 GB board is slower at both and the board powered itself off in its fourth prompt, which is not shown to be the image's doing; it has not been sent there again.
 - The fan and the clock above 2.4 GHz on any board, fan or supply but the bench's. 3.0 GHz with 0.05 V added was taken for what this board's chip holds (11 Dec 2026). It is not: the same pass done twice gives different numbers there every minute or so, and once a wrong token (13 Dec 2026, the log's entry). 2.9 GHz gave none in 32,000 passes, which is one evening in one room, and is what `sdcard/config.txt` asks for from 13 Dec 2026. Another board may hold less, and what goes wrong is wrong tokens with nothing to show it. The longest run is an hour, in a room at about 20 C in the open air. A fan that stops while the image runs takes the rate down with it (12 Dec 2026), seen with the fan stopped from software; its plug pulled with the power on has not been tried, and what RP1 counts on an open pin is known only from starts without a fan (0). Three hangs at 3.0 GHz in a night, cause not known, each ended only by the power: the image of 11 Dec in the middle of a generation after some 90 boots at 3.0 GHz, the hour's soak among them (`tests/logs/2026-12-11-pi5-place-hang.log`); a scratch image with a display, at its first generation (`2026-12-12-pi5-display-hang.log`); and the same scratch image after the serial adapter was pulled and put back while it generated. The two scratch images fed the probe's watchdog and were not reset by it, which is not explained either.
-- That the board holds 2.9 GHz through a day of prompts: it hung twice on 14 Dec 2026, each time in a prompt's prefill, in about 170 boots and 1,100 prompts of that day (the log's entry). The cause is not known. It hung once more on 15 Dec 2026, about 25 tokens into a reply of the 1.7B image, in 328 boots of that day (the log's entry); the watchdog did not end it. The six stops of the evening of 16 Dec 2026 are not of this kind: the board was on another power supply, and on its own again it answered (the log's entries). Whether the supply was already changed at the hangs of 14 and 15 Dec is not known; at the one of 15 Dec the light was red, as it was that evening. On the original supply it then went through 100 restarts and 800 prompts in 67 minutes with no stop (the log's entry).
+- That the board holds 2.9 GHz through a day of prompts: it hung twice on 14 Dec 2026, each time in a prompt's prefill, in about 170 boots and 1,100 prompts of that day (the log's entry). The cause is not known. It hung once more on 15 Dec 2026, about 25 tokens into a reply of the 1.7B image, in 328 boots of that day (the log's entry); the watchdog did not end it. The six stops of the evening of 16 Dec 2026 are not of this kind: the board was on another power supply, and on its own again it answered (the log's entries). Whether the supply was already changed at the hangs of 14 and 15 Dec is not known; at the one of 15 Dec the light was red, as it was that evening. On the original supply it then went through 100 restarts and 800 prompts in 67 minutes with no stop (the log's entry). It powered itself off once more on 18 Dec 2026, on Raspberry Pi's own supply, its light red, in a prompt of the `RAM=8` image (the log's entry).
 - The watchdog (12 Dec 2026) against a hang that was not made on purpose. The two it has ended were an endless loop and a trap. On the night before, two scratch images that fed the same watchdog hung and were not reset, so there is a kind of hang it does not end, or did not then. `fatal` has not been run on the board: the write that turns the watchdog off has, from a scratch command. A hang before the model is loaded is not covered.
 - That the two speeds of decode (12 Dec 2026, 1.3% apart, by the board's temperature) are the memory's refresh: inferred from how they behave, not read from the memory. What a heat sink or moving air on the memory chip would do has not been tried. The 1.7B image shows a step of 2.3% under steady work, back to the fast speed after each restart (16 Dec 2026, the log's entry): taken for the same thing, not shown to be.
 - The addresses of `g_xq` and of the arena's start (12 Dec 2026) on any board but the bench's, at any rate but 3.0 and 2.4 GHz, and for a reply longer than 320 tokens. They were found by measuring, on a 16 GB board; why they are the fast ones is not known.
@@ -3066,3 +3080,107 @@ prompt 55.54 tok/s, from 54.22; decode 14.71, from 9.14
 The 16 GB board's figures for the prompt are 55.22 and 15.65 (the Speed table: its USB image, no display). Why this board is 6% under on decode is not known; `ONE4` and the other constants of the 1.7B were set on the 16 GB board.
 
 Logs: `tests/logs/2026-12-17-pi5-8gb-d1-passes.log`, `-e1-streams.log`, `-e2-streams.log`, `-f0-card-1.7b.log`, `-f1-1.7b-tree.log`, `-f2-1.7b-gap15.log`; and `tests/logs/2026-12-16-pi5-stick-r2-update.log`, a third listen of 16 Dec beside `-r0` and `-r1`: the bench board's banner twice and nothing of an update.
+
+**`RAM=8`: the 1.7B's image for the 8 GB board (D20), and what that board costs (18 Dec 2026).** On Tim Ellis's word: asked "Shall I add the `RAM=8` build option for the 1.7B image as decision D20?", "yep". Then: "give a clear benchmark, interesting if there is a performance penalty at this layout. this should also be documented if so", and "the readme has a benchmark table". With him at the board; its boot loader 2026/12/02, 2,900 MHz, the card's loader, its HDMI in a KVM not switched to it. The tag `one-layout` is the commit before.
+
+prompt 55.54 tok/s, from 54.22; decode 14.93, from 9.14
+(the first parity prompt, the 1.7B on the 8 GB board, the image sent to the card's loader; "from" is the 16 GB image on this board, which makes no copies there.)
+
+*What is built.* `make BOARD=rpi5 MODEL=1.7b RAM=8`, in `build/rpi5-1.7b-8gb`. Under `RAM8`, `board.inc` has the model at 1 GiB (`MODEL_AT`, which `kernel.s` now takes from there: it includes `board.inc`), a copy every 1.5 GiB (`COPY_GAP`) and a decoded token on two cores (`ONE4`). 27,960 bytes, CRC-32 `aef95a78`, three bytes from the 16 GB image; no instruction added. The Makefile refuses `RAM=` with anything but `BOARD=rpi5 MODEL=1.7b`. Every other image is the bytes it was: the Pi's six (`2fe4c516`, `10263f72`, `888901b7`, `fde3ece8`, `2e50be5f`, `7b5c2e0c`), `DISPLAY=0` and QEMU's four. `make test` and `make test-qemu` pass for both models.
+
+*The eleven checks with it on the 8 GB board* (`-i1`): all the oracle's tokens. The five prompts are in the Speed section's second table. The conversations' decode over all their turns, and the 16 GB board's of 15 Dec beside it: `edit` 16.06 (16.42), `email` 17.33 (17.74), `maths` 14.27 (14.53), `maths-think` 12.74 (12.84), `trip-full` 13.81 (14.46), `hash-full` 14.27 (15.03).
+
+*Is it the layout?* Scratch images, not kept, each the five parity prompts through the loader, the oracle's tokens in every run. The first prompt's figures:
+
+| On the 8 GB board | Prompt, tok/s | Decode, tok/s | Log |
+| --- | --- | --- | --- |
+| The 16 GB image: the model at 2 GiB, the third copy past the RAM, so none | 54.22 | 9.14 | `-f1` |
+| The model at 1 GiB, a copy every 1.5 GiB, three cores a token | 55.53 | 14.71 | `-g1`, the eleven checks; again 55.43 and 14.68, 55.44 and 14.68 (`-h2`, `-h4`) |
+| The same built with `DISPLAY=0` | 55.43 | 14.66 | `-g2` |
+| The 16 GB board's places with the two copies that fit: the model at 2 GiB, copies at 4 and 6 | 55.20 | 14.64 | `-g3` |
+| The 1.5 GiB places with two copies | 55.21 | 14.55 | `-g4` |
+| A copy every 1.75 GiB | 54.81 | 14.64 | `-g7` |
+| One core a decoded token | 55.09 | 8.42 | `-h1` |
+| Two | 55.47 | 14.91 | `-g5`; again 55.48 and 14.91, 55.47 and 14.91 (`-h3`, `-h5`) |
+| Four | 55.37 | 14.51 | `-g6` |
+| What is built: 1 GiB, every 1.5 GiB, two cores | 55.54 | 14.93 | `-i1`, the eleven checks |
+
+So no: the 16 GB board's spacing is no faster on this board than the one that fits all three copies, and a wider one is slower at both. The screen is not it either. Two cores for a decoded token are 1.4 to 1.6% above three on every prompt in three runs of each, with the prompt's time the same (613.0, 612.8, 613.0 ms for 612.3, 613.4, 613.3), so `RAM8` has two.
+
+*What the board costs.* With its own image the 8 GB board reads a prompt 0.6 to 0.7% faster than the 16 GB board and writes the reply 3.2 to 4.7% slower; with the 0.6B, one image for both, 1.1 to 1.3% faster and 0.9 to 1.8% slower (the Speed section's two tables; the 16 GB board's 0.6B figures are its USB image, this board's the card's). It is the board: the memory is another part, and the same probe has not run on both. The README's table has a row for each board and model.
+
+*Not qualified on the 16 GB board.* Tim Ellis, of the two cores: "has this been properly qualified on 16GB as not an improvement or was it with much older code that invalidates it". It has not. Three cores there is 14 Dec's table (two 14.12, three 15.23, four 14.17), taken with `threads=`, which puts every job on that many cores, and before the decode changes of 15 Dec; two cores for the token's rows with the rest on four has never been timed there. To be timed there, with the 0.6B's spacing ("we should try the same spacing we have now").
+
+*Not done.* The `RAM=8` image started by the boot loader from a card: it has run through the loader only. `RAM=8` with `DISK=usb` or `DISK=nvme`: they build, and the 8 GB board has had no drive. The `RAM=8` image on the 16 GB board. The scratch memory probe on the 16 GB board.
+
+Logs: `tests/logs/2026-12-17-pi5-8gb-g1-ram8-hw.log`, `-g2-noscreen.log`, `-g3-2gib-two-copies.log`, `-g4-ram8-two-copies.log`, `-g5-one4-2.log`, `-g6-one4-4.log`, `-g7-gap175.log`; `tests/logs/2026-12-18-pi5-8gb-h1-one4-1.log`, `-h2-ram8-again.log`, `-h3-one4-2-again.log`, `-h4-ram8-third.log`, `-h5-one4-2-third.log`, `-i1-ram8-hw.log`.
+
+**Three cores qualified on the 16 GB board; the 0.6B's spacing, its first pass's cores and the arena's place on both boards; one probe on both (18 Dec 2026).** With Tim Ellis at the boards, and the last part on his word as he left: "i am off to sleep. try and finish up the 16gb testing". Nothing here is in the tree: every image was a scratch one, not kept, sent to the card's loader, the five parity prompts each, the oracle's tokens in every run. 2,900 MHz. The 8 GB board's HDMI in a KVM not switched to it; the 16 GB board's display state not noted, and its tree figures are the Speed table's, which had none. Decode is 1.1 to 1.3% faster just after power-on than warm on both boards (the 16 GB board's 1.7B 15.84 then 15.66, the 8 GB board's 0.6B 28.18 then 27.83), so every figure below is a warm run and the variants took turns.
+
+*Three cores for the 1.7B's decoded token, on the 16 GB board.*
+
+prompt 55.21 tok/s, from 55.23; decode 14.87, from 15.66
+(the first parity prompt, the 1.7B on the 16 GB board with `ONE4` 2; "from" is the tree's image, `ONE4` 3, the run before it.)
+
+Three runs of each (`-a1` to `-a3`, `-b1` to `-b3`): decode 15.66, 15.67, 15.66 against 14.87 three times, and 5.0 to 5.3% under on every one of the five prompts; the prompt's rate the same. Three stays. With two cores the two boards decode alike (14.87 here, 14.91 on the 8 GB board): the third core adds 5% here and takes 1.4% away there.
+
+*The `RAM=8` image on the 16 GB board* (`-c1`): 54.64 and 13.63, 53.50 and 12.60, 54.35 and 13.04 on the first three prompts, and in the fourth the board powered itself off. Tim Ellis: "light was red, proper pi 5 psu". Its copies at 4.0 and 5.5 GiB share one of this board's regions, which is what the figures are. The image was not sent there again.
+
+*The 0.6B on the 8 GB board.* Tim Ellis, of the 1.7B's 1.5 GiB: "we should try the same spacing we have now". The first prompt, the second warm round (`-k5` to `-k8`):
+
+| On the 8 GB board, 0.6B | Prompt, tok/s | Decode, tok/s |
+| --- | --- | --- |
+| The tree: copies 2 GiB apart, three cores for the output layer's first pass | 166.96 | 27.83 |
+| Copies 1.5 GiB apart | 165.90 | 28.13 |
+| Two cores for the first pass | 166.39 | 28.05 |
+| Both | 166.05 | 28.05 |
+
+Over the five prompts and three rounds (`-j3` to `-j5`, `-k1` to `-k8`): 1.5 GiB gives 1.0 to 1.3% more decode, and the prompt 0.3 to 0.6% slower on two prompts and up to 1% faster on two; two cores give 0.7 to 0.8% more decode with the prompt inside its spread from run to run (the first prompt 166.39 to 167.34 against 166.62 to 167.42); the two together are no more than either.
+
+*The 0.6B on the 16 GB board* (`-d2`, `-e2`, `-f2`, the second round):
+
+| On the 16 GB board, 0.6B | Prompt, tok/s | Decode, tok/s |
+| --- | --- | --- |
+| The tree | 164.38 | 28.20 |
+| Copies 1.5 GiB apart | 162.89 | 26.33 |
+| Two cores for the first pass | 164.59 | 28.07 |
+
+1.5 GiB is wrong for this board, as its 2 GiB regions say. Two cores are 0.4 to 0.5% under on decode on all five prompts (the second round; the first began cold). So the tree's 0.6B is right for the 16 GB board, and one 0.6B image cannot be the best for both: two cores for the first pass would be a second image, for the 8 GB board, as `RAM=8` is for the 1.7B. Not built; Tim Ellis's decision.
+
+*The arena's place.* The arena (the cache of keys and values, a token's vectors) is the longest free stretch left by the copies, and it starts in a region one of them is in. Scratch images with one call added that keeps it out of there, each beside a twin of the same code that keeps it out of nothing. The first prompt, second round:
+
+| | Prompt, tok/s | Decode, tok/s | Logs |
+| --- | --- | --- | --- |
+| 16 GB, 0.6B, as it is (9,535 MiB) | 164.73 | 28.22 | `-i2` |
+| 16 GB, 0.6B, from 8 GiB (8,192 MiB) | 165.64 | 28.29 | `-j2` |
+| 16 GB, 1.7B, as it is (6,954 MiB) | 55.20 | 15.68 | `-k2` |
+| 16 GB, 1.7B, from 10 GiB (6,144 MiB) | 55.24 | 15.69 | `-l2` |
+| 8 GB, 0.6B, as it is (1,352 MiB) | 166.62 | 27.82 | `-m2` |
+| 8 GB, 0.6B, the last GiB (1,024 MiB) | 166.03 | 28.05 | `-n2` |
+| 8 GB, 1.7B `RAM=8`, as it is (1,322 MiB) | 55.46 | 14.91 | `-o2` |
+| 8 GB, 1.7B `RAM=8`, the last GiB (1,024 MiB) | 55.29 | 14.90 | `-p2` |
+
+On the 16 GB board the 0.6B gains on both in both rounds: decode on all five prompts (0.2 to 0.6%), the prompt on four (0.4 to 1.8%) with the fourth the same. The 1.7B there reads a prompt a tenth of a percent faster and decodes the same on two prompts and 0.2 to 0.4% faster on three. On the 8 GB board the 0.6B gains 0.7 to 1.2% of decode and loses 0.4 to 0.8% of two prompts' reading, and the 1.7B gains nothing and reads 0.3% slower. So it is a candidate for the 16 GB board alone, small, and it would move code in `kernel.s`; not built.
+
+*One probe on both boards.* The scratch probe of 17 Dec (`b BASE GAP LEN N`, MiB/s for all N streams together) on the 16 GB board (`-h1-streams`), beside the 8 GB board's of 17 Dec:
+
+| Streams | 16 GB | 8 GB |
+| --- | --- | --- |
+| 1, at 4 GiB | 10,158 | 10,158 |
+| 2, 256 MiB apart | 9,810 | 9,815 |
+| 2, at 4 and 5 GiB | 9,814 | 10,156 |
+| 2, at 4 and 6 GiB | 10,113 | 10,162 |
+| 2, at 5 and 6 GiB | 10,116 | not run |
+| 3, 256 MiB apart | 8,156 | 8,156 |
+| 3, at 4, 5 and 6 GiB | 9,923 | 10,130 |
+| 3, at 4, 6 and 8 GiB | 10,083 | no such place |
+| 4, 256 MiB apart | 7,016 | 7,069 |
+| 4, at 1, 3, 5 and 7 GiB | 10,085 | 10,053 to 10,089, nine places |
+| 4, at 1, 2.5, 4 and 5.5 GiB (`RAM=8`'s) | 10,014 | in those nine |
+| 4, at 4, 6, 8 and 10 GiB (the tree's 1.7B) | 10,062 | no such place |
+
+The regions are 2 GiB here, from an even 2 GiB (4 and 5 GiB hold each other up, 5 and 6 do not), and 1 GiB there, as found before. Apart from that the two memories read alike to this probe: one stream the same to the MiB, four in places of their own the same. So the 8 GB board's lower decode is not its rate of reading in streams, and what it is has not been found; the entry before said the probe had not run on both.
+
+*Not done.* The 8 GB board's 0.6B with two cores, built and started from a card. The arena's place built. Why a third core helps one board and not the other.
+
+Logs: `tests/logs/2026-12-18-pi5-8gb-j1-06-2gib.log` to `-j5`, `-k1` to `-k8`, `-m1`, `-m2`, `-n1`, `-n2`, `-o1`, `-o2`, `-p1`, `-p2`; `tests/logs/2026-12-18-pi5-16gb-a0-17-tree-warmup.log`, `-a1` to `-a3`, `-b1` to `-b3`, `-c1-17-ram8.log`, `-d1` to `-f2`, `-i1` to `-l2`, `-h1-streams.log`.

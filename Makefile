@@ -5,6 +5,8 @@
 #   MODEL=1.7b      with any target: the image, drivers and tests for Qwen3-1.7B
 #                   with Q4_K layers (docs/DESIGN.md, D17), in directories of their
 #                   own. The default, 0.6b, is Qwen3-0.6B Q8_0.
+#   RAM=8           with BOARD=rpi5 MODEL=1.7b: the image for the Pi 5 with 8 GB
+#                   (docs/DESIGN.md, D20). Without it, the one for 16 GB.
 #   make run        chat with it in QEMU; ARGS='prompt="..." max_tokens=64' for bootargs
 #   make test-qemu  boot it in QEMU and compare with the oracle
 #   make test-serial  the LLM port's protocol, in QEMU (BOARD=virt-llm image)
@@ -172,11 +174,18 @@ BOARD    ?= virt
 EXACT    ?= 0
 DISPLAY  ?= 1
 DISK     ?= sd
+# RAM=8: the 1.7B's image for the Pi 5 with 8 GB, where the model and its
+# copies lie closer (board.inc's RAM8). Nothing else has a second layout.
+ifneq ($(RAM),)
+ifneq ($(RAM)/$(BOARD)/$(MODEL),8/rpi5/1.7b)
+$(error RAM=8 goes with BOARD=rpi5 MODEL=1.7b, and there is no other RAM=)
+endif
+endif
 SCREEN   := $(if $(filter rpi5,$(BOARD)),$(if $(filter 0,$(DISPLAY)),,fbcon))
 PLATFORM := boot fdt drivers runtime smp kernel serial $(if $(filter rpi5,$(BOARD)),$(DISK) fat $(SCREEN) fan)
-I        := $(BUILD)/$(BOARD)$(V)$(if $(filter-out sd,$(DISK)),-$(DISK))$(if $(filter rpi5,$(BOARD)),$(if $(SCREEN),,-noscreen))$(if $(filter 1,$(EXACT)),-exact)
+I        := $(BUILD)/$(BOARD)$(V)$(RAM:%=-%gb)$(if $(filter-out sd,$(DISK)),-$(DISK))$(if $(filter rpi5,$(BOARD)),$(if $(SCREEN),,-noscreen))$(if $(filter 1,$(EXACT)),-exact)
 BOARDSYM := $(if $(filter rpi5,$(BOARD)),BOARD_RPI5,$(if $(filter virt-llm,$(BOARD)),BOARD_VIRT_LLM,BOARD_VIRT))
-SYMS     := $(BOARDSYM) $(if $(SCREEN),DISPLAY) $(QSYM)
+SYMS     := $(BOARDSYM) $(if $(SCREEN),DISPLAY) $(QSYM) $(RAM:%=RAM%)
 IMAGE_O  := $(PLATFORM:%=$(I)/%.o) $(ENGINE:%=$(I)/%.o)
 
 $(I)/%.o: %.s macros.inc board.inc engine/constants.inc

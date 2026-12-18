@@ -2,24 +2,28 @@
 
 Qwen3 chat on a bare Raspberry Pi 5 with 8 GB or 16 GB of memory: a card, a USB stick or an SSD that boots the board straight into the model, with no operating system, in 25 KB of A64 assembly.
 
-**For the Raspberry Pi 5 with 8 GB or 16 GB.** Qwen3-0.6B runs on both. The Qwen3-1.7B image is for the 16 GB board. Boards with less memory are not catered for.
+**For the Raspberry Pi 5 with 8 GB or 16 GB.** Qwen3-0.6B is one image for both. Qwen3-1.7B has an image for each: the 8 GB board's is built with `RAM=8`. Boards with less memory are not catered for.
 
 It is a port of [llm.asm](https://github.com/alesha-pro/llm.asm) by Alexey Fateev (alesha-pro), of its bare-metal system [02-baremetal-os](https://github.com/alesha-pro/llm.asm/tree/main/02-baremetal-os), to the Raspberry Pi 5 (BCM2712, four Cortex-A76 cores). The engine came by way of the A64 translation in [jpr5/llm.asm](https://github.com/jpr5/llm.asm) by Jordan Ritter. The design, the engine, the model format and the console are upstream's; what is new here is the board underneath, the drivers that read the model, the screen, the arithmetic laid out for the Cortex-A76, a second image for Qwen3-1.7B and the port for programs.
 
 - **25,144 bytes** of code and constants for Qwen3-0.6B; 27,960 for Qwen3-1.7B.
-- **164.89 tok/s** reading a prompt and **28.18 tok/s** writing the reply with Qwen3-0.6B; **55.22** and **15.65** with Qwen3-1.7B.
+- **164.89 tok/s** reading a prompt and **28.18 tok/s** writing the reply with Qwen3-0.6B; **55.22** and **15.65** with Qwen3-1.7B. On the 16 GB board; the 8 GB one is in the table below.
 - **Every token is the reference engine's**, for both models, in QEMU and on the board.
 - **8.4 seconds** from a restart to the `asm-llm>` prompt, with the model on an SSD.
 - The same text on a monitor, and a second serial port with a framed protocol for programs, with a Python client, `tools/llmserial.py`.
 
 ## Benchmarks
 
-One Raspberry Pi 5 with 16 GB, four cores, a fan, no display attached. The prompt is the first of upstream's five parity prompts, 34 tokens in and 64 out.
+Two Raspberry Pi 5 boards, each with four cores at 2.9 GHz, a fan and nothing on a display. The prompt is the first of upstream's five parity prompts, 34 tokens in and 64 out.
 
-| Model | Image | Prompt, tok/s | Decode, tok/s |
-| --- | --- | --- | --- |
-| Qwen3-0.6B, Q8_0 | 25,144 bytes | 164.89 | 28.18 |
-| Qwen3-1.7B, Q4_K | 27,960 bytes | 55.22 | 15.65 |
+| Board | Model | Image | Prompt, tok/s | Decode, tok/s |
+| --- | --- | --- | --- | --- |
+| 16 GB | Qwen3-0.6B, Q8_0 | 25,144 bytes | 164.89 | 28.18 |
+| 16 GB | Qwen3-1.7B, Q4_K | 27,960 bytes | 55.22 | 15.65 |
+| 8 GB | Qwen3-0.6B, Q8_0 | the same image | 166.74 | 27.83 |
+| 8 GB | Qwen3-1.7B, Q4_K | 27,960 bytes, built with `RAM=8` | 55.54 | 14.93 |
+
+The 8 GB board reads a prompt as fast and writes the reply slower: by 1% with the 0.6B and 5% with the 1.7B. That is the board and not where its image puts the model: the 16 GB image's spacing, tried on the 8 GB board, is no faster there. Why the board is slower is not known. The 16 GB board's 1.7B image on the 8 GB board is 9.14 tok/s, so build the right one.
 
 | The model read from | Rate | Qwen3-0.6B, 614 MiB | A restart to the prompt |
 | --- | --- | --- | --- |
@@ -32,7 +36,7 @@ No other engine has been timed on this board. The other prompts, the 1.7B's time
 Before you rely on it:
 
 - **Check the Pi's boot loader first.** It has to be Raspberry Pi's release of 4 Aug 2026 or later; both boards here run 2026/12/02. On an older one (2026/05/11, as the 8 GB board came) a reply now and then comes 5% slower, because each of the image's calls to the firmware can take a tenth of a second; updated, that board is steady. The check and the update are at the top of [docs/CARD.md](docs/CARD.md).
-- It has run on two boards. Everything was built and measured on a 16 GB one. An 8 GB one starts the 0.6B card and gives the reference's tokens in all eleven checks, at the 16 GB board's speed; nothing else has run on it. The 1.7B image has not run on 8 GB, where its layout does not fit and it would be about half as fast.
+- It has run on two boards. Everything was built and tuned on a 16 GB one. An 8 GB one starts the 0.6B card, and gives the reference's tokens in all eleven checks with each model; its 1.7B image has run there through the development loader only, not started from a card, and no drive and no port for programs has run on it.
 - With a fan the card runs the cores at 2.9 GHz with 0.05 V added, where Raspberry Pi's rate is 2.4 GHz. The bench's board hung three times in two days at that rate, and the cause is not known. Without a fan the image keeps to 2.4 GHz.
 - It needs the Pi 5's own 27 W supply: on two others the board stopped at the first question.
 - The port for programs has not been tried on the 40-pin header's pins.

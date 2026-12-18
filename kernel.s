@@ -31,6 +31,7 @@
         .arch   armv8.2-a+dotprod
         .include "macros.inc"
         .include "engine/constants.inc"
+        .include "board.inc"
 
 // g_opt: one u64 per option unless noted
         .equ    O_MAX, 0
@@ -109,10 +110,10 @@ fn kernel_main
         adrl    x9, g_arena                     // first range of RAM: its copies
         ldp     x19, x1, [x9]                   // follow in the ranges after
         .ifdef  Q4K
-        mov     x10, #0x80000000                // (and from an even 2 GiB, which
-        add     x10, x10, #0xd00                // is board.inc's COPY_GAP, if the
-        cmp     x19, x10                        // stretch has one: each copy then
-        ccmp    x10, x1, #2, lo                 // lies in one range of RAM)
+        mov     x10, #MODEL_AT                  // (and from board.inc's MODEL_AT,
+        add     x10, x10, #0xd00                // if the stretch has it: each
+        cmp     x19, x10                        // copy then lies in one range
+        ccmp    x10, x1, #2, lo                 // of RAM)
         csel    x19, x10, x19, lo
         .endif
         mov     x0, x19
