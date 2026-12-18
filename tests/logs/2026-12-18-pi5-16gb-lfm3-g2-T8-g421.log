@@ -1,0 +1,87 @@
+
+[hw.py: /tmp/claude-1000/s/352080694220/scratchpad/lfm-T8-g421/build/rpi5-lfm3/image.img, crc32 3fb1ce18, 2026-12-18 11:38:05]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 29665 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | LFM3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6996 MiB
+  model : 1064 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:124894,124899,5922,207,89509,278,5020,1184,402,25,20,402,26,20,309,402,27,29609,280,4285,309,3420,17778,39755,13831,22,124900,207,124899,63514,207,124901,124902
+# L1, L2, L3 CPU Caches: Differences and Why Locality Matters
+
+## The Hierarchy
+
+| Level | Size | Speed | Location | Purpose |
+|-------|------|-------|----------|--------|
+| **L1** | Small (e.g., 32–128 KB) | Fastest |
+GEN_TOKENS:11,402,25,20,402,26,20,402,27,29609,340,4285,34,57741,309,9011,27315,1839,63389,8,2440,440,14224,14827,8,100,17021,1670,28648,1670,28776,1670,38957,1670,120651,13836,122725,49943,95790,122725,49943,95351,118539,100,7575,52,25,962,1670,16295,342,77,3247,1348,229,2424,907,10073,41523,17,1670,25328,368,1670
+[prefill] 33 tok in 358.48 ms (92.06 tok/s)
+[decode]  64 tok in 4009.55 ms (15.71 tok/s, cores=4) ctx=99/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 29702 bytes, bootargs: prompt="Объясни в двух предложениях, как работает стек вызовов в процессоре." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | LFM3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6996 MiB
+  model : 1064 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:124894,124899,5922,207,28962,2683,38163,615,573,29198,47395,3423,675,20,7723,32282,1212,1883,2058,3968,10263,630,573,75416,16585,22,124900,207,124899,63514,207,124901,124902
+Стек вызовов — это линейная структура данных, где каждая функция сохраняет свои локальные переменные и адреса возврата на верхнюю часть стека, и при завершении функции её адрес возврата «выталкивается» наверх,
+GEN_TOKENS:42443,2058,3968,10263,630,1679,18833,111540,1837,5251,56070,11054,112891,20,16467,6203,44759,488,30244,7632,39268,62070,1212,40180,2147,1504,40444,35275,35713,755,17756,914,7210,53059,973,878,50344,17456,939,25945,1883,10660,20,755,2324,54728,11418,30244,4982,17452,17756,24592,53059,973,1235,19532,35902,1311,41678,1340,878,6344,675,20
+[prefill] 33 tok in 357.48 ms (92.31 tok/s)
+[decode]  64 tok in 4275.33 ms (14.74 tok/s, cores=4) ctx=99/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 29674 bytes, bootargs: prompt="If Alice has 3 apples and Bob gives her 4 more, then she eats 2, how many apples does Alice have?" max_tokens=96 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | LFM3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6996 MiB
+  model : 1064 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:124894,124899,5922,207,2882,21502,677,229,27,33254,309,11157,6101,949,229,28,708,20,1256,1188,50032,229,26,20,1030,1196,33254,1676,21502,551,39,124900,207,124899,63514,207,124901,124902
+Alice starts with 3 apples.  
+Bob gives her 4 more:  
+\(3 + 4 = 7\) apples.  
+She then eats 2:  
+\(7 - 2 = 5\) apples.  
+
+**Answer:** 5 apples.
+GEN_TOKENS:91765,10852,415,229,27,33254,22,3103,46311,6101,949,229,28,708,34,3103,91004,27,1510,229,28,550,229,31,47935,33254,22,3103,7551,1256,50032,229,26,34,3103,91004,31,640,229,26,550,229,29,47935,33254,22,64650,962,39630,28027,229,29,33254,22
+[prefill] 38 tok in 404.62 ms (93.91 tok/s)
+[decode]  54 tok in 3319.04 ms (15.97 tok/s, cores=4) ctx=94/2048
+
+asm-llm> 

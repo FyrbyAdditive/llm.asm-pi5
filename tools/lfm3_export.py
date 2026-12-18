@@ -5,7 +5,7 @@ the file the MODEL=lfm3 image reads (docs/DESIGN.md, D22).
     lfm3_export.py IN.gguf OUT.asmbin
 
 Nothing is computed again but the embedding: every layer matrix keeps the
-vendor's 4-bit codes and half-precision scales, laid out for engine/matmul4.s;
+vendor's 4-bit codes and half-precision scales, laid out for engine/lfm3mm.s;
 the embedding, which is also the output layer, is the vendor's Q6_K values
 rounded to 8 bits with a scale per 32, the rows engine/matmul.s and
 engine/head2.s read.

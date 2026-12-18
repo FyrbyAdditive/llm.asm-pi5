@@ -63,6 +63,10 @@ No file was copied; every routine was rewritten to docs/DESIGN.md.
                         llama.cpp's reading of the vendor's file
                         (ggml-org/llama.cpp @3ea58b1, MIT), all read as
                         references; no code of theirs
+  engine/lfm3mm.s       ours: LFM3's 4-bit rows, each 32 weights an integer
+                        sum. Its frame (a chunk opened once on the stack
+                        for a batch, the next asked for meanwhile) is
+                        engine/matmul4.s's, which is this tree's
   tools/lfm3_export.py  ours; the GGUF container and its Q4_0 and Q6_K
                         blocks from llama.cpp's description of them
   tests/lfm3_ref.py, tests/lfm3_record.py, tests/lfm3_kernel.py

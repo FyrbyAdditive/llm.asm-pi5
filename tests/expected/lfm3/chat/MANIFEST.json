@@ -18,11 +18,11 @@
       "max_tokens": 300,
       "think": false,
       "ctx": 0,
-      "gen_tokens": 209,
+      "gen_tokens": 208,
       "reference": {
-        "picks": 213,
-        "not_its_first": 2,
-        "furthest_behind": 0.127
+        "picks": 212,
+        "not_its_first": 0,
+        "furthest_behind": 0.0
       }
     },
     {
@@ -36,11 +36,11 @@
       "max_tokens": 300,
       "think": false,
       "ctx": 0,
-      "gen_tokens": 335,
+      "gen_tokens": 330,
       "reference": {
-        "picks": 339,
-        "not_its_first": 6,
-        "furthest_behind": 0.0348
+        "picks": 334,
+        "not_its_first": 3,
+        "furthest_behind": 0.0798
       }
     },
     {
@@ -57,8 +57,8 @@
       "gen_tokens": 1036,
       "reference": {
         "picks": 1037,
-        "not_its_first": 6,
-        "furthest_behind": 0.165
+        "not_its_first": 2,
+        "furthest_behind": 0.087
       }
     },
     {
@@ -76,7 +76,7 @@
       "reference": {
         "picks": 1600,
         "not_its_first": 6,
-        "furthest_behind": 0.2045
+        "furthest_behind": 0.2012
       }
     },
     {
@@ -90,8 +90,8 @@
       "gen_tokens": 118,
       "reference": {
         "picks": 118,
-        "not_its_first": 1,
-        "furthest_behind": 0.052
+        "not_its_first": 2,
+        "furthest_behind": 0.1345
       }
     },
     {
@@ -105,8 +105,8 @@
       "gen_tokens": 111,
       "reference": {
         "picks": 111,
-        "not_its_first": 1,
-        "furthest_behind": 0.0845
+        "not_its_first": 0,
+        "furthest_behind": 0.0
       }
     }
   ],

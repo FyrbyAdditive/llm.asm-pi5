@@ -41,7 +41,8 @@ LFM     := $(filter lfm3,$(MODEL))
 Q4K     := $(filter 1.7b lfm3,$(MODEL))
 V       := $(if $(LFM),-lfm3,$(if $(Q4K),-1.7b))
 QSYM    := $(if $(Q4K),Q4K) $(if $(LFM),LFM3)
-ENGINE  := math matmul $(if $(Q4K),matmul4) head2 tokenizer $(if $(LFM),lfm3,transformer)
+K4      := $(if $(LFM),lfm3mm,$(if $(Q4K),matmul4))
+ENGINE  := math matmul $(K4) head2 tokenizer $(if $(LFM),lfm3,transformer)
 FILE    := models/$(if $(LFM),lfm3-1.7b-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0)).asmbin
 export REFS := $(if $(LFM),lfm3,$(if $(Q4K),1.7b))
 # What the tests compare with, and the check of the 4-bit kernel: the oracle's
@@ -89,7 +90,7 @@ $(T)/run.o: tests/run.s macros.inc engine/constants.inc
 	@mkdir -p $(T)
 	$(AS) $(ASFLAGS) $< -o $@
 
-KERNELS := math matmul $(if $(Q4K),matmul4) head2
+KERNELS := math matmul $(K4) head2
 $(T)/kt: $(T)/kt.o $(KERNELS:%=$(T)/%.o)
 	ld -static $^ -o $@
 
@@ -244,7 +245,7 @@ probe: $(I)/probe.img
 	@wc -c $<
 
 # The kernel bench (M8): engine/matmul.s alone behind the image's boot code.
-KBENCH_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/matmul.o $(if $(Q4K),$(I)/matmul4.o) $(I)/kbench.o $(SCREEN:%=$(I)/%.o)
+KBENCH_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/matmul.o $(K4:%=$(I)/%.o) $(I)/kbench.o $(SCREEN:%=$(I)/%.o)
 
 $(I)/kbench.o: tests/kbench.s macros.inc board.inc
 	@mkdir -p $(I)
