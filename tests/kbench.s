@@ -289,6 +289,25 @@ k_rstc: .long   0x5a000020                      // the password, full reset
         .equ    PM_WDOG, 0x24
         .endif
         .balign 8
+        .ifdef  LFM3                            // MODEL=lfm3: engine/lfm3mm.s on its rows
+table:  .quad   0, 2048, 8, 1, 50000            // in the cache, one vector
+        .quad   0, 7680, 2, 1, 50000
+        .quad   0, 2048, 16, 4, 40000           // in the cache: four, a pair, one,
+        .quad   0, 2048, 16, 2, 40000           // and a batch
+        .quad   0, 2048, 16, 32, 5000
+        .quad   0, 2048, 16, 33, 5000
+        .quad   0, 7680, 4, 4, 40000
+        .quad   0, 7680, 4, 32, 5000
+        .quad   FAR, 2048, 60000, 1, 16         // from memory, one vector
+        .quad   FAR, 7680, 16000, 1, 16
+        .quad   FAR, 2048, 6144, 32, 4          // from memory, a batch
+        .quad   FAR, 2048, 15360, 32, 2
+        .quad   FAR, 7680, 2048, 32, 4
+        .quad   FAR, 2048, 6144, 4, 32          // and smaller ones
+        .quad   FAR, 2048, 6144, 8, 16
+        .quad   FAR, 2048, 6144, 16, 8
+        .quad   0, 0, 0, 0, 0
+        .else
         .ifdef  Q4K                             // MODEL=1.7b: engine/matmul4.s on its rows
 table:  .quad   0, 2048, 7, 1, 50000            // in the cache, one vector
         .quad   0, 6144, 2, 1, 50000
@@ -316,6 +335,7 @@ table:  .quad   0, 1024, 7, 1, 100000           // in the cache, one vector
         .quad   FAR, 1024, 6000, 32, 4          // from memory, a batch
         .quad   FAR, 3072, 2000, 32, 4
         .quad   0, 0, 0, 0, 0
+        .endif
         .endif
 s_done: .asciz  "kbench: done\n"
 s_trap: .asciz  "kbench: trap\n"
