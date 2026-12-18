@@ -43,10 +43,10 @@
 // (docs/RPI5.md, 10 Dec 2026). QEMU's memory has no such thing: there the
 // copies only follow the model, so that the same code runs.
 // The 1.7B's file is put at MODEL_AT, so that no copy of it lies across the
-// end of a range of RAM. RAM8 (make RAM=8; docs/DESIGN.md, D20) is the
-// 1.7B's image for the Pi 5 with 8 GB: four files 2 GiB apart do not fit
-// there, and its memory's streams hold each other up within 1 GiB, not 2
-// (docs/RPI5.md, 17 Dec 2026).
+// end of a range of RAM. RAM8 (make RAM=8; docs/DESIGN.md, D20, and D24 for
+// LFM3) is the 1.7B's or LFM3's image for the Pi 5 with 8 GB: four files
+// 2 GiB apart do not fit there, and its memory's streams hold each other up
+// within 1 GiB, not 2 (docs/RPI5.md, 17 Dec 2026).
         .equ    COPIES, 3
         .ifdef  BOARD_RPI5
         .ifdef  RAM8
@@ -67,7 +67,8 @@
 // goes to as many in both images: there too a fourth lowers decode (15 Dec
 // 2026). On the Pi 5 with 8 GB (RAM8) the third lowers it as well: 14.91
 // tok/s with two, 14.71 with three, 14.51 with four, 8.42 with one (17 Dec
-// 2026).
+// 2026). LFM3's first pass there: 16.09 with two, 16.07 with three, 15.97
+// with four (18 Dec 2026).
         .ifdef  RAM8
         .equ    ONE4, 2
         .else
@@ -77,6 +78,8 @@
 // decoded token's matmuls go to two cores: 16.08 tok/s, 15.73 with three and
 // 12.22 with one; its output layer's first pass stays with ONE4, 16.03 with
 // two and 15.88 with four (docs/RPI5.md, 18 Dec 2026, on the 16 GB board).
+// On the 8 GB board, the first pass on three: 16.07 with two, 14.73 with
+// three.
         .equ    ONE4L, 2
 
         .equ    MAX_CPUS, 64

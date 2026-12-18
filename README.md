@@ -2,7 +2,7 @@
 
 Qwen3 chat on a bare Raspberry Pi 5 with 8 GB or 16 GB of memory: a card, a USB stick or an SSD that boots the board straight into the model, with no operating system, in 25 KB of A64 assembly.
 
-**For the Raspberry Pi 5 with 8 GB or 16 GB.** Qwen3-0.6B is one image for both. Qwen3-1.7B has an image for each: the 8 GB board's is built with `RAM=8`. Boards with less memory are not catered for.
+**For the Raspberry Pi 5 with 8 GB or 16 GB.** Qwen3-0.6B is one image for both. Qwen3-1.7B has an image for each, and so has LFM3-1.7B: the 8 GB board's is built with `RAM=8`. Boards with less memory are not catered for.
 
 It is a port of [llm.asm](https://github.com/alesha-pro/llm.asm) by Alexey Fateev (alesha-pro), of its bare-metal system [02-baremetal-os](https://github.com/alesha-pro/llm.asm/tree/main/02-baremetal-os), to the Raspberry Pi 5 (BCM2712, four Cortex-A76 cores). The engine came by way of the A64 translation in [jpr5/llm.asm](https://github.com/jpr5/llm.asm) by Jordan Ritter. The design, the engine, the model format and the console are upstream's; what is new here is the board underneath, the drivers that read the model, the screen, the arithmetic laid out for the Cortex-A76, a second image for Qwen3-1.7B and the port for programs.
 
@@ -23,8 +23,9 @@ Two Raspberry Pi 5 boards, each with four cores at 2.9 GHz, a fan and nothing on
 | 16 GB | LFM3-1.7B, Q4_0 | 29,496 bytes | 96.64 | 16.10 |
 | 8 GB | Qwen3-0.6B, Q8_0 | the same image | 166.74 | 27.83 |
 | 8 GB | Qwen3-1.7B, Q4_K | 27,960 bytes, built with `RAM=8` | 55.54 | 14.93 |
+| 8 GB | LFM3-1.7B, Q4_0 | 29,496 bytes, built with `RAM=8` | 97.31 | 16.09 |
 
-The 8 GB board reads a prompt as fast and writes the reply slower: by 1% with the 0.6B and 5% with the 1.7B. That is the board and not where its image puts the model: the 16 GB image's spacing, tried on the 8 GB board, is no faster there. Why the board is slower is not known. The 16 GB board's 1.7B image on the 8 GB board is 9.14 tok/s, so build the right one.
+The 8 GB board reads a prompt as fast and writes the reply slower: by 1% with the 0.6B and 5% with the 1.7B; LFM3's reply is as fast on both. That is the board and not where its image puts the model: the 16 GB image's spacing, tried on the 8 GB board, is no faster there. Why the board is slower is not known. The 16 GB board's 1.7B image on the 8 GB board is 9.14 tok/s, so build the right one.
 
 | The model read from | Rate | Qwen3-0.6B, 614 MiB | A restart to the prompt |
 | --- | --- | --- | --- |
@@ -41,7 +42,7 @@ Before you rely on it:
 - With a fan the card runs the cores at 2.9 GHz with 0.05 V added, where Raspberry Pi's rate is 2.4 GHz. The bench's board hung three times in two days at that rate, and the cause is not known. Without a fan the image keeps to 2.4 GHz.
 - It needs the Pi 5's own 27 W supply: on two others the board stopped at the first question.
 - The port for programs has not been tried on the 40-pin header's pins.
-- A third image, for Liquid AI's LFM3-1.7B (`make MODEL=lfm3`, 29,496 bytes), is in the tree since 18 Dec 2026. It passes its tests on the development machine and under QEMU, and on the 16 GB board its five prompts and six conversations give the recorded tokens (96.64 and 16.10 tok/s). That was through the development loader only: it has not been started from a card on its own, its 4-bit kernel, its cores for a reply and its feed-forward's job are tuned for the model and nothing else is, and there is no card guide. That model has no reference engine, so its tests are of another kind; [docs/DESIGN.md](docs/DESIGN.md), D22 and section 7, say which.
+- A third image, for Liquid AI's LFM3-1.7B (`make MODEL=lfm3`, 29,496 bytes), is in the tree since 18 Dec 2026. It passes its tests on the development machine and under QEMU, and on each board, with that board's image, its five prompts and six conversations give the recorded tokens (96.64 and 16.10 tok/s on the 16 GB one). That was through the development loader only: it has not been started from a card on its own, its 4-bit kernel, its cores for a reply and its feed-forward's job are tuned for the model and nothing else is, and there is no card guide. That model has no reference engine, so its tests are of another kind; [docs/DESIGN.md](docs/DESIGN.md), D22 and section 7, say which.
 
 ## Start here
 
