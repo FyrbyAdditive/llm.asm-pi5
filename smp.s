@@ -139,7 +139,7 @@ fn par_matmul
         b.ne    run
         .ifdef  Q4K
         tbnz    x3, #0, run                     // Q4_K rows: ONE4 cores (share)
-        .endif
+        .endif                                  // (LFM3's: ONE4L)
         mov     x6, x5                          // one vector: the calling core
         mov     x5, x4                          // alone, which takes weights from
         mov     x4, x2                          // memory as fast as all can
@@ -261,10 +261,15 @@ share:  adrl    x9, g_pool
         tbz     x12, #0, 9f                     // which is what a decoded token is
         ldr     x13, [x9, #POOL_N]
         cmp     x13, #1
+        .ifdef  LFM3
+        b.ne    9f
+        mov     x13, #ONE4L                     // (LFM3's rows: ONE4L)
+        b       81f
+        .endif
         .endif
         b.ne    9f
 8:      mov     x13, #ONE4
-        cmp     x10, x13
+81:     cmp     x10, x13
         csel    x10, x13, x10, hi
         cmp     x0, x10
         b.hs    1f

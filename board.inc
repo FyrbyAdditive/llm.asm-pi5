@@ -73,6 +73,11 @@
         .else
         .equ    ONE4, 3
         .endif
+// LFM3's rows are less arithmetic than Q4_K's (engine/lfm3mm.s), and a
+// decoded token's matmuls go to two cores: 16.08 tok/s, 15.73 with three and
+// 12.22 with one; its output layer's first pass stays with ONE4, 16.03 with
+// two and 15.88 with four (docs/RPI5.md, 18 Dec 2026, on the 16 GB board).
+        .equ    ONE4L, 2
 
         .equ    MAX_CPUS, 64
         .ifdef  Q4K

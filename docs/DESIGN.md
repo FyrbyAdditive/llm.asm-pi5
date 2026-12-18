@@ -566,7 +566,7 @@ The full 614 MiB model runs natively in `make test`. Under `qemu-aarch64 -cpu co
 
 ## 13. Not yet known
 
-- LFM3-1.7B on a board (D22). On the 16 GB board through the loader its prompts and conversations give the recorded tokens, at 93.14 tok/s for a prompt and 15.69 for a reply with its own 4-bit kernel (D23; 53.74 and 15.43 before it; 18 Dec 2026). A start from a card by the boot loader, whether the 1.7B's placing of the file and its three copies suits it (it takes them as they are), three cores or two for a decoded token, an image for the 8 GB board, and whether 8-bit activations or the output layer's second quantisation cost a reply anything a reader would see: none of it is measured.
+- LFM3-1.7B on a board (D22). On the 16 GB board through the loader its prompts and conversations give the recorded tokens, at 93.28 tok/s for a prompt and 16.08 for a reply with its own 4-bit kernel (D23; 53.74 and 15.43 before it) and a decoded token's matmuls on two cores (18 Dec 2026). A start from a card by the boot loader, whether the 1.7B's placing of the file and its three copies suits it (it takes them as they are), an image for the 8 GB board, and whether 8-bit activations or the output layer's second quantisation cost a reply anything a reader would see: none of it is measured.
 - Whether the firmware will load a 614 MiB initramfs (gate G1; expected not). It does: decided for option A on the board, 9 Dec 2026. Reversed for the time it takes, 10 Dec 2026 (D14): the image reads the file itself.
 - The real RAM layout on 2 GB, 4 GB and 8 GB boards, and whether the arena needs two ranges.
 - The mailbox and SD controller addresses, and both UART clock rates.
