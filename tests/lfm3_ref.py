@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A NumPy model of the MODEL=lfm3 engine, reading the same .asmbin v5 file.
+"""A NumPy model of the MODEL=lfm3 engine, reading the same .asmbin v6 file.
 
 It is the engine's arithmetic written the short way: the tokenizer from the
 file's tables, every matmul on the activation vector quantised as
@@ -32,7 +32,7 @@ class Model:
     def __init__(self, path):
         m = self.m = np.memmap(path, dtype=np.uint8, mode="r")
         h = struct.unpack("<II8I2f4I7QI", m[:124].tobytes())
-        assert h[0] == 0x4C4D5341 and h[1] == 5 and h[15] == 79, "not an .asmbin v5 file"
+        assert h[0] == 0x4C4D5341 and h[1] == 6 and h[15] == 79, "not an .asmbin v6 file"
         (self.dim, self.hidden, self.n_layers, self.heads, self.kv_heads, self.head_dim, self.vocab,
          self.max_seq) = h[2:10]
         self.eps, self.theta = f32(h[10]), h[11]
@@ -87,8 +87,9 @@ class Model:
         if at not in self.w:
             p, rows, k = at
             b = self.m[p:p + rows * (k // 2 + k // 16)].reshape(rows, k // 2 + k // 16)
-            c = b[:, :k // 2].reshape(rows, k // 64, 32)
-            codes = np.stack([c & 15, c >> 4], axis=2).reshape(rows, k // 32, 32).astype(np.int8) - np.int8(8)
+            c = b[:, :k // 2].reshape(rows, k // 128, 4, 4, 4)                      # [four][i][l][t]
+            codes = np.stack([c & 15, c >> 4 ^ 8], axis=4).transpose(0, 1, 3, 2, 4, 5)  # [four][l][i][half][t]
+            codes = codes.reshape(rows, k // 32, 32).astype(np.int8) - np.int8(8)
             d = np.ascontiguousarray(b[:, k // 2:]).view("<f2").astype(f32)
             self.w[at] = (codes.astype(f32) * d[:, :, None]).reshape(rows, k)
         return self.w[at]

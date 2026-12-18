@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""LFM3-1.7B from the vendor's GGUF (LFM3-1.7B-QAD-Q4_0.gguf) to .asmbin v5,
+"""LFM3-1.7B from the vendor's GGUF (LFM3-1.7B-QAD-Q4_0.gguf) to .asmbin v6,
 the file the MODEL=lfm3 image reads (docs/DESIGN.md, D22).
 
     lfm3_export.py IN.gguf OUT.asmbin
@@ -12,7 +12,7 @@ engine/head2.s read.
 
 The file (all little-endian; engine/constants.inc has the offsets):
 
-  header, 128 bytes         as .asmbin v2's, version 5, flags 79, no layer
+  header, 128 bytes         as .asmbin v2's, version 6, flags 79, no layer
                             stride: the layers differ in size
   tokenizer                 six u64 offsets, then: the token of each byte
                             value; each token's bytes; the merge table (2^19
@@ -34,10 +34,13 @@ The file (all little-endian; engine/constants.inc has the offsets):
                               both: gate|up [2 hidden x dim], down [dim x hidden]
   output norm [dim]
 
-A 4-bit row is K/2 bytes of codes and then K/256 headers of eight fp16
-scales, one per 32 weights: byte j of the 32 bytes of group g holds weight
-64g + j in its low half and weight 64g + 32 + j in its high half, and a weight
-is its scale times (code - 8).
+A 4-bit row is K/2 bytes of codes and then K/32 fp16 scales, one per
+sub-block of 32 weights, and a weight is its scale times (code - 8). The
+codes lie in the order engine/lfm3mm.s takes them, 64 bytes for each four
+sub-blocks: byte 16i + 4l + t, each of i, l and t 0 to 3, holds weight 8i + t
+of sub-block l in its low half, and weight 8i + 4 + t of that sub-block in
+its high half with the code's top bit the other way (code - 8 as a signed
+number of four bits). Version 5 had the vendor's order.
 
 Host tool: Python 3 and numpy, nothing else. The GGUF reader below reads what
 this one file has.
@@ -49,7 +52,7 @@ import unicodedata
 import numpy as np
 
 MAGIC = 0x4C4D5341
-VERSION = 5
+VERSION = 6
 FLAGS = 79
 HT_BITS = 19
 HT_MULT = 0x9E3779B97F4A7C15
@@ -166,8 +169,8 @@ def rows_q8(w):
 def rows_q4(codes, scales):
     """Codes [rows, k] and fp16 scales [rows, k/32] to the rows of the file."""
     rows, k = codes.shape
-    c = codes.reshape(rows, k // 64, 2, 32)
-    packed = (c[:, :, 0, :] | c[:, :, 1, :] << 4).reshape(rows, k // 2)
+    c = codes.reshape(rows, k // 128, 4, 4, 2, 4).transpose(0, 1, 3, 2, 4, 5)   # [four][i][l][half][t]
+    packed = (c[:, :, :, :, 0, :] | (c[:, :, :, :, 1, :] ^ 8) << 4).reshape(rows, k // 2)
     return np.concatenate([packed, scales.view(np.uint8).reshape(rows, k // 16)], axis=1)
 
 

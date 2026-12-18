@@ -1,5 +1,5 @@
 // ============================================================================
-// engine/lfm3.s -- LFM3 forward pass on an .asmbin v5 model. Only in the
+// engine/lfm3.s -- LFM3 forward pass on an .asmbin v6 model. Only in the
 // image for LFM3-1.7B (MODEL=lfm3; docs/DESIGN.md, D22), in the place of
 // engine/transformer.s, with the same exports.
 //
@@ -7,7 +7,7 @@
 //   u64  model_init(const void *model, u64 bytes, u64 max_seq)
 //                  bind the model where it lies and allocate every buffer.
 //                  max_seq 0 takes the model's own limit. Returns 0, or 1 if
-//                  this is not a complete .asmbin v5 model.
+//                  this is not a complete .asmbin v6 model.
 //   void forward(u64 token, u64 pos, u64 want_logits)
 //   u64  forward_n(const u32 *tokens, u64 n, u64 pos, u64 want_logits)
 //   void row_logits(u64 row, u64 want_logits)

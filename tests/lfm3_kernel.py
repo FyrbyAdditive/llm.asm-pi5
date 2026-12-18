@@ -3,8 +3,8 @@
 
 The oracle's Q4_K vectors are for another kernel, so this one has its own
 check: random rows in the file's form (tools/lfm3_export.py: K/2 bytes of
-codes, then eight fp16 scales for each 256 weights, a weight its scale times
-(code - 8)), random vectors, and the kernel's arithmetic written out here
+codes in the kernel's order, then an fp16 scale for each 32 weights, a
+weight its scale times (code - 8)), random vectors, and the kernel's arithmetic written out here
 operation for operation: the quantised vector as engine/matmul.s makes it,
 with its second copy in the order a batch takes it; each sub-block's sum an
 integer; each fused multiply-add rounded once; the sums in the kernel's
@@ -68,8 +68,9 @@ def quant(x):
 def rows(W, n, k, q, xs):
     """matmul4_range's rows for one vector."""
     b = np.frombuffer(W, np.uint8).reshape(n, k // 2 + k // 16)
-    c = b[:, :k // 2].reshape(n, k // 64, 32)
-    codes = np.stack([c & 15, c >> 4], axis=2).reshape(n, k // 32, 32).astype(np.int32) - 8
+    c = b[:, :k // 2].reshape(n, k // 128, 4, 4, 4)                                # [four][i][l][t]
+    codes = np.stack([c & 15, c >> 4 ^ 8], axis=4).transpose(0, 1, 3, 2, 4, 5)   # [four][l][i][half][t]
+    codes = codes.reshape(n, k // 32, 32).astype(np.int32) - 8
     d = np.ascontiguousarray(b[:, k // 2:]).view("<f2").astype(f32)                # [n, k/32]
     dots = (codes * q.reshape(k // 32, 32)).sum(axis=2).astype(f32)               # a sub-block's sum, exact
     s = (d * xs).astype(f32)
@@ -80,12 +81,12 @@ def rows(W, n, k, q, xs):
 
 
 def weights(rng, n, k, largest=False):
-    codes = rng.integers(0, 16, (n, k // 64, 2, 32), dtype=np.uint8)
+    codes = rng.integers(0, 16, (n, k // 2, 2), dtype=np.uint8)                   # a byte's halves
     if largest:
         codes[:] = rng.choice(np.array([0, 15], np.uint8), codes.shape)
     d = (rng.standard_normal((n, k // 32)) * rng.uniform(0.001, 0.2)).astype(np.float16)    # either sign
     d[rng.integers(0, n), rng.integers(0, k // 32)] = 0
-    return np.concatenate([(codes[:, :, 0] | codes[:, :, 1] << 4).reshape(n, k // 2),
+    return np.concatenate([codes[:, :, 0] | (codes[:, :, 1] ^ 8) << 4,
                            d.astype("<f2").view(np.uint8).reshape(n, k // 16)], axis=1).tobytes()
 
 

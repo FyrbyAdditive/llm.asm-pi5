@@ -5,7 +5,7 @@
 // --- .asmbin header (128 bytes) ---
         .equ    ASMBIN_MAGIC, 0x4c4d5341        // "ASML"
         .ifdef  LFM3                            // the image for LFM3-1.7B (D22):
-        .equ    ASMBIN_VERSION, 5               // its own layers, 4-bit rows with a scale
+        .equ    ASMBIN_VERSION, 6               // its own layers, 4-bit rows with a scale
         .equ    ASMBIN_FLAGS, 79                // per 32 (64), tools/lfm3_export.py
         .else
         .ifdef  Q4K                             // the image for Qwen3-1.7B (D17):
@@ -42,7 +42,7 @@
         .equ    TOKH_OFFSETS, 8                 // u32 start of each token's bytes, vocab + 1
         .equ    TOKH_BYTES, 16
         .equ    TOKH_HT, 24                     // merge table
-        .ifdef  LFM3                            // .asmbin v5 has two more:
+        .ifdef  LFM3                            // .asmbin v6 has two more:
         .equ    TOKH_CLS, 32                    // each code point's class: a u16 page number
         .equ    CLS_PAGES, 0x2200               // per 256, then the pages, a byte each
         .equ    TOKH_VT, 40                     // u32 token of a whole piece, by the FNV-1a
