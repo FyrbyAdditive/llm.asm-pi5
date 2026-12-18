@@ -17,6 +17,10 @@
 // key and value cache have to come out the same both ways. On stderr SAME or
 // DIFFERENT after the prompt's tokens; exit status 0 or 1.
 //
+// With THINK 2, PROMPT is token ids with commas between them, a conversation
+// up to where a reply starts: they go as they are, no tokenizer, and a token
+// at a time through forward (tests/lfm3_record.py).
+//
 // This file supplies what the image gets from its platform: arena_alloc,
 // cpu_off, and thread start. Buffers are filled with 0xff before use, so an
 // engine that read memory it had not written would not get zeros by luck.
@@ -103,6 +107,8 @@ _start: ldr     x9, [sp]
         ldr     x0, [x28, #24]                  // think
         bl      number
         mov     x4, x0
+        cmp     x4, #2
+        b.eq    ids
         ldr     x0, [x28, #32]                  // prompt
         mov     x1, #0
 3:      ldrb    w9, [x0, x1]
@@ -131,7 +137,7 @@ _start: ldr     x9, [sp]
         cmp     x25, x24
         b.lo    4b
 
-        mov     x26, #0                         // tokens generated
+decode: mov     x26, #0                         // tokens generated
 5:      ldr     x0, [x19, #CTX_LOGITS]          // decode, greedy
         ldr     x1, [x19, #CTX_VOCAB]
         bl      argmax
@@ -174,6 +180,38 @@ _start: ldr     x9, [sp]
 fail:   mov     x0, #1
 exit:   mov     x8, #SYS_EXIT_GROUP
         svc     #0
+
+// ids: the prompt is its token ids, which go a token at a time.
+ids:    adrl    x19, g_ctx
+        ldr     x0, [x28, #32]
+        ldr     x10, [x19, #CTX_PROMPT]
+        mov     x24, #0
+        mov     x13, #10
+1:      mov     x11, #0
+2:      ldrb    w12, [x0], #1
+        subs    w14, w12, #'0'                  // a comma or the end is below it
+        b.lo    3f
+        madd    x11, x11, x13, x14
+        b       2b
+3:      str     w11, [x10, x24, lsl #2]
+        add     x24, x24, #1
+        cbnz    w12, 1b
+        adr     x0, s_prompt
+        ldr     x1, [x19, #CTX_PROMPT]
+        mov     x2, x24
+        bl      csv
+        mov     x25, #0
+4:      ldr     x9, [x19, #CTX_PROMPT]
+        ldr     w0, [x9, x25, lsl #2]
+        mov     x1, x25
+        add     x25, x25, #1
+        cmp     x25, x24
+        mov     x2, #2                          // logits after the last
+        csel    x2, x2, xzr, eq
+        bl      forward
+        cmp     x25, x24
+        b.lo    4b
+        b       decode
 
 // both: the prompt's x24 tokens in batches, then one at a time.
 // x20, x21, x22 the first way's logits, keys and values; x25 pos, x26 where

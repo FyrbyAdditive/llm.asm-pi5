@@ -1,0 +1,82 @@
+{
+  "sampling": "greedy (temp 0)",
+  "threads_checked": [
+    1,
+    4
+  ],
+  "model_sha256": "49a943c10f6af046b5f3d84a3de51d1afbd92eabf13bafcad4ec312c158e4487",
+  "recorded_from": "tests/run.s, token ids a token at a time (tests/lfm3_record.py)",
+  "prompts": [
+    {
+      "name": "phase1-cache-64",
+      "prompt": "Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters.",
+      "max_tokens": 64,
+      "think": false,
+      "prompt_tokens": 33,
+      "gen_tokens": 64,
+      "text_sha256": "655602e40df13d9d67aac8e106cf31ebacf54b1304bbcdcc0d1480a476ec4e1f",
+      "reference": {
+        "picks": 64,
+        "not_its_first": 1,
+        "furthest_behind": 0.0883
+      }
+    },
+    {
+      "name": "en-concise-64",
+      "prompt": "Explain how a CPU cache works in 3 concise sentences.",
+      "max_tokens": 64,
+      "think": false,
+      "prompt_tokens": 23,
+      "gen_tokens": 64,
+      "text_sha256": "b2081c536961ab091f4437149ec250d35058ff2b79c941d16189d10bafd2c013",
+      "reference": {
+        "picks": 64,
+        "not_its_first": 0,
+        "furthest_behind": 0.0
+      }
+    },
+    {
+      "name": "ru-utf8-64",
+      "prompt": "Объясни в двух предложениях, как работает стек вызовов в процессоре.",
+      "max_tokens": 64,
+      "think": false,
+      "prompt_tokens": 33,
+      "gen_tokens": 64,
+      "text_sha256": "b982fe692c1c72e158bdf0a6e85722ccb1f75aed5f40d1f57d490303fb669a28",
+      "reference": {
+        "picks": 64,
+        "not_its_first": 2,
+        "furthest_behind": 0.2039
+      }
+    },
+    {
+      "name": "logic-math-96",
+      "prompt": "If Alice has 3 apples and Bob gives her 4 more, then she eats 2, how many apples does Alice have?",
+      "max_tokens": 96,
+      "think": false,
+      "prompt_tokens": 38,
+      "gen_tokens": 60,
+      "text_sha256": "39980c80bbb98119a5b64f893485f2bcb3eb40f6ac95660f8237a238ad6c3831",
+      "reference": {
+        "picks": 61,
+        "not_its_first": 0,
+        "furthest_behind": 0.0
+      }
+    },
+    {
+      "name": "think-mode-192",
+      "prompt": "What is 17 * 23?",
+      "max_tokens": 192,
+      "think": true,
+      "prompt_tokens": 18,
+      "gen_tokens": 192,
+      "text_sha256": "9c51886018fc7a4a12da62cc2bf8a5e297b6c9a3362454e45558f4847b9daf47",
+      "reference": {
+        "picks": 192,
+        "not_its_first": 1,
+        "furthest_behind": 0.0077
+      }
+    }
+  ],
+  "reference": "tests/lfm3_ref.py, the engine's tokens fed in: every pick within 0.5 of its largest logit"
+}

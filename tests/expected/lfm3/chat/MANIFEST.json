@@ -1,0 +1,114 @@
+{
+  "sampling": "greedy (temp 0)",
+  "threads_checked": [
+    1,
+    4
+  ],
+  "model_sha256": "49a943c10f6af046b5f3d84a3de51d1afbd92eabf13bafcad4ec312c158e4487",
+  "recorded_from": "tests/run.s, token ids a token at a time (tests/lfm3_record.py)",
+  "chats": [
+    {
+      "name": "edit",
+      "lines": [
+        "Fix the grammar of this paragraph: me and my freind goes to the market yesterday and we buyed three apple, two bread and a bottle of milks, but when we come home we realise that we forget the eggs so we must to go back again.",
+        "Make it more formal.",
+        "Shorten it to one sentence.",
+        "Now write the original corrected paragraph again, but in the future tense."
+      ],
+      "max_tokens": 300,
+      "think": false,
+      "ctx": 0,
+      "gen_tokens": 209,
+      "reference": {
+        "picks": 213,
+        "not_its_first": 2,
+        "furthest_behind": 0.127
+      }
+    },
+    {
+      "name": "email",
+      "lines": [
+        "Write a short email asking my landlord to fix a leaking tap.",
+        "Make it firmer but still polite.",
+        "Add that I am available on weekday mornings.",
+        "Give me a one-line subject for it."
+      ],
+      "max_tokens": 300,
+      "think": false,
+      "ctx": 0,
+      "gen_tokens": 335,
+      "reference": {
+        "picks": 339,
+        "not_its_first": 6,
+        "furthest_behind": 0.0348
+      }
+    },
+    {
+      "name": "maths",
+      "lines": [
+        "A train leaves at 9:15 and arrives at 11:40. How long is the journey?",
+        "If it travels 180 km in that time, what is its average speed?",
+        "At that speed, how long would 300 km take?",
+        "Check your three answers and list them."
+      ],
+      "max_tokens": 300,
+      "think": false,
+      "ctx": 0,
+      "gen_tokens": 1036,
+      "reference": {
+        "picks": 1037,
+        "not_its_first": 6,
+        "furthest_behind": 0.165
+      }
+    },
+    {
+      "name": "maths-think",
+      "lines": [
+        "A train leaves at 9:15 and arrives at 11:40. How long is the journey?",
+        "If it travels 180 km in that time, what is its average speed?",
+        "At that speed, how long would 300 km take?",
+        "Check your three answers and list them."
+      ],
+      "max_tokens": 400,
+      "think": true,
+      "ctx": 0,
+      "gen_tokens": 1600,
+      "reference": {
+        "picks": 1600,
+        "not_its_first": 6,
+        "furthest_behind": 0.2045
+      }
+    },
+    {
+      "name": "trip-full",
+      "lines": [
+        "Plan a 3-day trip to Lisbon for me."
+      ],
+      "max_tokens": 300,
+      "think": false,
+      "ctx": 140,
+      "gen_tokens": 118,
+      "reference": {
+        "picks": 118,
+        "not_its_first": 1,
+        "furthest_behind": 0.052
+      }
+    },
+    {
+      "name": "hash-full",
+      "lines": [
+        "Explain how a hash table works."
+      ],
+      "max_tokens": 300,
+      "think": false,
+      "ctx": 128,
+      "gen_tokens": 111,
+      "reference": {
+        "picks": 111,
+        "not_its_first": 1,
+        "furthest_behind": 0.0845
+      }
+    }
+  ],
+  "reference": "tests/lfm3_ref.py, the engine's tokens fed in: every pick within 0.5 of its largest logit"
+}

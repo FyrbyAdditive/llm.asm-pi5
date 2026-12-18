@@ -14,12 +14,13 @@ It is a port of [llm.asm](https://github.com/alesha-pro/llm.asm) by Alexey Fatee
 
 ## Benchmarks
 
-Two Raspberry Pi 5 boards, each with four cores at 2.9 GHz, a fan and nothing on a display. The prompt is the first of upstream's five parity prompts, 34 tokens in and 64 out.
+Two Raspberry Pi 5 boards, each with four cores at 2.9 GHz, a fan and nothing on a display. The prompt is the first of upstream's five parity prompts, 34 tokens in and 64 out (33 in for LFM3).
 
 | Board | Model | Image | Prompt, tok/s | Decode, tok/s |
 | --- | --- | --- | --- | --- |
 | 16 GB | Qwen3-0.6B, Q8_0 | 25,144 bytes | 164.89 | 28.18 |
 | 16 GB | Qwen3-1.7B, Q4_K | 27,960 bytes | 55.22 | 15.65 |
+| 16 GB | LFM3-1.7B, Q4_0 | 29,432 bytes | 53.74 | 15.43 |
 | 8 GB | Qwen3-0.6B, Q8_0 | the same image | 166.74 | 27.83 |
 | 8 GB | Qwen3-1.7B, Q4_K | 27,960 bytes, built with `RAM=8` | 55.54 | 14.93 |
 
@@ -40,6 +41,7 @@ Before you rely on it:
 - With a fan the card runs the cores at 2.9 GHz with 0.05 V added, where Raspberry Pi's rate is 2.4 GHz. The bench's board hung three times in two days at that rate, and the cause is not known. Without a fan the image keeps to 2.4 GHz.
 - It needs the Pi 5's own 27 W supply: on two others the board stopped at the first question.
 - The port for programs has not been tried on the 40-pin header's pins.
+- A third image, for Liquid AI's LFM3-1.7B (`make MODEL=lfm3`, 29,432 bytes), is in the tree since 18 Dec 2026. It passes its tests on the development machine and under QEMU, and on the 16 GB board its five prompts and six conversations give the recorded tokens (53.74 and 15.43 tok/s). That was through the development loader only: it has not been started from a card on its own, nothing in it is tuned for the model, and there is no card guide. That model has no reference engine, so its tests are of another kind; [docs/DESIGN.md](docs/DESIGN.md), D22 and section 7, say which.
 
 ## Start here
 
@@ -74,4 +76,4 @@ MIT. Copyright (c) 2026 Timothy Ellis, Fyrby Additive Manufacturing & Engineerin
 
 The port to the Radxa ZERO 3W, [llm.asm-radxa3w](https://github.com/FyrbyAdditive/llm.asm-radxa3w), began from this repository at its fourth milestone; the two share their first ten commits.
 
-The models, Qwen3-0.6B and Qwen3-1.7B, are Alibaba Cloud's Qwen team's, under Apache-2.0. The card also carries a device tree from Raspberry Pi's firmware, under its own licence; the guide lists it.
+The models, Qwen3-0.6B and Qwen3-1.7B, are Alibaba Cloud's Qwen team's, under Apache-2.0. LFM3-1.7B is Liquid AI's, under its LFM Open License v1.0, which is not a free-for-all: [NOTICE](NOTICE) has what it asks. No model's file is in this repository. The card also carries a device tree from Raspberry Pi's firmware, under its own licence; the guide lists it.

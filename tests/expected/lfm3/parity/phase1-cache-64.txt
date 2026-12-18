@@ -1,0 +1,7 @@
+# L1, L2, L3 CPU Caches: Differences and Why Locality Matters
+
+## The Hierarchy
+
+| Level | Size | Speed | Location | Purpose |
+|-------|------|-------|----------|--------|
+| **L1** | Small (e.g., 32–128 KB) | Fastest |
