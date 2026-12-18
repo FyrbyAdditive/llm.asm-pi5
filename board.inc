@@ -42,9 +42,20 @@
 // (from an even GiB) hold each other up, and streams that do not, do not
 // (docs/RPI5.md, 10 Dec 2026). QEMU's memory has no such thing: there the
 // copies only follow the model, so that the same code runs.
+// The 1.7B's file is put at MODEL_AT, so that no copy of it lies across the
+// end of a range of RAM. RAM8 (make RAM=8; docs/DESIGN.md, D20) is the
+// 1.7B's image for the Pi 5 with 8 GB: four files 2 GiB apart do not fit
+// there, and its memory's streams hold each other up within 1 GiB, not 2
+// (docs/RPI5.md, 17 Dec 2026).
         .equ    COPIES, 3
         .ifdef  BOARD_RPI5
+        .ifdef  RAM8
+        .equ    COPY_GAP, 0x60000000
+        .equ    MODEL_AT, 0x40000000
+        .else
         .equ    COPY_GAP, 0x80000000
+        .equ    MODEL_AT, 0x80000000
+        .endif
         .else
         .equ    COPY_GAP, 0x30000000
         .endif
@@ -54,8 +65,14 @@
 // so it is shared out, to this many cores: on the Pi 5 a fourth lowers
 // decode (docs/RPI5.md, 14 Dec 2026). The first pass of the output layer
 // goes to as many in both images: there too a fourth lowers decode (15 Dec
+// 2026). On the Pi 5 with 8 GB (RAM8) the third lowers it as well: 14.91
+// tok/s with two, 14.71 with three, 14.51 with four, 8.42 with one (17 Dec
 // 2026).
+        .ifdef  RAM8
+        .equ    ONE4, 2
+        .else
         .equ    ONE4, 3
+        .endif
 
         .equ    MAX_CPUS, 64
         .ifdef  Q4K

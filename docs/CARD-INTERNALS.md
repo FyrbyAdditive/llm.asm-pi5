@@ -112,7 +112,8 @@ Tested on boot loader release 2026/12/02; 2025/03/10 behaves the same.
 
 ## Limits
 
-- Built and measured on one board, the 16 GB one; an 8 GB board starts the 0.6B card and passes the eleven checks (17 Dec 2026). The 1.7B image on a board with 8 GB is untried: the third copy of its weights would not fit, and as the image is written it then makes none, where decode without the copies measured about half.
+- Built and tuned on one board, the 16 GB one. An 8 GB board starts the 0.6B card and passes the eleven checks with it (17 Dec 2026), and passes them with the 1.7B's `RAM=8` image sent through the development loader (18 Dec 2026); that image started from a card, and any drive on that board, are untried.
+- The 1.7B has an image for each board because of where the copies of its weights go. The 16 GB one puts the model at 2 GiB and a copy every 2 GiB after; on 8 GB the third copy does not fit, none is made, and decode is 9.14 tok/s. `RAM=8` puts the model at 1 GiB with a copy every 1.5 GiB and gives a decoded token two cores, not three: 14.93 (`docs/DESIGN.md`, D20).
 - A card: the bench's two. A card that keeps to 3.3 V runs at 50 MHz, a quarter of the rate.
 - A stick: one, straight in a socket. No hub, no second drive.
 - An SSD: one, with 512-byte blocks, behind the switch of a Pimoroni NVMe Base Duo. A drive with no switch before it, a second drive and 4,096-byte blocks are untried.

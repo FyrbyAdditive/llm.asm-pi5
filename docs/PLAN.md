@@ -278,7 +278,7 @@ Rules for Claude Code:
 - Report stripped image size, per file, at the end of every milestone.
 - Make targets: `make`, `make run` (QEMU), `make test`, `make test-hw PORT=... LLM_PORT=...`, `make size`.
 - Read addresses and clocks from the device tree before trusting this plan. Where they differ, fix `board.inc` and correct `docs/RPI5.md`.
-- Never write to a block device: no `dd`, `mkfs`, `wipefs` or `parted` on `/dev/sd*`, `/dev/mmcblk*` or `/dev/nvme*`. `tools/mksd.sh` only copies files into a mounted volume path passed by the user.
+- Never write to a block device: no `dd`, `mkfs`, `wipefs` or `parted` on `/dev/sd*`, `/dev/mmcblk*` or `/dev/nvme*`. `tools/mksd.sh` only copies files into a mounted volume path passed by the user. (Set aside twice at Tim Ellis's word, each time for one device: `docs/DESIGN.md`, D18 and D21.)
 - Never report a hardware result without the captured serial log saved under `tests/logs/`.
 - Ask first before using `sudo`, adding a host dependency or downloading the model checkpoint.
 - One commit per logical change; end each milestone with green tests and a short entry in `docs/RPI5.md`.

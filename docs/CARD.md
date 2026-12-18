@@ -4,7 +4,7 @@ For a Raspberry Pi 5 with 8 GB or 16 GB. About ten minutes, most of it one downl
 
 ## You need
 
-- A Raspberry Pi 5 with **8 GB or 16 GB**, its **27 W** power supply and a heat sink. Qwen3-1.7B needs the 16 GB one.
+- A Raspberry Pi 5 with **8 GB or 16 GB**, its **27 W** power supply and a heat sink.
 - The Pi's boot loader dated **4 Aug 2026 or later**. Check it before anything else: see below.
 - A microSD card, 1 GB or more, formatted FAT32 with one partition. Raspberry Pi Imager's "Erase" does that.
 - A Raspberry Pi Debug Probe, or any 3.3 V USB serial adapter that fits the Pi's 3-pin debug connector.
@@ -102,8 +102,9 @@ Each row replaces the `make BOARD=rpi5` of step 1 and the `make ... card` of ste
 | An NVMe SSD on the PCIe connector, no card | `make BOARD=rpi5 DISK=nvme` | `make BOARD=rpi5 DISK=nvme card CARD=/media/you/SSD` |
 | No screen: serial only, a monitor stays dark | `make BOARD=rpi5 DISPLAY=0` | `make BOARD=rpi5 DISPLAY=0 card CARD=/media/you/CARD` |
 | Qwen3-1.7B, on a 16 GB Pi; a card of 2 GB or more and 6 GB free | `make BOARD=rpi5 MODEL=1.7b` and `make MODEL=1.7b model` | `make BOARD=rpi5 MODEL=1.7b card CARD=/media/you/CARD` |
+| Qwen3-1.7B, on an 8 GB Pi; the same card and space | `make BOARD=rpi5 MODEL=1.7b RAM=8` and `make MODEL=1.7b model` | `make BOARD=rpi5 MODEL=1.7b RAM=8 card CARD=/media/you/CARD` |
 
-`DISK=`, `DISPLAY=0` and `MODEL=1.7b` go together in one command. The SSD is filled in a USB enclosure on the computer.
+`DISK=`, `DISPLAY=0` and `MODEL=1.7b` go together in one command; `RAM=8` goes with `MODEL=1.7b`. The SSD is filled in a USB enclosure on the computer.
 
 ## If it does not work
 
@@ -118,6 +119,7 @@ Each row replaces the `make BOARD=rpi5` of step 1 and the `make ... card` of ste
 | With a fan: replies that turn to nonsense or stop part-way | See the note below. |
 | The Pi stops answering, then starts again by itself | It hung, and its watchdog restarted it. With a fan: see the note below. |
 | A reply now and then a twentieth slower than the last | The Pi's boot loader is older than 4 Aug 2026. Update it: the top of this page. |
+| Qwen3-1.7B on an 8 GB Pi at about 9 tok/s, and `arena : 4096 MiB` in the banner | The card has the 16 GB Pi's image. Do steps 1 and 2 again with `RAM=8`. |
 | `make` says a file is `FAILED` | Delete the file the message names and run the command again. |
 
 **Note.** With a fan the card runs the cores faster than Raspberry Pi sets them, tested on one board. A board that cannot keep up fails as in those two rows. On the card, in `config.txt`, make it `arm_freq=2800`; if that does not help, delete the `arm_freq`, `initial_turbo` and `over_voltage_delta` lines. Nothing is written to the Pi: take the card out and it is as it was. [CARD-INTERNALS.md](CARD-INTERNALS.md) has the settings.
