@@ -471,6 +471,7 @@ fn matmul4_range
         .endif
 fn quant_x
 fn attn_range
+fn each_range
 fn silu_mul
 fn head2_prep
 fn head2_range

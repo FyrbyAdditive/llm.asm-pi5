@@ -22,6 +22,10 @@
 //                  LFM3's feed-forward for a batch (assembled with LFM3): M
 //                  rows of a gate and M of an up, and gate = silu(gate) * up,
 //                  each core both for its own rows
+//   void par_rows(const u64 *regs, void (*routine)(void), u64 rows)
+//                  one of LFM3's forward pass's steps for a batch's rows
+//                  (assembled with LFM3): each core its share of the rows,
+//                  through engine/lfm3.s's each_range
 //   void par_head2(const float *x, float *out)
 //                  the output layer for a greedy pick (engine/head2.s): out's
 //                  largest is the logits' largest, in the same place
@@ -42,7 +46,7 @@
 //                                    layer's coarse copy, of which thread t's
 //                                    share is t g_gap bytes on; 0: the arena's
 //
-// Imports: quant_x, matmul_range (with Q4K: matmul4_range), matmul_list, attn_range, silu_mul, head2_prep,
+// Imports: quant_x, matmul_range (with Q4K: matmul4_range), matmul_list, attn_range (with LFM3: each_range), silu_mul, head2_prep,
 // head2_range, head2_scan, head2_rows and g_h2 (engine), cpu_off (the
 // caller's way to end a core: PSCI CPU_OFF in the image); for bring-up psci, timer_ns,
 // secondary_entry and g_cpus.
@@ -81,11 +85,12 @@
         .equ    POOL_GEN, 0                     // u32, bumped to publish a job
         .equ    POOL_STOP, 4                    // u32, set to end the workers
         .equ    POOL_THREADS, 8                 // active threads, 0 or 1: none but the caller
-        .equ    POOL_A, 16                      // W, kv_base, gate, or a vector's x
-        .equ    POOL_B, 24                      // out, pos, up, or the vector's number
+        .equ    POOL_A, 16                      // W, kv_base, gate, a vector's x, or par_rows' regs
+        .equ    POOL_B, 24                      // out, pos, up, the vector's number, or the routine
         .equ    POOL_M, 32                      // rows; kv heads, fours of values, blocks
         .equ    POOL_K, 40                      // row length; 0 attention, 1 silu, 2 quantising; the
-                                                // output layer's 3 first pass, 4 listed rows, 5 copy
+                                                // output layer's 3 first pass, 4 listed rows, 5 copy;
+                                                // 6 a batch's rows through a step (LFM3)
         .equ    POOL_N, 48                      // vectors
         .equ    POOL_STRIDE, 56                 // bytes from one vector's out to the next's
 
@@ -233,6 +238,15 @@ gu_range:
 // ----------------------------------------------------------------------------
 // void par_head2(const float *x, float *out)
 // ----------------------------------------------------------------------------
+        .ifdef  LFM3
+// ----------------------------------------------------------------------------
+// void par_rows(const u64 *regs, void (*routine)(void), u64 rows)
+// ----------------------------------------------------------------------------
+fn par_rows
+        mov     x3, #6
+        b       run
+        .endif
+
 fn par_head2
         stp     x29, x30, [sp, #-32]!
         stp     x19, x20, [sp, #16]
@@ -408,7 +422,12 @@ share:  adrl    x9, g_pool
         mov     x2, x14
         mov     x3, x15
         b       head2_rows
-5:      add     x0, x0, x15
+5:
+        .ifdef  LFM3
+        cmp     x12, #6
+        b.eq    each_range                      // (registers, routine, -, first, last)
+        .endif
+        add     x0, x0, x15
         mov     x2, x12
         ldp     x5, x6, [x9, #POOL_N]
         .ifdef  Q4K
