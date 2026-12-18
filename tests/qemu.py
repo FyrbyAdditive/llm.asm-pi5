@@ -91,7 +91,12 @@ def turns(out):
             for m in pat.finditer(out)]
 
 
-def differs(got, want):
+def differs(got, want, cut=False):
+    """What of a generation is not as recorded. cut: the recording ends at its
+    max_tokens and this boot allows more, so the reply has only to begin with it."""
+    if cut:
+        got = dict(got, text=got["text"][:len(want["text"]) - 1] + b"\n",
+                   gen=",".join(got["gen"].split(",")[:want["gen"].count(",") + 1]))
     return [k for k in ("prompt", "text", "gen") if got[k] != want[k]]
 
 
@@ -140,7 +145,7 @@ def main():
             if len(got) != 3:
                 bad.append(f"{len(got)} generations, want 3")
             else:
-                bad += ["turn 1: " + k for k in differs(got[0], expected(a["name"]))]
+                bad += ["turn 1: " + k for k in differs(got[0], expected(a["name"]), a["gen_tokens"] == a["max_tokens"])]
                 bad += ["turn 2: " + k for k in differs(got[1], expected(b["name"]))]
                 ctx = [int(m) for m in re.findall(rb"ctx=(\d+)/", out)]
                 # turn 3 continues turn 2's conversation: its position must be past turn 2's
@@ -170,7 +175,7 @@ def main():
                 print(f"  {'FAIL' if bad else 'ok  '}  {name:10s} chat     {c['name']:16s} {secs:6.1f} s  "
                       f"{len(c['lines'])} turns, {c['gen_tokens']} tokens  {'differs: ' + ', '.join(bad) if bad else ''}", flush=True)
         if "errors" in checks:
-            low = (os.path.getsize(args.model) + (511 << 20)) >> 28 << 8    # MiB that hold the model and little else
+            low = (os.path.getsize(args.model) + (255 << 20)) >> 28 << 8    # MiB that hold the model and little else
             for what, kw, need in (("no model", {"model": False}, b"fatal: no model"),
                                    (f"{low / 1024:g} GiB of RAM", {"ram": f"{low}M"}, b"fatal: not enough RAM")):
                 out, secs = boot(args, machine, accel, cores, "", timeout=30, until=need, **kw)

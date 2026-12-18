@@ -20,6 +20,14 @@
 // the pre-tokenizer, with lengths passed instead of C strings, with each
 // pair's rank kept from one merge to the next, and with tok_bytes returning
 // the bytes instead of writing them. See NOTICE.
+//
+// Assembled with LFM3 (MODEL=lfm3; docs/DESIGN.md, D22) the tokenizer is that
+// model's: tok_encode first splits the text into pieces by the vendor's rule,
+// a class for each code point from a table in the file, takes a piece that
+// is a token whole, and merges the others with the loop above, a piece at a
+// time; tok_chat writes that model's turn, the conversation's first token
+// before it. Those parts are ours, from the vendor's tokenizer.json read as
+// a description; the other images have no byte of them.
 // ============================================================================
 
         .arch   armv8.2-a+dotprod
@@ -44,7 +52,11 @@
         .if     MAX_TOKENS > 1 << 13
         .error  "a pair's place is 13 bits of its key"
         .endif
+        .ifdef  LFM3
+bpe:                                            // one piece's: tok_encode is below
+        .else
 fn tok_encode
+        .endif
         cmp     x1, x3
         csel    x12, x1, x3, ls                 // n
         cbz     x12, 9f
@@ -147,6 +159,310 @@ look:   add     x6, x2, x3, lsl #2
         str     w8, [x11, x3, lsl #2]
         ret
 
+        .ifdef  LFM3
+// ----------------------------------------------------------------------------
+// u64 tok_encode(const u8 *text, u64 len, u32 *out, u64 max)       with LFM3
+// LFM3's tokenizer cuts the text into pieces first, and merges within a
+// piece only; a piece that is a token is that token, whatever its merges
+// would give. A piece is the first of these that fits where the last ended:
+//   an apostrophe and s, t, m, d, re, ve or ll, in either case
+//   letters, with one character before them that is no letter, number,
+//     CR or LF
+//   one to three numbers
+//   marks (what is no letter, number or white space), a space before them,
+//     the CRs and LFs after them
+//   white space through its last CR or LF
+//   white space but for its last character, when text follows
+//   white space
+// which is the model's own rule (its tokenizer.json), by the classes of the
+// file's table. What the file's makers also do and this does not: the
+// model's tags written out in the text (<think>, <tool_call> and ten more)
+// are their characters here, not the tags' own tokens.
+// x19 the text from here, x20 its end, x21 the tokens' next, x22 their end,
+// x23 ctx, x24 the piece, x25 the tokens' start, x26 the piece's end, w27 and
+// w28 the classes of its first two characters (5: no second), w29 a letter.
+// ----------------------------------------------------------------------------
+fn tok_encode
+        stp     x29, x30, [sp, #-96]!
+        stp     x19, x20, [sp, #16]
+        stp     x21, x22, [sp, #32]
+        stp     x23, x24, [sp, #48]
+        stp     x25, x26, [sp, #64]
+        stp     x27, x28, [sp, #80]
+        adrl    x23, g_ctx
+        mov     x19, x0
+        add     x20, x0, x1
+        mov     x21, x2
+        mov     x25, x2
+        add     x22, x2, x3, lsl #2
+.Lpiece:
+        cmp     x19, x20                        // until the text or the room ends
+        ccmp    x21, x22, #2, lo
+        b.hs    .Lend
+        mov     x24, x19
+        mov     x9, x19
+        bl      chr
+        mov     w27, w10
+        add     x26, x19, x11
+        mov     w28, #5
+        cmp     x26, x20
+        b.hs    .Lclass
+        mov     w29, w12
+        mov     x9, x26
+        bl      chr
+        mov     w28, w10
+        cmp     w29, #0x27                      // an apostrophe: s, t, m or d?
+        b.ne    .Lclass
+        bl      low
+        add     x9, x26, x11
+        sub     w13, w12, #'a'                  // (letters as their place after a)
+        cmp     w13, #'s' - 'a'
+        ccmp    w13, #'t' - 'a', #4, ne
+        ccmp    w13, #'m' - 'a', #4, ne
+        ccmp    w13, #'d' - 'a', #4, ne
+        b.eq    .Lapos
+        cmp     x9, x20                         // re, ve or ll?
+        b.hs    .Lclass
+        mov     w29, w13
+        bl      chr
+        bl      low
+        mov     w13, #'e'
+        mov     w14, #'l'
+        cmp     w29, #'l' - 'a'
+        csel    w13, w14, w13, eq
+        ccmp    w29, #'r' - 'a', #4, ne
+        ccmp    w29, #'v' - 'a', #4, ne
+        ccmp    w12, w13, #0, eq
+        b.ne    .Lclass
+        add     x9, x9, x11
+.Lapos: mov     x26, x9
+        b       .Lemit
+.Lclass:
+        cmp     w27, #C_LETTER
+        b.eq    .Lletters
+        cmp     w27, #C_NUMBER
+        b.eq    .Lnumbers
+        cmp     w27, #C_NEWLINE
+        b.eq    .Lwhite
+        cmp     w28, #C_LETTER                  // one before the letters
+        b.eq    .Lletters
+        cbz     w27, .Lmarks
+        ldrb    w9, [x24]                       // a space before the marks
+        cmp     w9, #' '
+        ccmp    w28, #C_OTHER, #0, eq
+        b.ne    .Lwhite
+.Lmarks:
+        mov     w16, #C_OTHER
+        bl      span
+        mov     w16, #C_NEWLINE
+        bl      span
+        b       .Lemit
+.Lletters:
+        mov     w16, #C_LETTER
+        bl      span
+        b       .Lemit
+.Lnumbers:
+        mov     w16, #2                         // two more at most
+        mov     x9, x26
+1:      cmp     x9, x20
+        b.hs    2f
+        bl      chr
+        cmp     w10, #C_NUMBER
+        b.ne    2f
+        add     x9, x9, x11
+        subs    w16, w16, #1
+        b.ne    1b
+2:      mov     x26, x9
+        b       .Lemit
+.Lwhite:
+        mov     x9, x24                         // x26 after its last CR or LF,
+        mov     x26, #0                         // x16 its last character
+        mov     x16, #0
+1:      cmp     x9, x20
+        b.hs    2f
+        bl      chr
+        cmp     w10, #C_WHITE
+        b.lo    2f
+        mov     x16, x9
+        add     x9, x9, x11
+        cmp     w10, #C_NEWLINE
+        csel    x26, x9, x26, eq
+        b       1b
+2:      cbnz    x26, .Lemit
+        mov     x26, x9
+        cmp     x9, x20
+        b.hs    .Lemit
+        cmp     x16, x24
+        csel    x26, x16, x9, hi
+
+.Lemit: mov     w9, #0x9dc5                     // is the piece a token? FNV-1a
+        movk    w9, #0x811c, lsl #16
+        mov     w10, #0x0193
+        movk    w10, #0x0100, lsl #16
+        mov     x11, x24
+1:      ldrb    w12, [x11], #1
+        eor     w9, w9, w12
+        mul     w9, w9, w10
+        cmp     x11, x26
+        b.lo    1b
+        eor     w9, w9, w9, lsr #16
+        and     w9, w9, #VT_MASK
+        ldr     x13, [x23, #CTX_VT]
+        ldr     x14, [x23, #CTX_TOK_OFFS]
+        ldr     x15, [x23, #CTX_TOK_BYTES]
+        sub     x16, x26, x24
+2:      ldr     w0, [x13, x9, lsl #2]           // probe
+        cmn     w0, #1
+        b.eq    5f
+        add     x1, x14, x0, lsl #2
+        ldp     w2, w3, [x1]
+        sub     w3, w3, w2
+        cmp     x3, x16
+        b.ne    4f
+        add     x2, x15, x2
+        mov     x4, #0
+3:      ldrb    w5, [x2, x4]
+        ldrb    w6, [x24, x4]
+        cmp     w5, w6
+        b.ne    4f
+        add     x4, x4, #1
+        cmp     x4, x16
+        b.lo    3b
+        str     w0, [x21], #4
+        b       6f
+4:      add     w9, w9, #1
+        and     w9, w9, #VT_MASK
+        b       2b
+5:      mov     x0, x24                         // no: its bytes, merged
+        mov     x1, x16
+        mov     x2, x21
+        sub     x3, x22, x21
+        lsr     x3, x3, #2
+        bl      bpe
+        add     x21, x21, x0, lsl #2
+6:      mov     x19, x26
+        b       .Lpiece
+.Lend:  sub     x0, x21, x25
+        lsr     x0, x0, #2
+        ldp     x27, x28, [sp, #80]
+        ldp     x25, x26, [sp, #64]
+        ldp     x23, x24, [sp, #48]
+        ldp     x21, x22, [sp, #32]
+        ldp     x19, x20, [sp, #16]
+        ldp     x29, x30, [sp], #96
+        ret
+
+// span: x26 on past every character of class w16. Uses x9-x15, x17.
+span:   mov     x17, x30
+        mov     x9, x26
+1:      cmp     x9, x20
+        b.hs    2f
+        bl      chr
+        cmp     w10, w16
+        b.ne    2f
+        add     x9, x9, x11
+        b       1b
+2:      mov     x26, x9
+        ret     x17
+
+// chr: the character at x9, which is below x20: w10 its class, x11 its
+// bytes, w12 its code point. A byte that is not UTF-8's is a character of its
+// own, of class C_OTHER and no code point. Uses x13-x15.
+chr:    ldrb    w12, [x9]
+        mov     x11, #1
+        cmp     w12, #0x80
+        b.lo    3f
+        sub     w13, w12, #0xc0
+        cmp     w13, #0x38
+        b.hs    4f
+        mov     x11, #2
+        and     w14, w12, #0x1f
+        cmp     w12, #0xe0
+        b.lo    1f
+        mov     x11, #3
+        and     w14, w12, #0x0f
+        cmp     w12, #0xf0
+        b.lo    1f
+        mov     x11, #4
+        and     w14, w12, #0x07
+1:      add     x13, x9, x11
+        cmp     x13, x20
+        b.hi    4f
+        mov     x13, #1
+2:      ldrb    w15, [x9, x13]
+        and     w12, w15, #0xc0
+        cmp     w12, #0x80
+        b.ne    4f
+        and     w15, w15, #0x3f
+        orr     w14, w15, w14, lsl #6
+        add     x13, x13, #1
+        cmp     x13, x11
+        b.lo    2b
+        mov     w12, w14
+        mov     w10, #C_OTHER
+        lsr     w13, w12, #16
+        cmp     w13, #0x11
+        b.hs    5f
+3:      ldr     x13, [x23, #CTX_CLS]            // its page, then its byte there
+        lsr     w14, w12, #8
+        ldrh    w14, [x13, x14, lsl #1]
+        add     x13, x13, #CLS_PAGES & 0xfff000
+        add     x13, x13, #CLS_PAGES & 0xfff
+        add     x13, x13, x14, lsl #8
+        and     w14, w12, #0xff
+        ldrb    w10, [x13, x14]
+5:      ret
+4:      mov     x11, #1
+        mov     w10, #C_OTHER
+        mov     w12, #0x110000
+        ret
+
+// low: w12 a letter of either case to its small one; the long s is an s.
+// Uses x13.
+low:    cmp     w12, #0x17f
+        b.ne    1f
+        mov     w12, #'s'
+        ret
+1:      sub     w13, w12, #'A'
+        cmp     w13, #25
+        b.hi    2f
+        orr     w12, w12, #0x20
+2:      ret
+
+// ----------------------------------------------------------------------------
+// u64 tok_chat(const u8 *text, u64 len, u32 *out, u64 max, u64 think)
+//   <|startoftext|><|im_start|>user\n TEXT <|im_end|>\n<|im_start|>assistant\n<think>
+// followed, unless think is set, by </think>. The first token is a
+// conversation's first; the caller drops it from a later turn.
+// ----------------------------------------------------------------------------
+fn tok_chat
+        push2   x29, x30
+        push2   x19, x20
+        mov     x19, x2
+        mov     x20, x4
+        adr     x9, k_chat
+        ldp     w10, w11, [x9]                  // the four tokens before the text
+        stp     w10, w11, [x2]
+        ldp     w10, w11, [x9, #8]
+        stp     w10, w11, [x2, #8]
+        add     x2, x2, #16
+        sub     x3, x3, #16
+        bl      tok_encode
+        add     x0, x0, #4
+        add     x10, x19, x0, lsl #2
+        adr     x9, k_chat + 16
+        mov     w11, #6                         // the six after it
+        cbnz    x20, 1f
+        mov     w11, #7                         // and the end of thinking
+1:      add     x0, x0, x11
+2:      ldr     w12, [x9], #4
+        str     w12, [x10], #4
+        subs    w11, w11, #1
+        b.ne    2b
+        pop2    x19, x20
+        pop2    x29, x30
+        ret
+        .else
 // ----------------------------------------------------------------------------
 // u64 tok_chat(const u8 *text, u64 len, u32 *out, u64 max, u64 think)
 //   <|im_start|>user\n TEXT <|im_end|>\n<|im_start|>assistant\n
@@ -179,6 +495,7 @@ fn tok_chat
         pop2    x19, x20
         pop2    x29, x30
         ret
+        .endif
 
 // ----------------------------------------------------------------------------
 // (const u8 *ptr, u64 len) tok_bytes(u64 id)
@@ -200,9 +517,15 @@ fn tok_bytes
         .section .rodata
         .balign 8
 k_ht_mult:      .quad   HT_MULT
+        .ifdef  LFM3
+k_chat:         .word   TOK_BOS, TOK_IM_START, TOK_USER, TOK_NL
+                .word   TOK_IM_END, TOK_NL, TOK_IM_START, TOK_ASSISTANT, TOK_NL
+                .word   TOK_THINK_START, TOK_THINK_END
+        .else
 k_chat:         .word   TOK_IM_START, TOK_USER, TOK_NL
                 .word   TOK_IM_END, TOK_NL, TOK_IM_START, TOK_ASSISTANT, TOK_NL
                 .word   TOK_THINK_START, TOK_NL2, TOK_THINK_END, TOK_NL2
+        .endif
 
         .bss
         .balign 64

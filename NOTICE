@@ -2,7 +2,7 @@ llm.asm-pi
 ==========
 
 A bare-metal image for the Raspberry Pi 5 that runs Qwen3-0.6B, or as a
-second image Qwen3-1.7B, written in A64 assembly. Copyright (c) 2026 Timothy
+second image Qwen3-1.7B, or as a third LFM3-1.7B, written in A64 assembly. Copyright (c) 2026 Timothy
 Ellis, Fyrby Additive Manufacturing & Engineering, under the MIT licence in
 the file LICENSE. This file credits the work it is built on.
 
@@ -56,6 +56,27 @@ No file was copied; every routine was rewritten to docs/DESIGN.md.
                         tree and Linux (pwm-rp1.c, clk-rp1.c,
                         pinctrl-rp1.c), read as references; no code of theirs
   tests/kt.s        record format of jpr5/llm.asm aarch64/tests (test-time only)
+  engine/lfm3.s         ours. The model it runs is Liquid AI's LFM3-1.7B;
+                        its arithmetic is from the vendor's description of
+                        it (the model card, configuration and reference code
+                        at huggingface.co/LiquidAI/LFM3-1.7B) and from
+                        llama.cpp's reading of the vendor's file
+                        (ggml-org/llama.cpp @3ea58b1, MIT), all read as
+                        references; no code of theirs
+  tools/lfm3_export.py  ours; the GGUF container and its Q4_0 and Q6_K
+                        blocks from llama.cpp's description of them
+  tests/lfm3_ref.py, tests/lfm3_record.py, tests/lfm3_kernel.py
+                        ours (test-time only)
+
+LFM3-1.7B is Liquid AI's, under the LFM Open License v1.0
+(huggingface.co/LiquidAI/LFM3-1.7B, the file LICENSE there). No file of the
+model is in this repository: `make MODEL=lfm3 model` fetches the vendor's own
+and writes it out again in this engine's layout, the output layer quantised
+anew. That file is a changed copy of the vendor's work. Whoever passes it on,
+on a card or otherwise, passes it on under that licence, which asks that a
+copy of the licence go with it and that the change be said, and which does
+not license commercial use by anyone with a yearly revenue of ten million US
+dollars or more.
 
 Both projects are distributed under the MIT licence below, with the
 copyright notice below. That notice is kept in LICENSE beside this project's

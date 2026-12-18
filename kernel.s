@@ -519,7 +519,15 @@ fn generate
         mov     x3, #MAX_TOKENS
         ldr     x9, [x25, #O_RAW]
         cbz     x9, 4f
+        .ifdef  LFM3
+        tok     w9, TOK_BOS                     // LFM3's first token, which tok_chat
+        str     w9, [x2], #4                    // gives and raw text has not
+        sub     x3, x3, #1
         bl      tok_encode
+        add     x0, x0, #1
+        .else
+        bl      tok_encode
+        .endif
         b       5f
 4:      ldr     x4, [sp, #F_FLAGS]
         ubfx    x4, x4, #1, #1
@@ -540,7 +548,21 @@ fn generate
         adr     x0, s_full
         bl      con_puts
 6:      mov     x21, #0
-7:      ldr     x10, [x19, #CTX_MAX_SEQ]
+7:
+        .ifdef  LFM3
+        cbz     x21, 71f                        // LFM3's prompt starts with the
+        ldr     x9, [x19, #CTX_PROMPT]          // conversation's first token: a
+        sub     x20, x20, #1                    // later turn's goes without it
+        mov     x10, #0
+70:     add     x11, x9, x10, lsl #2
+        ldr     w12, [x11, #4]
+        str     w12, [x11]
+        add     x10, x10, #1
+        cmp     x10, x20
+        b.lo    70b
+71:
+        .endif
+        ldr     x10, [x19, #CTX_MAX_SEQ]
         cmp     x20, x10
         csel    x20, x20, x10, ls
         ldr     x11, [sp, #F_FLAGS]
@@ -884,7 +906,11 @@ t_cmd:          .asciz  "/clear"
                 .endif
                 .byte   0
 
+        .ifdef  LFM3
+s_ban1:         .asciz  "\n==============================================================\n  llm.asm-pi | LFM3 on bare metal, pure A64 assembly\n  cores : "
+        .else
 s_ban1:         .asciz  "\n==============================================================\n  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly\n  cores : "
+        .endif
 s_ban2:         .asciz  " online of "
         .ifdef  BOARD_RPI5
 s_clk:          .asciz  "\n  clock : "
@@ -927,10 +953,14 @@ s_no_model:     .asciz  "\nfatal: no model (model.asmbin on the card)\n"
 s_no_model:     .asciz  "\nfatal: no model (pass it as the initrd)\n"
         .endif
         .endif
+        .ifdef  LFM3
+s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v5 LFM3 model\n"
+        .else
         .ifdef  Q4K
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v4 Qwen3 Q4_K model\n"
         .else
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v2 Qwen3 Q8_0 model\n"
+        .endif
         .endif
 s_bench:        .ascii  "Explain how a CPU cache works in 3 concise sentences."
 s_bench_end:

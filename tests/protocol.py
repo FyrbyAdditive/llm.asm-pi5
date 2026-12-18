@@ -504,7 +504,8 @@ def check_modes(args):
     out, _ = qemu.boot(args, "virt", accel, 4, "llm_port=text print_tokens=1",
                        lines=[p["prompt"], "/halt"])
     got = qemu.turns(out)
-    need(len(got) == 1 and not qemu.differs(got[0], qemu.expected(p["name"])), "llm_port=text: the typed prompt's reply differs")
+    need(len(got) == 1 and not qemu.differs(got[0], qemu.expected(p["name"]), p["gen_tokens"] == p["max_tokens"]),
+         "llm_port=text: the typed prompt's reply differs")
     out, _ = qemu.boot(args, "virt", accel, 4, f'llm_port=off prompt="{p["prompt"]}" max_tokens=4 shutdown=1')
     need(out == b"", f"llm_port=off: the port sent {len(out)} bytes")
     return "text: REPL on the port matches the oracle; off: silent"

@@ -2,7 +2,8 @@
 // engine/matmul4.s -- Q4_K weights times a quantised activation vector. Only
 // in the image for Qwen3-1.7B (MODEL=1.7b; docs/DESIGN.md, D17), whose layer
 // matrices are these rows. Its output layer is Q8_0 and stays with
-// engine/matmul.s.
+// engine/matmul.s. The image for LFM3-1.7B (MODEL=lfm3; D22) has it too, for
+// that model's 4-bit rows: a header of another form (hdr4), the rest as here.
 //
 // A weight row is K/2 bytes of 4-bit codes and then K/256 headers of 16
 // bytes, one per super-block of 256 weights, so rows are K/2 + K/16 bytes
@@ -71,6 +72,20 @@
 // registers, which the dot products around this do not wait for. v26 is the
 // bits of 1.5 x 2^23.
 // Uses x4, x5, x9, x16, v4, v5, v16.
+        .ifdef  LFM3
+// With LFM3 a header is eight fp16 scales, one per sub-block, and a weight is
+// its scale times (code - 8): in the terms above sc is 1, d the sub-block's
+// own, and m dmin is 8 d (tools/lfm3_export.py). The rest of the file is as
+// it is for Q4_K. Uses v4, v16.
+.macro  hdr4
+        ldr     q4, [x15]
+        fmov    v16.4s, #8.0
+        fcvtl   v24.4s, v4.4h
+        fcvtl2  v31.4s, v4.8h
+        fmul    v6.4s, v24.4s, v16.4s
+        fmul    v7.4s, v31.4s, v16.4s
+.endm
+        .else
 .macro  hdr4
         ldur    x9, [x15, #4]
         ldr     w5, [x15, #12]
@@ -112,6 +127,7 @@
         fmul    v6.4s, v6.4s, v16.s[1]
         fmul    v7.4s, v7.4s, v16.s[1]
 .endm
+        .endif
 
 // grp g, s, l, a, b: group g of the super-block at x12, the vector's values
 // at x13. Its two sub-blocks go to accumulators a and b with v\s's lanes l

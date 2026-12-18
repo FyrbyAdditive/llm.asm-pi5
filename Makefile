@@ -5,6 +5,9 @@
 #   MODEL=1.7b      with any target: the image, drivers and tests for Qwen3-1.7B
 #                   with Q4_K layers (docs/DESIGN.md, D17), in directories of their
 #                   own. The default, 0.6b, is Qwen3-0.6B Q8_0.
+#   MODEL=lfm3      the same for LFM3-1.7B (docs/DESIGN.md, D22). It has no oracle:
+#                   its tests compare with tests/expected/lfm3, the engine's own
+#                   tokens held to a NumPy model of it (tests/lfm3_record.py).
 #   RAM=8           with BOARD=rpi5 MODEL=1.7b: the image for the Pi 5 with 8 GB
 #                   (docs/DESIGN.md, D20). Without it, the one for 16 GB.
 #   make run        chat with it in QEMU; ARGS='prompt="..." max_tokens=64' for bootargs
@@ -18,7 +21,8 @@
 #   make probe      the first-light probe for BOARD (tests/probe.s)
 #   make kbench     the kernel bench for BOARD (tests/kbench.s, tests/kbench.py)
 #   make loader     the development loader for BOARD (tests/loader.s)
-#   make model      fetch the model's checkpoint and export it (MODEL=1.7b for the larger)
+#   make model      fetch the model's checkpoint and export it (MODEL=1.7b for the larger,
+#                   MODEL=lfm3 for LFM3's file)
 #   make parts      fetch Raspberry Pi's device tree for the Pi 5
 #   make card       with BOARD=rpi5 and CARD=/where/it/is/mounted: the image, the
 #                   model and the parts onto a mounted FAT32 card, stick or drive
@@ -30,12 +34,20 @@ BUILD   := build
 A76     := qemu-aarch64 -cpu cortex-a76
 
 MODEL   ?= 0.6b
-Q4K     := $(filter 1.7b,$(MODEL))
-V       := $(if $(Q4K),-1.7b)
-QSYM    := $(if $(Q4K),Q4K)
-ENGINE  := math matmul $(if $(Q4K),matmul4) head2 tokenizer transformer
-FILE    := models/qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0).asmbin
-export REFS := $(if $(Q4K),1.7b)
+ifeq ($(filter 0.6b 1.7b lfm3,$(MODEL)),)
+$(error MODEL is 0.6b, 1.7b or lfm3)
+endif
+LFM     := $(filter lfm3,$(MODEL))
+Q4K     := $(filter 1.7b lfm3,$(MODEL))
+V       := $(if $(LFM),-lfm3,$(if $(Q4K),-1.7b))
+QSYM    := $(if $(Q4K),Q4K) $(if $(LFM),LFM3)
+ENGINE  := math matmul $(if $(Q4K),matmul4) head2 tokenizer $(if $(LFM),lfm3,transformer)
+FILE    := models/$(if $(LFM),lfm3-1.7b-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0)).asmbin
+export REFS := $(if $(LFM),lfm3,$(if $(Q4K),1.7b))
+# What the tests compare with, and the check of the 4-bit kernel: the oracle's
+# vectors for Q4_K rows, NumPy for LFM3's.
+ORACLE  := $(if $(LFM),the recording,the oracle)
+KQ4     := $(if $(LFM),,$(if $(Q4K),--q4k))
 # File-private routines the test driver calls directly.
 PRIVATE := expf4 expf1 sincos64 log64 exp64 g_xq g_pool g_h2l
 
@@ -122,9 +134,14 @@ $(T)/ser: tests/ser.s serial.s macros.inc
 
 test: $(T)/kt $(T)/kt-exact $(T)/run $(T)/run-exact $(T)/card $(T)/fb $(T)/rp1 $(T)/ser
 	@echo "== kernel vectors, native"
-	@python3 tests/kernels.py --driver $(T)/kt --sdot $(QSYM:%=--q4k)
+	@python3 tests/kernels.py --driver $(T)/kt --sdot $(KQ4)
 	@echo "== kernel vectors, $(A76)"
-	@python3 tests/kernels.py --driver $(T)/kt --sdot $(QSYM:%=--q4k) --run "$(A76)"
+	@python3 tests/kernels.py --driver $(T)/kt --sdot $(KQ4) --run "$(A76)"
+ifneq ($(LFM),)
+	@echo "== LFM3's 4-bit rows against NumPy, native and $(A76)"
+	@python3 tests/lfm3_kernel.py --driver $(T)/kt
+	@python3 tests/lfm3_kernel.py --driver $(T)/kt --run "$(A76)"
+endif
 	@echo "== matmul kernels, verification build (EXACT=1), native and $(A76)"
 	@python3 tests/kernels.py --driver $(T)/kt-exact --kernel matmul_q8_0_range,quantize_x_q8_0
 	@python3 tests/kernels.py --driver $(T)/kt-exact --kernel matmul_q8_0_range --run "$(A76)"
@@ -145,9 +162,9 @@ test: $(T)/kt $(T)/kt-exact $(T)/run $(T)/run-exact $(T)/card $(T)/fb $(T)/rp1 $
 	@python3 tests/frames.py --driver $(T)/ser
 	@python3 tests/frames.py --driver $(T)/ser --run "$(A76)"
 	@sh tests/checks.sh $(E)
-	@echo "== parity with the oracle, verification build (EXACT=1)"
+	@echo "== parity with $(ORACLE), verification build (EXACT=1)"
 	@python3 tests/parity.py --run $(T)/run-exact --model $(FILE) --threads 1,4
-	@echo "== parity with the oracle, shipped sdot kernel"
+	@echo "== parity with $(ORACLE), shipped sdot kernel"
 	@python3 tests/parity.py --run $(T)/run --model $(FILE) --threads 1,2,3,4,8
 	@echo "== a batch and a token at a time: the same logits and cache, both kernels"
 	@python3 tests/same.py --run $(T)/run --model $(FILE) --threads 1,4
@@ -227,7 +244,7 @@ probe: $(I)/probe.img
 	@wc -c $<
 
 # The kernel bench (M8): engine/matmul.s alone behind the image's boot code.
-KBENCH_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/matmul.o $(QSYM:Q4K=$(I)/matmul4.o) $(I)/kbench.o $(SCREEN:%=$(I)/%.o)
+KBENCH_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/matmul.o $(if $(Q4K),$(I)/matmul4.o) $(I)/kbench.o $(SCREEN:%=$(I)/%.o)
 
 $(I)/kbench.o: tests/kbench.s macros.inc board.inc
 	@mkdir -p $(I)
@@ -307,7 +324,10 @@ clean:
 # make model: the checkpoint from Hugging Face at a fixed revision (1.5 GB; the
 # 1.7B's 4.1 GB), exported to .asmbin by the exporter of a clone at a fixed
 # commit, kept in build/: upstream's for the 0.6B, the oracle's for the 1.7B's
-# Q4_K rows (docs/DESIGN.md, D17).
+# Q4_K rows (docs/DESIGN.md, D17). With MODEL=lfm3: the vendor's file of
+# 4-bit weights (1.0 GB), and this tree's own exporter (tools/lfm3_export.py,
+# which takes its character classes from Python's unicodedata: 15.0.0 gave
+# the sum below).
 SRC      := https://github.com/$(if $(Q4K),jpr5,alesha-pro)/llm.asm
 SRC_REV  := $(if $(Q4K),251f38dca6edf69a41511019fc9fd577b86b4144,31ec3af03ce17c3179488357e24adcf0b3db738e)
 SRC_DIR  := $(BUILD)/$(if $(Q4K),oracle,upstream)
@@ -317,6 +337,19 @@ QWEN_SET := config.json tokenizer.json $(if $(Q4K),tokenizer_config.json model.s
             model-00001-of-00002.safetensors model-00002-of-00002.safetensors,model.safetensors)
 EXPORT   := $(if $(Q4K),--quant q4_k --imatrix $(SRC_DIR)/scripts/imatrix/qwen3-1.7b.npz,--scale-dtype fp16)
 FILE_SHA := $(if $(Q4K),0a7b480ed5d06cbdbb157b6825a875184e998a436e7a888b3a85668e96ad3cf8,14dc92c18dfd4182be6627558f716b9e7c5ebf9bc657b0ff700304e5a6502796)
+LFM_URL  := https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/cd0c74c575b5c416f3011b5b4c298077f26ca8c2
+LFM_GGUF := models/lfm3-1.7b-gguf/LFM3-1.7B-QAD-Q4_0.gguf
+LFM_SHA  := 43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452
+ifneq ($(LFM),)
+FILE_SHA := 49a943c10f6af046b5f3d84a3de51d1afbd92eabf13bafcad4ec312c158e4487
+model:
+	@mkdir -p $(dir $(LFM_GGUF))
+	@test -s $(LFM_GGUF) || { echo "fetching $(notdir $(LFM_GGUF))"; curl -L --fail -C - -o $(LFM_GGUF).part $(LFM_URL)/$(notdir $(LFM_GGUF)) \
+	  && mv $(LFM_GGUF).part $(LFM_GGUF); }
+	@echo "$(LFM_SHA)  $(LFM_GGUF)" | sha256sum -c -
+	python3 tools/lfm3_export.py $(LFM_GGUF) $(FILE)
+	@echo "$(FILE_SHA)  $(FILE)" | sha256sum -c -
+else
 model:
 	@mkdir -p $(QWEN_DIR) $(BUILD)
 	@test -d $(SRC_DIR) || git clone -q $(SRC) $(SRC_DIR)
@@ -326,6 +359,7 @@ model:
 	    && mv $(QWEN_DIR)/$$f.part $(QWEN_DIR)/$$f; } || exit 1; done
 	python3 $(SRC_DIR)/scripts/export_weights.py --model-dir $(QWEN_DIR) --out $(FILE) $(EXPORT)
 	@echo "$(FILE_SHA)  $(FILE)" | sha256sum -c -
+endif
 
 # make parts: the Pi 5's device tree, from Raspberry Pi's firmware repository
 # at the commit the bench's copy came from.
@@ -346,7 +380,7 @@ parts:
 card: $(I)/image.img
 	@test "$(BOARD)" = rpi5 || { echo "a card is for the Pi: make BOARD=rpi5 card CARD=/media/you/CARD"; exit 1; }
 	@test -n "$(CARD)" || { echo "name the mounted volume: make BOARD=rpi5 card CARD=/media/you/CARD"; exit 1; }
-	@test -s $(FILE) || { echo "no model at $(FILE): run 'make$(if $(Q4K), MODEL=1.7b) model' first"; exit 1; }
+	@test -s $(FILE) || { echo "no model at $(FILE): run 'make MODEL=$(MODEL) model' first"; exit 1; }
 	@test -s $(PARTS)/$(DTB) || { echo "no device tree in $(PARTS): run 'make parts' first"; exit 1; }
 	IMAGE=$(I)/image.img tools/mksd.sh $(CARD) $(PARTS)/$(DTB) $(FILE)
 

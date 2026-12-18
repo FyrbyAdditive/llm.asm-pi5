@@ -4,6 +4,10 @@
 
 // --- .asmbin header (128 bytes) ---
         .equ    ASMBIN_MAGIC, 0x4c4d5341        // "ASML"
+        .ifdef  LFM3                            // the image for LFM3-1.7B (D22):
+        .equ    ASMBIN_VERSION, 5               // its own layers, 4-bit rows with a scale
+        .equ    ASMBIN_FLAGS, 79                // per 32 (64), tools/lfm3_export.py
+        .else
         .ifdef  Q4K                             // the image for Qwen3-1.7B (D17):
         .equ    ASMBIN_VERSION, 4               // layers of Q4_K rows, all seven matrices
         .equ    ASMBIN_FLAGS, 47                // the three below, Q4 layers (8), Q4_K (32)
@@ -11,6 +15,7 @@
         .else
         .equ    ASMBIN_VERSION, 2
         .equ    ASMBIN_FLAGS, 7                 // tied embeddings, QK norm, fp16 scales
+        .endif
         .endif
         .equ    ASMBIN_HEADER, 128
         .equ    HDR_MAGIC, 0
@@ -37,6 +42,17 @@
         .equ    TOKH_OFFSETS, 8                 // u32 start of each token's bytes, vocab + 1
         .equ    TOKH_BYTES, 16
         .equ    TOKH_HT, 24                     // merge table
+        .ifdef  LFM3                            // .asmbin v5 has two more:
+        .equ    TOKH_CLS, 32                    // each code point's class: a u16 page number
+        .equ    CLS_PAGES, 0x2200               // per 256, then the pages, a byte each
+        .equ    TOKH_VT, 40                     // u32 token of a whole piece, by the FNV-1a
+        .equ    VT_MASK, 0x3ffff                // of its bytes; HT_EMPTY: none
+        .equ    C_OTHER, 0                      // the classes
+        .equ    C_LETTER, 1
+        .equ    C_NUMBER, 2
+        .equ    C_WHITE, 3
+        .equ    C_NEWLINE, 4                    // CR or LF
+        .endif
 
 // merge table: 2^19 entries of { u64 key, u32 merged, u32 rank }, open
 // addressing, slot = (key * HT_MULT) >> HT_SHIFT, an empty entry has HT_EMPTY
@@ -48,6 +64,24 @@
         .equ    HT_MASK, 0x7ffff
         .equ    HT_MULT, 0x9e3779b97f4a7c15
 
+        .ifdef  LFM3
+// --- LFM3: chat template tokens, and what the file does not say ---
+        .equ    TOK_BOS, 124894
+        .equ    TOK_IM_START, 124899
+        .equ    TOK_IM_END, 124900
+        .equ    TOK_THINK_START, 124901
+        .equ    TOK_THINK_END, 124902
+        .equ    TOK_USER, 5922
+        .equ    TOK_ASSISTANT, 63514
+        .equ    TOK_NL, 207
+        .equ    KIND_CONV, 0                    // a layer's first word: a convolution,
+        .equ    KIND_FULL, 1                    // attention over every position,
+        .equ    KIND_NEAR, 2                    // or over the last WINDOW
+        .equ    WINDOW, 256
+        .equ    TAPS, 7                         // of the convolution, the newest last
+        .equ    ROTATED, 32                     // KIND_FULL rotates this many pairs of 64
+        .equ    NEAR_THETA, 0x461c4000          // 10000.0: KIND_NEAR's rotation base
+        .else
 // --- Qwen3 chat template tokens ---
         .equ    TOK_IM_START, 151644
         .equ    TOK_IM_END, 151645
@@ -57,6 +91,7 @@
         .equ    TOK_ASSISTANT, 77091
         .equ    TOK_NL, 198
         .equ    TOK_NL2, 271
+        .endif
 
         .equ    MAX_TOKENS, 8192                // prompt and reply buffers
         .equ    BATCH, 48                        // prompt tokens taken through the layers together
@@ -108,4 +143,14 @@
         .equ    CTX_K_CACHE, 304                // [n_layers][n_kv_heads][max_seq][head_dim]
         .equ    CTX_V_CACHE, 312
         .equ    CTX_ROW, 320                    // bytes from one token's buffers (x to up) to the next's
+        .ifdef  LFM3
+        .equ    CTX_COS2, 328                   // KIND_NEAR's rotation, as CTX_COS and CTX_SIN
+        .equ    CTX_SIN2, 336
+        .equ    CTX_CLS, 344                    // the tokenizer's two further tables
+        .equ    CTX_VT, 352
+        .equ    CTX_RING, 360                   // [n_layers][RING][dim]: a convolution's inputs
+        .equ    CTX_WIN, 368                    // the positions the layer in hand attends to
+        .equ    CTX_SIZE, 376
+        .else
         .equ    CTX_SIZE, 328
+        .endif
