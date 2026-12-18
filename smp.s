@@ -18,6 +18,10 @@
 //                  for one
 //   void par_silu(float *gate, const float *up, u64 n)
 //                  gate = silu(gate) * up, on every active core
+//   void par_gu(the same as par_matmul4)
+//                  LFM3's feed-forward for a batch (assembled with LFM3): M
+//                  rows of a gate and M of an up, and gate = silu(gate) * up,
+//                  each core both for its own rows
 //   void par_head2(const float *x, float *out)
 //                  the output layer for a greedy pick (engine/head2.s): out's
 //                  largest is the logits' largest, in the same place
@@ -98,6 +102,14 @@
         .ifdef  Q4K
 // par_matmul4: par_matmul for W in Q4_K rows (engine/matmul4.s). The job's K
 // is odd for them; share looks.
+        .ifdef  LFM3
+// par_gu: par_matmul4 for LFM3's feed-forward, whose matrix is 2 M rows, a
+// gate's and then an up's: a core takes the same rows of each and then
+// out[r] = silu(out[r]) * out[M + r] for them, while they are in its cache
+// (gu_range). The job's K has bit 1 set as well.
+fn par_gu
+        orr     x4, x4, #2
+        .endif
 fn par_matmul4
         orr     x4, x4, #1
         .endif
@@ -146,6 +158,77 @@ fn par_matmul
         mov     x2, x3
         mov     x3, #0
         b       matmul_range                    // (W, out, K, 0, M, 1, stride)
+
+        .ifdef  LFM3
+// gu_range: a thread's part of par_gu's job: (W, out, K with its two low
+// bits, first, last, n, stride), first and last among the job's M rows. Both
+// are taken up to a multiple of eight, which silu_mul needs and every thread
+// does alike. GU_ROWS rows of the gate, the same of the up, their activation,
+// and on: a batch's rows are 2 MB a pass and the cores' caches 512 KB, so
+// what is activated later comes back from memory, or from another core if it
+// is shared out as a job of its own. 16 timed fastest on the 16 GB board, of
+// 8, 16, 32, 64 and all (docs/RPI5.md, 18 Dec 2026).
+        .equ    GU_ROWS, 16
+gu_range:
+        stp     x29, x30, [sp, #-96]!
+        stp     x19, x20, [sp, #16]
+        stp     x21, x22, [sp, #32]
+        stp     x23, x24, [sp, #48]
+        stp     x25, x26, [sp, #64]
+        stp     x27, x28, [sp, #80]
+        mov     x19, x0
+        mov     x20, x1
+        and     x21, x2, #~3
+        add     x22, x3, #7
+        and     x22, x22, #~7
+        add     x23, x4, #7
+        and     x23, x23, #~7
+        mov     x24, x5
+        mov     x25, x6
+        adrl    x9, g_pool
+        ldr     x26, [x9, #POOL_M]
+        cmp     x22, x23
+        b.hs    3f
+1:      add     x27, x22, #GU_ROWS              // GU_ROWS rows of each at a time
+        cmp     x27, x23
+        csel    x27, x27, x23, lo
+        mov     x0, x19                         // the gate's
+        mov     x1, x20
+        mov     x2, x21
+        mov     x3, x22
+        mov     x4, x27
+        mov     x5, x24
+        mov     x6, x25
+        bl      matmul4_range
+        mov     x0, x19                         // the up's
+        mov     x1, x20
+        mov     x2, x21
+        add     x3, x22, x26
+        add     x4, x27, x26
+        mov     x5, x24
+        mov     x6, x25
+        bl      matmul4_range
+        add     x28, x20, x22, lsl #2           // and each vector's activation
+2:      mov     x0, x28
+        add     x1, x28, x26, lsl #2
+        sub     x2, x27, x22
+        bl      silu_mul
+        add     x28, x28, x25
+        add     x9, x20, x22, lsl #2
+        madd    x9, x24, x25, x9
+        cmp     x28, x9
+        b.lo    2b
+        mov     x22, x27
+        cmp     x22, x23
+        b.lo    1b
+3:      ldp     x27, x28, [sp, #80]
+        ldp     x25, x26, [sp, #64]
+        ldp     x23, x24, [sp, #48]
+        ldp     x21, x22, [sp, #32]
+        ldp     x19, x20, [sp, #16]
+        ldp     x29, x30, [sp], #96
+        ret
+        .endif
 
 // ----------------------------------------------------------------------------
 // void par_head2(const float *x, float *out)
@@ -333,7 +416,11 @@ share:  adrl    x9, g_pool
         .endif
         b       matmul_range                    // (W, out, K, first, last, n, stride)
         .ifdef  Q4K
-8:      and     x2, x2, #~1                     // an odd K: Q4_K rows
+8:
+        .ifdef  LFM3
+        tbnz    x2, #1, gu_range
+        .endif
+        and     x2, x2, #~1                     // an odd K: Q4_K rows
         b       matmul4_range
         .endif
 3:      add     x0, x0, x3, lsl #5

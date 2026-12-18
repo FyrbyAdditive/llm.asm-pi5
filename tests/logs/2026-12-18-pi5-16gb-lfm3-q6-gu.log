@@ -1,0 +1,205 @@
+
+[hw.py: /tmp/claude-1000/s/352080694220/scratchpad/w-gu/build/rpi5-lfm3/image.img, crc32 825f49cc, 2026-12-18 13:45:18]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 29793 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | LFM3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6996 MiB
+  model : 1064 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:124894,124899,5922,207,89509,278,5020,1184,402,25,20,402,26,20,309,402,27,29609,280,4285,309,3420,17778,39755,13831,22,124900,207,124899,63514,207,124901,124902
+# L1, L2, L3 CPU Caches: Differences and Why Locality Matters
+
+## The Hierarchy
+
+| Level | Size | Speed | Location | Purpose |
+|-------|------|-------|----------|--------|
+| **L1** | Small (e.g., 32–128 KB) | Fastest |
+GEN_TOKENS:11,402,25,20,402,26,20,402,27,29609,340,4285,34,57741,309,9011,27315,1839,63389,8,2440,440,14224,14827,8,100,17021,1670,28648,1670,28776,1670,38957,1670,120651,13836,122725,49943,95790,122725,49943,95351,118539,100,7575,52,25,962,1670,16295,342,77,3247,1348,229,2424,907,10073,41523,17,1670,25328,368,1670
+[prefill] 33 tok in 354.10 ms (93.19 tok/s)
+[decode]  64 tok in 3916.95 ms (16.08 tok/s, cores=4) ctx=99/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 29758 bytes, bootargs: prompt="Explain how a CPU cache works in 3 concise sentences." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | LFM3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6996 MiB
+  model : 1064 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:124894,124899,5922,207,89509,1030,267,29609,17778,3616,296,229,27,55911,19027,22,124900,207,124899,63514,207,124901,124902
+The CPU cache is a small, fast memory located close to the processor that stores frequently accessed data (like instructions and variables) to reduce the need to fetch it from slower main memory. When the CPU needs a piece of data, it first checks the cache; if it’s not there, it retrieves it from main memory
+GEN_TOKENS:597,29609,17778,355,267,1710,20,5071,5947,4907,4275,310,278,27834,395,14226,8645,24150,1317,342,6537,12373,309,8763,17,310,4358,278,1094,310,41391,435,487,28583,1619,5947,22,2644,278,29609,3487,267,7283,302,1317,20,435,1008,25248,278,17778,35,787,435,671,513,912,20,435,115615,435,487,1619,5947
+[prefill] 23 tok in 256.69 ms (89.60 tok/s)
+[decode]  64 tok in 4051.68 ms (15.55 tok/s, cores=4) ctx=89/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 29830 bytes, bootargs: prompt="Объясни в двух предложениях, как работает стек вызовов в процессоре." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | LFM3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6996 MiB
+  model : 1064 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:124894,124899,5922,207,28962,2683,38163,615,573,29198,47395,3423,675,20,7723,32282,1212,1883,2058,3968,10263,630,573,75416,16585,22,124900,207,124899,63514,207,124901,124902
+Стек вызовов — это линейная структура данных, где каждая функция сохраняет свои локальные переменные и адреса возврата на верхнюю часть стека, и при завершении функции её адрес возврата «выталкивается» наверх,
+GEN_TOKENS:42443,2058,3968,10263,630,1679,18833,111540,1837,5251,56070,11054,112891,20,16467,6203,44759,488,30244,7632,39268,62070,1212,40180,2147,1504,40444,35275,35713,755,17756,914,7210,53059,973,878,50344,17456,939,25945,1883,10660,20,755,2324,54728,11418,30244,4982,17452,17756,24592,53059,973,1235,19532,35902,1311,41678,1340,878,6344,675,20
+[prefill] 33 tok in 353.12 ms (93.45 tok/s)
+[decode]  64 tok in 4179.61 ms (15.07 tok/s, cores=4) ctx=99/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 29802 bytes, bootargs: prompt="If Alice has 3 apples and Bob gives her 4 more, then she eats 2, how many apples does Alice have?" max_tokens=96 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | LFM3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6996 MiB
+  model : 1064 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:124894,124899,5922,207,2882,21502,677,229,27,33254,309,11157,6101,949,229,28,708,20,1256,1188,50032,229,26,20,1030,1196,33254,1676,21502,551,39,124900,207,124899,63514,207,124901,124902
+Alice starts with 3 apples.  
+Bob gives her 4 more:  
+\(3 + 4 = 7\) apples.  
+She then eats 2:  
+\(7 - 2 = 5\) apples.  
+
+**Answer:** 5 apples.
+GEN_TOKENS:91765,10852,415,229,27,33254,22,3103,46311,6101,949,229,28,708,34,3103,91004,27,1510,229,28,550,229,31,47935,33254,22,3103,7551,1256,50032,229,26,34,3103,91004,31,640,229,26,550,229,29,47935,33254,22,64650,962,39630,28027,229,29,33254,22
+[prefill] 38 tok in 399.60 ms (95.10 tok/s)
+[decode]  54 tok in 3253.73 ms (16.29 tok/s, cores=4) ctx=94/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 29722 bytes, bootargs: prompt="What is 17 * 23?" max_tokens=192 think=1 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | LFM3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6996 MiB
+  model : 1064 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:124894,124899,5922,207,2992,355,229,916,767,229,1467,39,124900,207,124899,63514,207,124901
+We need to compute 17 * 23. That's straightforward multiplication. 17 * 23 = 17 * (20 + 3) = 17*20 + 17*3 = 340 + 51 = 391. Alternatively, 23*17 = 23*10 + 23*7 = 230 + 161 = 391. So answer is 391.
+
+Thus final answer: \boxed{391}.</think>To find the product of 17 and 23, we can use the distributive property of multiplication:
+
+\[
+17 \times 23 = 17 \times (20 + 3) = (17 \times 20) + (17 \times 3)
+\]
+
+Calculate each term:
+
+- \(17 \times 20 = 340\)
+- \(17 \times 3 = 51\)
+
+Add the results:
+
+\[
+340 + 51 = 391
+\]
+
+Thus, \(17 \
+GEN_TOKENS:2083,1094,310,22999,229,916,767,229,1467,22,3584,589,90139,37207,22,229,916,767,229,1467,550,229,916,767,342,397,1510,229,27,17,550,229,916,18,397,1510,229,916,18,27,550,229,20662,1510,229,6643,550,229,30284,22,43492,20,229,1467,18,916,550,229,1467,18,654,1510,229,1467,18,31,550,229,14866,1510,229,10492,550,229,30284,22,1672,5141,355,229,30284,63908,21009,2023,5141,34,577,90902,99,30284,4849,124902,2596,1500,278,2045,302,229,916,309,229,1467,20,522,510,1016,278,16290,474,4900,302,37207,63990,20827,916,577,7478,229,1467,550,229,916,577,7478,342,397,1510,229,27,17,550,342,916,577,7478,229,397,17,1510,342,916,577,7478,229,27,514,90032,91130,1394,1743,63990,21,32191,916,577,7478,229,397,550,229,20662,91116,21,32191,916,577,7478,229,27,550,229,6643,91951,5456,278,2485,63990,20827,20662,1510,229,6643,550,229,30284,207,90032,21009,20,32191,916,577
+[prefill] 18 tok in 205.55 ms (87.57 tok/s)
+[decode]  192 tok in 11332.85 ms (16.85 tok/s, cores=4) ctx=212/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 29696 bytes, bootargs: max_tokens=300 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | LFM3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6996 MiB
+  model : 1064 MiB, 24 layers, ctx=2048
+==============================================================
+
+asm-llm> Fix the grammar of this paragraph: me and my freind goes to the market yesterday and we buyed three apple, two bread and a bottle of milks, but when we come home we realise that we forget the eggs so we must to go back again.
+PROMPT_TOKENS:124894,124899,5922,207,56102,278,24160,302,532,18068,34,622,309,1226,2221,549,6890,310,278,3630,30023,309,522,7408,290,1703,24040,20,1046,12820,309,267,19487,302,1901,2323,20,702,902,522,2242,2180,522,48962,395,522,14351,278,10041,600,522,1946,310,1137,1391,1529,22,124900,207,124899,63514,207,124901,124902
+Here’s the corrected version of your paragraph:
+
+"My friend and I went to the market yesterday and bought three apples, two pieces of bread, and a bottle of milk. However, when we got home, we realized we had forgotten the eggs, so we had to go back again."
+GEN_TOKENS:8650,671,278,34600,4120,302,679,18068,63990,10,8069,6208,309,358,4424,310,278,3630,30023,309,15473,1703,33254,20,1046,9055,302,12820,20,309,267,19487,302,8514,22,2375,20,902,522,4048,2180,20,522,15595,522,819,26619,278,10041,20,600,522,819,310,1137,1391,1529,2426
+[prefill] 64 tok in 669.79 ms (95.55 tok/s)
+[decode]  58 tok in 3507.82 ms (16.25 tok/s, cores=4) ctx=124/2048
+
+asm-llm> Make it more formal.
+PROMPT_TOKENS:124899,5922,207,19820,435,708,9384,22,124900,207,124899,63514,207,124901,124902
+Certainly! Here's a more formal version of the paragraph:
+
+"My friend and I visited the market yesterday and purchased three apples, two pieces of bread, and a bottle of milk. However, upon returning home, we discovered that we had forgotten to buy eggs and therefore had to make another trip to the market."
+GEN_TOKENS:91522,9,6066,589,267,708,9384,4120,302,278,18068,63990,10,8069,6208,309,358,15095,278,3630,30023,309,14898,1703,33254,20,1046,9055,302,12820,20,309,267,19487,302,8514,22,2375,20,3879,17200,2180,20,522,7434,395,522,819,26619,310,7408,10041,309,5216,819,310,1324,2271,11290,310,278,3630,2426
+[prefill] 15 tok in 187.21 ms (80.12 tok/s)
+[decode]  63 tok in 3386.44 ms (18.31 tok/s, cores=4) ctx=204/2048
+
+asm-llm> Shorten it to one sentence.
+PROMPT_TOKENS:124899,5922,207,25282,270,435,310,734,12683,22,124900,207,124899,63514,207,124901,124902
+"My friend and I purchased three apples, two pieces of bread, and a bottle of milk at the market yesterday, but after returning home we realized we had forgotten the eggs and had to go back again."
+GEN_TOKENS:10,8069,6208,309,358,14898,1703,33254,20,1046,9055,302,12820,20,309,267,19487,302,8514,462,278,3630,30023,20,702,1219,17200,2180,522,15595,522,819,26619,278,10041,309,819,310,1137,1391,1529,2426
+[prefill] 17 tok in 207.38 ms (81.97 tok/s)
+[decode]  42 tok in 2297.42 ms (17.85 tok/s, cores=4) ctx=265/2048
+
+asm-llm> Now write the original corrected paragraph again, but in the future tense.
+PROMPT_TOKENS:124899,5922,207,8175,5272,278,2896,34600,18068,1529,20,702,296,278,3365,37922,22,124900,207,124899,63514,207,124901,124902
+"My friend and I went to the market yesterday and bought three apples, two pieces of bread, and a bottle of milk, but when we came home we realized that we forget the eggs so we must go back again."
+GEN_TOKENS:10,8069,6208,309,358,4424,310,278,3630,30023,309,15473,1703,33254,20,1046,9055,302,12820,20,309,267,19487,302,8514,20,702,902,522,3509,2180,522,15595,395,522,14351,278,10041,600,522,1946,1137,1391,1529,2426
+[prefill] 24 tok in 275.11 ms (87.24 tok/s)
+[decode]  45 tok in 2018.05 ms (21.80 tok/s, cores=4) ctx=336/2048
+
+asm-llm> 

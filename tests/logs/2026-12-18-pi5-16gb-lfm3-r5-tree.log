@@ -1,0 +1,100 @@
+
+[hw.py: build/rpi5-lfm3/image.img, crc32 7ba2b531, 2026-12-18 15:20:35]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 29601 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | LFM3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6996 MiB
+  model : 1064 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:124894,124899,5922,207,89509,278,5020,1184,402,25,20,402,26,20,309,402,27,29609,280,4285,309,3420,17778,39755,13831,22,124900,207,124899,63514,207,124901,124902
+# L1, L2, L3 CPU Caches: Differences and Why Locality Matters
+
+## The Hierarchy
+
+| Level | Size | Speed | Location | Purpose |
+|-------|------|-------|----------|--------|
+| **L1** | Small (e.g., 32–128 KB) | Fastest |
+GEN_TOKENS:11,402,25,20,402,26,20,402,27,29609,340,4285,34,57741,309,9011,27315,1839,63389,8,2440,440,14224,14827,8,100,17021,1670,28648,1670,28776,1670,38957,1670,120651,13836,122725,49943,95790,122725,49943,95351,118539,100,7575,52,25,962,1670,16295,342,77,3247,1348,229,2424,907,10073,41523,17,1670,25328,368,1670
+[prefill] 33 tok in 354.12 ms (93.19 tok/s)
+[decode]  64 tok in 3916.87 ms (16.08 tok/s, cores=4) ctx=99/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 29566 bytes, bootargs: prompt="Explain how a CPU cache works in 3 concise sentences." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | LFM3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6996 MiB
+  model : 1064 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:124894,124899,5922,207,89509,1030,267,29609,17778,3616,296,229,27,55911,19027,22,124900,207,124899,63514,207,124901,124902
+The CPU cache is a small, fast memory located close to the processor that stores frequently accessed data (like instructions and variables) to reduce the need to fetch it from slower main memory. When the CPU needs a piece of data, it first checks the cache; if it’s not there, it retrieves it from main memory
+GEN_TOKENS:597,29609,17778,355,267,1710,20,5071,5947,4907,4275,310,278,27834,395,14226,8645,24150,1317,342,6537,12373,309,8763,17,310,4358,278,1094,310,41391,435,487,28583,1619,5947,22,2644,278,29609,3487,267,7283,302,1317,20,435,1008,25248,278,17778,35,787,435,671,513,912,20,435,115615,435,487,1619,5947
+[prefill] 23 tok in 256.93 ms (89.52 tok/s)
+[decode]  64 tok in 4047.21 ms (15.57 tok/s, cores=4) ctx=89/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 29530 bytes, bootargs: prompt="What is 17 * 23?" max_tokens=192 think=1 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | LFM3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6996 MiB
+  model : 1064 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:124894,124899,5922,207,2992,355,229,916,767,229,1467,39,124900,207,124899,63514,207,124901
+We need to compute 17 * 23. That's straightforward multiplication. 17 * 23 = 17 * (20 + 3) = 17*20 + 17*3 = 340 + 51 = 391. Alternatively, 23*17 = 23*10 + 23*7 = 230 + 161 = 391. So answer is 391.
+
+Thus final answer: \boxed{391}.</think>To find the product of 17 and 23, we can use the distributive property of multiplication:
+
+\[
+17 \times 23 = 17 \times (20 + 3) = (17 \times 20) + (17 \times 3)
+\]
+
+Calculate each term:
+
+- \(17 \times 20 = 340\)
+- \(17 \times 3 = 51\)
+
+Add the results:
+
+\[
+340 + 51 = 391
+\]
+
+Thus, \(17 \
+GEN_TOKENS:2083,1094,310,22999,229,916,767,229,1467,22,3584,589,90139,37207,22,229,916,767,229,1467,550,229,916,767,342,397,1510,229,27,17,550,229,916,18,397,1510,229,916,18,27,550,229,20662,1510,229,6643,550,229,30284,22,43492,20,229,1467,18,916,550,229,1467,18,654,1510,229,1467,18,31,550,229,14866,1510,229,10492,550,229,30284,22,1672,5141,355,229,30284,63908,21009,2023,5141,34,577,90902,99,30284,4849,124902,2596,1500,278,2045,302,229,916,309,229,1467,20,522,510,1016,278,16290,474,4900,302,37207,63990,20827,916,577,7478,229,1467,550,229,916,577,7478,342,397,1510,229,27,17,550,342,916,577,7478,229,397,17,1510,342,916,577,7478,229,27,514,90032,91130,1394,1743,63990,21,32191,916,577,7478,229,397,550,229,20662,91116,21,32191,916,577,7478,229,27,550,229,6643,91951,5456,278,2485,63990,20827,20662,1510,229,6643,550,229,30284,207,90032,21009,20,32191,916,577
+[prefill] 18 tok in 206.10 ms (87.33 tok/s)
+[decode]  192 tok in 11338.42 ms (16.85 tok/s, cores=4) ctx=212/2048
+
+asm-llm> 

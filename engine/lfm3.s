@@ -17,7 +17,7 @@
 //                  Called through par_attn, on any core.
 //   g_ctx          the context struct (engine/constants.inc)
 //
-// Imports: arena_alloc, par_matmul, par_matmul4, par_attn, par_silu,
+// Imports: arena_alloc, par_matmul, par_matmul4, par_gu, par_attn, par_silu,
 // par_head2, par_head2_rows; from the engine rmsnorm, rope_init, rope_cs,
 // rope_apply, softmax, vec_add, dequant_row, dot2_f32, saxpy2_f32,
 // head2_size, head2_init.
@@ -440,11 +440,8 @@ fn forward_n
         ldr     x1, [x19, #CTX_XB]              // gate|up = W xb
         ldr     x2, [x19, #CTX_GATE]
         ldr     x3, [x19, #CTX_HIDDEN]
-        lsl     x3, x3, #1
         mov     x4, x25
-        bl      matmul
-        adr     x9, r_silu
-        bl      each
+        bl      gu                              // and gate = silu(gate) * up
         ldr     x1, [x19, #CTX_GATE]            // xb = W_down gate
         ldr     x2, [x19, #CTX_XB]
         mov     x3, x25
@@ -766,10 +763,26 @@ r_gate: stp     x29, x30, [sp, #-32]!
         ldp     x29, x30, [sp], #32
         ret
 
-// r_silu: gate = silu(gate) * up.
-r_silu: ldp     x0, x1, [x19, #CTX_GATE]
+// gu: matmul for the feed-forward's first matrix, 2 x3 rows, and then
+// gate = silu(gate) * up. A batch's is one job, in which a core does both to
+// its own rows (smp.s, par_gu). A decoded token alone waits for memory: its
+// matmul is as any other and its activation is shared out after.
+gu:     push2   x29, x30
+        cmp     x21, #1
+        b.ne    1f
+        lsl     x3, x3, #1
+        bl      matmul
+        ldp     x0, x1, [x19, #CTX_GATE]
         ldr     x2, [x19, #CTX_HIDDEN]
+        pop2    x29, x30
         b       par_silu
+1:      mov     x0, x24
+        lsl     x27, x3, #1
+        mov     x28, x4
+        mov     x5, x21
+        ldr     x6, [x19, #CTX_ROW]
+        bl      par_gu
+        b       9f
 
 // matmul: for every row, out x2 = W x1 (both the first row's), W the M x K
 // matrix (x3, x4) of 4-bit rows at the cursor x24, which moves on to the
@@ -781,7 +794,7 @@ matmul: push2   x29, x30
         mov     x5, x21
         ldr     x6, [x19, #CTX_ROW]
         bl      par_matmul4
-        lsr     x9, x28, #1                     // K/2 + K/16 bytes a row
+9:      lsr     x9, x28, #1                     // K/2 + K/16 bytes a row
         add     x9, x9, x28, lsr #4
         madd    x24, x27, x9, x24
         add     x24, x24, #63
