@@ -15,9 +15,12 @@
 //   void attn_range(u64 kv_base, u64 pos, u64 g0, u64 g1, u64 n)
 //                  attention for kv heads g0 <= g < g1 of the layer in hand.
 //                  Called through par_attn, on any core.
+//   void each_range(const u64 *regs, void (*routine)(void), u64, u64 r0, u64 r1)
+//                  a batch's rows r0 <= r < r1 through one of forward_n's
+//                  steps. Called through par_rows, on any core.
 //   g_ctx          the context struct (engine/constants.inc)
 //
-// Imports: arena_alloc, par_matmul, par_matmul4, par_gu, par_attn, par_silu,
+// Imports: arena_alloc, par_matmul, par_matmul4, par_gu, par_attn, par_rows, par_silu,
 // par_head2, par_head2_rows; from the engine rmsnorm, rope_init, rope_cs,
 // rope_apply, softmax, vec_add, dequant_row, dot2_f32, saxpy2_f32,
 // head2_size, head2_init.
@@ -402,8 +405,8 @@ fn forward_n
         add     x3, x25, x25, lsl #1
         mov     x4, x25
         bl      matmul
-        adr     x9, r_u
-        bl      each
+        adr     x9, r_u                         // row after row: each takes the
+        bl      each1                           // u of the rows before it
         bl      kept
         cbz     x0, 5f
         mov     x9, #TAPS * 4                   // past the taps
@@ -433,9 +436,7 @@ fn forward_n
         mov     x3, x25
         ldr     x4, [x19, #CTX_Q_DIM]
         bl      matmul
-        adr     x9, r_post
-        bl      each
-        adr     x9, r_norm_ffn
+        adr     x9, r_mid
         bl      each
         ldr     x1, [x19, #CTX_XB]              // gate|up = W xb
         ldr     x2, [x19, #CTX_GATE]
@@ -521,8 +522,23 @@ last:   ldr     x0, [x19, #CTX_ROW]
         b       shift
 
 // each: call x9 once for every row, with the context's buffers and x20 set
-// for that row; then both are back at the first row.
-each:   stp     x29, x30, [sp, #-32]!
+// for that row; then both are back at the first row. A batch's rows are the
+// pool's (each_range), which has what a routine reads of this frame's
+// registers from the stack; each1 is the calling core alone, row after row.
+each:   cmp     x21, #1
+        b.eq    each1
+        stp     x29, x30, [sp, #-80]!
+        stp     x20, x21, [sp, #16]
+        stp     x22, x23, [sp, #32]
+        stp     x24, x25, [sp, #48]
+        str     x26, [sp, #64]
+        mov     x0, sp
+        mov     x1, x9
+        mov     x2, x21
+        bl      par_rows
+        ldp     x29, x30, [sp], #80
+        ret
+each1:  stp     x29, x30, [sp, #-32]!
         stp     x9, x21, [sp, #16]              // the routine, rows to go
 1:      ldr     x9, [sp, #16]
         blr     x9
@@ -574,6 +590,12 @@ norm_x: ldp     x1, x0, [x19, #CTX_X]
         mov     x3, x25
         ldr     s0, [x19, #CTX_RMS_EPS]
         b       rmsnorm
+
+// r_mid: r_post and then r_norm_ffn.
+r_mid:  mov     x28, x30
+        bl      r_post
+        mov     x30, x28
+        b       r_norm_ffn
 
 // r_post, r_post2: x += rmsnorm(xb) with the layer's second norm, and with
 // its fourth.
@@ -817,6 +839,55 @@ norm_heads:
         subs    x28, x28, #1
         b.ne    1b
         ldp     x29, x30, [sp], #32
+        ret
+
+// ----------------------------------------------------------------------------
+// void each_range(const u64 *regs, void (*routine)(void), u64, u64 r0, u64 r1)
+// A thread's part of each's job: the routine for rows r0 <= r < r1 of the
+// batch, as each1 calls it, with forward_n's x20 to x26 and x29, which each
+// left at regs, and a copy of the context on this core's stack, whose row
+// buffers are this core's to move.
+// ----------------------------------------------------------------------------
+fn each_range
+        sub     sp, sp, #112 + 384
+        stp     x29, x30, [sp]
+        stp     x19, x20, [sp, #16]
+        stp     x21, x22, [sp, #32]
+        stp     x23, x24, [sp, #48]
+        stp     x25, x26, [sp, #64]
+        stp     x27, x28, [sp, #80]
+        str     x1, [sp, #96]
+        add     x19, sp, #112                   // a context of this core's own
+        adrl    x9, g_ctx
+        mov     x10, #CTX_SIZE - 8
+1:      ldr     x11, [x9, x10]
+        str     x11, [x19, x10]
+        subs    x10, x10, #8
+        b.pl    1b
+        ldr     x29, [x0]
+        ldp     x20, x21, [x0, #16]
+        ldp     x22, x23, [x0, #32]
+        ldp     x24, x25, [x0, #48]
+        ldr     x26, [x0, #64]
+        add     x20, x20, x3
+        sub     x21, x4, x3
+        ldr     x0, [x19, #CTX_ROW]
+        mul     x0, x0, x3
+        bl      shift
+2:      ldr     x9, [sp, #96]
+        blr     x9
+        ldr     x0, [x19, #CTX_ROW]
+        bl      shift
+        add     x20, x20, #1
+        subs    x21, x21, #1
+        b.ne    2b
+        ldp     x27, x28, [sp, #80]
+        ldp     x25, x26, [sp, #64]
+        ldp     x23, x24, [sp, #48]
+        ldp     x21, x22, [sp, #32]
+        ldp     x19, x20, [sp, #16]
+        ldp     x29, x30, [sp]
+        add     sp, sp, #112 + 384
         ret
 
 // ----------------------------------------------------------------------------

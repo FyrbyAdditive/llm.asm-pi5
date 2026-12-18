@@ -320,15 +320,15 @@ The same on the other board, a Raspberry Pi 5 with 8 GB: the same clock and a fa
 
 Against the 16 GB board, prompt for prompt: a prompt is read 1.1 to 1.3% faster with the 0.6B and 0.6 to 0.7% faster with the 1.7B; the reply is written 0.9 to 1.8% slower with the 0.6B and 3.2 to 4.7% slower with the 1.7B. Three things it is not, each timed on the 8 GB board with the 1.7B (18 Dec 2026, the log's entry): where the `RAM=8` image puts the model (the 16 GB image's spacing with the two copies that fit there is no faster, and nor is a wider one), the screen (the image built with `DISPLAY=0` decodes the same), and the number of cores a decoded token gets (two is the best of one to four there, and is what `RAM=8` builds). What is left is the board. Its memory is another part (64 Gbit in two ranks, where the 16 GB board's is 128 Gbit), and why it gives less is not known: the scratch probe that measured it has not run on the 16 GB board. The 16 GB board's 1.7B image on the 8 GB board makes no copies and decodes at 9.14.
 
-LFM3-1.7B on the 8 GB board, the image built with `RAM=8` (D24), sent through the loader on its card, the model read from the card (`tests/logs/2026-12-18-pi5-8gb-lfm3-p1-hw.log`); every token is its recording's. This is with the model's file in the kernel's order (`.asmbin` v6), which the 16 GB board's table above is not, so the two tables do not compare the boards. With the same image and file on both (`-b1-ram8-hw`: 97.31 and 16.09 for the first prompt) a prompt was read 0.6 to 1.0% faster here and the reply written at the same rate, within 0.2%: this model's reply does not show what the 1.7B's does there.
+LFM3-1.7B on the 8 GB board, the image built with `RAM=8` (D24), sent through the loader on its card, the model read from the card (`tests/logs/2026-12-18-pi5-8gb-lfm3-q1-hw.log`); every token is its recording's. This is with the model's file in the kernel's order (`.asmbin` v6) and a batch's steps between the matmuls on every core, which the 16 GB board's table above is not, so the two tables do not compare the boards. With the same image and file on both (`-b1-ram8-hw`: 97.31 and 16.09 for the first prompt) a prompt was read 0.6 to 1.0% faster here and the reply written at the same rate, within 0.2%: this model's reply does not show what the 1.7B's does there.
 
 | Prompt | Tokens in | LFM3 prompt, tok/s | LFM3 decode, tok/s |
 | --- | --- | --- | --- |
-| phase1-cache-64 | 33 | 99.60 | 16.16 |
-| en-concise-64, which is `/bench` | 23 | 95.47 | 15.65 |
-| ru-utf8-64 | 33 | 99.80 | 15.17 |
-| logic-math-96 | 38 | 101.16 | 16.53 |
-| think-mode-192 | 18 | 93.74 | 17.08 |
+| phase1-cache-64 | 33 | 99.66 | 16.22 |
+| en-concise-64, which is `/bench` | 23 | 95.67 | 15.65 |
+| ru-utf8-64 | 33 | 99.98 | 15.17 |
+| logic-math-96 | 38 | 101.71 | 16.54 |
+| think-mode-192 | 18 | 94.02 | 17.08 |
 
 The figures quoted elsewhere are the first row's. No other engine has been timed on either board: a like-for-like run of llama.cpp under Linux, as the Radxa fork has, is not done.
 
@@ -426,7 +426,7 @@ Bytes of code and constants per file in the `BOARD=rpi5` images, on 16 Dec 2026 
 | `fdt.s` | 1,053 | 1,053 | 1,053 |
 | `drivers.s` | 992 | 992 | 992 |
 | `runtime.s` | 1,112 | 1,112 | 1,112 |
-| `smp.s` | 1,120 | 1,160 | 1,416 |
+| `smp.s` | 1,120 | 1,160 | 1,432 |
 | `kernel.s` | 3,613 | 3,633 | 3,686 |
 | `serial.s` | 876 | 876 | 876 |
 | `sd.s` | 840 | 840 | 840 |
@@ -440,27 +440,27 @@ Bytes of code and constants per file in the `BOARD=rpi5` images, on 16 Dec 2026 
 | `engine/head2.s` | 2,952 | 2,952 | 2,952 |
 | `engine/tokenizer.s` | 608 | 608 | 1,524 |
 | `engine/transformer.s` | 2,276 | 2,296 |  |
-| `engine/lfm3.s` | | | 3,060 |
-| **Image** | **25,144** | **27,960** | **29,304** |
+| `engine/lfm3.s` | | | 3,284 |
+| **Image** | **25,144** | **27,960** | **29,624** |
 
-The LFM3-1.7B column is of 18 Dec 2026 (`MODEL=lfm3`; D22, and D23 for its kernel). The files add up to 110 bytes less than the 0.6B's image, 78 less than the 1.7B's and 117 less than LFM3's: the rest is where sections are aligned. The zeroed data is 2,190,216 bytes more for the 0.6B and 5,434,504 for the 1.7B, none of it in the file.
+The LFM3-1.7B column is of 18 Dec 2026 (`MODEL=lfm3`; D22, and D23 for its kernel). The files add up to 110 bytes less than the 0.6B's image, 78 less than the 1.7B's and 197 less than LFM3's: the rest is where sections are aligned. The zeroed data is 2,190,216 bytes more for the 0.6B and 5,434,504 for the 1.7B, none of it in the file.
 
 | Image | Qwen3-0.6B | Qwen3-1.7B | LFM3-1.7B |
 | --- | --- | --- | --- |
-| `BOARD=rpi5`, the card | 25,144 | 27,960 | 29,304 |
-| `DISPLAY=0` | 23,296 | 26,112 | 27,456 |
-| `DISK=usb` | 26,904 | 29,784 | 31,128 |
-| `DISK=nvme` | 26,512 | 29,392 | 30,672 |
-| `DISK=usb DISPLAY=0` | 25,056 | 27,936 | 29,280 |
-| `DISK=nvme DISPLAY=0` | 24,664 | 27,544 | 28,824 |
-| `RAM=8`, the card | | 27,960 | 29,304 |
-| `BOARD=virt` | 21,172 | 24,052 | 25,396 |
+| `BOARD=rpi5`, the card | 25,144 | 27,960 | 29,624 |
+| `DISPLAY=0` | 23,296 | 26,112 | 27,712 |
+| `DISK=usb` | 26,904 | 29,784 | 31,384 |
+| `DISK=nvme` | 26,512 | 29,392 | 30,992 |
+| `DISK=usb DISPLAY=0` | 25,056 | 27,936 | 29,536 |
+| `DISK=nvme DISPLAY=0` | 24,664 | 27,544 | 29,144 |
+| `RAM=8`, the card | | 27,960 | 29,624 |
+| `BOARD=virt` | 21,172 | 24,052 | 25,652 |
 
 What the larger additions are for, each a numbered decision in `docs/DESIGN.md` with what it measured: the card reader and FAT (D14, 1,332 bytes) for a start that is 24 seconds shorter than the firmware's load; the two-stage output layer (D12, 2,952) for decode; the pair loop in `matmul.s` (D13) for prompts; the exponential in two forms (D16) for both; the fan and the clock (D15, 312) for 2.9 GHz; the USB driver (1,760 more than the card's) and the NVMe driver (1,368 more) for a faster read of the model; `matmul4.s` (D17, 2,716) for the 1.7B.
 
 The image for Qwen3-1.7B (D17) is 2,816 bytes more than the 0.6B's for a card, with or without the screen, and 2,880 more in the other forms: `engine/matmul4.s` 2,716, the block sums in `matmul.s` 52, `smp.s` 40, `kernel.s` 20, `transformer.s` 20. That is 2,848; where the sections are aligned takes 32 back in the card's forms and adds 32 in the others. They buy the 4-bit rows; the 0.6B image has none of them.
 
-The image for LFM3-1.7B (D22) is 1,344 bytes more than the Qwen3-1.7B's for a card: `engine/lfm3.s` is 764 more than the `engine/transformer.s` it stands in for (two kinds of layer, the gates, the window, a second rotation, and 40 for the feed-forward's job), the tokenizer 916 more (the split into pieces, which that model's tokens need), `kernel.s` 53 (the conversation's first token, and its texts), `engine/matmul.s` 12 (the vector written a second time for a batch), `smp.s` 256 (a decoded token's matmuls on two cores, 12; a batch's activation in the feed-forward's matmul job, 244, for 3.6% of a prompt), and `engine/lfm3mm.s` 696 less than the `engine/matmul4.s` it stands in for (D23: a sum of integers for each 32 weights, and nothing to unpack; and since the file is in the kernel's order, 18 Dec 2026, nothing to turn). That is 1,305; where the sections are aligned adds 39. They buy another model; neither Qwen image has a byte of them.
+The image for LFM3-1.7B (D22) is 1,664 bytes more than the Qwen3-1.7B's for a card: `engine/lfm3.s` is 988 more than the `engine/transformer.s` it stands in for (two kinds of layer, the gates, the window, a second rotation, 40 for the feed-forward's job, and 224 for a batch's steps on every core), the tokenizer 916 more (the split into pieces, which that model's tokens need), `kernel.s` 53 (the conversation's first token, and its texts), `engine/matmul.s` 12 (the vector written a second time for a batch), `smp.s` 272 (a decoded token's matmuls on two cores, 12; a batch's activation in the feed-forward's matmul job, 244, for 3.6% of a prompt; a batch's steps as a job, 16), and `engine/lfm3mm.s` 696 less than the `engine/matmul4.s` it stands in for (D23: a sum of integers for each 32 weights, and nothing to unpack; and since the file is in the kernel's order, 18 Dec 2026, nothing to turn). That is 1,545; where the sections are aligned adds 119. They buy another model; neither Qwen image has a byte of them.
 
 The design's estimates, made before the code, are in `docs/DESIGN.md`, section 11; they are not limits (rule 2).
 
@@ -501,7 +501,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 | The Pi 5's arithmetic at a rate (`tests/passes.py`, 13 Dec 2026) | One pass of three rows and its logits 2,000 times after each turn, every number against the first time's | 2.4 GHz: 0 differences in 16,000 passes. 2.8: 0 in 8,000. 2.9: 0 in 32,000. 3.0: 17, 142 and 8 in 8,000. The same image under KVM: 0 in 24,000 |
 | **The image that reads an NVMe drive, on a Raspberry Pi 5** (`make BOARD=rpi5 DISK=nvme`, `tests/hw.py`, 15 Dec 2026) | The five prompts and the six conversations, the image sent through the loader, the model read from the bench's SSD behind its adapter's switch; 4 cores at 2.9 GHz | Match, all eleven (`tests/logs/2026-12-15-pi5-nvme-c1-hw.log`) |
 | **The 1.7B image that reads an NVMe drive, on a Raspberry Pi 5** (`make BOARD=rpi5 DISK=nvme MODEL=1.7b`, `tests/hw.py` with `REFS=1.7b`, 16 Dec 2026) | The five prompts and the six conversations, the image sent through the loader, the model read from the bench's SSD; 4 cores at 2.9 GHz | Match, all eleven (`tests/logs/2026-12-16-pi5-nvme-g1-hw.log`) |
-| **The LFM3-1.7B image for the Pi 5 with 8 GB** (`make BOARD=rpi5 MODEL=lfm3 RAM=8`, `tests/hw.py` with `REFS=lfm3`, 18 Dec 2026; D24) | The five prompts and the six conversations, the image sent through the loader, the model read from the card; the 8 GB board, 4 cores at 2.9 GHz. Against that model's own recordings | Match, all eleven (`tests/logs/2026-12-18-pi5-8gb-lfm3-p1-hw.log`, with the model's file in the kernel's order, `.asmbin` v6; with the file and kernel before that, `-b1-ram8-hw.log`) |
+| **The LFM3-1.7B image for the Pi 5 with 8 GB** (`make BOARD=rpi5 MODEL=lfm3 RAM=8`, `tests/hw.py` with `REFS=lfm3`, 18 Dec 2026; D24) | The five prompts and the six conversations, the image sent through the loader, the model read from the card; the 8 GB board, 4 cores at 2.9 GHz. Against that model's own recordings | Match, all eleven (`tests/logs/2026-12-18-pi5-8gb-lfm3-q1-hw.log`; before a batch's steps went to every core, `-p1-hw.log`; with the file and kernel before `.asmbin` v6, `-b1-ram8-hw.log`) |
 | **The LFM3-1.7B image on a Raspberry Pi 5** (`make MODEL=lfm3`, `tests/hw.py` with `REFS=lfm3`, 18 Dec 2026; D22, D23) | The five prompts and the six conversations (3,403 reply tokens, 1,703 positions in the longest), the image sent through the loader, the model read from the card; the 16 GB board, 4 cores at 2.9 GHz. Against that model's own recordings, there being no oracle. With the file and kernel of before `.asmbin` v6: the tree's image has not run on this board | Match, all eleven (`tests/logs/2026-12-18-pi5-16gb-lfm3-s1-hw.log`; before the activation went into the feed-forward's job, `-p1-hw.log`; with a decoded token on three cores, `-p2-hw.log`; with the kernel before D23 and its recordings, `-a3-hw.log`) |
 
 ## Not verified
@@ -3478,3 +3478,30 @@ Kept: into L2, 4,096 bytes ahead (`PF4`), the middle of a flat stretch. Why the 
 *Not done.* The 16 GB board: its card holds the file as it was, which this tree's image refuses, and nothing of this is timed there. The distance and the vector's address were chosen on the 8 GB board alone.
 
 Logs: `tests/logs/2026-12-18-pi5-8gb-lfm3-x1-kb-tree0.log` to `-z9-kb-tree0.log`, `-k0-kb-al0.log` to `-k9-kb-al9.log`, `-c1.log` to `-c6.log`, `-d1.log` to `-d11.log`, `-e1.log` to `-e4.log`, `-f1.log` to `-f4.log`, `-g1.log` to `-g8.log`, `-h1.log` to `-h5.log`, `-i1.log` to `-i10.log`, `-j1.log`, `-j2.log`, `-l0.log` to `-l10.log`, `-m1.log` to `-m3.log`, `-n1.log` to `-n7.log`, `-p1-hw.log`.
+
+**LFM3-1.7B: a batch's steps between the matmuls on every core (18 Dec 2026).** The same word of Tim Ellis's as the entry above, the same board and sitting.
+
+prompt 99.68 tok/s, from 99.59; decode 16.21, from 16.16
+The first parity prompt, 33 tokens in and 64 out, LFM3 on the 8 GB board: the tree's `RAM=8` image (CRC-32 `7017fff2`) through the loader (`-o1`). "From" is the image before this change in the same test, straight after (`-o2`).
+
+| Prompt | Prompt, tok/s | From | Decode, tok/s | From |
+| --- | --- | --- | --- | --- |
+| phase1-cache-64 | 99.68 | 99.59 | 16.21 | 16.16 |
+| en-concise-64 | 95.72 | 95.59 | 15.65 | 15.61 |
+| ru-utf8-64 | 100.03 | 99.82 | 15.16 | 15.16 |
+| logic-math-96 | 101.68 | 101.20 | 16.54 | 16.53 |
+| think-mode-192 | 94.03 | 93.76 | 17.08 | 17.08 |
+
+*What.* Between a layer's matmuls each token's row goes through a step: a norm, the heads' norms and rotation and their keys and values into the cache, the gates, the norm and the add after a matrix. The calling core did every row, one after another, moving the context's nine row pointers as it went. For a batch they are a job now (`par_rows` in `smp.s`, `each_range` in `engine/lfm3.s`): a core takes its share of the rows with a copy of the context on its own stack, whose pointers are its own to move, and forward_n's registers that a step reads, which `each` leaves on the calling core's stack. The norm and add after the second matrix and the norm before the feed-forward are one step (`r_mid`). The convolution's step stays the calling core's, row after row: a row's sum takes the rows before it from a ring that a pass is longer than. One token, which is a decoded one, is as it was. Every row's arithmetic is what it was, on whichever core.
+
+*What it is worth.* 0.1 to 0.5% of a prompt, on every one of the five, and nothing of a reply. The profile of the entry before last had 12 ms of a 33-token prompt's 354 in these steps, which four cores were to make 3 or 4. They do not: the time is the row's bytes coming from the caches of the cores that wrote them in the matmul, and each core still has three quarters of its rows' bytes to fetch. The entry above found the same of the convolution's step, where halving the instructions changed nothing. On the kernel and file before that entry: 97.44 and 97.39 beside 97.26 (`-c7`, `-c10`, `-c8`); with a batch's quantising as one job as well, a vector then on the core that normed it, 97.34 (`-c9`), so that stays out.
+
+*Tokens.* The five prompts and the six conversations are their recordings token for token with the tree's image (`-q1-hw`: 99.66 and 16.22 for the first prompt; the five are in the Speed section). The conversations' decode 18.86, 18.64, 18.48, 17.34, 15.03 and 16.04 tok/s.
+
+*The suites.* `make MODEL=lfm3 test` (306 checks, which run a batch against a token at a time at 1 to 8 threads), `test-qemu`, `test-serial` and `test-a76` pass. The 38 Qwen images are byte for byte what they were.
+
+*Size.* 29,624 bytes for the card's image, 320 more: `engine/lfm3.s` 3,284 for 3,060, `smp.s` 1,432 for 1,416, and 80 where sections are aligned. The 240 bytes buy 0.1 to 0.5% of a prompt; no Qwen image has them.
+
+*Not done.* The 16 GB board, as the entry above.
+
+Logs: `tests/logs/2026-12-18-pi5-8gb-lfm3-c7.log` to `-c10.log`, `-o1.log`, `-o2.log`, `-q1-hw.log`.
