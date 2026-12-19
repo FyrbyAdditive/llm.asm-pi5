@@ -46,11 +46,17 @@
 // end of a range of RAM. RAM8 (make RAM=8; docs/DESIGN.md, D20, and D24 for
 // LFM3) is the 1.7B's or LFM3's image for the Pi 5 with 8 GB: four files
 // 2 GiB apart do not fit there, and its memory's streams hold each other up
-// within 1 GiB, not 2 (docs/RPI5.md, 17 Dec 2026).
+// within 1 GiB, not 2 (docs/RPI5.md, 17 Dec 2026). LFM3's there lie 64 MiB
+// further apart: its prompts 0.1% faster than at 1.5 GiB and decode the
+// same, and six other places for them no gain or a loss (19 Dec 2026).
         .equ    COPIES, 3
         .ifdef  BOARD_RPI5
         .ifdef  RAM8
+        .ifdef  LFM3
+        .equ    COPY_GAP, 0x64000000
+        .else
         .equ    COPY_GAP, 0x60000000
+        .endif
         .equ    MODEL_AT, 0x40000000
         .else
         .equ    COPY_GAP, 0x80000000
