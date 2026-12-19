@@ -193,7 +193,8 @@ EXACT    ?= 0
 DISPLAY  ?= 1
 DISK     ?= sd
 # RAM=8: the 1.7B's or LFM3's image for the Pi 5 with 8 GB, where the model
-# and its copies lie closer (board.inc's RAM8). Nothing else has a second
+# and its copies lie closer (board.inc's RAM8) and LFM3's kernel asks for a
+# reply's rows further ahead (engine/lfm3mm.s). Nothing else has a second
 # layout.
 ifneq ($(RAM),)
 ifeq ($(filter 8/rpi5/1.7b 8/rpi5/lfm3,$(RAM)/$(BOARD)/$(MODEL)),)
@@ -218,7 +219,7 @@ $(I)/fbcon.o: font8x8.inc
 
 $(I)/%.o: engine/%.s macros.inc engine/constants.inc
 	@mkdir -p $(I)
-	$(AS) $(ASFLAGS) $(QSYM:%=--defsym %=1) --defsym EXACT=$(EXACT) $< -o $@
+	$(AS) $(ASFLAGS) $(QSYM:%=--defsym %=1) $(RAM:%=--defsym RAM%=1) --defsym EXACT=$(EXACT) $< -o $@
 
 $(I)/image.elf: $(IMAGE_O) link.ld
 	ld -T link.ld --no-warn-rwx-segments $(IMAGE_O) -o $@
