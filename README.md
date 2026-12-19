@@ -9,7 +9,6 @@ This is a port of [llm.asm](https://github.com/alesha-pro/llm.asm) by Alexey Fat
 - **Every token is the reference engine's**, for both models, in QEMU and on the board.
 - **8.4 seconds** from a restart to the `asm-llm>` prompt, with the model on an SSD.
 - The same text on a monitor, and a second serial port with a framed protocol for programs, with a Python client, `tools/llmserial.py`.
-
 ## Benchmarks
 
 Two Pi 5 boards, a matching heatsink and fan and no display connected. The prompt is the first of upstream's five parity prompts, 34 tokens in and 64 out (33 in for LFM3).
@@ -25,7 +24,7 @@ Two Pi 5 boards, a matching heatsink and fan and no display connected. The promp
 
 LFM3's 16 GB row is not yet timed again since its model's file changed on 18 Dec; the 8 GB row is.
 
-The 8 GB board reads a prompt as fast and writes the reply slower: by 1% with the 0.6B and 5% with the 1.7B; LFM3's reply is as fast on both. That is the board and not where its image puts the model: the 16 GB image's spacing, tried on the 8 GB board, is no faster there. Why the board is slower is not known. The 16 GB board's 1.7B image on the 8 GB board is 9.14 tok/s, so build the right one.
+The 8 GB board reads prompts as fast and writes replies slower, by 1% with the 0.6B and 5% with the 1.7B; LFM3's reply is as fast on both. That is the board and not where its image puts the model, the 16 GB image's spacing on the 8 GB board is no faster there. The 16 GB board's 1.7B image on the 8 GB board is 9.14 tok/s, so build the right one.
 
 | The model read from | Rate | Qwen3-0.6B, 614 MiB | A restart to the prompt |
 | --- | --- | --- | --- |
