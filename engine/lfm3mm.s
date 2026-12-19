@@ -56,7 +56,11 @@
         .equ    SMALL4, 6                       // less than MAX_K. One row at a time for
         .equ    SCR4, CHUNK4 + CHUNK4 / 4       // this many vectors or fewer. On the stack
                                                 // a chunk is CHUNK4 + CHUNK4 / 8 bytes
-        .equ    PF4, 4096                       // one vector asks for a row's bytes this far on
+        .ifdef  RAM8                            // one vector asks for a row's bytes this
+        .equ    PF4, 4096                       // far on: what each board writes a reply
+        .else                                   // fastest with (docs/RPI5.md, 18 and 19
+        .equ    PF4, 3072                       // Dec 2026)
+        .endif
 
 // A batch, on an opened chunk. Vector v of the one, two or four a routine
 // takes has its values at x1v, its accumulator in v<v>, its four sums in v1<v>
