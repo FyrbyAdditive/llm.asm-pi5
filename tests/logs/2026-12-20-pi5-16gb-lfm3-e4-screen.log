@@ -1,0 +1,28 @@
+
+[hw.py: standalone.py, 2026-12-20 00:54:47]
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+==============================================================
+  llm.asm-pi | LFM3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5844 MiB
+  model : 1064 MiB, 24 layers, ctx=2048
+==============================================================
+
+asm-llm> /bench
+PROMPT_TOKENS:124894,124899,5922,207,89509,1030,267,29609,17778,3616,296,229,27,55911,19027,22,124900,207,124899,63514,207,124901,124902
+The CPU cache is a small, fast memory located close to the processor that stores frequently accessed data (like instructions and variables) to reduce the need to fetch it from slower main memory. When the CPU needs a piece of data, it first checks the cache; if it’s not there, it retrieves it from main memory and then stores it for future use. This hierarchy of memory levels (cache → L1/L2/L3 → RAM) improves performance by minimizing latency and bandwidth usage.
+GEN_TOKENS:597,29609,17778,355,267,1710,20,5071,5947,4907,4275,310,278,27834,395,14226,8645,24150,1317,342,6537,12373,309,8763,17,310,4358,278,1094,310,41391,435,487,28583,1619,5947,22,2644,278,29609,3487,267,7283,302,1317,20,435,1008,25248,278,17778,35,787,435,671,513,912,20,435,115615,435,487,1619,5947,309,1256,14226,435,374,3365,1016,22,969,30660,302,5947,2975,342,37215,16992,402,25,12334,26,12334,27,16992,35541,17,21283,4294,467,47525,51748,309,38224,12415,22
+[prefill] 23 tok in 241.27 ms (95.33 tok/s)
+[decode]  98 tok in 6362.51 ms (15.25 tok/s, cores=4) ctx=123/2048
+
+asm-llm> /bench
+PROMPT_TOKENS:124894,124899,5922,207,89509,1030,267,29609,17778,3616,296,229,27,55911,19027,22,124900,207,124899,63514,207,124901,124902
+The CPU cache is a small, fast memory located close to the processor that stores frequently accessed data (like instructions and variables) to reduce the need to fetch it from slower main memory. When the CPU needs a piece of data, it first checks the cache; if it’s not there, it retrieves it from main memory and then stores it for future use. This hierarchy of memory levels (cache → L1/L2/L3 → RAM) improves performance by minimizing latency and bandwidth usage.
+GEN_TOKENS:597,29609,17778,355,267,1710,20,5071,5947,4907,4275,310,278,27834,395,14226,8645,24150,1317,342,6537,12373,309,8763,17,310,4358,278,1094,310,41391,435,487,28583,1619,5947,22,2644,278,29609,3487,267,7283,302,1317,20,435,1008,25248,278,17778,35,787,435,671,513,912,20,435,115615,435,487,1619,5947,309,1256,14226,435,374,3365,1016,22,969,30660,302,5947,2975,342,37215,16992,402,25,12334,26,12334,27,16992,35541,17,21283,4294,467,47525,51748,309,38224,12415,22
+[prefill] 23 tok in 241.27 ms (95.33 tok/s)
+[decode]  98 tok in 6363.76 ms (15.24 tok/s, cores=4) ctx=123/2048
+
+asm-llm> 
