@@ -41,7 +41,7 @@ Before you rely on it:
 - **Everything built and tuned separately on 8 GB and 16 GB devices.**
 - **With the official fan and heatsink added it will auto-magically overclock to 2.9 GHz.** This may or may not be a warranty issue and is on you to work out. Without a fan the image stays at 2.4 GHz.
 - **It needs a proper Pi 5 compatible power supply.**
-- **LFM3-1.7B and Qwen3-1.7B** not started from an SSD but probably work.
+- **LFM3-1.7B and the 8 GB build of Qwen3-1.7B** not started from an SSD but probably work.
 
 ## Start here
 
