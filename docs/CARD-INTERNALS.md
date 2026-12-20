@@ -116,7 +116,7 @@ Tested on boot loader release 2026/12/02; 2025/03/10 behaves the same.
 
 ## Limits
 
-- Built and tuned on one board, the 16 GB one. An 8 GB board starts the 0.6B card and passes the eleven checks with it (17 Dec 2026), and passes them with the 1.7B's `RAM=8` image sent through the development loader (18 Dec 2026); that image started from a card, and any drive on that board, are untried.
+- Built and tuned on one board, the 16 GB one. An 8 GB board starts the 0.6B card and passes the eleven checks with it (17 Dec 2026), and passes them with the 1.7B's `RAM=8` image sent through the development loader (18 Dec 2026); that image started from a card gives the reference's tokens too (20 Dec 2026). No SSD has been on that board.
 - The 1.7B has an image for each board because of where the copies of its weights go. The 16 GB one puts the model at 2 GiB and a copy every 2 GiB after; on 8 GB the third copy does not fit, none is made, and decode is 9.14 tok/s. `RAM=8` puts the model at 1 GiB with a copy every 1.5 GiB and gives a decoded token two cores, not three: 14.93 (`docs/DESIGN.md`, D20).
 - A card: the bench's two. A card that keeps to 3.3 V runs at 50 MHz, a quarter of the rate.
 - A stick: one, straight in a socket. No hub, no second drive.

@@ -38,7 +38,7 @@ Using faster storage is pointless outside of the initial boot as it is not used 
 Before you rely on it:
 
 - **Check the Pi's boot loader is updated first.** Due to a bug in older versions where slow temperature sensor readings can rob up to 5% of performance the 4 Aug 2026 or later update is needed. The check and the update are at the top of [docs/CARD.md](docs/CARD.md).
-- **Everything has been built and tuned on 8 GB and 16 GB devices.** An 8 GB one starts the 0.6B card and gives the reference's tokens in all eleven checks with each model. Its 1.7B image has run there through the development loader only, not started from a card, and no drive and no port for programs has run on it.
+- **Everything has been built and tuned on 8 GB and 16 GB devices.** The 8 GB one has started each model from a card and LFM3 from a USB stick; no SSD and no port for programs has run on it.
 - **With the official fan and heatsink added it will auto-magically overclock to 2.9 GHz.** This may or may not be a warranty issue and is on you to work out. Without a fan the image stays at 2.4 GHz.
 - **It needs a proper, Pi 5 compatible power supply.**
 - The port for programs has not been tried on the 40-pin header's pins.
