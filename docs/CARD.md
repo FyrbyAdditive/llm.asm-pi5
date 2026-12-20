@@ -108,7 +108,7 @@ Each row replaces the `make BOARD=rpi5` of step 1 and the `make ... card` of ste
 
 `DISK=`, `DISPLAY=0` and `MODEL=` go together in one command; `RAM=8` goes with `MODEL=1.7b` or `MODEL=lfm3`. The SSD is filled in a USB enclosure on the computer.
 
-With LFM3 the banner reads `LFM3 on bare metal` and `model : 1073 MiB, 24 layers`, and the prompt comes about 19 seconds after a restart. It has been started from a card on both Pis and from a stick on the 16 GB one, not from an SSD. An LFM3 card has eight files: its `README.txt` is that model's own, and `MODEL-LICENSE.txt` is Liquid AI's LFM Open License v1.0, which goes with the card if you hand it on ([NOTICE](../NOTICE)).
+With LFM3 the banner reads `LFM3 on bare metal` and `model : 1073 MiB, 24 layers`, and the prompt comes about 19 seconds after a restart. It has been started from a card and from a stick on both Pis, not from an SSD. An LFM3 card has eight files: its `README.txt` is that model's own, and `MODEL-LICENSE.txt` is Liquid AI's LFM Open License v1.0, which goes with the card if you hand it on ([NOTICE](../NOTICE)).
 
 ## If it does not work
 

@@ -1,0 +1,52 @@
+
+[hw.py: /tmp/claude-1000/s/352080694220/scratchpad/img/tree-49d5a2d-16gb.img, crc32 8b2c6056, 2026-12-20 18:26:08]
+
+loader: send
+
+[hw.py: sent 32561 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | LFM3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5834 MiB
+  model : 1073 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:124894,124899,5922,207,89509,278,5020,1184,402,25,20,402,26,20,309,402,27,29609,280,4285,309,3420,17778,39755,13831,22,124900,207,124899,63514,207,124901,124902
+# L1, L2, L3 CPU Caches: Differences and Why Locality Matters
+
+## The Hierarchy
+
+| Level | Size | Speed | Location | Typical Latency |
+|-------|------|-------|----------|-----------------|
+| **L1** | Small (e.g., 32–128 KB
+GEN_TOKENS:11,402,25,20,402,26,20,402,27,29609,340,4285,34,57741,309,9011,27315,1839,63389,8,2440,440,14224,14827,8,100,17021,1670,28648,1670,28776,1670,38957,1670,18035,520,11975,2801,13836,122725,49943,95790,122725,49943,95351,100,63905,117945,100,7575,52,25,962,1670,16295,342,77,3247,1348,229,2424,907,10073,41523
+[prefill] 33 tok in 293.73 ms (112.35 tok/s)
+[decode]  64 tok in 3760.94 ms (16.75 tok/s, cores=4) ctx=99/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 32526 bytes, bootargs: prompt="Explain how a CPU cache works in 3 concise sentences." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | LFM3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5834 MiB
+  model : 1073 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:124894,124899,5922,207,89509,1030,267,29609,17778,3616,296,229,27,55911,19027,22,124900,207,124899,63514,207,124901,124902
+The CPU cache is a small, fast memory located close to the processor that stores frequently accessed data (like instructions and variables) to reduce the need to fetch it from slower main memory. When the CPU needs a piece of data, it first checks the cache; if it’s not there, it retrieves it from main memory
+GEN_TOKENS:597,29609,17778,355,267,1710,20,5071,5947,4907,4275,310,278,27834,395,14226,8645,24150,1317,342,6537,12373,309,8763,17,310,4358,278,1094,310,41391,435,487,28583,1619,5947,22,2644,278,29609,3487,267,7283,302,1317,20,435,1008,25248,278,17778,35,787,435,671,513,912,20,435,115615,435,487,1619,5947
+[prefill] 23 tok in 215.59 ms (106.68 tok/s)
+[decode]  64 tok in 3919.36 ms (16.07 tok/s, cores=4) ctx=89/2048
+
+asm-llm> 

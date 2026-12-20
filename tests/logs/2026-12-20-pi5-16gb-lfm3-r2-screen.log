@@ -1,0 +1,29 @@
+
+[hw.py: standalone2.py, 2026-12-20 19:38:25]
+
+
+asm-llm> 
+[hw.py: /reboot]
+/reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+==============================================================
+  llm.asm-pi | LFM3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5834 MiB
+  model : 1073 MiB, 24 layers, ctx=2048
+==============================================================
+
+asm-llm> /bench
+The CPU cache is a small, fast memory located close to the processor that stores frequently accessed data (like instructions and variables) to reduce the need to fetch it from slower main memory. When the CPU needs a piece of data, it first checks the cache; if it’s not there, it retrieves it from main memory and then stores it for future use. This hierarchy of memory levels (cache → L1/L2/L3 → RAM) improves performance by speeding up data access and reducing latency.
+[prefill] 23 tok in 217.63 ms (105.68 tok/s)
+[decode]  101 tok in 6472.62 ms (15.45 tok/s, cores=4) ctx=126/2048
+
+asm-llm> /bench
+The CPU cache is a small, fast memory located close to the processor that stores frequently accessed data (like instructions and variables) to reduce the need to fetch it from slower main memory. When the CPU needs a piece of data, it first checks the cache; if it’s not there, it retrieves it from main memory and then stores it for future use. This hierarchy of memory levels (cache → L1/L2/L3 → RAM) improves performance by speeding up data access and reducing latency.
+[prefill] 23 tok in 217.55 ms (105.72 tok/s)
+[decode]  101 tok in 6471.96 ms (15.45 tok/s, cores=4) ctx=126/2048
+
+asm-llm> 

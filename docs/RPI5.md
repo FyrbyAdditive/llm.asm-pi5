@@ -298,15 +298,15 @@ On the board, one Raspberry Pi 5 with 16 GB: four cores at 2,900 MHz with a fan,
 | logic-math-96 | 39 | 164.48 | 26.70 | 55.28 | 16.05 |
 | think-mode-192 | 18 | 157.35 | 26.39 | 52.09 | 15.88 |
 
-LFM3-1.7B (`MODEL=lfm3`; D22) on the same board, its HDMI in a KVM that is not switched to it: the tree's image through the loader, the model read from the card (`tests/logs/2026-12-19-pi5-16gb-lfm3-d1-hw.log`). The prompts are the same five in that model's own tokens; every token is its recording's. The 4-bit kernel is the model's own (D23) on the model's file in its order (`.asmbin` v6), a decoded token's matmuls are on two cores, a batch's activation is done in the feed-forward's matmul job and its steps between the matmuls on every core, and the copies' places and the distance a reply's rows are asked for ahead are this board's, each timed for it (the log's entries of 18 and 19 Dec 2026). This table is of the image before llama.cpp's arithmetic (D26, 20 Dec 2026): the 16 GB board has not run the image since.
+LFM3-1.7B (`MODEL=lfm3`; D22, with llama.cpp's arithmetic, D26) on the same board, its HDMI in a KVM that is not switched to it: the tree's image through the loader, the model read from the card, a warm run (`tests/logs/2026-12-20-pi5-16gb-lfm3-q1-five-warm.log`; the eleven checks, `-o1-hw.log`). The prompts are the same five in that model's own tokens; every token is llama.cpp's. The image before D26 gave 99.42 and 16.27 for the first row, with replies of its own (`tests/logs/2026-12-19-pi5-16gb-lfm3-d1-hw.log`). A decoded token's matmuls are on two cores and with its guesses on three, its attention is the pool's, and the copies' places and the distance a reply's rows are asked for ahead are this board's, each timed on it (the log's entries of 18, 19 and 20 Dec 2026).
 
 | Prompt | Tokens in | LFM3 prompt, tok/s | LFM3 decode, tok/s |
 | --- | --- | --- | --- |
-| phase1-cache-64 | 33 | 99.42 | 16.27 |
-| en-concise-64, which is `/bench` | 23 | 95.63 | 15.71 |
-| ru-utf8-64 | 33 | 99.80 | 15.23 |
-| logic-math-96 | 38 | 101.40 | 16.57 |
-| think-mode-192 | 18 | 93.94 | 17.15 |
+| phase1-cache-64 | 33 | 111.95 | 16.59 |
+| en-concise-64, which is `/bench` | 23 | 106.19 | 15.89 |
+| ru-utf8-64 | 33 | 112.29 | 15.66 |
+| logic-math-96 | 38 | 111.44 | 16.99 |
+| think-mode-192 | 18 | 97.22 | 17.80 |
 
 The same on the other board, a Raspberry Pi 5 with 8 GB: the same clock and a fan, its HDMI in a KVM that is not switched to it, each image sent through the development loader on its card. The 0.6B is the card's image, the one image for both boards (`tests/logs/2026-12-17-pi5-8gb-c3-hw.log`); the 1.7B is the image built with `RAM=8` (`tests/logs/2026-12-18-pi5-8gb-i1-ram8-hw.log`). Every token is the reference engine's here too.
 
@@ -320,7 +320,7 @@ The same on the other board, a Raspberry Pi 5 with 8 GB: the same clock and a fa
 
 Against the 16 GB board, prompt for prompt: a prompt is read 1.1 to 1.3% faster with the 0.6B and 0.6 to 0.7% faster with the 1.7B; the reply is written 0.9 to 1.8% slower with the 0.6B and 3.2 to 4.7% slower with the 1.7B. Three things it is not, each timed on the 8 GB board with the 1.7B (18 Dec 2026, the log's entry): where the `RAM=8` image puts the model (the 16 GB image's spacing with the two copies that fit there is no faster, and nor is a wider one), the screen (the image built with `DISPLAY=0` decodes the same), and the number of cores a decoded token gets (two is the best of one to four there, and is what `RAM=8` builds). What is left is the board. Its memory is another part (64 Gbit in two ranks, where the 16 GB board's is 128 Gbit), and why it gives less is not known: the scratch probe that measured it has not run on the 16 GB board. The 16 GB board's 1.7B image on the 8 GB board makes no copies and decodes at 9.14.
 
-LFM3-1.7B on the 8 GB board, the image built with `RAM=8` (D24), with llama.cpp's arithmetic (D26), sent through the loader on its card, the model read from the card, no display (`tests/logs/2026-12-20-pi5-8gb-lfm3-m1-hw.log`); every token is llama.cpp's. The image before D26 gave 99.82 and 16.22 for the first row, with replies of its own (`tests/logs/2026-12-19-pi5-8gb-lfm3-c1-hw.log`; the log's entry of 20 Dec 2026 has the eleven checks side by side).
+LFM3-1.7B on the 8 GB board, the image built with `RAM=8` (D24), with llama.cpp's arithmetic (D26), sent through the loader on its card, the model read from the card, no display (`tests/logs/2026-12-20-pi5-8gb-lfm3-m1-hw.log`); every token is llama.cpp's. The image before D26 gave 99.82 and 16.22 for the first row, with replies of its own (`tests/logs/2026-12-19-pi5-8gb-lfm3-c1-hw.log`; the log's entry of 20 Dec 2026 has the eleven checks side by side). Prompt for prompt this board reads 0.2 to 0.8% slower than the 16 GB one and writes the reply 0.6 to 2.5% slower.
 
 | Prompt | Tokens in | LFM3 prompt, tok/s | LFM3 decode, tok/s |
 | --- | --- | --- | --- |
@@ -510,10 +510,12 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 | **The LFM3-1.7B image on a Raspberry Pi 5, before llama.cpp's arithmetic (D26)** (`make MODEL=lfm3`, `tests/hw.py` with `REFS=lfm3`, 19 Dec 2026; D22, D23) | The five prompts and the six conversations (3,403 reply tokens, 1,703 positions in the longest), the image sent through the loader, the model read from the card; the 16 GB board, 4 cores at 2.9 GHz. Against that model's own recordings, there being no oracle | Match, all eleven (`tests/logs/2026-12-19-pi5-16gb-lfm3-d1-hw.log`; with the file and kernel of before `.asmbin` v6, `tests/logs/2026-12-18-pi5-16gb-lfm3-s1-hw.log`; before the activation went into the feed-forward's job, `-p1-hw.log`; with a decoded token on three cores, `-p2-hw.log`; with the kernel before D23 and its recordings, `-a3-hw.log`) |
 | LFM3-1.7B with llama.cpp's arithmetic (`make MODEL=lfm3 test`, `test-qemu`, `test-serial`, `test-a76`, 20 Dec 2026; D26). On the computer, no board | Against llama.cpp (ggml-org/llama.cpp@3ea58b1, CPU, GCC 13.3 for the Cortex-A76's instructions, 4 threads) on the vendor's Q4_0 file. Every logit of the five prompts at 1, 3 and 4 threads (445 sets of 128,000 at each) and of the six conversations (3,819 sets, to position 1,700); the five prompts' tokens at 1, 2, 3, 4 and 8 threads; the image under KVM at 1, 4 and 7 cores, its console session and the six conversations (3,410 reply tokens); 144 cases of its routines against a model of llama.cpp's arithmetic, and the prompts' logits, under an emulated Cortex-A76 as well | Every bit llama.cpp's (`tests/logs/2026-12-20-host-lfm3-oracle.log`; after the tuning on the board, `tests/logs/2026-12-20-host-lfm3-tuned.log`) |
 | **LFM3-1.7B with llama.cpp's arithmetic on the Pi 5 with 8 GB** (`make BOARD=rpi5 MODEL=lfm3 RAM=8`, `tests/hw.py` with `REFS=lfm3`, 20 Dec 2026; D26) | The five prompts and the six conversations, the image sent through the loader, the model's v7 file read from the card; the 8 GB board, 4 cores at 2.9 GHz, no display. Against llama.cpp's recordings | Match, all eleven (`tests/logs/2026-12-20-pi5-8gb-lfm3-m1-hw.log`; as first committed, the first prompt, `-j2-oracle.log`) |
+| **LFM3-1.7B with llama.cpp's arithmetic on the Pi 5 with 16 GB** (`make BOARD=rpi5 MODEL=lfm3`, `tests/hw.py` with `REFS=lfm3`, 20 Dec 2026; D26) | The five prompts and the six conversations, the image sent through the loader, the model's v7 file read from the card; the 16 GB board, 4 cores at 2.9 GHz, no display. Against llama.cpp's recordings | Match, all eleven (`tests/logs/2026-12-20-pi5-16gb-lfm3-o1-hw.log`) |
+| **The LFM3-1.7B images with llama.cpp's arithmetic started by the boot loader** (a scratch script at the console, 20 Dec 2026; D26) | The image as the card's or the stick's `kernel_2712.img`, no loader between, `cmdline.txt` as a card has it (`threads=4`): the banner, then `/bench` twice, the reply's text against llama.cpp's recording. Each board from its card, with a display after a `/reboot`, and from a stick in a USB 3 socket with the card out; the 8 GB board's images are the `RAM=8` ones. With no tokens printed it is the text that is compared, and no conversation is typed | The recording's text, every time (`tests/logs/2026-12-20-pi5-16gb-lfm3-r1-card.log`, `-r2-screen.log`, `-r3-stick.log`, `tests/logs/2026-12-20-pi5-8gb-lfm3-s1-card.log`, `-s2-screen.log`, `-s3-stick.log`) |
 
 ## Not verified
 
-- The image for LFM3-1.7B as it is since llama.cpp's arithmetic (D26, 20 Dec 2026): on the 16 GB board at all; on either board started by the boot loader, from a card, a stick or an SSD; with a display. It has run on the 8 GB board alone, sent through the loader, with no display. What was tuned there (two rows a pass, three cores for two to four vectors, a decoded token's attention on the pool) is not timed on the 16 GB board, whose image keeps its own 3,072 bytes ahead. The image before D26 was started by the boot loader from a card on both boards, with a screen on both, and on the 16 GB one from a stick (the rows above that say "before"); no LFM3 image has run on a board that is not one of the bench's two, or read its model from an SSD. Its port for programs has run under QEMU only. The places of its three copies and the distance a reply's rows are asked for ahead were timed on each board with the image before D26 (19 Dec 2026), and on the 8 GB board the cores for a reply; the address of its one vector's values was chosen on the 8 GB board alone. Its oracle is one build of llama.cpp (D26): another compiler, C library or count of threads was not compared.
+- The image for LFM3-1.7B as it is since llama.cpp's arithmetic (D26, 20 Dec 2026) on any board but the bench's two, and from an SSD: it has been started by the boot loader from a card and from a stick on both, with a screen on both (20 Dec 2026), with `/bench` typed at its console and the reply's text compared; either image with `DISPLAY=0` and a conversation typed at a card-started image are not run (the image before D26 had three conversations typed, the rows above that say "before"). Its port for programs has run under QEMU only. The places of its three copies and the distance a reply's rows are asked for ahead were timed on each board with the image before D26 (19 Dec 2026), and on the 8 GB board the cores for a reply; the address of its one vector's values was chosen on the 8 GB board alone. Its oracle is one build of llama.cpp (D26): another compiler, C library or count of threads was not compared.
 - The image for Qwen3-1.7B (`MODEL=1.7b`, 14 Dec 2026; D17) on any board but the bench's, 16 GB, and started by the boot loader from anything but the stick and the bench's SSD (16 Dec 2026): from a card it has run through the loader only (15 Dec 2026). On a board with 8 GB the third copy of its weights would end past the RAM, and as `mem_copies` is written none is then made: 9.14 tok/s there (17 Dec 2026). That board's image is `RAM=8` (18 Dec 2026; D20): it has run through the loader on one 8 GB board, not started by the boot loader from a card, and not from a drive. Where `g_xq` lies for this model was looked for on this board only (15 Dec 2026, the log's entry). Three cores for a decoded token is this board's figure at 2.9 GHz, from 14 Dec 2026: it was taken with `threads=`, which moves every job, and before the decode changes of 15 Dec. Two cores for the token's rows with the rest on four, which is the best on the 8 GB board, is 5% slower than three on the 16 GB board (18 Dec 2026, the log's second entry of that day): three is qualified there with the code as it is. The `RAM=8` image on the 16 GB board is slower at both and the board powered itself off in its fourth prompt, which is not shown to be the image's doing; it has not been sent there again.
 - The fan and the clock above 2.4 GHz on any board, fan or supply but the bench's. 3.0 GHz with 0.05 V added was taken for what this board's chip holds (11 Dec 2026). It is not: the same pass done twice gives different numbers there every minute or so, and once a wrong token (13 Dec 2026, the log's entry). 2.9 GHz gave none in 32,000 passes, which is one evening in one room, and is what `sdcard/config.txt` asks for from 13 Dec 2026. Another board may hold less, and what goes wrong is wrong tokens with nothing to show it. The longest run is an hour, in a room at about 20 C in the open air. A fan that stops while the image runs takes the rate down with it (12 Dec 2026), seen with the fan stopped from software; its plug pulled with the power on has not been tried, and what RP1 counts on an open pin is known only from starts without a fan (0). Three hangs at 3.0 GHz in a night, cause not known, each ended only by the power: the image of 11 Dec in the middle of a generation after some 90 boots at 3.0 GHz, the hour's soak among them (`tests/logs/2026-12-11-pi5-place-hang.log`); a scratch image with a display, at its first generation (`2026-12-12-pi5-display-hang.log`); and the same scratch image after the serial adapter was pulled and put back while it generated. The two scratch images fed the probe's watchdog and were not reset by it, which is not explained either.
 - That the board holds 2.9 GHz through a day of prompts: it hung twice on 14 Dec 2026, each time in a prompt's prefill, in about 170 boots and 1,100 prompts of that day (the log's entry). The cause is not known. It hung once more on 15 Dec 2026, about 25 tokens into a reply of the 1.7B image, in 328 boots of that day (the log's entry); the watchdog did not end it. The six stops of the evening of 16 Dec 2026 are not of this kind: the board was on another power supply, and on its own again it answered (the log's entries). Whether the supply was already changed at the hangs of 14 and 15 Dec is not known; at the one of 15 Dec the light was red, as it was that evening. On the original supply it then went through 100 restarts and 800 prompts in 67 minutes with no stop (the log's entry). It powered itself off once more on 18 Dec 2026, on Raspberry Pi's own supply, its light red, in a prompt of the `RAM=8` image (the log's entry). And once more that afternoon, its light red again, in a prompt of a scratch LFM3 image after some 70 runs without a stop; the watchdog did not end it, and 14 runs of the same code after the power cycle had no stop (the log's entry). Tim Ellis, asked whether the supply or its cable had changed: "no it didnt". So a red light is not always another supply, and the cause of these two is not known.
@@ -3833,3 +3835,81 @@ Logs: `tests/logs/2026-12-20-pi5-8gb-lfm3-j1-main.log` to `-j20-pf5120.log`, `-k
 *Found on the way.* `make MODEL=lfm3 model` checked the exported file against the v6 file's sum, so it ended in an error with the right file written: the `Makefile` has the v7 file's now (SHA-256 `ac7b15a0...4ea2`, 1,126,122,560 bytes; exported again to another place and compared), and so has `docs/CARD-INTERNALS.md`. The banner's line reads `model : 1073 MiB` with that file, which the card guide and the card's sheet now say.
 
 *Not done.* The 16 GB board: the eleven checks with its image, its timings, and what was tuned on the 8 GB board timed there. Either board started by the boot loader with this image, from a card or a stick, and with a display.
+
+**LFM3 with llama.cpp's arithmetic on the 16 GB board (20 Dec 2026; D26).** The merged image had run on the 8 GB board alone. The 16 GB board's card got the v7 file as `model.asmbin` (SHA-256 `ac7b15a0...4ea2`, read back from the card), the v6 file kept as `model.asmbi6`; its `kernel_2712.img` was the loader already.
+
+```
+prompt 111.95 tok/s, from 99.42; decode 16.59, from 16.27
+```
+
+The first parity prompt, 33 tokens in and 64 out: the tree's image (`make BOARD=rpi5 MODEL=lfm3`, 32,200 bytes, CRC-32 8b2c6056) on the 16 GB board, sent through the loader, the model read from the card, no display, a warm run (`tests/logs/2026-12-20-pi5-16gb-lfm3-q1-five-warm.log`). "From" is the image before D26 in the same test on that board (`tests/logs/2026-12-19-pi5-16gb-lfm3-d1-hw.log`).
+
+*The eleven checks* match llama.cpp's recordings, every token (`-o1-hw.log`). That run was the second after power-on, when this board reads high: its first prompt gave 112.40 and 16.75. The five prompts below are the warm run's, the conversations that run's; tok/s, the image before D26 (19 Dec) and the image now:
+
+| Check | Prompt, before | Prompt, now | Decode, before | Decode, now |
+| --- | --- | --- | --- | --- |
+| phase1-cache-64 | 99.42 | 111.95 | 16.27 | 16.59 |
+| en-concise-64 | 95.63 | 106.19 | 15.71 | 15.89 |
+| ru-utf8-64 | 99.80 | 112.29 | 15.23 | 15.66 |
+| logic-math-96 | 101.40 | 111.44 | 16.57 | 16.99 |
+| think-mode-192 | 93.94 | 97.22 | 17.15 | 17.80 |
+| edit, 4 turns | | | 18.98 | 20.12 |
+| email, 4 turns | | | 18.78 | 19.28 |
+| maths, 4 turns | | | 18.60 | 18.81 |
+| maths-think, 4 turns | | | 17.44 | 18.55 |
+| trip-full | | | 15.14 | 15.35 |
+| hash-full | | | 16.15 | 16.30 |
+
+A row compares two replies, as on the 8 GB board; here none is lower.
+
+*What was tuned on the 8 GB board, timed here.* One constant changed at a time, each image booted under QEMU first; the first parity prompt and the longest conversation's decode:
+
+| Image | Prompt | Decode | maths-think | Log |
+| --- | --- | --- | --- | --- |
+| The tree's | 111.99, again 111.94 | 16.56, again 16.57 | 18.54, again 18.55 | `-p1-tree`, `-p8-tree` |
+| Two to four vectors on four cores (`ONE4D` 4) | 112.00 | 16.43 | 17.83 | `-p2-guess-on-4` |
+| On two | 112.02 | 16.32 | 17.20 | `-p3-guess-on-2` |
+| A decoded token's attention on the calling core | 112.06 | 16.52 | 17.55 | `-p4-attn-own-core` |
+| A reply's rows asked for 4,096 ahead, the 8 GB board's distance | 111.96 | 16.51 | 18.40 | `-p7-pf4096` |
+
+Nothing changes: three cores, the pool, and this board's own 3,072 are the best here as well. Two more runs of the script were thrown away and run again as `-p7` and `-p8`: it had not rebuilt after putting a file back, so both were one image and neither what its name said.
+
+*With it.* The README's 16 GB row and paragraph, "Speed", "Verified" and "Not verified", D26's last sentence, `ONE4D`'s comment in `board.inc` (no byte of an image changes) and the card's sheet.
+
+*Not done.* Either board started by the boot loader with this image, from a card or a stick, and with a display.
+
+Logs: `tests/logs/2026-12-20-pi5-16gb-lfm3-o0-warmup.log`, `-o1-hw.log`, `-p1-tree.log` to `-p4-attn-own-core.log`, `-p7-pf4096.log`, `-p8-tree.log`, `-q1-five-warm.log`.
+
+**LFM3 with llama.cpp's arithmetic started by the boot loader, both boards (20 Dec 2026; D26).** The merged image had run through the loader only. Each bench card and the stick got the image as `kernel_2712.img` (the loader kept beside it as `loader.img`) and the v7 file as `model.asmbin`; `cmdline.txt` is `threads=4`, as a card has it. The 8 GB board's card had the test's settings in it and the sheet of before the merge: both are now what `make ... card` writes. On the stick the Qwen3-1.7B's file is now `qwen17.asmbin`.
+
+With no tokens printed, the check is the banner and `/bench` twice, the reply's text against llama.cpp's recording (`en-concise-64`, 312 bytes). The text is the recording's in all ten. `/bench` at the console writes the reply to its end, 101 tokens, so its decode is not the 64-token test's; tok/s, the first of each two, and the image before D26 started the same way (19 and 20 Dec):
+
+| Start | Prompt, before | Prompt, now | Decode, before | Decode, now | Log |
+| --- | --- | --- | --- | --- | --- |
+| 16 GB board, its card, no display | 95.69 | 106.18 | 15.48 | 15.69 | `-16gb-lfm3-r1-card` |
+| The same after `/reboot` with a display | 95.33 | 105.68 | 15.25 | 15.45 | `-16gb-lfm3-r2-screen` |
+| 16 GB board, the stick in a USB 3 socket, card out, no display | 95.61 | 106.13 | 15.48 | 15.69 | `-16gb-lfm3-r3-stick` |
+| 8 GB board (`RAM=8`), its card, no display | 95.88 | 106.24 | 15.39 | 15.62 | `-8gb-lfm3-s1-card` |
+| The same after `/reboot` with a display | 95.14 | 105.12 | 15.14 | 15.34 | `-8gb-lfm3-s2-screen` |
+
+The display costs a reply 1.5% on the 16 GB board and 1.8% on the 8 GB one, as it did. On each board's monitor the banner and the replies were seen (Tim Ellis, asked after each: "yes it showed").
+
+The script's "prompt after" times in these logs' runs are not start times: it waited for a prompt it had already read.
+
+*Not done.* A conversation typed at a card-started image, and tokens there (`print_tokens=1` is a setting of the card's file, and the cards are left as shipped). The 8 GB board from a stick. An SSD.
+
+Logs: `tests/logs/2026-12-20-pi5-16gb-lfm3-r1-card.log`, `-r2-screen.log`, `-r3-stick.log`, `tests/logs/2026-12-20-pi5-8gb-lfm3-s1-card.log`, `-s2-screen.log`.
+
+**LFM3 started from a stick on the 8 GB board (20 Dec 2026).** Tim Ellis: "how about we test the USB stick on the 8GB pi first". It was the one start the entry before left out. The stick had been kept out of that board while it held a boot loader update: the two files are still renamed aside on it (16 Dec 2026; looked at again before it went in), so a start from it writes nothing to the Pi. Its `kernel_2712.img` is now the `RAM=8 DISK=usb` image (34,024 bytes, CRC-32 94ec870d), read back after a remount; the 16 GB board's is kept on it as `usb16.img`, and that board is not to be started from the stick until it is put back.
+
+```
+prompt 105.64 tok/s, from 106.24; decode 15.57, from 15.62
+```
+
+`/bench` at the console of the image the boot loader started from the stick, in a USB 3 socket of the 8 GB board, card out, no display (`tests/logs/2026-12-20-pi5-8gb-lfm3-s3-stick.log`); "from" is the same board started from its card an hour before (`-s1-card.log`). The reply's text is llama.cpp's recording both times.
+
+*With it.* "Verified" and "Not verified", the card guide and its internals: a card and a stick on both boards. The README's point on LFM3 is cut to the SSD, at his word.
+
+*Not done.* An SSD. A conversation typed at a card-started image.
+
+*Joined (20 Dec 2026).* Tim Ellis, of the commits since the merge: "consolidate any logging/readme only commits as we have done previously". The four that held only the boards' results and the README's point on LFM3 (the 16 GB board; the starts by the boot loader; that point cut; the stick on the 8 GB board) are one commit with their messages, and his two of README wording are one: `main` goes from 180 commits to 176, all before these as they were. No file changed but this log; no hash is named in it or in a message. The history as it was is kept outside the repository, with the list of old and new hashes.

@@ -19,7 +19,7 @@ These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsin
 | --- | --- | --- | --- | --- |
 | 16 GB | Qwen3-0.6B, Q8_0 | 25,144 bytes | 164.89 | 28.18 |
 | 16 GB | Qwen3-1.7B, Q4_K | 27,960 bytes | 55.22 | 15.65 |
-| 16 GB | LFM3-1.7B, Q4_0 | 32,200 bytes | 99.42 | 16.27 |
+| 16 GB | LFM3-1.7B, Q4_0 | 32,200 bytes | 111.95 | 16.59 |
 | 8 GB | Qwen3-0.6B, Q8_0 | the same image | 166.74 | 27.83 |
 | 8 GB | Qwen3-1.7B, Q4_K | 27,960 bytes, built with `RAM=8` | 55.54 | 14.93 |
 | 8 GB | LFM3-1.7B, Q4_0 | 32,200 bytes, built with `RAM=8` | 111.65 | 16.41 |
@@ -41,7 +41,7 @@ Before you rely on it:
 - **With the official fan and heatsink added it will auto-magically overclock to 2.9 GHz.** This may or may not be a warranty issue and is on you to work out. Without a fan the image stays at 2.4 GHz.
 - **It needs a proper, Pi 5 compatible power supply.**
 - The port for programs has not been tried on the 40-pin header's pins.
-- A third image, for Liquid AI's LFM3-1.7B (`make MODEL=lfm3`, 32,200 bytes), is in the tree since 18 Dec 2026. Since 20 Dec 2026 its arithmetic is llama.cpp's: on the development machine every logit of its five prompts and six conversations is llama.cpp's bit for bit, and on the 8 GB board its image gives llama.cpp's tokens in all eleven (111.65 and 16.41 tok/s). The 16 GB board has not run this image yet; its row above is the image before it. Its model's file is `.asmbin` v7 since then: one exported before has to be exported again. The image before it started by itself from a card on both boards, with a screen on both, and on the 16 GB one from a USB stick ([docs/CARD.md](docs/CARD.md), "Other ways"); this one has not been started that way yet, and none from an SSD. Its 4-bit kernel, its cores for a reply, its feed-forward's job and the places of its copies are tuned for the model and nothing else is. Its reference is one build of llama.cpp on the vendor's file; [docs/DESIGN.md](docs/DESIGN.md), D26 and section 7, say which and what that ties it to.
+- **LFM3-1.7B** (`make MODEL=lfm3`) has not been started from an SSD.
 
 ## Start here
 

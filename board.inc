@@ -92,7 +92,8 @@
 // On the 8 GB board, the first pass on three: 16.07 with two, 14.73 with
 // three. Two to four vectors, a decoded token with its guesses, go to
 // three: the longest conversation at 17.87 tok/s, 17.36 with four (20 Dec
-// 2026, on the 8 GB board).
+// 2026, on the 8 GB board); 18.54, 17.83 with four and 17.20 with two on
+// the 16 GB one.
         .equ    ONE4L, 2
         .equ    ONE4D, 3
 
