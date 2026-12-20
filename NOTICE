@@ -1,10 +1,11 @@
 llm.asm-pi
 ==========
 
-A bare-metal image for the Raspberry Pi 5 that runs Qwen3-0.6B, or as a
-second image Qwen3-1.7B, or as a third LFM3-1.7B, written in A64 assembly. Copyright (c) 2026 Timothy
-Ellis, Fyrby Additive Manufacturing & Engineering, under the MIT licence in
-the file LICENSE. This file credits the work it is built on.
+A bare-metal image for the Raspberry Pi 5, written in A64 assembly, that
+runs Qwen3-0.6B, or as a second image Qwen3-1.7B, or as a third LFM3-1.7B.
+Copyright (c) 2026 Timothy Ellis, Fyrby Additive Manufacturing &
+Engineering, under the MIT licence in the file LICENSE. This file credits
+the work it is built on.
 
 It is a port of llm.asm by Alexey Fateev (alesha-pro),
 https://github.com/alesha-pro/llm.asm: the design of the bare-metal system,
@@ -19,77 +20,120 @@ using the A64 translation in jpr5/llm.asm aarch64/*.s as its starting point.
 Each ported file names its sources and what was changed in its header.
 No file was copied; every routine was rewritten to docs/DESIGN.md.
 
-  engine/math.s     alesha-pro/llm.asm shared/math.asm
-                    jpr5/llm.asm aarch64/math.s @251f38d
-  engine/matmul.s   alesha-pro/llm.asm shared/matmul.asm
-                    jpr5/llm.asm aarch64/matmul.s @251f38d
-  engine/matmul4.s  the Q4_K row format and its exact kernel, from
-                    alesha-pro/llm.asm pull request 64 as it stands in
-                    jpr5/llm.asm aarch64/q4.inc @251f38d; the model of the
-                    weights is llama.cpp's Q4_K (ggml-org/llama.cpp, MIT),
-                    the byte layout is not
-  engine/tokenizer.s    alesha-pro/llm.asm shared/tokenizer.asm
-                        jpr5/llm.asm aarch64/tokenizer.s @251f38d
-  engine/transformer.s  alesha-pro/llm.asm shared/transformer.asm
-                        jpr5/llm.asm aarch64/transformer.s @251f38d
-  engine/constants.inc  alesha-pro/llm.asm shared/constants.inc
-  smp.s                 alesha-pro/llm.asm 02-baremetal-os/smp.asm
-  engine/head2.s        ours
-  serial.s, tools/llmserial.py
-                        ours; COBS after Cheshire and Baker (1999)
-  boot.s, drivers.s, runtime.s, kernel.s
-                        written after the files of the same names in
-                        alesha-pro/llm.asm 02-baremetal-os
-  fbcon.s               written after alesha-pro/llm.asm 02-baremetal-os/fbcon.asm
-  font8x8.inc           the glyphs of font8x8_basic.h by Daniel Hepper
-                        (github.com/dhepper/font8x8), public domain; the
-                        table upstream's font8x8.inc holds
-  sd.s, fat.s           ours; the SD host and FAT from their specifications,
-                        the BCM2712's differences from Linux's
-                        sdhci-brcmstb.c, read as a reference
-  usb.s, nvme.s         ours; where the registers are and the order of
-                        bringing the bridges and drives up, from Linux
-                        (pcie-brcmstb.c, the xHCI and NVMe headers,
-                        nvme/host/pci.c), U-Boot and Circle, read as
-                        references, GPL-2.0; no code of theirs
-  fan.s                 ours; RP1's registers from Raspberry Pi's device
-                        tree and Linux (pwm-rp1.c, clk-rp1.c,
-                        pinctrl-rp1.c), read as references; no code of theirs
-  tests/kt.s        record format of jpr5/llm.asm aarch64/tests (test-time only)
-  engine/lfm3.s         ours. The model it runs is Liquid AI's LFM3-1.7B;
-                        its layers are from the vendor's description of it
-                        (the model card, configuration and reference code
-                        at huggingface.co/LiquidAI/LFM3-1.7B), and its
-                        arithmetic is llama.cpp's, in the three files below
-  engine/lfm3x.s        rewritten from llama.cpp (ggml-org/llama.cpp
-                        @3ea58b1, MIT, Copyright (c) 2023-2026 The ggml
-                        authors): ggml/src/ggml-cpu ops.cpp (rms_norm, rope,
-                        flash_attn_ext), vec.h and vec.cpp (ggml_v_expf,
-                        ggml_v_silu, ggml_vec_dot_f16_f32) and simd-gemm.h.
-                        Its expf from ARM Optimized Routines'
-                        single-precision exp (ARM-software/optimized-routines,
-                        MIT OR Apache-2.0 WITH LLVM-exception, Copyright (c)
-                        1999-2022, Arm Limited), as glibc 2.39 has it for
-                        aarch64
-  engine/lfm3out.s      rewritten from llama.cpp (as above):
-                        ggml/src/ggml-quants.c (dequantize_row_q6_K,
-                        quantize_row_q8_K_ref) and ggml-cpu/arch/arm/
-                        quants.c (ggml_vec_dot_q6_K_q8_K)
-  engine/lfm3mm.s       LFM3's 4-bit rows, each 32 weights an integer sum.
-                        The sums are llama.cpp's (as above:
-                        quantize_row_q8_0, ggml_gemv_q4_0_4x4_q8_0), reached
-                        this tree's way. Its frame (a chunk opened once on
-                        the stack for a batch, the next asked for meanwhile)
-                        is engine/matmul4.s's, which is this tree's
-  tools/lfm3_export.py  ours; the GGUF container and its Q4_0 and Q6_K
-                        blocks from llama.cpp's description of them; sinf
-                        and cosf for the table of rotations rewritten from
-                        ARM Optimized Routines' single-precision sin and
-                        cos (as above), as glibc 2.39 has them
-  tests/lfm3_oracle.c   ours: a caller of llama.cpp's library, which is not
-                        in this repository (test-time only)
-  tests/lfm3_record.py, tests/lfm3_kernel.py
-                        ours (test-time only)
+
+1. Ported from llm.asm
+----------------------
+
+engine/math.s
+    alesha-pro/llm.asm shared/math.asm
+    jpr5/llm.asm aarch64/math.s @251f38d
+
+engine/matmul.s
+    alesha-pro/llm.asm shared/matmul.asm
+    jpr5/llm.asm aarch64/matmul.s @251f38d
+
+engine/matmul4.s
+    The Q4_K row format and its exact kernel, from alesha-pro/llm.asm pull
+    request 64 as it stands in jpr5/llm.asm aarch64/q4.inc @251f38d. The
+    model of the weights is llama.cpp's Q4_K (ggml-org/llama.cpp, MIT); the
+    byte layout is not.
+
+engine/tokenizer.s
+    alesha-pro/llm.asm shared/tokenizer.asm
+    jpr5/llm.asm aarch64/tokenizer.s @251f38d
+
+engine/transformer.s
+    alesha-pro/llm.asm shared/transformer.asm
+    jpr5/llm.asm aarch64/transformer.s @251f38d
+
+engine/constants.inc
+    alesha-pro/llm.asm shared/constants.inc
+
+smp.s
+    alesha-pro/llm.asm 02-baremetal-os/smp.asm
+
+boot.s, drivers.s, runtime.s, kernel.s
+    Written after the files of the same names in alesha-pro/llm.asm
+    02-baremetal-os.
+
+fbcon.s
+    Written after alesha-pro/llm.asm 02-baremetal-os/fbcon.asm.
+
+font8x8.inc
+    The glyphs of font8x8_basic.h by Daniel Hepper
+    (github.com/dhepper/font8x8), public domain; the table upstream's
+    font8x8.inc holds.
+
+tests/kt.s (test-time only)
+    The record format of jpr5/llm.asm aarch64/tests.
+
+
+2. Ours, and what was read for it
+---------------------------------
+
+engine/head2.s
+    Ours.
+
+serial.s, tools/llmserial.py
+    Ours; COBS after Cheshire and Baker (1999).
+
+sd.s, fat.s
+    Ours; the SD host and FAT from their specifications, the BCM2712's
+    differences from Linux's sdhci-brcmstb.c, read as a reference.
+
+usb.s, nvme.s
+    Ours; where the registers are and the order of bringing the bridges and
+    drives up, from Linux (pcie-brcmstb.c, the xHCI and NVMe headers,
+    nvme/host/pci.c), U-Boot and Circle, read as references, GPL-2.0; no
+    code of theirs.
+
+fan.s
+    Ours; RP1's registers from Raspberry Pi's device tree and Linux
+    (pwm-rp1.c, clk-rp1.c, pinctrl-rp1.c), read as references; no code of
+    theirs.
+
+
+3. LFM3-1.7B
+------------
+
+engine/lfm3.s
+    Ours. The model it runs is Liquid AI's LFM3-1.7B; its layers are from
+    the vendor's description of it (the model card, configuration and
+    reference code at huggingface.co/LiquidAI/LFM3-1.7B), and its arithmetic
+    is llama.cpp's, in the three files below.
+
+engine/lfm3x.s
+    Rewritten from llama.cpp (ggml-org/llama.cpp @3ea58b1, MIT, Copyright
+    (c) 2023-2026 The ggml authors): ggml/src/ggml-cpu ops.cpp (rms_norm,
+    rope, flash_attn_ext), vec.h and vec.cpp (ggml_v_expf, ggml_v_silu,
+    ggml_vec_dot_f16_f32) and simd-gemm.h.
+    Its expf from ARM Optimized Routines' single-precision exp
+    (ARM-software/optimized-routines, MIT OR Apache-2.0 WITH LLVM-exception,
+    Copyright (c) 1999-2022, Arm Limited), as glibc 2.39 has it for aarch64.
+
+engine/lfm3out.s
+    Rewritten from llama.cpp (as above): ggml/src/ggml-quants.c
+    (dequantize_row_q6_K, quantize_row_q8_K_ref) and
+    ggml-cpu/arch/arm/quants.c (ggml_vec_dot_q6_K_q8_K).
+
+engine/lfm3mm.s
+    LFM3's 4-bit rows, each 32 weights an integer sum. The sums are
+    llama.cpp's (as above: quantize_row_q8_0, ggml_gemv_q4_0_4x4_q8_0),
+    reached this tree's way. Its frame (a chunk opened once on the stack for
+    a batch, the next asked for meanwhile) is engine/matmul4.s's, which is
+    this tree's.
+
+tools/lfm3_export.py
+    Ours; the GGUF container and its Q4_0 and Q6_K blocks from llama.cpp's
+    description of them; sinf and cosf for the table of rotations rewritten
+    from ARM Optimized Routines' single-precision sin and cos (as above), as
+    glibc 2.39 has them.
+
+tests/lfm3_oracle.c (test-time only)
+    Ours: a caller of llama.cpp's library, which is not in this repository.
+
+tests/lfm3_record.py, tests/lfm3_kernel.py (test-time only)
+    Ours.
 
 LFM3-1.7B is Liquid AI's, under the LFM Open License v1.0
 (huggingface.co/LiquidAI/LFM3-1.7B, the file LICENSE there). No file of the
