@@ -19,7 +19,7 @@ The card holds two things this repository does not: the model and Raspberry Pi's
 
 **Model.** The 0.6B: upstream's `scripts/export_weights.py --scale-dtype fp16` turns the checkpoint into Q8_0 weights in upstream's `.asmbin` v2 form. The 1.7B: the same script as it stands in jpr5/llm.asm, with `--quant q4_k --imatrix scripts/imatrix/qwen3-1.7b.npz`, writes the layers as Q4_K rows in `.asmbin` v4 (design decision D17); its output layer stays Q8_0. Both exports are deterministic and need numpy. An image reads only its own model's file and says so of the other.
 
-LFM3-1.7B (design decision D22; started from a card on both boards and from a stick on the 16 GB one, 20 Dec 2026, the rows of `docs/CARD.md`'s "Other ways"): `tools/lfm3_export.py`, this tree's own, reads the vendor's file and writes `.asmbin` v6, the layers' 4-bit weights as they are, in the order the kernel takes them, and the output layer as Q8_0 rows. It needs numpy, and takes its character classes from Python's `unicodedata`: 15.0.0 gave the sum in the table, and another version may give another file. That file is Liquid AI's model under its own licence, which goes with any copy of it (`NOTICE`); `tools/mksd.sh` does not put that licence on a card.
+LFM3-1.7B (design decision D22; started from a card on both boards and from a stick on the 16 GB one, 20 Dec 2026, the rows of `docs/CARD.md`'s "Other ways"): `tools/lfm3_export.py`, this tree's own, reads the vendor's file and writes `.asmbin` v6, the layers' 4-bit weights as they are, in the order the kernel takes them, and the output layer as Q8_0 rows. It needs numpy, and takes its character classes from Python's `unicodedata`: 15.0.0 gave the sum in the table, and another version may give another file. That file is Liquid AI's model under its own licence, which goes with any copy of it (`NOTICE`): `make MODEL=lfm3 model` fetches the licence beside the vendor's file and checks its sum, and `make MODEL=lfm3 ... card` puts it on the card as `MODEL-LICENSE.txt`, with that model's own sheet, `sdcard/README-lfm3.txt`, as the card's `README.txt` (D25).
 
 **Card.** `tools/mksd.sh` copies files into the directory it is given and refuses one that is not a mount point. It never opens a device, formats or partitions: the card's file system is whatever it came with, which has to be FAT32. `fat.s` reads a partition table that is an MBR or a GPT, and takes the first partition.
 
@@ -36,6 +36,7 @@ LFM3-1.7B (design decision D22; started from a card on both boards and from a st
 | `model.asmbin` | The model |
 | `README.txt` | The sheet for whoever is handed the card, `sdcard/README.txt` (D19) |
 | `LICENSE.txt` | The tree's `LICENSE` |
+| `MODEL-LICENSE.txt` | On an LFM3 card only: Liquid AI's LFM Open License v1.0, as fetched (D25). That card's `README.txt` is `sdcard/README-lfm3.txt` |
 
 Nothing else: no firmware files, since the Pi 5 keeps its boot loader in the board, and no operating system. A stick or an SSD holds the same seven files, with the image built for it.
 
@@ -129,6 +130,7 @@ Tested on boot loader release 2026/12/02; 2025/03/10 behaves the same.
 | --- | --- | --- |
 | `kernel_2712.img`, `config.txt`, `cmdline.txt`, `README.txt` | This project and upstream | MIT, `LICENSE.txt` on the card |
 | `model.asmbin` | Alibaba Cloud's Qwen team | Apache-2.0 |
+| `model.asmbin` on an LFM3 card | Liquid AI, changed by `tools/lfm3_export.py` as that card's sheet says | LFM Open License v1.0, `MODEL-LICENSE.txt` on the card: no commercial use by anyone with a yearly revenue of ten million US dollars or more |
 | `bcm2712-rpi-5-b.dtb` | Raspberry Pi, built from its Linux kernel's device tree sources | That kernel's, GPL-2.0 |
 
 Read those terms before you hand a card to anyone: GPL-2.0 asks that the source be offered with the binary.

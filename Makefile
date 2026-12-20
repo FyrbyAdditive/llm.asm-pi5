@@ -328,9 +328,10 @@ clean:
 # 1.7B's 4.1 GB), exported to .asmbin by the exporter of a clone at a fixed
 # commit, kept in build/: upstream's for the 0.6B, the oracle's for the 1.7B's
 # Q4_K rows (docs/DESIGN.md, D17). With MODEL=lfm3: the vendor's file of
-# 4-bit weights (1.0 GB), and this tree's own exporter (tools/lfm3_export.py,
-# which takes its character classes from Python's unicodedata: 15.0.0 gave
-# the sum below).
+# 4-bit weights (1.0 GB) and its licence beside it, which goes on a card with
+# the model (D25), and this tree's own exporter (tools/lfm3_export.py, which
+# takes its character classes from Python's unicodedata: 15.0.0 gave the sum
+# below).
 SRC      := https://github.com/$(if $(Q4K),jpr5,alesha-pro)/llm.asm
 SRC_REV  := $(if $(Q4K),251f38dca6edf69a41511019fc9fd577b86b4144,31ec3af03ce17c3179488357e24adcf0b3db738e)
 SRC_DIR  := $(BUILD)/$(if $(Q4K),oracle,upstream)
@@ -343,6 +344,8 @@ FILE_SHA := $(if $(Q4K),0a7b480ed5d06cbdbb157b6825a875184e998a436e7a888b3a85668e
 LFM_URL  := https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/cd0c74c575b5c416f3011b5b4c298077f26ca8c2
 LFM_GGUF := models/lfm3-1.7b-gguf/LFM3-1.7B-QAD-Q4_0.gguf
 LFM_SHA  := 43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452
+LFM_TERMS := $(dir $(LFM_GGUF))LICENSE
+LFM_TERMS_SHA := 4d28ca14dedc0b3d0fcc2b3339f0e79931faa33874f3d24f522183a8fc70068c
 ifneq ($(LFM),)
 FILE_SHA := 06144ac855cc5ea28390c09044b40b20949069d8d4d6604ac8247812c96c012a
 model:
@@ -350,6 +353,9 @@ model:
 	@test -s $(LFM_GGUF) || { echo "fetching $(notdir $(LFM_GGUF))"; curl -L --fail -C - -o $(LFM_GGUF).part $(LFM_URL)/$(notdir $(LFM_GGUF)) \
 	  && mv $(LFM_GGUF).part $(LFM_GGUF); }
 	@echo "$(LFM_SHA)  $(LFM_GGUF)" | sha256sum -c -
+	@test -s $(LFM_TERMS) || { echo "fetching its licence"; curl -L --fail -o $(LFM_TERMS).part $(LFM_URL)/LICENSE \
+	  && mv $(LFM_TERMS).part $(LFM_TERMS); }
+	@echo "$(LFM_TERMS_SHA)  $(LFM_TERMS)" | sha256sum -c -
 	python3 tools/lfm3_export.py $(LFM_GGUF) $(FILE)
 	@echo "$(FILE_SHA)  $(FILE)" | sha256sum -c -
 else
@@ -379,13 +385,15 @@ parts:
 # make BOARD=rpi5 card CARD=/media/you/CARD: the image, the two text files, the
 # device tree and the model onto a mounted FAT32 volume: a card, or with
 # DISK=usb or DISK=nvme a stick or a drive. tools/mksd.sh copies files and
-# nothing else; nothing here opens a device.
+# nothing else; nothing here opens a device. An LFM3 card has that model's
+# sheet and Liquid AI's licence (D25).
 card: $(I)/image.img
 	@test "$(BOARD)" = rpi5 || { echo "a card is for the Pi: make BOARD=rpi5 card CARD=/media/you/CARD"; exit 1; }
 	@test -n "$(CARD)" || { echo "name the mounted volume: make BOARD=rpi5 card CARD=/media/you/CARD"; exit 1; }
 	@test -s $(FILE) || { echo "no model at $(FILE): run 'make MODEL=$(MODEL) model' first"; exit 1; }
 	@test -s $(PARTS)/$(DTB) || { echo "no device tree in $(PARTS): run 'make parts' first"; exit 1; }
-	IMAGE=$(I)/image.img tools/mksd.sh $(CARD) $(PARTS)/$(DTB) $(FILE)
+	@test -z "$(LFM)" || test -s $(LFM_TERMS) || { echo "no licence at $(LFM_TERMS): run 'make MODEL=lfm3 model' first"; exit 1; }
+	IMAGE=$(I)/image.img $(if $(LFM),SHEET=sdcard/README-lfm3.txt TERMS=$(LFM_TERMS)) tools/mksd.sh $(CARD) $(PARTS)/$(DTB) $(FILE)
 
 .DELETE_ON_ERROR:
 .PHONY: all probe kbench loader el3 test test-a76 test-qemu test-qemu-a76 test-serial test-serial-a76 size run clean image model parts card
