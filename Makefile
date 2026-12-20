@@ -364,7 +364,7 @@ LFM_SHA  := 43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452
 LFM_TERMS := $(dir $(LFM_GGUF))LICENSE
 LFM_TERMS_SHA := 4d28ca14dedc0b3d0fcc2b3339f0e79931faa33874f3d24f522183a8fc70068c
 ifneq ($(LFM),)
-FILE_SHA := 06144ac855cc5ea28390c09044b40b20949069d8d4d6604ac8247812c96c012a
+FILE_SHA := ac7b15a025f5c7afb6d61fb11164aee0e36c6825b7ee85c13bd5fb5eae774ea2
 model:
 	@mkdir -p $(dir $(LFM_GGUF))
 	@test -s $(LFM_GGUF) || { echo "fetching $(notdir $(LFM_GGUF))"; curl -L --fail -C - -o $(LFM_GGUF).part $(LFM_URL)/$(notdir $(LFM_GGUF)) \

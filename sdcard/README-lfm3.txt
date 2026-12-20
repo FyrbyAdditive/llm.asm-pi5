@@ -40,7 +40,7 @@ first, with nothing printed. After some seconds:
   ...
   asm-llm>
 
-The line "model :" reads 1064 MiB, 24 layers. Type a message and press
+The line "model :" reads 1073 MiB, 24 layers. Type a message and press
 Enter. Commands:
 
   /clear     start a new conversation
@@ -50,9 +50,9 @@ Enter. Commands:
   /reboot    restart        /halt   stop; then it is safe to cut the power
   /help      this list
 
-After each reply two lines show the speed. On the boards it was measured on,
-at 2.9 GHz, it reads a prompt at about 99 tokens a second and writes the
-reply at about 16.
+After each reply two lines show the speed. On the board it was measured on,
+an 8 GB one at 2.9 GHz, it reads a prompt at about 110 tokens a second and
+writes the reply at about 16.
 
 Settings
 --------

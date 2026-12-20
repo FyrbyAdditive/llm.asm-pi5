@@ -17,10 +17,10 @@ Two Pi 5 boards running at 2.9 GHz with a matching heatsink and fan and no displ
 | --- | --- | --- | --- | --- |
 | 16 GB | Qwen3-0.6B, Q8_0 | 25,144 bytes | 164.89 | 28.18 |
 | 16 GB | Qwen3-1.7B, Q4_K | 27,960 bytes | 55.22 | 15.65 |
-| 16 GB | LFM3-1.7B, Q4_0 | 29,624 bytes | 99.42 | 16.27 |
+| 16 GB | LFM3-1.7B, Q4_0 | 32,200 bytes | 99.42 | 16.27 |
 | 8 GB | Qwen3-0.6B, Q8_0 | the same image | 166.74 | 27.83 |
 | 8 GB | Qwen3-1.7B, Q4_K | 27,960 bytes, built with `RAM=8` | 55.54 | 14.93 |
-| 8 GB | LFM3-1.7B, Q4_0 | 29,624 bytes, built with `RAM=8` | 99.82 | 16.22 |
+| 8 GB | LFM3-1.7B, Q4_0 | 32,200 bytes, built with `RAM=8` | 111.65 | 16.41 |
 
 The 8 GB board reads prompts as fast and writes replies slower, by 1% with the 0.6B and 5% with the 1.7B; LFM3's reply is as fast on both. That is the board and not where its image puts the model, the 16 GB image's spacing on the 8 GB board is no faster there. The 16 GB board's 1.7B image on the 8 GB board is 9.14 tok/s, so build the right one.
 
@@ -39,7 +39,7 @@ Before you rely on it:
 - With a fan the card runs the cores at 2.9 GHz with 0.05 V added, where Raspberry Pi's rate is 2.4 GHz. This may or may not be a warranty issue and is on you to work out. Without a fan the image keeps to 2.4 GHz.
 - It needs a proper, Pi 5 compatible power supply.
 - The port for programs has not been tried on the 40-pin header's pins.
-- A third image, for Liquid AI's LFM3-1.7B (`make MODEL=lfm3`, 29,624 bytes), is in the tree since 18 Dec 2026. It passes its tests on the development machine and under QEMU, and on each board, with that board's image, its five prompts and six conversations give the recorded tokens (99.42 and 16.27 tok/s on the 16 GB one, 99.82 and 16.22 on the 8 GB one). Its model's file is in the order its kernel takes it since 18 Dec (`.asmbin` v6): one exported before then has to be exported again. It starts by itself from a card on both boards, with a screen on both, and on the 16 GB one from a USB stick (20 Dec 2026; [docs/CARD.md](docs/CARD.md), "Other ways"); it has not been started from an SSD. Its 4-bit kernel, its cores for a reply, its feed-forward's job and the places of its copies are tuned for the model and nothing else is. That model has no reference engine, so its tests are of another kind; [docs/DESIGN.md](docs/DESIGN.md), D22 and section 7, say which.
+- A third image, for Liquid AI's LFM3-1.7B (`make MODEL=lfm3`, 32,200 bytes), is in the tree since 18 Dec 2026. Since 20 Dec 2026 its arithmetic is llama.cpp's: on the development machine every logit of its five prompts and six conversations is llama.cpp's bit for bit, and on the 8 GB board its image gives llama.cpp's tokens in all eleven (111.65 and 16.41 tok/s). The 16 GB board has not run this image yet; its row above is the image before it. Its model's file is `.asmbin` v7 since then: one exported before has to be exported again. The image before it started by itself from a card on both boards, with a screen on both, and on the 16 GB one from a USB stick ([docs/CARD.md](docs/CARD.md), "Other ways"); this one has not been started that way yet, and none from an SSD. Its 4-bit kernel, its cores for a reply, its feed-forward's job and the places of its copies are tuned for the model and nothing else is. Its reference is one build of llama.cpp on the vendor's file; [docs/DESIGN.md](docs/DESIGN.md), D26 and section 7, say which and what that ties it to.
 
 ## Start here
 
