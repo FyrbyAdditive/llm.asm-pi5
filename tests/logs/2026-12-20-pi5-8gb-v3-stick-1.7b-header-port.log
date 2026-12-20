@@ -1,0 +1,26 @@
+# listening on the header's port (pins 8 and 10), 115200 8N1
+# first byte 1368.7 s after listening began
+   0.00  0000  ..
+  12.02  5250315f5541525420303030303030316330303033303030300d0a  RP1_UART 0000001c00030000..
+  19.84  048101040608b429cafb00  .......)...
+# the last 10 bytes before this zero are a whole READY frame; the 27 bytes before them are not a frame and no zero parts them
+# READY at power-on: protocol 1, 4 threads, context 2048; 19.8 s after the first byte, 40 bytes in all
+# REFS=1.7b python3 tests/protocol.py --port /dev/ttyUSB0
+  ok    ready       0.0 s  protocol 1, 4 threads, context 2048
+  ok    parity     32.7 s  5 prompts match the oracle
+  ok    turns      10.8 s  follow-up, reset, default max_tokens, seeded sampling
+  ok    cancel      4.3 s  in decode after 4 tokens; in prefill after 47 and 47 prompt tokens
+  ok    host       10.6 s  BUSY in a reply, a damaged CANCEL in decode (5 tokens) and in prefill (141 prompt tokens, 0 generated), a damaged GENERATE, reset with cancel
+  ok    errors     62.3 s  5 bad frames, 6 bad types, 6 bad bodies, BUSY three times (the largest: bytes lost, BAD_FRAME each time and at the next zero), largest request
+  ok    resync      5.1 s  zeros, garbage, a cut frame, 280 single-bit flips
+  ok    fuzz       80.7 s  400 rounds of bytes, 400 of frames (79 generations)
+  ok    soak      679.9 s  1000 requests in 680 s, no framing error
+  ok    lost      141.5 s  50 replies with 40 to 2,059 bytes sent into them: 148 ERRORs, each reply whole, or cancelled where a CANCEL followed (25, at most 3 tokens after the bytes), the port in step after
+# protocol.py exit 0
+# tools/llmserial.py /dev/ttyUSB0 --max-tokens 300 bench
+A CPU cache is a small, fast memory used to store frequently accessed data. It reduces the time between the CPU and main memory, improving performance. The cache is organized into levels, with the fastest level being the least deep.
+[end of turn] prefill 25 tok 54.35 tok/s, decode 46 tok 13.77 tok/s, ctx 73
+# tools/llmserial.py /dev/ttyUSB0 --max-tokens 300 bench
+A CPU cache is a small, fast memory used to store frequently accessed data. It reduces the time between the CPU and main memory, improving performance. The cache is organized into levels, with the fastest level being the least deep.
+[end of turn] prefill 25 tok 54.35 tok/s, decode 46 tok 13.77 tok/s, ctx 73
+PORT8 DONE

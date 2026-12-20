@@ -1,0 +1,25 @@
+# listening on the header's port (pins 8 and 10), 115200 8N1
+# first byte 6.2 s after listening began
+   0.00  0000  ..
+   9.62  5250315f5541525420303030303030316330303033303030300d0a  RP1_UART 0000001c00030000..
+  23.44  048101040608b429cafb00  .......)...
+# the listener stopped by hand: the 11 bytes above are a whole READY frame (protocol 1, 4 threads, context 2048), which it did not take as one because the firmware's line before it ends without a zero byte
+# REFS=lfm3 python3 tests/protocol.py --port /dev/ttyUSB0
+  ok    ready       0.0 s  protocol 1, 4 threads, context 2048
+  ok    parity     28.5 s  5 prompts match the oracle
+  ok    turns       8.4 s  follow-up, reset, default max_tokens, seeded sampling
+  ok    cancel      3.2 s  in decode after 4 tokens; in prefill after 47 and 93 prompt tokens
+  ok    host        7.4 s  BUSY in a reply, a damaged CANCEL in decode (5 tokens) and in prefill (139 prompt tokens, 0 generated), a damaged GENERATE, reset with cancel
+  ok    errors     49.0 s  5 bad frames, 6 bad types, 6 bad bodies, BUSY three times (the largest: bytes lost, BAD_FRAME each time and at the next zero), largest request
+  ok    resync      5.0 s  zeros, garbage, a cut frame, 280 single-bit flips
+  ok    fuzz       63.4 s  400 rounds of bytes, 400 of frames (79 generations)
+  ok    soak      459.5 s  1000 requests in 460 s, no framing error
+  ok    lost      119.0 s  50 replies with 40 to 2,059 bytes sent into them: 161 ERRORs, each reply whole, or cancelled where a CANCEL followed (25, at most 3 tokens after the bytes), the port in step after
+# protocol.py exit 0
+# tools/llmserial.py /dev/ttyUSB0 --max-tokens 300 bench
+The CPU cache is a small, fast memory located close to the processor that stores frequently accessed data (like instructions and variables) to reduce the need to fetch it from slower main memory. When the CPU needs a piece of data, it first checks the cache; if it’s not there, it retrieves it from main memory and then stores it for future use. This hierarchy of memory levels (cache → L1/L2/L3 → RAM) improves performance by speeding up data access and reducing latency.
+[end of turn] prefill 23 tok 105.59 tok/s, decode 101 tok 15.57 tok/s, ctx 126
+# tools/llmserial.py /dev/ttyUSB0 --max-tokens 300 bench
+The CPU cache is a small, fast memory located close to the processor that stores frequently accessed data (like instructions and variables) to reduce the need to fetch it from slower main memory. When the CPU needs a piece of data, it first checks the cache; if it’s not there, it retrieves it from main memory and then stores it for future use. This hierarchy of memory levels (cache → L1/L2/L3 → RAM) improves performance by speeding up data access and reducing latency.
+[end of turn] prefill 23 tok 105.60 tok/s, decode 101 tok 15.58 tok/s, ctx 126
+PORT8 DONE
