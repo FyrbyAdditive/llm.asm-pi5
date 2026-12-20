@@ -78,10 +78,12 @@ model is in this repository: `make MODEL=lfm3 model` fetches the vendor's own
 and writes it out again in this engine's layout, the output layer quantised
 anew. That file is a changed copy of the vendor's work. Whoever passes it on,
 on a card or otherwise, passes it on under that licence, which asks that a
-copy of the licence go with it and that the change be said, and which does
-not license commercial use by anyone with a yearly revenue of ten million US
-dollars or more. A card made with MODEL=lfm3 carries the licence as
-MODEL-LICENSE.txt and a sheet that says what was changed.
+copy of the licence go with it and that the change be said, and which, as
+this project reads its section 5, does not license commercial use by a
+company whose yearly revenue, counted together with the companies that
+control it or that it controls, is ten million US dollars or more. A card
+made with MODEL=lfm3 carries the licence as MODEL-LICENSE.txt and a sheet
+that says what was changed.
 
 Both projects are distributed under the MIT licence below, with the
 copyright notice below. That notice is kept in LICENSE beside this project's

@@ -102,8 +102,14 @@ What is on the card, and whose it is
 The Pi's boot loader is in the board, not on this card.
 
 If you copy this card or hand it on: MODEL-LICENSE.txt and this sheet go with
-model.asmbin. That licence does not license commercial use by anyone with a
-yearly revenue of ten million US dollars or more. Read it.
+model.asmbin.
+
+Commercial use of the model: the licence's section 5 gives none to a company
+whose yearly revenue is ten million US dollars or more, counted together
+with the companies that control it or that it controls. Below that sum, and
+for use that is not commercial, the licence allows it. This is the project's
+reading and not legal advice: the licence's own words decide, and Liquid AI
+is the one to ask.
 
 One thing on this card is faster than Raspberry Pi ships: with a fan turning,
 the cores run at 2.9 GHz with 0.05 V added, where the Pi's own rate is

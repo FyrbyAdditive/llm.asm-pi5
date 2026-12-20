@@ -130,7 +130,7 @@ Tested on boot loader release 2026/12/02; 2025/03/10 behaves the same.
 | --- | --- | --- |
 | `kernel_2712.img`, `config.txt`, `cmdline.txt`, `README.txt` | This project and upstream | MIT, `LICENSE.txt` on the card |
 | `model.asmbin` | Alibaba Cloud's Qwen team | Apache-2.0 |
-| `model.asmbin` on an LFM3 card | Liquid AI, changed by `tools/lfm3_export.py` as that card's sheet says | LFM Open License v1.0, `MODEL-LICENSE.txt` on the card: no commercial use by anyone with a yearly revenue of ten million US dollars or more |
+| `model.asmbin` on an LFM3 card | Liquid AI, changed by `tools/lfm3_export.py` as that card's sheet says | LFM Open License v1.0, `MODEL-LICENSE.txt` on the card: no commercial use by a company whose yearly revenue, with the companies that control it or that it controls, is ten million US dollars or more (this project's reading of section 5) |
 | `bcm2712-rpi-5-b.dtb` | Raspberry Pi, built from its Linux kernel's device tree sources | That kernel's, GPL-2.0 |
 
 Read those terms before you hand a card to anyone: GPL-2.0 asks that the source be offered with the binary.
