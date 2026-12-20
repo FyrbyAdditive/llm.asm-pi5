@@ -3655,3 +3655,22 @@ The 8 GB board started from its card by the boot loader: the prompt of `/bench` 
 *Left so.* The card stays as made, with that `cmdline.txt`: it starts LFM3 by itself and no longer holds the loader.
 
 Log: `tests/logs/2026-12-20-pi5-8gb-lfm3-h1-makecard.log`.
+
+**LFM3's output layer quantised a second time: what it does to the logits (20 Dec 2026).** Tim Ellis, of that point on the list of what is left: "does it affect quliaty? other side effects?" D22 had it as not measured apart. On the computer, no board.
+
+*What it is.* The vendor's file holds the embedding, which is also the output layer, as Q6_K: 6.6 bits a weight. `tools/lfm3_export.py` rounds those values to Q8_0 rows, 8 bits and a scale for each 32, which `engine/matmul.s` and `engine/head2.s` read as they are.
+
+*How.* A scratch script, not kept, with `tests/lfm3_ref.py`: the model as shipped, and a second one whose embedding is the vendor's Q6_K values as floats, every layer shared. Both were fed the recorded tokens of the five parity prompts, 438 picks. At each pick: the shipped model's logits; the logits of the vendor's rows on the shipped model's own state, which is the output layer alone; and the second model's, which has the vendor's values as its embedding too and its own state.
+
+| | Picks with another first | Largest difference of a logit | Root mean square |
+| --- | --- | --- | --- |
+| The output layer alone, the same state | 0 of 438 | 0.07 | 0.010 |
+| The embedding as well | 5 of 438 | 0.84 | 0.059 |
+
+The weights: 254,550,122 of 262,144,000 differ from the vendor's, by 0.55% of the weights' root mean square overall, 0.86% in the worst row and 0.0010 at the most, where the largest weight is 0.27. Of the recorded tokens, 5 are not the shipped model's first and 6 not the second model's, the furthest 0.09 and 0.21 behind: neither is nearer to them. The five with another first are close calls, as those between the engine and its reference are (0.38 at the most there, `docs/DESIGN.md`, section 7).
+
+*So.* Nearly all of it comes in through the embedding and the 24 layers after it, not through the output layer's own pass. A reply can take other words from a close call on. Whether a reader would find such a reply worse was not measured: no benchmark of answers was run.
+
+*Other effects.* The file is 63 MB larger than with the layer at 6.6 bits (278.5 MB against 215). No code: the 8-bit kernel and the two passes are the ones there were. The vendor's values kept exactly would need rows and a kernel of their own for this layer; not built, not timed. It is one of the things that part the engine's replies from llama.cpp's on three of the five prompts. The file is a changed copy under the model's licence, as the card's sheet says.
+
+Log: `tests/logs/2026-12-20-host-lfm3-outq.log` (a line a pick, the weights, a line a prompt).
