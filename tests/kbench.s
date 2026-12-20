@@ -133,6 +133,10 @@ fn head2_prep
 fn head2_range
 fn head2_scan
 fn head2_rows
+        .ifdef  LFM3
+fn out_list
+fn out_range
+        .endif
         ret
 
         .balign 2048
@@ -272,14 +276,19 @@ o28:    ld16    6
         b.ne    1b
         ret     x27
 .endm
+        .ifndef LFM3                            // LFM3's attention is not matmul.s's
 o29:    fl16    dot2_f32
 o30:    fl16    saxpy2_f32
+        .endif
         .balign 8
 ops:    .quad   o1 - ops, o2 - ops, o3 - ops, o4 - ops, o5 - ops, o6 - ops, o7 - ops
         .quad   o8 - ops, o9 - ops, o10 - ops, o11 - ops, o12 - ops, o13 - ops, o14 - ops
         .quad   o15 - ops, o16 - ops, o17 - ops, o18 - ops, o19 - ops, o20 - ops, o21 - ops
         .quad   o22 - ops, o23 - ops, o24 - ops, o25 - ops, o26 - ops, o27 - ops, o28 - ops
-        .quad   o29 - ops, o30 - ops, 0
+        .ifndef LFM3
+        .quad   o29 - ops, o30 - ops
+        .endif
+        .quad   0
 
         .ifdef  BOARD_RPI5
         .balign 8

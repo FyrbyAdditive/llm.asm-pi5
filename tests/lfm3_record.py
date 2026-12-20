@@ -1,183 +1,185 @@
 #!/usr/bin/env python3
-"""Record LFM3's expected tokens, and hold them to the reference (test-time only).
+"""Record LFM3's expected tokens and logits from its oracle (test-time only).
 
-LFM3 has no oracle whose arithmetic the engine repeats to the bit (docs/
-DESIGN.md, D22). Its recordings are the engine's own, from the plain way
-through it: tests/run.s given a conversation's token ids, a token at a time,
-no batches and no guesses. `make MODEL=lfm3 test` and test-qemu hold the
-batches, the guesses and the image's conversations to that, token for token.
+LFM3's oracle is llama.cpp on the vendor's file (docs/DESIGN.md, D26): one
+commit of it, built by one compiler for the Cortex-A76's instructions, at 4
+threads, a turn's prompt one call and every other token a call of its own.
+tests/lfm3_oracle.c is that with tests/run.s's command line; this builds it
+against a llama.cpp checkout and writes what it gives under
+tests/expected/lfm3/parity/ and chat/, the files tests/record_refs.py writes
+for the other models, for the same prompts and conversations. The prompts'
+ids are llama.cpp's tokenizer's with the chat's tags around them.
 
-What holds the engine's arithmetic is tests/lfm3_ref.py, a NumPy model of it,
-itself checked against llama.cpp on the vendor's file. It adds its floats in
-another order, so it cannot give the same token where two logits tie to that
-rounding. --check gives it every recorded conversation, the engine's tokens
-fed in, and takes its logits where the engine picked: the engine's pick has
-to be within --margin of the reference's largest. The count of picks that
-are not the reference's first, and the furthest one, go in the manifests.
+A conversation follows generate in kernel.s: a later turn's prompt goes
+without the first token, a reply ends at the model's end of turn, at
+max_tokens or at the context's end, and a turn is closed with <|im_end|> and
+a newline, each a call of its own as a reply's tokens are.
 
-Under tests/expected/lfm3/parity/ and chat/, the files tests/record_refs.py
-writes for the other models, for the same prompts and conversations. A
-conversation follows generate in kernel.s: a later turn's prompt goes without
-the first token, a reply ends at the model's end of turn, at max_tokens or
-at the context's end, and a turn is closed with <|im_end|> and a newline.
+The manifests also hold a hash of the oracle's LOGITS line, a number for the
+bits of every logit it gave: after each prompt, after each token that went
+alone and at each pick. --verify gives tests/run.s the same ids the same way
+and compares its line: the five prompts, at each of --threads, and each
+conversation's last turn, which has the turns before it in it.
 
-Usage: lfm3_record.py --run build/test-lfm3/run --model models/lfm3-1.7b-q4_0.asmbin
-                      [--check [--jobs 6] [--margin 0.5]]
+Usage: lfm3_record.py --llama DIR --gguf FILE --model models/lfm3-1.7b-q4_0.asmbin
+       lfm3_record.py --verify --run build/test-lfm3/run --model models/lfm3-1.7b-q4_0.asmbin
+                      [--threads 1,3,4] [--prefix "qemu-aarch64 -cpu cortex-a76"] [--prompts]
 """
 import argparse
 import hashlib
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
-from concurrent.futures import ProcessPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from record_refs import CHATS, PROMPTS, THREADS, sha256
+from record_refs import CHATS, PROMPTS, sha256
 
 OUT = os.path.join(HERE, "expected", "lfm3")
-IM_END, NL = 124900, 207
-CONTEXT = 2048                                  # tests/run.s's, and the image's default
+BOS, IM_START, IM_END, THINK, THINK_END, USER, ASSISTANT, NL = 124894, 124899, 124900, 124901, 124902, 5922, 63514, 207
+CONTEXT = 2048                                  # the oracle's, tests/run.s's and the image's default
+THREADS = 4                                     # the oracle's: D26
+COMMIT = "3ea58b1"                              # ggml-org/llama.cpp
+BUILD = "-DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16"
 
 
-def run(args, threads, n, think, prompt):
-    """tests/run.s: (reply bytes, prompt ids, generated ids). think 2: prompt is ids."""
-    text = ",".join(map(str, prompt)) if think == 2 else prompt
-    r = subprocess.run([args.run, args.model, str(threads), str(n), str(int(think)), text], capture_output=True, check=True)
-    tok = [[int(x) for x in m.split(",") if x] for m in re.findall(r"(?:PROMPT|GEN)_TOKENS:([0-9,]*)", r.stderr.decode())]
-    return r.stdout, tok[0], tok[1]
+def ids(parts):
+    return "/".join(p if isinstance(p, str) else ",".join(map(str, p)) for p in parts)
 
 
-def talk(args, lines, n, think, ctx):
-    """A conversation as generate (kernel.s) holds it. Returns the turns' (prompt ids,
-    generated ids) and, for --check, its stretches: [ids fed from position 0, the places
-    in them a pick was made from, the picks]."""
+def call(cmd, n, parts, threads=THREADS):
+    """The oracle or tests/run.s: (reply bytes, generated ids, the LOGITS line's hash, its numbers)."""
+    r = subprocess.run(cmd + [str(threads), str(n), "3", ids(parts)], capture_output=True)
+    err = r.stderr.decode(errors="replace")
+    gen = re.search(r"GEN_TOKENS:([0-9,]*)", err)
+    lg = re.search(r"LOGITS:([0-9,]*)", err)
+    if r.returncode or not gen or not lg:
+        return None, None, None, 0
+    return (r.stdout, [int(x) for x in gen.group(1).split(",") if x], hashlib.sha256(lg.group(1).encode()).hexdigest(),
+            lg.group(1).count(",") + 1)
+
+
+def prompt_ids(oracle, text, think):
+    r = subprocess.run(oracle + ["1", "0", "0", text], capture_output=True, check=True)
+    mid = [int(x) for x in re.search(r"PROMPT_TOKENS:([0-9,]*)", r.stderr.decode()).group(1).split(",") if x]
+    return [BOS, IM_START, USER, NL] + mid + [IM_END, NL, IM_START, ASSISTANT, NL, THINK] + ([] if think else [THINK_END])
+
+
+def talk(oracle, lines, n, think, ctx):
+    """A conversation as generate (kernel.s) holds it: the turns' (prompt ids, generated
+    ids), and the last call: its parts, LOGITS hash, numbers and last position."""
     ctx = ctx or CONTEXT
-    fed, turns, parts = [], [], []
+    parts, turns = [], []
     for line in lines:
-        prompt = run(args, 1, 1, think, line)[1]
-        if fed and len(fed) + len(prompt) + 64 >= ctx:
-            fed = []                            # no room: the conversation starts over
-        if fed:
-            prompt = prompt[1:]
-        else:
-            parts.append([fed, [], []])
-        prompt = prompt[:ctx]
-        fed += prompt
-        gen = run(args, 4, n, 2, fed)[2]
-        room = ctx - len(fed) + 1               # the token after which the context is full
+        prompt = prompt_ids(oracle, line, think)
+        fed = sum(map(len, parts))
+        if fed and fed + len(prompt) + 64 >= ctx:
+            parts, fed = [], 0                  # no room: the conversation starts over
+        prompt = (prompt[1:] if fed else prompt)[:ctx]
+        parts = parts + [prompt]
+        fed += len(prompt)
+        _, gen, lg, count = call(oracle, n, parts)
+        last = (list(parts), lg, count, fed + len(gen) - (len(gen) == n))
+        room = ctx - fed + 1                    # the token after which the context is full
         full = len(gen) >= room
         gen = gen[:room] if full else gen
-        parts[-1][1] += range(len(fed) - 1, len(fed) - 1 + len(gen))
-        parts[-1][2] += gen
-        ended = not full and len(gen) < n
-        if ended:                               # the pick that ended it is one too
-            parts[-1][1].append(len(fed) + len(gen) - 1)
-            parts[-1][2].append(IM_END)
-        fed += gen[:-1] if full else gen
-        if len(fed) + 2 <= ctx:
-            fed += [IM_END, NL]
+        alone = gen[:-1] if full else list(gen)
+        if fed + len(alone) + 2 <= ctx:
+            alone += [IM_END, NL]
+        parts.append(alone)
         turns.append((prompt, gen))
-    return turns, parts
+    return turns, last
 
 
-def check(job):
-    """One stretch through the reference: (picks, those not its first, the furthest behind)."""
-    model, ids, places, picks = job
-    import numpy as np
-    import lfm3_ref
-    m = lfm3_ref.Model(model)
-    want = dict(zip(places, picks))
-    n = behind = 0
-    worst = 0.0
-    for pos, t in enumerate(ids[:max(places) + 1]):
-        lg = m.forward(t, pos, pos in want)
-        if pos in want:
-            gap = float(lg.max() - lg[want[pos]])
-            n, behind, worst = n + 1, behind + (gap > 0), max(worst, gap)
-    return n, behind, worst
+def verify(args):
+    cmd = shlex.split(args.prefix) + [args.run, args.model]
+    failed = False
+    m = json.load(open(os.path.join(OUT, "parity", "MANIFEST.json")))
+    for p in m["prompts"]:
+        want = [int(x) for x in open(os.path.join(OUT, "parity", p["name"] + ".gen_tok")).read().split(",")]
+        parts = [[int(x) for x in open(os.path.join(OUT, "parity", p["name"] + ".prompt_tok")).read().split(",")]]
+        for t in args.threads.split(","):
+            _, gen, lg, _ = call(cmd, p["max_tokens"], parts, t)
+            bad = gen != want or lg != p["logits_sha256"]
+            failed |= bad
+            print(f"  {'FAIL' if bad else 'ok  '}  {p['name']:16s} threads={t}  {p['logits']} sets of logits, "
+                  + ("not the oracle's" if bad else "every bit the oracle's"), flush=True)
+    m = json.load(open(os.path.join(OUT, "chat", "MANIFEST.json")))
+    for c in [] if args.prompts else m["chats"]:
+        lg = call(cmd, c["max_tokens"], [c["last_call"]])[2]
+        bad = lg != c["logits_sha256"]
+        failed |= bad
+        print(f"  {'FAIL' if bad else 'ok  '}  {c['name']:16s} threads={THREADS}  {c['logits']} sets of logits to position "
+              f"{c['positions']}, " + ("not the oracle's" if bad else "every bit the oracle's"), flush=True)
+    sys.exit(1 if failed else 0)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--run", required=True)
     ap.add_argument("--model", required=True)
-    ap.add_argument("--check", action="store_true", help="hold the recordings to tests/lfm3_ref.py (slow)")
-    ap.add_argument("--jobs", type=int, default=6, help="reference models at once, 8 GB each")
-    ap.add_argument("--margin", type=float, default=0.5)
+    ap.add_argument("--llama", help="a llama.cpp checkout at " + COMMIT + ", built with " + BUILD)
+    ap.add_argument("--build", default="build", help="its build directory")
+    ap.add_argument("--gguf")
+    ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--run")
+    ap.add_argument("--threads", default="1,3,4")
+    ap.add_argument("--prefix", default="")
+    ap.add_argument("--prompts", action="store_true", help="with --verify: the five prompts only")
     args = ap.parse_args()
-    base = {"sampling": "greedy (temp 0)", "threads_checked": list(THREADS), "model_sha256": sha256(args.model),
-            "recorded_from": "tests/run.s, token ids a token at a time (tests/lfm3_record.py)"}
-    jobs = []                                   # (what, stretch)
+    if args.verify:
+        verify(args)
+
+    L = os.path.abspath(args.llama)
+    rev = subprocess.run(["git", "-C", L, "rev-parse", "HEAD"], capture_output=True, check=True).stdout.decode().strip()
+    if not rev.startswith(COMMIT):
+        sys.exit(f"{L} is at {rev[:7]}, and the oracle is {COMMIT}")
+    exe = os.path.join(HERE, "..", "build", "oracle", "lfm3_oracle")
+    os.makedirs(os.path.dirname(exe), exist_ok=True)
+    subprocess.run(["gcc", "-O2", "-w", "-o", exe, os.path.join(HERE, "lfm3_oracle.c"), f"-I{L}/include", f"-I{L}/ggml/include",
+                    f"-L{L}/{args.build}/bin", "-lllama", "-lggml", "-lggml-base", f"-Wl,-rpath,{L}/{args.build}/bin"], check=True)
+    oracle = [exe, args.gguf]
+    cc = subprocess.run(["gcc", "--version"], capture_output=True, check=True).stdout.decode().splitlines()[0]
+    libc = subprocess.run(["ldd", "--version"], capture_output=True, check=True).stdout.decode().splitlines()[0]
+    base = {"sampling": "greedy (temp 0)", "model_sha256": sha256(args.model), "gguf_sha256": sha256(args.gguf),
+            "recorded_from": f"llama.cpp {rev[:7]} ({BUILD}; {cc}; {libc}), {THREADS} threads, context and batch {CONTEXT}, "
+                             "through tests/lfm3_oracle.c (tests/lfm3_record.py)"}
 
     there = os.path.join(OUT, "parity")
     os.makedirs(there, exist_ok=True)
     entries = []
     for name, prompt, n, think in PROMPTS:
-        runs = [run(args, t, n, think, prompt) for t in THREADS]
-        text, ptok, gtok = runs[0]
-        if any(r != runs[0] for r in runs[1:]):
-            sys.exit(f"{name}: output differs between thread counts {THREADS}")
-        if run(args, 4, n, 2, ptok) != runs[0]:
-            sys.exit(f"{name}: a token at a time gives another reply than batches")
+        ptok = prompt_ids(oracle, prompt, think)
+        text, gtok, lg, count = call(oracle, n, [ptok])
         open(os.path.join(there, name + ".txt"), "wb").write(text)
         for ext, val in ((".prompt_tok", ptok), (".gen_tok", gtok)):
             open(os.path.join(there, name + ext), "w").write(",".join(map(str, val)) + "\n")
         entries.append({"name": name, "prompt": prompt, "max_tokens": n, "think": think, "prompt_tokens": len(ptok),
-                        "gen_tokens": len(gtok), "text_sha256": hashlib.sha256(text).hexdigest()})
-        ended = len(gtok) < n
-        jobs.append((entries[-1], [ptok + gtok, list(range(len(ptok) - 1, len(ptok) - 1 + len(gtok) + ended)),
-                                   gtok + [IM_END] * ended]))
+                        "gen_tokens": len(gtok), "text_sha256": hashlib.sha256(text).hexdigest(),
+                        "logits": count, "logits_sha256": lg})
         print(f"  {name:16s} prompt_tok={len(ptok):3d} gen_tok={len(gtok):3d} bytes={len(text)}", flush=True)
-    parity = dict(base, prompts=entries)
+    with open(os.path.join(there, "MANIFEST.json"), "w") as f:
+        json.dump(dict(base, prompts=entries), f, indent=2, ensure_ascii=False)
+        f.write("\n")
 
     there = os.path.join(OUT, "chat")
     os.makedirs(there, exist_ok=True)
     entries, lines = [], None
     for name, said, n, think, ctx in CHATS:
         lines = said or lines
-        turns, parts = talk(args, lines, n, think, ctx)
+        turns, (parts, lg, count, at) = talk(oracle, lines, n, think, ctx)
         with open(os.path.join(there, name + ".tok"), "w") as f:
             for turn in turns:
-                f.write("".join(",".join(map(str, ids)) + "\n" for ids in turn))
+                f.write("".join(",".join(map(str, t)) + "\n" for t in turn))
         gen = sum(len(g) for _, g in turns)
-        entries.append({"name": name, "lines": lines, "max_tokens": n, "think": think, "ctx": ctx, "gen_tokens": gen})
-        jobs += [(entries[-1], part) for part in parts]
-        print(f"  {name:16s} turns={len(lines)} gen_tok={gen:4d} positions={sum(len(p[0]) for p in parts)}", flush=True)
-    chat = dict(base, chats=entries)
-
-    failed = False
-    if args.check:
-        import lfm3_ref
-        m = lfm3_ref.Model(args.model)
-        for name, prompt, n, think in PROMPTS:  # the tokenizer, which is exact
-            if m.chat(prompt.encode(), think) != [int(x) for x in open(os.path.join(OUT, "parity", name + ".prompt_tok")).read().split(",")]:
-                sys.exit(f"{name}: the reference's prompt tokens are not the engine's")
-        del m
-        order = sorted(range(len(jobs)), key=lambda i: -len(jobs[i][1][0]))
-        with ProcessPoolExecutor(args.jobs) as pool:
-            got = dict(zip(order, pool.map(check, [(args.model, *jobs[i][1]) for i in order])))
-        for i, (entry, _) in enumerate(jobs):
-            n, behind, worst = got[i]
-            r = entry.setdefault("reference", {"picks": 0, "not_its_first": 0, "furthest_behind": 0.0})
-            r["picks"] += n
-            r["not_its_first"] += behind
-            r["furthest_behind"] = round(max(r["furthest_behind"], worst), 4)
-        for entry in parity["prompts"] + chat["chats"]:
-            r = entry["reference"]
-            bad = r["furthest_behind"] > args.margin
-            failed |= bad
-            print(f"  {'FAIL' if bad else 'ok  '}  {entry['name']:16s} {r['picks']:4d} picks, {r['not_its_first']} not the "
-                  f"reference's first, the furthest {r['furthest_behind']:.4f} behind it")
-        for m in (parity, chat):
-            m["reference"] = f"tests/lfm3_ref.py, the engine's tokens fed in: every pick within {args.margin} of its largest logit"
-    for where, m in (("parity", parity), ("chat", chat)):
-        with open(os.path.join(OUT, where, "MANIFEST.json"), "w") as f:
-            json.dump(m, f, indent=2, ensure_ascii=False)
-            f.write("\n")
-    sys.exit(1 if failed else 0)
+        entries.append({"name": name, "lines": lines, "max_tokens": n, "think": think, "ctx": ctx, "gen_tokens": gen,
+                        "positions": at, "logits": count, "last_call": ids(parts), "logits_sha256": lg})
+        print(f"  {name:16s} turns={len(lines)} gen_tok={gen:4d} positions={entries[-1]['positions']}", flush=True)
+    with open(os.path.join(there, "MANIFEST.json"), "w") as f:
+        json.dump(dict(base, chats=entries), f, indent=2, ensure_ascii=False)
+        f.write("\n")
 
 
 if __name__ == "__main__":

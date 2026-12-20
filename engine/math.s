@@ -131,6 +131,7 @@ expf1:  dup     v0.4s, v0.s[0]
 expf4:  mov     v1.16b, v0.16b
 expf8:  expbody each2, e_clamp
 
+        .ifndef LFM3                            // (LFM3 has its own: engine/lfm3x.s)
 // ----------------------------------------------------------------------------
 // poly64: d3 = Horner polynomial in d2.   Clobbers x9, w10, d4.
 // x9 = coefficients, highest first, w10 = degree. Leaves x9 after the last.
@@ -374,6 +375,8 @@ fn rmsnorm
         b.ne    3b
 4:      ret
 
+        .endif
+
 // ----------------------------------------------------------------------------
 // void softmax(float *x, u64 n)
 // Sums exp(x - max) eight lanes at a time, v17 the low four and v18 the high
@@ -487,6 +490,7 @@ fn softmax
 10:     pop2    x29, x30
         ret
 
+        .ifndef LFM3
 // ----------------------------------------------------------------------------
 // void silu_mul(float *gate, const float *up, u64 n)
 // gate = silu(gate) * up, without overflow: with e = exp(-|x|),
@@ -562,6 +566,8 @@ fn silu_mul
         stp     q4, q5, [x0], #32
 4:      pop2    x29, x30
 2:      ret
+
+        .endif
 
 // ----------------------------------------------------------------------------
 // void vec_add(float *dst, const float *src, u64 n)        dst += src

@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
-"""LFM3-1.7B from the vendor's GGUF (LFM3-1.7B-QAD-Q4_0.gguf) to .asmbin v6,
-the file the MODEL=lfm3 image reads (docs/DESIGN.md, D22).
+"""LFM3-1.7B from the vendor's GGUF (LFM3-1.7B-QAD-Q4_0.gguf) to .asmbin v7,
+the file the MODEL=lfm3 image reads (docs/DESIGN.md, D22 and D26).
 
     lfm3_export.py IN.gguf OUT.asmbin
 
-Nothing is computed again but the embedding: every layer matrix keeps the
-vendor's 4-bit codes and half-precision scales, laid out for engine/lfm3mm.s;
-the embedding, which is also the output layer, is the vendor's Q6_K values
-rounded to 8 bits with a scale per 32, the rows engine/matmul.s and
-engine/head2.s read.
+No weight is computed again: every layer matrix keeps the vendor's 4-bit
+codes and half-precision scales, laid out for engine/lfm3mm.s, and the
+embedding, which is also the output layer, keeps the vendor's 6-bit values,
+their scales of 16 and of 256, laid out for engine/lfm3out.s. What is
+computed is the table of rotations, the cosine and sine of every position's
+angles as llama.cpp's library takes them from glibc (rotations below).
 
 The file (all little-endian; engine/constants.inc has the offsets):
 
-  header, 128 bytes         as .asmbin v2's, version 6, flags 79, no layer
-                            stride: the layers differ in size
+  header, 128 bytes         as .asmbin v2's, version 7, flags 79; the
+                            context limit is the rotations' positions; where
+                            v2 has the layer stride, the rotations' offset:
+                            the layers differ in size
   tokenizer                 six u64 offsets, then: the token of each byte
                             value; each token's bytes; the merge table (2^19
                             entries of key, merged, rank); the class of every
@@ -22,7 +25,8 @@ The file (all little-endian; engine/constants.inc has the offsets):
                             2 number, 3 white space, 4 CR or LF); the table
                             of whole pieces (2^18 token ids by the FNV-1a of
                             their bytes)
-  embedding                 vocab rows of dim int8 and dim/32 fp16 scales
+  embedding                 vocab rows of dim int8, dim/16 int8 scales and
+                            dim/256 fp16 scales
   24 layers, each           u32 kind (0 convolution, 1 attention over all
                             positions, 2 over the last 256), 60 zero bytes;
                             the four norms [dim]; with attention the q and k
@@ -33,6 +37,15 @@ The file (all little-endian; engine/constants.inc has the offsets):
                                 o [dim x dim]
                               both: gate|up [2 hidden x dim], down [dim x hidden]
   output norm [dim]
+  rotations                 for attention over all positions and then for
+                            attention over the last 256: for each position
+                            head_dim/2 cosines and then as many sines, float32
+
+An embedding row is the vendor's Q6_K: a weight is d x sc x (q - 32), d the
+scale of its 256, sc of its 16. The row has q - 32 a byte each, in the order
+engine/lfm3out.s takes them, 64 bytes for each four sixteens: byte
+16i + 4l + t, each of i, l and t 0 to 3, is weight 4i + t of sixteen l; then
+every sc, a byte each, and every d.
 
 A 4-bit row is K/2 bytes of codes and then K/32 fp16 scales, one per
 sub-block of 32 weights, and a weight is its scale times (code - 8). The
@@ -45,6 +58,7 @@ number of four bits). Version 5 had the vendor's order.
 Host tool: Python 3 and numpy, nothing else. The GGUF reader below reads what
 this one file has.
 """
+import hashlib
 import struct
 import sys
 import unicodedata
@@ -52,7 +66,8 @@ import unicodedata
 import numpy as np
 
 MAGIC = 0x4C4D5341
-VERSION = 6
+VERSION = 7
+POSITIONS = 8192                # the rotations' table
 FLAGS = 79
 HT_BITS = 19
 HT_MULT = 0x9E3779B97F4A7C15
@@ -132,38 +147,28 @@ class Gguf:
         codes = np.concatenate([qs & 15, qs >> 4], axis=2).reshape(rows, k)
         return codes, scales
 
-    def q6_k(self, name, rows, k):
-        """The matrix as float32 [rows, k]."""
+    def q6_k(self, name, rows, k, r0, r1):
+        """Rows r0 to r1 of the matrix as (values [n, k] 0..63, scales [n, k/16] int8, scales [n, k/256] fp16)."""
         dims, b = self.raw(name, GGUF_Q6_K, rows * k // 256 * 210)
         assert tuple(dims) == (k, rows), (name, dims)
-        out = np.empty((rows, k), np.float32)
-        step = 4000
-        for r0 in range(0, rows, step):
-            blk = b[r0 * (k // 256) * 210:(r0 + step) * (k // 256) * 210].reshape(-1, 210)
-            ql = blk[:, :128].reshape(-1, 2, 64)
-            qh = blk[:, 128:192].reshape(-1, 2, 32)
-            sc = blk[:, 192:208].view(np.int8).reshape(-1, 2, 4, 2).astype(np.float32)
-            d = blk[:, 208:210].copy().view(np.float16).astype(np.float32).reshape(-1, 1, 1, 1)
-            lo = ql & 15
-            hi = ql >> 4
-            q = np.stack([lo[:, :, :32] | ((qh >> 0) & 3) << 4, lo[:, :, 32:] | ((qh >> 2) & 3) << 4,
-                          hi[:, :, :32] | ((qh >> 4) & 3) << 4, hi[:, :, 32:] | ((qh >> 6) & 3) << 4], axis=2)
-            q = q.astype(np.int8).astype(np.float32) - np.float32(32)       # [n, 2, 4, 32]
-            y = (d * sc).reshape(-1, 2, 4, 2, 1) * q.reshape(-1, 2, 4, 2, 16)
-            out[r0:r0 + step] = y.reshape(-1, k)
-        return out
+        r1 = min(r1, rows)
+        blk = b[r0 * (k // 256) * 210:r1 * (k // 256) * 210].reshape(-1, 210)
+        ql = blk[:, :128].reshape(-1, 2, 64)
+        qh = blk[:, 128:192].reshape(-1, 2, 32)
+        lo = ql & 15
+        hi = ql >> 4
+        q = np.stack([lo[:, :, :32] | ((qh >> 0) & 3) << 4, lo[:, :, 32:] | ((qh >> 2) & 3) << 4,
+                      hi[:, :, :32] | ((qh >> 4) & 3) << 4, hi[:, :, 32:] | ((qh >> 6) & 3) << 4], axis=2)
+        return (q.reshape(r1 - r0, k), blk[:, 192:208].copy().view(np.int8).reshape(r1 - r0, k // 16),
+                blk[:, 208:210].copy().view(np.float16).reshape(r1 - r0, k // 256))
 
 
 # --- rows -------------------------------------------------------------------
-def rows_q8(w):
-    """float32 [rows, k] to int8 values and fp16 scales, a scale per 32."""
-    rows, k = w.shape
-    blk = w.reshape(rows, k // 32, 32)
-    d = (np.abs(blk).max(axis=2) / np.float32(127)).astype(np.float16)
-    d32 = d.astype(np.float32)
-    inv = np.where(d32 > 0, np.float32(1) / np.where(d32 > 0, d32, 1), 0).astype(np.float32)
-    q = np.clip(np.rint(blk * inv[:, :, None]), -127, 127).astype(np.int8)
-    return np.concatenate([q.reshape(rows, k).view(np.uint8), d.view(np.uint8).reshape(rows, k // 16)], axis=1)
+def rows_q6(q, sc, d):
+    """Q6_K's parts ([rows, k] 0..63, [rows, k/16] int8, [rows, k/256] fp16) to the rows of the file."""
+    rows, k = q.shape
+    v = (q.astype(np.int8) - 32).reshape(rows, k // 64, 4, 4, 4).transpose(0, 1, 3, 2, 4)      # [64][i][l][t]
+    return np.concatenate([v.reshape(rows, k).view(np.uint8), sc.view(np.uint8), d.view(np.uint8).reshape(rows, k // 128)], axis=1)
 
 
 def rows_q4(codes, scales):
@@ -172,6 +177,87 @@ def rows_q4(codes, scales):
     c = codes.reshape(rows, k // 128, 4, 4, 2, 4).transpose(0, 1, 3, 2, 4, 5)   # [four][i][l][half][t]
     packed = (c[:, :, :, :, 0, :] | (c[:, :, :, :, 1, :] ^ 8) << 4).reshape(rows, k // 2)
     return np.concatenate([packed, scales.view(np.uint8).reshape(rows, k // 16)], axis=1)
+
+
+# --- rotations --------------------------------------------------------------
+# llama.cpp rotates pair i of a head at position p by the angle theta_i / f_i,
+# theta_0 = p and theta_(i+1) = theta_i x powf(base, -2 / 128), each a float32,
+# f the model's rope_freqs for attention over all positions and 1 for the
+# other; and takes cosf and sinf of it from the C library. Its output is held
+# to the build of it that ran on glibc 2.39 for aarch64, so the three are
+# written out here as that library computes them: the two powers as constants,
+# and sinf and cosf step for step in doubles (after ARM's Optimized Routines,
+# which is where glibc has them from; MIT). The library fuses some of the
+# multiply-and-add steps and this does not: for every angle of the table that
+# gives the same float32, which the table's SHA-256 holds it to.
+SCALE_FULL = float.fromhex("0x1.9c9758p-1")     # powf(1e6, -2 / 128)
+SCALE_NEAR = float.fromhex("0x1.bb5faep-1")     # powf(1e4, -2 / 128)
+ROTATIONS_SHA = "ab1d7b3fd1872cc33a0cc53a121e21f16aec70c6c08c27cdd7e69f1b984cea14"
+H = float.fromhex
+HPI_INV, HPI = H("0x1.45f306dc9c883p-1"), H("0x1.921fb54442d18p+0")
+C = [H("0x1p+0"), H("-0x1.ffffffd0c621cp-2"), H("0x1.55553e1068f19p-5"), H("-0x1.6c087e89a359dp-10"), H("0x1.99343027bf8c3p-16")]
+S = [H("-0x1.555545995a603p-3"), H("0x1.1107605230bc4p-7"), H("-0x1.994eb3774cf24p-13")]
+PI63 = H("0x1.921fb54442d18p-62")
+INV_PIO4 = np.array([0xa2, 0xa2f9, 0xa2f983, 0xa2f9836e, 0xf9836e4e, 0x836e4e44, 0x6e4e4415, 0x4e441529, 0x441529fc, 0x1529fc27,
+                     0x29fc2757, 0xfc2757d1, 0x2757d1f5, 0x57d1f534, 0xd1f534dd, 0xf534ddc0, 0x34ddc0db, 0xddc0db62, 0xc0db6295,
+                     0xdb629599, 0x6295993c, 0x95993c43, 0x993c4390, 0x3c439041], np.uint64)
+SIGN = np.array([1.0, -1.0, -1.0, 1.0])
+
+def _reduce(x):
+    """x float32 >= 0, finite: (n, r, small) with x = n pi/2 + r; small where |x| < pi/4 (n 0, r x)."""
+    xi = x.view(np.uint32).astype(np.uint64)
+    top = (xi >> np.uint64(20)) & np.uint64(0x7ff)
+    xd = x.astype(np.float64)
+    z = xd * HPI_INV                                         # up to 120
+    kd = np.floor(z); kd = kd + (z - kd >= 0.5)
+    r1 = xd - kd * HPI
+    j = ((xi >> np.uint64(26)) & np.uint64(15)).astype(np.int64)      # above 120
+    m = ((xi & np.uint64(0x7fffff)) | np.uint64(0x800000)) << ((xi >> np.uint64(23)) & np.uint64(7))
+    m &= np.uint64(0xffffffff)
+    res0 = (m * INV_PIO4[j]) & np.uint64(0xffffffff)
+    res2 = m * INV_PIO4[j + 8]
+    with np.errstate(over="ignore"):
+        res0 = ((res0 << np.uint64(32)) | (res2 >> np.uint64(32))) + m * INV_PIO4[j + 4]
+        n2 = (res0 + (np.uint64(1) << np.uint64(61))) >> np.uint64(62)
+        res0 = res0 - (n2 << np.uint64(62))
+    r2 = res0.view(np.int64).astype(np.float64) * PI63
+    small, big = top <= 0x3f3, top > 0x42e
+    n = np.where(small, 0, np.where(big, n2.astype(np.int64), kd.astype(np.int64)))
+    r = np.where(small, xd, np.where(big, r2, r1))
+    return n, r, top
+
+def _cpoly(x2, neg):
+    c = [np.where(neg, -v, v) for v in C]
+    x4 = x2 * x2
+    return (c[0] + x2 * c[1] + x4 * c[2]) + (c[3] + x2 * c[4]) * (x2 * x4)
+
+def _spoly(x, x2):
+    x3 = x * x2
+    return (x + x3 * S[0]) + (S[1] + x2 * S[2]) * (x2 * x3)
+
+def cosf(x):
+    x = np.asarray(x, np.float32)
+    n, r, top = _reduce(x)
+    x2 = r * r
+    y = np.where(n & 1, _spoly(r * SIGN[n & 3], x2), _cpoly(x2, (n & 2) != 0))
+    return np.where(top <= 0x397, np.float32(1), y.astype(np.float32))
+
+def sinf(x):
+    x = np.asarray(x, np.float32)
+    n, r, top = _reduce(x)
+    x2 = r * r
+    y = np.where(n & 1, _cpoly(x2, (n & 2) != 0), _spoly(r * SIGN[n & 3], x2))
+    return np.where(top <= 0x397, x, y.astype(np.float32))
+
+
+def rotations(n_pos, scale, ff):
+    """[n_pos, 2, 64] float32: the cosines and the sines of each position's angles."""
+    theta = np.arange(n_pos, dtype=np.float32)
+    th = np.empty((n_pos, 64), np.float32)
+    for i in range(64):
+        th[:, i] = theta / np.float32(ff[i])
+        theta = (theta * np.float32(scale)).astype(np.float32)
+    return np.stack([cosf(th), sinf(th)], axis=1)
 
 
 # --- the tokenizer ----------------------------------------------------------
@@ -297,9 +383,9 @@ def main():
              int(kv["lfm3.shortconv.l_cache"]))
     if fixed != (256, 10000.0, 7):                   # what engine/constants.inc holds
         sys.exit("window, its rotation's base or the taps are not the engine's: %r" % (fixed,))
+    if head_dim != 128 or float(kv["lfm3.rope.freq_base"]) != 1e6:
+        sys.exit("a head's size or the rotation's base is not what the rotations here are for")
     freqs = g.f32("rope_freqs.weight")
-    if not (np.all(freqs[:32] == 1) and np.all(freqs[32:] > 1e29)):
-        sys.exit("the rotated pairs are not the first 32")
 
     out = open(sys.argv[2], "wb")
 
@@ -311,10 +397,8 @@ def main():
     out.write(tokenizer(g, vocab))
     pad()
     off_emb = out.tell()
-    emb = g.q6_k("token_embd.weight", vocab, dim)
     for r0 in range(0, vocab, 8000):
-        out.write(rows_q8(emb[r0:r0 + 8000]).tobytes())
-    del emb
+        out.write(rows_q6(*g.q6_k("token_embd.weight", vocab, dim, r0, r0 + 8000)).tobytes())
     pad()
     off_layers = out.tell()
 
@@ -354,15 +438,21 @@ def main():
     off_norm = out.tell()
     out.write(g.f32("output_norm.weight").tobytes())
     pad()
+    off_rot = out.tell()
+    rot = np.concatenate([rotations(POSITIONS, SCALE_FULL, freqs), rotations(POSITIONS, SCALE_NEAR, np.ones(64, np.float32))])
+    if hashlib.sha256(rot.tobytes()).hexdigest() != ROTATIONS_SHA:
+        sys.exit("the rotations are not the ones llama.cpp's were checked against")
+    out.write(rot.tobytes())
+    pad()
     size = out.tell()
 
     names = [t.decode() for t in kv["tokenizer.ggml.tokens"]]
     eos = (names.index("<|im_end|>"), names.index("<|endoftext|>"))
     out.seek(0)
     out.write(struct.pack("<II8I2f4I7QI", MAGIC, VERSION, dim, hidden, layers, heads, n_kv, head_dim, vocab,
-                          int(kv["lfm3.context_length"]), float(kv["lfm3.attention.layer_norm_rms_epsilon"]),
+                          POSITIONS, float(kv["lfm3.attention.layer_norm_rms_epsilon"]),
                           float(kv["lfm3.rope.freq_base"]), eos[0], eos[1], (1 << HT_BITS) - 1, FLAGS,
-                          off_tok, off_emb, off_layers, 0, off_norm, size, 0, 0))
+                          off_tok, off_emb, off_layers, off_rot, off_norm, size, 0, 0))
     out.close()
     print("%s: %d bytes" % (sys.argv[2], size))
 

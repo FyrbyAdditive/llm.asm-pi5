@@ -1,11 +1,8 @@
 {
   "sampling": "greedy (temp 0)",
-  "threads_checked": [
-    1,
-    4
-  ],
-  "model_sha256": "49a943c10f6af046b5f3d84a3de51d1afbd92eabf13bafcad4ec312c158e4487",
-  "recorded_from": "tests/run.s, token ids a token at a time (tests/lfm3_record.py)",
+  "model_sha256": "ac7b15a025f5c7afb6d61fb11164aee0e36c6825b7ee85c13bd5fb5eae774ea2",
+  "gguf_sha256": "43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452",
+  "recorded_from": "llama.cpp 3ea58b1 (-DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0; ldd (Ubuntu GLIBC 2.39-0ubuntu8.13) 2.39), 4 threads, context and batch 2048, through tests/lfm3_oracle.c (tests/lfm3_record.py)",
   "prompts": [
     {
       "name": "phase1-cache-64",
@@ -14,12 +11,9 @@
       "think": false,
       "prompt_tokens": 33,
       "gen_tokens": 64,
-      "text_sha256": "655602e40df13d9d67aac8e106cf31ebacf54b1304bbcdcc0d1480a476ec4e1f",
-      "reference": {
-        "picks": 64,
-        "not_its_first": 1,
-        "furthest_behind": 0.0883
-      }
+      "text_sha256": "c3457770adda5218fed889666339c097aef223b7f83e2ab3e1e9dc7ba47fd53b",
+      "logits": 64,
+      "logits_sha256": "1370bb98bcb2e2785d32128d36a6bc0d13c135f4c134d0904704663b84d9d3fd"
     },
     {
       "name": "en-concise-64",
@@ -29,11 +23,8 @@
       "prompt_tokens": 23,
       "gen_tokens": 64,
       "text_sha256": "b2081c536961ab091f4437149ec250d35058ff2b79c941d16189d10bafd2c013",
-      "reference": {
-        "picks": 64,
-        "not_its_first": 0,
-        "furthest_behind": 0.0
-      }
+      "logits": 64,
+      "logits_sha256": "11437dc728c0a55ffbe9a667604b4eff5571df7a0229ffc21c66a272d93c68e1"
     },
     {
       "name": "ru-utf8-64",
@@ -42,12 +33,9 @@
       "think": false,
       "prompt_tokens": 33,
       "gen_tokens": 64,
-      "text_sha256": "fe254476021bf6dcc2ab38aa656b7bf268fe0f3610e76eda44c5cb5f036e139a",
-      "reference": {
-        "picks": 64,
-        "not_its_first": 1,
-        "furthest_behind": 0.053
-      }
+      "text_sha256": "1bd90c97c34d181e8728831f6498943f795c547084a28c3365cfe375cb1cd205",
+      "logits": 64,
+      "logits_sha256": "f7d3c53bbaedce54355db4c8aec9e6def5d60f9cbcf77a0d323ac47e803ed4c6"
     },
     {
       "name": "logic-math-96",
@@ -55,13 +43,10 @@
       "max_tokens": 96,
       "think": false,
       "prompt_tokens": 38,
-      "gen_tokens": 54,
-      "text_sha256": "b14ae0b91d1c843ba2238ba09a9ca251389cafd8d6d6391b2b252177cc97b387",
-      "reference": {
-        "picks": 55,
-        "not_its_first": 2,
-        "furthest_behind": 0.0116
-      }
+      "gen_tokens": 60,
+      "text_sha256": "39980c80bbb98119a5b64f893485f2bcb3eb40f6ac95660f8237a238ad6c3831",
+      "logits": 61,
+      "logits_sha256": "171053317aa9fef0e11fce1badb2ef1deea76d9e01d400424bde2be0799e537b"
     },
     {
       "name": "think-mode-192",
@@ -71,12 +56,8 @@
       "prompt_tokens": 18,
       "gen_tokens": 192,
       "text_sha256": "9c51886018fc7a4a12da62cc2bf8a5e297b6c9a3362454e45558f4847b9daf47",
-      "reference": {
-        "picks": 192,
-        "not_its_first": 1,
-        "furthest_behind": 0.0077
-      }
+      "logits": 192,
+      "logits_sha256": "a1b23eac8f7f64f0b60aaa8461168598141f18526fc56827f7c921c32734a459"
     }
-  ],
-  "reference": "tests/lfm3_ref.py, the engine's tokens fed in: every pick within 0.5 of its largest logit"
+  ]
 }

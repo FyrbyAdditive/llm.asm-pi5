@@ -587,6 +587,9 @@ fn generate
         fcmp    s0, #0.0                        // them (1), or for a greedy pick
         mov     x3, #1                          // enough to find the largest (2)
         cinc    x3, x3, le
+        .ifdef  LFM3
+        mov     x4, x22                         // and how far into the turn it is
+        .endif
         bl      forward_n
         add     x22, x22, x0
         add     x21, x21, x0
@@ -954,7 +957,7 @@ s_no_model:     .asciz  "\nfatal: no model (pass it as the initrd)\n"
         .endif
         .endif
         .ifdef  LFM3
-s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v6 LFM3 model\n"
+s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v7 LFM3 model\n"
         .else
         .ifdef  Q4K
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v4 Qwen3 Q4_K model\n"

@@ -5,9 +5,10 @@
 #   MODEL=1.7b      with any target: the image, drivers and tests for Qwen3-1.7B
 #                   with Q4_K layers (docs/DESIGN.md, D17), in directories of their
 #                   own. The default, 0.6b, is Qwen3-0.6B Q8_0.
-#   MODEL=lfm3      the same for LFM3-1.7B (docs/DESIGN.md, D22). It has no oracle:
-#                   its tests compare with tests/expected/lfm3, the engine's own
-#                   tokens held to a NumPy model of it (tests/lfm3_record.py).
+#   MODEL=lfm3      the same for LFM3-1.7B (docs/DESIGN.md, D22). Its oracle is
+#                   llama.cpp on the vendor's file (D26): its tests compare with
+#                   tests/expected/lfm3, llama.cpp's tokens and a hash of its
+#                   logits (tests/lfm3_record.py).
 #   RAM=8           with BOARD=rpi5 and MODEL=1.7b or lfm3: the image for the Pi 5 with 8 GB
 #                   (docs/DESIGN.md, D20). Without it, the one for 16 GB.
 #   make run        chat with it in QEMU; ARGS='prompt="..." max_tokens=64' for bootargs
@@ -42,15 +43,17 @@ Q4K     := $(filter 1.7b lfm3,$(MODEL))
 V       := $(if $(LFM),-lfm3,$(if $(Q4K),-1.7b))
 QSYM    := $(if $(Q4K),Q4K) $(if $(LFM),LFM3)
 K4      := $(if $(LFM),lfm3mm,$(if $(Q4K),matmul4))
-ENGINE  := math matmul $(K4) head2 tokenizer $(if $(LFM),lfm3,transformer)
+ENGINE  := math $(if $(LFM),lfm3mm lfm3x lfm3out,matmul $(K4)) head2 tokenizer $(if $(LFM),lfm3,transformer)
 FILE    := models/$(if $(LFM),lfm3-1.7b-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0)).asmbin
 export REFS := $(if $(LFM),lfm3,$(if $(Q4K),1.7b))
 # What the tests compare with, and the check of the 4-bit kernel: the oracle's
-# vectors for Q4_K rows, NumPy for LFM3's.
-ORACLE  := $(if $(LFM),the recording,the oracle)
-KQ4     := $(if $(LFM),,$(if $(Q4K),--q4k))
+# vectors for Q4_K rows, NumPy for LFM3's. Of the oracle's vectors LFM3's
+# build has the routines of engine/math.s that it links.
+ORACLE  := $(if $(LFM),llama.cpp's recording,the oracle)
+, := ,
+KQ4     := $(if $(LFM),--kernel fast_expf_avx2$(,)fast_expf_scalar$(,)softmax_avx2$(,)vec_add_avx2$(,)argmax_f32$(,)sample_top_p,$(if $(Q4K),--q4k))
 # File-private routines the test driver calls directly.
-PRIVATE := expf4 expf1 sincos64 log64 exp64 g_xq g_pool g_h2l
+PRIVATE := expf4 expf1 sincos64 log64 exp64 g_xq g_pool g_h2l ll_expf
 
 E        := $(BUILD)/engine$(V)
 ENGINE_O := $(ENGINE:%=$(E)/%.o) $(E)/smp.o
@@ -82,7 +85,7 @@ $(T)/%.o: $(E)/%.o
 	@mkdir -p $(T)
 	objcopy $(PRIVATE:%=--globalize-symbol=%) $< $@
 
-$(T)/kt.o: tests/kt.s macros.inc
+$(T)/kt.o: tests/kt.s macros.inc engine/constants.inc
 	@mkdir -p $(T)
 	$(AS) $(ASFLAGS) $(QSYM:%=--defsym %=1) $< -o $@
 
@@ -90,7 +93,7 @@ $(T)/run.o: tests/run.s macros.inc engine/constants.inc
 	@mkdir -p $(T)
 	$(AS) $(ASFLAGS) $< -o $@
 
-KERNELS := math matmul $(K4) head2
+KERNELS := math $(if $(LFM),lfm3mm lfm3x lfm3out,matmul $(K4)) head2
 $(T)/kt: $(T)/kt.o $(KERNELS:%=$(T)/%.o)
 	ld -static $^ -o $@
 
@@ -133,16 +136,16 @@ $(T)/ser: tests/ser.s serial.s macros.inc
 	$(AS) $(ASFLAGS) serial.s -o $(T)/serial.o
 	ld -static $(T)/ser.o $(T)/serial.o -o $@
 
-test: $(T)/kt $(T)/kt-exact $(T)/run $(T)/run-exact $(T)/card $(T)/fb $(T)/rp1 $(T)/ser
+test: $(T)/kt $(if $(LFM),,$(T)/kt-exact $(T)/run-exact) $(T)/run $(T)/card $(T)/fb $(T)/rp1 $(T)/ser
 	@echo "== kernel vectors, native"
 	@python3 tests/kernels.py --driver $(T)/kt --sdot $(KQ4)
 	@echo "== kernel vectors, $(A76)"
 	@python3 tests/kernels.py --driver $(T)/kt --sdot $(KQ4) --run "$(A76)"
 ifneq ($(LFM),)
-	@echo "== LFM3's 4-bit rows against NumPy, native and $(A76)"
+	@echo "== LFM3's routines against NumPy, native and $(A76)"
 	@python3 tests/lfm3_kernel.py --driver $(T)/kt
 	@python3 tests/lfm3_kernel.py --driver $(T)/kt --run "$(A76)"
-endif
+else
 	@echo "== matmul kernels, verification build (EXACT=1), native and $(A76)"
 	@python3 tests/kernels.py --driver $(T)/kt-exact --kernel matmul_q8_0_range,quantize_x_q8_0
 	@python3 tests/kernels.py --driver $(T)/kt-exact --kernel matmul_q8_0_range --run "$(A76)"
@@ -150,6 +153,7 @@ endif
 	@python3 tests/head2.py --driver $(T)/kt
 	@python3 tests/head2.py --driver $(T)/kt --run "$(A76)"
 	@python3 tests/head2.py --driver $(T)/kt-exact
+endif
 	@echo "== the model's file from card images (fat.s), native and $(A76)"
 	@python3 tests/fat.py --driver $(T)/card
 	@python3 tests/fat.py --driver $(T)/card --run "$(A76)"
@@ -163,6 +167,12 @@ endif
 	@python3 tests/frames.py --driver $(T)/ser
 	@python3 tests/frames.py --driver $(T)/ser --run "$(A76)"
 	@sh tests/checks.sh $(E)
+ifneq ($(LFM),)
+	@echo "== parity with $(ORACLE): the replies' bytes and tokens"
+	@python3 tests/parity.py --run $(T)/run --model $(FILE) --threads 1,2,3,4,8
+	@echo "== every logit $(ORACLE): the prompts, and the conversations to their last turn"
+	@python3 tests/lfm3_record.py --verify --run $(T)/run --model $(FILE)
+else
 	@echo "== parity with $(ORACLE), verification build (EXACT=1)"
 	@python3 tests/parity.py --run $(T)/run-exact --model $(FILE) --threads 1,4
 	@echo "== parity with $(ORACLE), shipped sdot kernel"
@@ -170,13 +180,20 @@ endif
 	@echo "== a batch and a token at a time: the same logits and cache, both kernels"
 	@python3 tests/same.py --run $(T)/run --model $(FILE) --threads 1,4
 	@python3 tests/same.py --run $(T)/run-exact --model $(FILE) --threads 4
+endif
 
 # Whole-engine parity on the real model under an emulated Cortex-A76: about
 # five minutes, so not part of `make test`.
+ifneq ($(LFM),)
+test-a76: $(T)/run
+	python3 tests/parity.py --run $(T)/run --model $(FILE) --threads 4 --prefix "$(A76)"
+	python3 tests/lfm3_record.py --verify --prompts --threads 4 --run $(T)/run --model $(FILE) --prefix "$(A76)"
+else
 test-a76: $(T)/run $(T)/run-exact
 	python3 tests/parity.py --run $(T)/run --model $(FILE) --threads 4 --prefix "$(A76)"
 	python3 tests/parity.py --run $(T)/run-exact --model $(FILE) --threads 4 --prefix "$(A76)"
 	python3 tests/same.py --run $(T)/run --model $(FILE) --threads 4 --prefix "$(A76)"
+endif
 
 # --- the image -------------------------------------------------------------
 # BOARD=virt (QEMU, the default) or BOARD=rpi5. EXACT=1 links the verification
@@ -247,7 +264,7 @@ probe: $(I)/probe.img
 	@wc -c $<
 
 # The kernel bench (M8): engine/matmul.s alone behind the image's boot code.
-KBENCH_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(I)/matmul.o $(K4:%=$(I)/%.o) $(I)/kbench.o $(SCREEN:%=$(I)/%.o)
+KBENCH_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(if $(LFM),,$(I)/matmul.o) $(K4:%=$(I)/%.o) $(I)/kbench.o $(SCREEN:%=$(I)/%.o)
 
 $(I)/kbench.o: tests/kbench.s macros.inc board.inc
 	@mkdir -p $(I)

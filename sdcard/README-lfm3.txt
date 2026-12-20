@@ -3,7 +3,7 @@ llm.asm-pi: LFM3 chat on a Raspberry Pi 5, on bare metal
 
 This card boots a Raspberry Pi 5 straight into a chat with Liquid AI's
 LFM3-1.7B language model. There is no operating system on it. The program
-that runs the model is 30 KB of AArch64 assembly on the Pi's four Cortex-A76
+that runs the model is 31 KB of AArch64 assembly on the Pi's four Cortex-A76
 cores. The same files work from a USB stick, with the program built for that.
 
 The model is not this project's and has its own licence: see the end of this
@@ -86,9 +86,9 @@ What is on the card, and whose it is
                          AI's file of 4-bit weights
                          (LFM3-1.7B-QAD-Q4_0.gguf, at
                          huggingface.co/LiquidAI/LFM3-1.7B-GGUF) by this
-                         project's tools/lfm3_export.py: the same weights
-                         laid out for this program, and the output layer
-                         quantised anew.
+                         project's tools/lfm3_export.py: the same weights,
+                         every one, laid out for this program, with a table
+                         added that the program would otherwise compute.
   MODEL-LICENSE.txt      the LFM Open License v1.0, as Liquid AI publishes
                          it. It covers model.asmbin and goes with every copy
                          of it.

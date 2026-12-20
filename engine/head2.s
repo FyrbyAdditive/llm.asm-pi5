@@ -155,6 +155,92 @@
 
         .text
 
+        .ifdef  LFM3
+// LFM3's rows (engine/lfm3out.s; docs/DESIGN.md, D26) are not the kernel's of
+// engine/matmul.s: a byte a weight, q, then a scale sc for each sixteen and d
+// for each 256, a weight d sc q with |q| <= 32, and the bytes in that
+// kernel's order. A column here is a byte's place in the row, which is also
+// its value's place in the vector as out_quant leaves it, so nothing is put
+// in another order; the caller gives the gains in that order. What the first
+// pass is held to is that kernel's logit, and the limit above holds for it
+// as it stands: its float steps lose less than 2^-20 |W| sx |X|.
+//
+// h2row: the filed row x0, x2 long. To x1 its weights at the row scale,
+// rounded, each where its q lies; at x1 + 4096 what each sixteen's q is
+// times to be at that scale unrounded. s0 = the scale: the largest |d sc|
+// times 32 / 127.
+h2row:  add     x10, x0, x2                     // sc
+        add     x11, x10, x2, lsr #4            // d
+        add     x13, x1, #4096
+        lsr     x6, x2, #8
+        movi    v0.2d, #0
+1:      ldr     h1, [x11], #2                   // d sc of a 256's sixteens
+        fcvt    s1, h1
+        ldr     q2, [x10], #16
+        sxtl    v3.8h, v2.8b
+        sxtl2   v2.8h, v2.16b
+        sxtl    v4.4s, v3.4h
+        sxtl2   v3.4s, v3.8h
+        sxtl    v5.4s, v2.4h
+        sxtl2   v2.4s, v2.8h
+        .irp    r, 4, 3, 5, 2
+        scvtf   v\r\().4s, v\r\().4s
+        fmul    v\r\().4s, v\r\().4s, v1.s[0]
+        fabs    v6.4s, v\r\().4s
+        fmaxnm  v0.4s, v0.4s, v6.4s
+        .endr
+        stp     q4, q3, [x13], #32
+        stp     q5, q2, [x13], #32
+        subs    x6, x6, #1
+        b.ne    1b
+        fmaxnmv s0, v0.4s
+        ldr     s1, k_row
+        fmul    s0, s0, s1
+        add     x13, x1, #4096
+        fcmp    s0, #0.0                        // (a row of zeros: its sixteens
+        b.eq    3f                              // are times 0 as they are)
+        dup     v1.4s, v0.s[0]
+        lsr     x6, x2, #6
+2:      ldr     q2, [x13]
+        fdiv    v2.4s, v2.4s, v1.4s
+        str     q2, [x13], #16
+        subs    x6, x6, #1
+        b.ne    2b
+        add     x13, x1, #4096
+3:      lsr     x6, x2, #6                      // 64 bytes: four sixteens, byte
+4:      ldr     q2, [x13], #16                  // 4 l + t of each 16 sixteen l's
+        mov     x12, #4
+5:      ldr     q3, [x0], #16
+        sxtl    v5.8h, v3.8b
+        sxtl2   v6.8h, v3.16b
+        sxtl    v7.4s, v5.4h
+        sxtl2   v5.4s, v5.8h
+        sxtl    v16.4s, v6.4h
+        sxtl2   v6.4s, v6.8h
+        .irp    r, 7, 5, 16, 6
+        scvtf   v\r\().4s, v\r\().4s
+        .endr
+        fmul    v7.4s, v7.4s, v2.s[0]
+        fmul    v5.4s, v5.4s, v2.s[1]
+        fmul    v16.4s, v16.4s, v2.s[2]
+        fmul    v6.4s, v6.4s, v2.s[3]
+        .irp    r, 7, 5, 16, 6
+        fcvtns  v\r\().4s, v\r\().4s
+        .endr
+        xtn     v7.4h, v7.4s
+        xtn2    v7.8h, v5.4s
+        xtn     v16.4h, v16.4s
+        xtn2    v16.8h, v6.4s
+        xtn     v3.8b, v7.8h
+        xtn2    v3.16b, v16.8h
+        str     q3, [x1], #16
+        subs    x12, x12, #1
+        b.ne    5b
+        subs    x6, x6, #1
+        b.ne    4b
+        ret
+k_row:  .float  0.25196850                      // 32 / 127
+        .else
 // h2row: the filed row x0, x2 long, at its row scale, the largest of its
 // blocks', and rounded, to x1. s0 = the scale.
 h2row:
@@ -182,6 +268,7 @@ h2row:
         subs    x6, x6, #1
         b.ne    2b
         ret
+        .endif
 
 // ----------------------------------------------------------------------------
 // u64 head2_size(u64 N, u64 K)
@@ -303,6 +390,9 @@ fn head2_rows
         lsl     x24, x0, #2
         lsl     x21, x1, #2
         add     x9, x22, x22, lsr #4
+        .ifdef  LFM3
+        add     x9, x9, x22, lsr #7
+        .endif
         madd    x19, x24, x9, x19
         lsl     x9, x22, #1
         add     x9, x9, #2 * H2_COLS
@@ -316,6 +406,7 @@ fn head2_rows
         mov     x2, x22
         bl      h2row
         fmov    s8, s0
+        .ifndef LFM3
         add     x13, x28, #4096                 // and what each block is times, to
         add     x10, x19, x22                   // be at that scale unrounded
         lsr     x12, x22, #5
@@ -328,6 +419,7 @@ fn head2_rows
 12:     str     s2, [x13], #4
         subs    x12, x12, #1
         b.ne    11b
+        .endif
         movi    v16.2d, #0                      // the codes' scale: for levels made
         mov     x9, x28                         // for weights of root mean square 40
         mov     x10, x22
@@ -394,7 +486,13 @@ fn head2_rows
         ldrh    w1, [x0, x4, lsl #1]
         ldrsb   w6, [x19, x1]                   // as filed, at the row scale
         scvtf   s1, w6
+        .ifdef  LFM3
+        lsr     x7, x1, #6                      // (its sixteen: four to a 64,
+        ubfx    x8, x1, #2, #2                  // by the byte's place in a 16)
+        add     x7, x8, x7, lsl #2
+        .else
         lsr     x7, x1, #5
+        .endif
         ldr     s2, [x13, x7, lsl #2]
         fmul    s1, s1, s2
         ldrsb   x6, [x28, x1]                   // rounded: its code
@@ -425,7 +523,13 @@ fn head2_rows
 24:     ldrh    w1, [x0, x10, lsl #1]
         ldrsb   w6, [x19, x1]
         scvtf   s1, w6
+        .ifdef  LFM3
+        lsr     x7, x1, #6
+        ubfx    x8, x1, #2, #2
+        add     x7, x8, x7, lsl #2
+        .else
         lsr     x7, x1, #5
+        .endif
         ldr     s2, [x13, x7, lsl #2]
         fmul    s1, s1, s2
         ldrsb   w6, [x28, x1]
@@ -468,6 +572,9 @@ fn head2_rows
         str     s4, [x10, #64]
 
         add     x9, x22, x22, lsr #4
+        .ifdef  LFM3
+        add     x9, x9, x22, lsr #7
+        .endif
         add     x19, x19, x9
         add     x24, x24, #1
         tst     x24, #3
@@ -500,7 +607,11 @@ fn head2_prep
         adrl    x9, g_h2
         adrl    x0, g_h2f
         ldr     x1, [x9, #H2_K]
+        .ifdef  LFM3
+        bl      out_floats
+        .else
         bl      dequant_x
+        .endif
         adrl    x9, g_h2
         ldr     x10, [x9, #H2_PERM]
         ldr     x11, [x9, #H2_K]

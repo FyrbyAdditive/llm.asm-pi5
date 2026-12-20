@@ -5,8 +5,11 @@
 // --- .asmbin header (128 bytes) ---
         .equ    ASMBIN_MAGIC, 0x4c4d5341        // "ASML"
         .ifdef  LFM3                            // the image for LFM3-1.7B (D22):
-        .equ    ASMBIN_VERSION, 6               // its own layers, 4-bit rows with a scale
+        .equ    ASMBIN_VERSION, 7               // its own layers, 4-bit rows with a scale
         .equ    ASMBIN_FLAGS, 79                // per 32 (64), tools/lfm3_export.py
+        .equ    HDR_OFF_ROT, 88                 // u64: the rotations, HDR_MAX_SEQ positions of
+                                                // head_dim / 2 cosines and as many sines,
+                                                // KIND_FULL's and then KIND_NEAR's
         .else
         .ifdef  Q4K                             // the image for Qwen3-1.7B (D17):
         .equ    ASMBIN_VERSION, 4               // layers of Q4_K rows, all seven matrices
@@ -79,8 +82,6 @@
         .equ    KIND_NEAR, 2                    // or over the last WINDOW
         .equ    WINDOW, 256
         .equ    TAPS, 7                         // of the convolution, the newest last
-        .equ    ROTATED, 32                     // KIND_FULL rotates this many pairs of 64
-        .equ    NEAR_THETA, 0x461c4000          // 10000.0: KIND_NEAR's rotation base
         .else
 // --- Qwen3 chat template tokens ---
         .equ    TOK_IM_START, 151644
@@ -144,13 +145,15 @@
         .equ    CTX_V_CACHE, 312
         .equ    CTX_ROW, 320                    // bytes from one token's buffers (x to up) to the next's
         .ifdef  LFM3
-        .equ    CTX_COS2, 328                   // KIND_NEAR's rotation, as CTX_COS and CTX_SIN
-        .equ    CTX_SIN2, 336
+        .equ    CTX_COS2, 328                   // KIND_NEAR's rotations; CTX_COS has KIND_FULL's:
+        .equ    CTX_SIN2, 336                   // the file's (CTX_SIN, CTX_SIN2 and CTX_INV_FREQ unused)
         .equ    CTX_CLS, 344                    // the tokenizer's two further tables
         .equ    CTX_VT, 352
         .equ    CTX_RING, 360                   // [n_layers][RING][dim]: a convolution's inputs
         .equ    CTX_WIN, 368                    // the positions the layer in hand attends to
-        .equ    CTX_SIZE, 376
+        .equ    CTX_TURN_I, 376                 // the pass in hand: its first token's place in its
+        .equ    CTX_TURN_N, 384                 // turn, and the turn's tokens; 0: each token alone
+        .equ    CTX_SIZE, 392
         .else
         .equ    CTX_SIZE, 328
         .endif

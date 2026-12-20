@@ -1,7 +1,5 @@
 Alice starts with 3 apples.  
-Bob gives her 4 more:  
-\(3 + 4 = 7\) apples.  
-She then eats 2:  
-\(7 - 2 = 5\) apples.  
+Bob gives her 4 more, so she now has \(3 + 4 = 7\) apples.  
+She then eats 2 apples, leaving her with \(7 - 2 = 5\) apples.  
 
 **Answer:** 5 apples.

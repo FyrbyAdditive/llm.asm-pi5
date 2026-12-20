@@ -157,12 +157,14 @@ fn par_matmul
         .ifdef  Q4K
         tbnz    x3, #0, run                     // Q4_K rows: ONE4 cores (share)
         .endif                                  // (LFM3's: ONE4L)
+        .ifndef LFM3                            // (LFM3 has none but 4-bit rows)
         mov     x6, x5                          // one vector: the calling core
         mov     x5, x4                          // alone, which takes weights from
         mov     x4, x2                          // memory as fast as all can
         mov     x2, x3
         mov     x3, #0
         b       matmul_range                    // (W, out, K, 0, M, 1, stride)
+        .endif
 
         .ifdef  LFM3
 // gu_range: a thread's part of par_gu's job: (W, out, K with its two low
@@ -245,6 +247,16 @@ gu_range:
 fn par_rows
         mov     x3, #6
         b       run
+
+// ----------------------------------------------------------------------------
+// void par_out(const void *E, float *out, u64 N)
+// Every row of LFM3's output layer (engine/lfm3out.s), each core from its own
+// copy of the rows.
+// ----------------------------------------------------------------------------
+fn par_out
+        mov     x3, #7
+        mov     x4, #0
+        b       run
         .endif
 
 fn par_head2
@@ -252,11 +264,13 @@ fn par_head2
         stp     x19, x20, [sp, #16]
         mov     x20, x1
         adrl    x19, g_h2
+        .ifndef LFM3                            // (LFM3's caller has done it)
         mov     x1, #0                          // quantised as for the kernel,
         ldr     x2, [x19, #8]
         lsr     x2, x2, #5
         mov     x3, #2
         bl      run
+        .endif
         bl      head2_prep                      // and from that to 15 bits
         mov     x0, x20                         // the first pass, every four of rows
         ldr     x2, [x19]
@@ -408,6 +422,14 @@ share:  adrl    x9, g_pool
         mov     x3, x14
         mov     x4, x15
         b       head2_range
+        .ifdef  LFM3
+6:      mov     x1, x0                          // its listed rows:
+        adrl    x9, g_h2                        // (E, out, list, c0, c1)
+        ldr     x0, [x9, #16]
+        add     x0, x0, x15
+        ldr     x2, [x9, #24]
+        b       out_list
+        .else
 6:      mov     x5, x4                          // its listed rows:
         mov     x4, x3                          // (E, out, K, list, c0, c1)
         mov     x1, x0
@@ -417,6 +439,7 @@ share:  adrl    x9, g_pool
         ldr     x2, [x9, #8]
         ldr     x3, [x9, #24]
         b       matmul_list
+        .endif
 7:      mov     x0, x3                          // its coarse copy's rows, once:
         mov     x1, x4                          // (q0, q1, thread, off)
         mov     x2, x14
@@ -426,14 +449,23 @@ share:  adrl    x9, g_pool
         .ifdef  LFM3
         cmp     x12, #6
         b.eq    each_range                      // (registers, routine, -, first, last)
+        cmp     x12, #7
+        b.ne    5f
+        add     x0, x0, x15                     // the output layer's rows:
+        mov     x2, x3                          // (E, out, first, last)
+        mov     x3, x4
+        b       out_range
+5:
         .endif
         add     x0, x0, x15
         mov     x2, x12
         ldp     x5, x6, [x9, #POOL_N]
+        .ifndef LFM3
         .ifdef  Q4K
         tbnz    x12, #0, 8f
         .endif
         b       matmul_range                    // (W, out, K, first, last, n, stride)
+        .endif
         .ifdef  Q4K
 8:
         .ifdef  LFM3

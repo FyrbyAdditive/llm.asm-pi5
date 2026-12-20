@@ -57,26 +57,46 @@ No file was copied; every routine was rewritten to docs/DESIGN.md.
                         pinctrl-rp1.c), read as references; no code of theirs
   tests/kt.s        record format of jpr5/llm.asm aarch64/tests (test-time only)
   engine/lfm3.s         ours. The model it runs is Liquid AI's LFM3-1.7B;
-                        its arithmetic is from the vendor's description of
-                        it (the model card, configuration and reference code
-                        at huggingface.co/LiquidAI/LFM3-1.7B) and from
-                        llama.cpp's reading of the vendor's file
-                        (ggml-org/llama.cpp @3ea58b1, MIT), all read as
-                        references; no code of theirs
-  engine/lfm3mm.s       ours: LFM3's 4-bit rows, each 32 weights an integer
-                        sum. Its frame (a chunk opened once on the stack
-                        for a batch, the next asked for meanwhile) is
-                        engine/matmul4.s's, which is this tree's
+                        its layers are from the vendor's description of it
+                        (the model card, configuration and reference code
+                        at huggingface.co/LiquidAI/LFM3-1.7B), and its
+                        arithmetic is llama.cpp's, in the three files below
+  engine/lfm3x.s        rewritten from llama.cpp (ggml-org/llama.cpp
+                        @3ea58b1, MIT, Copyright (c) 2023-2026 The ggml
+                        authors): ggml/src/ggml-cpu ops.cpp (rms_norm, rope,
+                        flash_attn_ext), vec.h and vec.cpp (ggml_v_expf,
+                        ggml_v_silu, ggml_vec_dot_f16_f32) and simd-gemm.h.
+                        Its expf from ARM Optimized Routines'
+                        single-precision exp (ARM-software/optimized-routines,
+                        MIT OR Apache-2.0 WITH LLVM-exception, Copyright (c)
+                        1999-2022, Arm Limited), as glibc 2.39 has it for
+                        aarch64
+  engine/lfm3out.s      rewritten from llama.cpp (as above):
+                        ggml/src/ggml-quants.c (dequantize_row_q6_K,
+                        quantize_row_q8_K_ref) and ggml-cpu/arch/arm/
+                        quants.c (ggml_vec_dot_q6_K_q8_K)
+  engine/lfm3mm.s       LFM3's 4-bit rows, each 32 weights an integer sum.
+                        The sums are llama.cpp's (as above:
+                        quantize_row_q8_0, ggml_gemv_q4_0_4x4_q8_0), reached
+                        this tree's way. Its frame (a chunk opened once on
+                        the stack for a batch, the next asked for meanwhile)
+                        is engine/matmul4.s's, which is this tree's
   tools/lfm3_export.py  ours; the GGUF container and its Q4_0 and Q6_K
-                        blocks from llama.cpp's description of them
-  tests/lfm3_ref.py, tests/lfm3_record.py, tests/lfm3_kernel.py
+                        blocks from llama.cpp's description of them; sinf
+                        and cosf for the table of rotations rewritten from
+                        ARM Optimized Routines' single-precision sin and
+                        cos (as above), as glibc 2.39 has them
+  tests/lfm3_oracle.c   ours: a caller of llama.cpp's library, which is not
+                        in this repository (test-time only)
+  tests/lfm3_record.py, tests/lfm3_kernel.py
                         ours (test-time only)
 
 LFM3-1.7B is Liquid AI's, under the LFM Open License v1.0
 (huggingface.co/LiquidAI/LFM3-1.7B, the file LICENSE there). No file of the
 model is in this repository: `make MODEL=lfm3 model` fetches the vendor's own
-and writes it out again in this engine's layout, the output layer quantised
-anew. That file is a changed copy of the vendor's work. Whoever passes it on,
+and writes it out again in this engine's layout: every weight the vendor's,
+in another order, with a table of each position's rotations added. That file
+is a changed copy of the vendor's work. Whoever passes it on,
 on a card or otherwise, passes it on under that licence, which asks that a
 copy of the licence go with it and that the change be said, and which, as
 this project reads its section 5, does not license commercial use by a

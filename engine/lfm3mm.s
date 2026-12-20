@@ -2,25 +2,28 @@
 // engine/lfm3mm.s -- LFM3's 4-bit weights times quantised activation vectors.
 // Only in the image for LFM3-1.7B (MODEL=lfm3; docs/DESIGN.md, D22 and D23),
 // where engine/matmul4.s is in Qwen3-1.7B's, with that file's export. The
-// output layer is Q8_0 and stays with engine/matmul.s.
+// output layer is engine/lfm3out.s's.
 //
 // A weight row is K/2 bytes of 4-bit codes and then K/32 scales, fp16, one
 // for each sub-block of 32 weights, so rows are K/2 + K/16 bytes apart
-// (.asmbin v6, tools/lfm3_export.py). A weight is its sub-block's scale times
+// (.asmbin v7, tools/lfm3_export.py). A weight is its sub-block's scale times
 // (code - 8). The codes lie in the order this kernel takes them, 64 bytes for
 // each four sub-blocks: byte 16i + 4l + t, each of i, l and t 0 to 3, holds
 // weight 8i + t of sub-block l in its low half, the code as it is, and weight
 // 8i + 4 + t of that sub-block in its high half, the code with its top bit
 // the other way: code - 8 as a signed number of four bits.
 //
-// The activation vector is the one engine/matmul.s quantises (g_xq: K int8
-// values, K/32 scales xs). In this build quant_x writes it a second time,
-// g_xt, in the same order: 144 bytes for each four sub-blocks, eight sixteens
-// and then the four scales, sixteen m holding values 4m to 4m + 3 of each of
-// the four sub-blocks in turn. So a byte's low half meets sixteen 2i, its
-// high half sixteen 2i + 1, and each lane of a dot product is one sub-block.
+// The activation vector is quantised here (quant_x) into g_xt, in the same
+// order: 144 bytes for each four sub-blocks, eight sixteens and then the four
+// scales, sixteen m holding values 4m to 4m + 3 of each of the four
+// sub-blocks in turn. So a byte's low half meets sixteen 2i, its high half
+// sixteen 2i + 1, and each lane of a dot product is one sub-block. The scales
+// lie a second time in g_xs, sub-block b's for vector v at [b][v].
 //
 // Exported (AAPCS64):
+//   void  quant_x(const float *x, u64 v, u64 b0, u64 b1, u64 K)
+//                              sub-blocks b0 <= b < b1 of vector v's part of
+//                              g_xt and g_xs
 //   void  matmul4_range(const void *W, float *out, u64 K, u64 r0, u64 r1,
 //                       u64 n, u64 stride)
 //                              out[r] for r0 <= r < r1, for vectors 0 .. n - 1;
@@ -28,23 +31,28 @@
 //   g_xt                       per vector K + K/8 bytes, as said
 // K is a multiple of 256, K <= MAX_K.
 //
-// Numerics: this file's own (D23), and tests/lfm3_kernel.py is the same in
-// NumPy. Per sub-block j
+// Numerics: llama.cpp's for Q4_0 rows on a CPU (D26): the vector quantised
+// as its Q8_0 (quant_x below), and per sub-block j, in order,
 //   I_j = the sum of (code - 8) x value over its 32 weights    an integer
 //   S_j = d_j xs_j                                             one product, rounded
-//   acc[j mod 4] += float(I_j) S_j                             fused
-// and a row is (acc0 + acc1) + (acc2 + acc3). |I_j| <= 32 x 8 x 127, so the
-// sum and its float are exact, and every path here gives the same bits: one
-// vector on the rows as they lie, and one, two or four on an opened chunk.
+//   acc += float(I_j) S_j                                      fused
+// one running sum a row. |I_j| <= 32 x 8 x 127, so the sum and its float are
+// exact, and every path here gives the same bits: one vector on the rows as
+// they lie, and one, two or four on an opened chunk. Four go with a vector in
+// each lane of the running sum, the sub-blocks' sums turned round for it and
+// the vectors' scales read from g_xs, where they lie a sub-block after
+// another; one and two keep a lane a sub-block and add the lanes in turn.
 // On the rows as they lie the sum is taken without opening a code: the low
 // halves are the codes, so their sum starts at -8 times the sum of the values
 // they meet, once a call for each four sub-blocks; a byte without its low
 // half is 16 (code - 8), so the high halves' sum is 16 times too large, and
 // is a multiple of 16 that one shift puts right.
 //
-// Origin: written for this tree. The frame is engine/matmul4.s's: the rows
-// in chunks for a batch, a chunk opened once on the stack for every vector,
-// and the next chunk asked for while this one is used. See NOTICE.
+// Origin: the sums are llama.cpp's (MIT; ggml/src/ggml-cpu/arch/arm/quants.c
+// quantize_row_q8_0 and repack.cpp ggml_gemv_q4_0_4x4_q8_0), taken this
+// tree's way. The frame is engine/matmul4.s's: the rows in chunks for a
+// batch, a chunk opened once on the stack for every vector, and the next
+// chunk asked for while this one is used. See NOTICE.
 // ============================================================================
 
         .arch   armv8.2-a+dotprod
@@ -54,6 +62,7 @@
         .equ    MAX_K, 16384
         .equ    CHUNK4, 16384                   // weights opened at a time for a batch; no
         .equ    SMALL4, 6                       // less than MAX_K. One row at a time for
+        .equ    XS_ROW, BATCH * 4               // g_xs: a sub-block's scales
         .equ    SCR4, CHUNK4 + CHUNK4 / 4       // this many vectors or fewer. On the stack
                                                 // a chunk is CHUNK4 + CHUNK4 / 8 bytes
         .ifdef  RAM8                            // one vector asks for a row's bytes this
@@ -93,16 +102,16 @@
         scvtf   v1\v\().4s, v1\v\().4s
 .endm
 .macro  v_acc v, a
-        fmla    v\v\().4s, v1\v\().4s, v2\v\().4s
+        fmla    s\v, s1\v, v2\v\().s[0]
+        mov     s7, v1\v\().s[1]
+        fmla    s\v, s7, v2\v\().s[1]
+        mov     s7, v1\v\().s[2]
+        fmla    s\v, s7, v2\v\().s[2]
+        mov     s7, v1\v\().s[3]
+        fmla    s\v, s7, v2\v\().s[3]
 .endm
 .macro  v_next v, a
         add     x1\v, x1\v, #144
-.endm
-.macro  v_pairs v, a
-        faddp   v\v\().4s, v\v\().4s, v\v\().4s
-.endm
-.macro  v_sum v, a
-        faddp   s\v, v\v\().2s
 .endm
 .macro  v_out v, a
         str     s\v, [x5]
@@ -120,12 +129,16 @@
 // first; K x2; a vector's out is x26 bytes after the one before's. At each
 // row it prefetches the x29 bytes at x8 into the L2 cache and moves x8 past
 // them (matmul4_range).
-// Uses x0, x3-x6, x9-x15, x17, v0-v6, v10-v13, v20-v23; x8 as said.
+// Uses x0, x3-x7, x9-x17, v0-v7, v10-v13, v20-v27; x8 as said.
 .macro  rowsx n
 rows4x\n:
         add     x17, x2, x2, lsr #3             // from a vector to the next
         adrl    x9, g_xt
         madd    x0, x7, x17, x9                 // the first vector's values
+        .if     \n == 4
+        adrl    x9, g_xs
+        add     x7, x9, x7, lsl #2
+        .endif
         sub     x6, x4, x3
         add     x1, x1, x3, lsl #2
         mov     x3, sp                          // weights
@@ -145,6 +158,9 @@ rows4x\n:
         add     x13, x12, x17
         .endif
         add     x14, x3, x2
+        .if     \n == 4
+        mov     x16, x7                         // the scales of the four, a
+        .endif                                  // sub-block after another
         forv    \n, v_zero
         .balign 64
 3:      ldr     q6, [x15], #16                  // four sub-blocks: 128 weights
@@ -157,18 +173,48 @@ rows4x\n:
         step    \n, 5
         step    \n, 6
         step    \n, 7
+        .if     \n == 4
+        zip1    v24.4s, v10.4s, v11.4s          // the sums by sub-block: a lane a
+        zip2    v25.4s, v10.4s, v11.4s          // vector
+        zip1    v26.4s, v12.4s, v13.4s
+        zip2    v27.4s, v12.4s, v13.4s
+        zip1    v10.2d, v24.2d, v26.2d
+        zip2    v11.2d, v24.2d, v26.2d
+        zip1    v12.2d, v25.2d, v27.2d
+        zip2    v13.2d, v25.2d, v27.2d
+        ldr     q20, [x16]                      // and the four vectors' scales
+        ldr     q21, [x16, #XS_ROW]
+        ldr     q22, [x16, #2 * XS_ROW]
+        ldr     q23, [x16, #3 * XS_ROW]
+        add     x16, x16, #4 * XS_ROW
+        fmul    v20.4s, v20.4s, v6.s[0]         // S = d xs
+        fmul    v21.4s, v21.4s, v6.s[1]
+        fmul    v22.4s, v22.4s, v6.s[2]
+        fmul    v23.4s, v23.4s, v6.s[3]
+        forv    4, v_float
+        fmla    v0.4s, v10.4s, v20.4s
+        fmla    v0.4s, v11.4s, v21.4s
+        fmla    v0.4s, v12.4s, v22.4s
+        fmla    v0.4s, v13.4s, v23.4s
+        .else
         forv    \n, v_load, 128
         forv    \n, v_scale
         forv    \n, v_float
         forv    \n, v_acc
+        .endif
         add     x3, x3, #128
         forv    \n, v_next
         cmp     x3, x14
         b.lo    3b
-        forv    \n, v_pairs
-        forv    \n, v_sum
         mov     x5, x1
+        .if     \n == 4
+        st1     {v0.s}[0], [x5], x26
+        st1     {v0.s}[1], [x5], x26
+        st1     {v0.s}[2], [x5], x26
+        st1     {v0.s}[3], [x5]
+        .else
         forv    \n, v_out
+        .endif
         add     x1, x1, #4
         subs    x6, x6, #1
         b.ne    1b
@@ -176,6 +222,76 @@ rows4x\n:
 .endm
 
         .text
+
+// ----------------------------------------------------------------------------
+// void quant_x(const float *x, u64 v, u64 b0, u64 b1, u64 K)
+// llama.cpp's quantize_row_q8_0: per sub-block of 32, d = max|x| / 127, a
+// value is round(x (1 / d)), to even, and the scale the kernel takes is d as
+// a half-precision float. x15 is the sub-block's place in its four's 144
+// bytes of g_xt, x16 the sub-block, x14 its scale in g_xs.
+// ----------------------------------------------------------------------------
+fn quant_x
+        adrl    x15, g_xt
+        add     x9, x4, x4, lsr #3
+        madd    x15, x1, x9, x15
+        lsr     x16, x2, #2
+        mov     x17, #144
+        madd    x15, x16, x17, x15
+        and     x16, x2, #3
+        add     x15, x15, x16, lsl #2
+        mov     x16, x2
+        adrl    x14, g_xs
+        mov     x9, #XS_ROW
+        madd    x14, x2, x9, x14
+        add     x14, x14, x1, lsl #2
+        add     x0, x0, x2, lsl #7
+        mov     w9, #127
+        scvtf   s26, w9
+        fmov    s27, #1.0
+        subs    x10, x3, x2
+        b.ls    4f
+1:      ldp     q0, q1, [x0]
+        ldp     q2, q3, [x0, #32]
+        ldp     q4, q5, [x0, #64]
+        ldp     q6, q7, [x0, #96]
+        .irp    r, 0, 1, 2, 3, 4, 5, 6, 7
+        fabs    v\r\().4s, v\r\().4s
+        .endr
+        fmaxnm  v0.4s, v0.4s, v1.4s
+        fmaxnm  v2.4s, v2.4s, v3.4s
+        fmaxnm  v4.4s, v4.4s, v5.4s
+        fmaxnm  v6.4s, v6.4s, v7.4s
+        fmaxnm  v0.4s, v0.4s, v2.4s
+        fmaxnm  v4.4s, v4.4s, v6.4s
+        fmaxnm  v0.4s, v0.4s, v4.4s
+        fmaxnmv s0, v0.4s
+        fdiv    s1, s0, s26                     // d
+        movi    d30, #0
+        fcmp    s1, #0.0
+        b.eq    2f
+        fdiv    s30, s27, s1                    // 1 / d
+2:      fcvt    h2, s1
+        fcvt    s2, h2
+        str     s2, [x15, #128]
+        str     s2, [x14]
+        add     x14, x14, #XS_ROW
+        mov     w13, #8
+3:      ldr     q0, [x0], #16
+        fmul    v0.4s, v0.4s, v30.s[0]
+        fcvtns  v1.4s, v0.4s
+        sqxtn   v1.4h, v1.4s
+        sqxtn   v1.8b, v1.8h
+        str     s1, [x15], #16
+        subs    w13, w13, #1
+        b.ne    3b
+        sub     x15, x15, #124                  // the next sub-block's place
+        add     x16, x16, #1
+        tst     x16, #3
+        b.ne    5f
+        add     x15, x15, #128
+5:      subs    x10, x10, #1
+        b.ne    1b
+4:      ret
 
 // ----------------------------------------------------------------------------
 // void matmul4_range(const void *W, float *out, u64 K, u64 r0, u64 r1,
@@ -285,7 +401,7 @@ fn matmul4_range
 // rows4: out x1 [r] = row r of W x0 . vector 0, for x3 <= r < x4; K x2.
 // x12 the row's codes, x15 its scales, x13 the vector, x17 where each four
 // sub-blocks' sum starts (the stack); v27 the low halves' sums, v28 the high.
-// Uses x3-x6, x8, x10-x15, x17, v0, v2-v7, v16, v18, v20-v28.
+// Uses x3-x6, x8, x10-x15, x17, v0, v2-v7, v16, v18, v20-v29.
 .macro  dot2 lo, hi, off
         ldr     q4, [x13, #\off]
         ldr     q5, [x13, #\off + 16]
@@ -348,13 +464,17 @@ rows4:  adrl    x8, g_xt
         dot2    23, 21, 96
         ssra    v27.4s, v28.4s, #4
         scvtf   v27.4s, v27.4s
-        fmla    v0.4s, v27.4s, v24.4s
+        fmla    s0, s27, v24.s[0]
+        mov     s29, v27.s[1]
+        fmla    s0, s29, v24.s[1]
+        mov     s29, v27.s[2]
+        fmla    s0, s29, v24.s[2]
+        mov     s29, v27.s[3]
+        fmla    s0, s29, v24.s[3]
         add     x12, x12, #64
         add     x13, x13, #144
         cmp     x12, x14
         b.lo    2b
-        faddp   v0.4s, v0.4s, v0.4s
-        faddp   s0, v0.2s
         str     s0, [x1], #4
         add     x12, x12, x2, lsr #4            // past the scales: the next row
         subs    x6, x6, #1
@@ -416,3 +536,5 @@ open4:  mov     x10, sp
         .space  0x840
         .global g_xt
 g_xt:   .space  (MAX_K + MAX_K / 8) * BATCH
+        .global g_xs
+g_xs:   .space  MAX_K / 32 * XS_ROW

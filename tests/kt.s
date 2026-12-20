@@ -3,7 +3,9 @@
 //
 // Reads a stream of records on stdin, calls one engine routine per record and
 // writes each record's output bytes to stdout. tests/kernels.py compares that
-// with the oracle's bytes; op 40 is this tree's own, for tests/head2.py. The
+// with the oracle's bytes; op 40 is this tree's own, for tests/head2.py, and
+// with LFM3 ops 9, 10, 12, 26 to 30 and 41 on are its routines, which
+// tests/lfm3_kernel.py holds to NumPy (46 is its output layer in two stages). The
 // record layout is the one the vectors in
 // tests/expected/kernels were recorded with (jpr5/llm.asm aarch64/tests):
 //
@@ -20,6 +22,9 @@
 
         .arch   armv8.2-a+dotprod
         .include "macros.inc"
+        .ifdef  LFM3
+        .include "engine/constants.inc"
+        .endif
 
         .equ    SYS_READ, 63
         .equ    SYS_WRITE, 64
@@ -33,6 +38,8 @@
         .equ    A3, 56
         .equ    A4, 64
         .equ    A5, 72
+        .equ    A6, 80
+        .equ    A8, 96
 
 // buf reg, field: reg = address of the buffer an argument names (x19 = record)
 .macro  buf reg, field
@@ -164,6 +171,7 @@ h_expf1:
         buf     x9, OUT_OFF
         str     s0, [x9]
         b       after
+        .ifndef LFM3
 h_sincos64:
         ldr     d0, [x19, #A0]
         bl      sincos64
@@ -194,6 +202,7 @@ h_rope_cs:
         ldr     x4, [x19, #A2]
         call    rope_cs
         b       after
+        .endif
 h_rope_apply:
         buf     x0, OUT_OFF
         buf     x1, A0
@@ -246,6 +255,7 @@ h_sample:                                       // output: token, rng, probs
         b       put_x0
 
 // ---------------------------------------------------------------- matmul ----
+        .ifndef LFM3
 h_quant:                                        // output: g_xq: K values, K/32 scales
         buf     x0, A0
         mov     x1, #0
@@ -263,6 +273,7 @@ h_quant:                                        // output: g_xq: K values, K/32 
         lsr     x2, x2, #3
         bl      copy
         b       after
+        .endif
         .ifdef  Q4K
 h_quant4:                                       // output: K values, K/32 scales, K/32 sums;
                                                 // with LFM3 the vector as g_xt has it
@@ -273,15 +284,15 @@ h_quant4:                                       // output: K values, K/32 scales
         lsr     x3, x4, #5
         call    quant_x
         buf     x0, OUT_OFF
-        adrl    x1, g_xq
-        ldr     x2, [x19, #A1]
-        add     x2, x2, x2, lsr #3
-        bl      copy
         ldr     x2, [x19, #A1]
         .ifdef  LFM3
         adrl    x1, g_xt
         add     x2, x2, x2, lsr #3
         .else
+        adrl    x1, g_xq
+        add     x2, x2, x2, lsr #3
+        bl      copy
+        ldr     x2, [x19, #A1]
         adrl    x1, g_xsum
         lsr     x2, x2, #3
         .endif
@@ -329,6 +340,163 @@ h_matmul4n:                                     // a0 vectors of K, one after an
         b       after
         .endif
         .endif
+        .ifdef  LFM3
+// --------------------------------------------------- LFM3's own routines ----
+h_expf:                                         // a0 floats, a1 how many: ll_expf of each
+        buf     x22, A0
+        buf     x23, OUT_OFF
+        ldr     x24, [x19, #A1]
+1:      ldr     s0, [x22], #4
+        bl      ll_expf
+        str     s0, [x23], #4
+        subs    x24, x24, #1
+        b.ne    1b
+        b       after
+h_sigm:                                         // the same, sigm
+        buf     x22, A0
+        buf     x23, OUT_OFF
+        ldr     x24, [x19, #A1]
+1:      ldr     s0, [x22], #4
+        call    sigm
+        str     s0, [x23], #4
+        subs    x24, x24, #1
+        b.ne    1b
+        b       after
+h_emb:                                          // a0 a row, a1 K
+        buf     x0, A0
+        buf     x1, OUT_OFF
+        ldr     x2, [x19, #A1]
+        call    emb_row
+        b       after
+h_out:                                          // a0 rows, a1 x, a2 K, a3 N; out [N], then g_x8
+        adrl    x9, g_ctx
+        ldr     x10, [x19, #A2]
+        str     x10, [x9, #CTX_DIM]
+        buf     x0, A1
+        ldr     x1, [x19, #A2]
+        call    out_quant
+        buf     x0, A0                          // in two shares
+        buf     x1, OUT_OFF
+        mov     x2, #0
+        ldr     x3, [x19, #A3]
+        lsr     x3, x3, #1
+        call    out_range
+        buf     x0, A0
+        buf     x1, OUT_OFF
+        ldr     x3, [x19, #A3]
+        lsr     x2, x3, #1
+        call    out_range
+        buf     x0, OUT_OFF
+        ldr     x9, [x19, #A3]
+        add     x0, x0, x9, lsl #2
+        adrl    x1, g_x8
+        ldr     x2, [x19, #A2]
+        add     x2, x2, x2, lsr #6
+        bl      copy
+        b       after
+h_attn:                                         // a0 keys, a1 values (one kv head's cells), a2 q [n][4 heads],
+        adrl    x9, g_ctx                       // a3 pos, a4 n, a5 window, a6 and a7 the turn, a8 cells
+        buf     x10, A0
+        buf     x11, A1
+        stp     x10, x11, [x9, #CTX_K_CACHE]
+        buf     x10, A2
+        str     x10, [x9, #CTX_Q]
+        buf     x10, OUT_OFF
+        str     x10, [x9, #CTX_ATT_OUT]
+        mov     x10, #2048                      // four heads of 128 floats a token
+        str     x10, [x9, #CTX_ROW]
+        ldr     x10, [x19, #A5]
+        str     x10, [x9, #CTX_WIN]
+        ldp     x10, x11, [x19, #A6]
+        stp     x10, x11, [x9, #CTX_TURN_I]
+        ldr     x10, [x19, #A8]
+        str     x10, [x9, #CTX_MAX_SEQ]
+        mov     x0, #0
+        ldr     x1, [x19, #A3]
+        mov     x2, #0
+        mov     x3, #1
+        ldr     x4, [x19, #A4]
+        call    attn_range
+        b       after
+h_out2:                                         // a0 rows, a1 gain, a2 x, a3 N, a4 K, a5 shares;
+        adrl    x9, g_ctx                       // out [N], lower limit, rows redone
+        ldr     x10, [x19, #A4]
+        str     x10, [x9, #CTX_DIM]
+        adrl    x0, spare                       // the gains in the rows' order
+        buf     x1, A1
+        ldr     x2, [x19, #A4]
+        call    out_gain
+        buf     x0, A0
+        adrl    x1, spare
+        ldr     x2, [x19, #A3]
+        ldr     x3, [x19, #A4]
+        adrl    x4, h2mem
+        call    head2_init
+        mov     x0, #0                          // the coarse copy in two shares
+        ldr     x1, [x19, #A3]
+        lsr     x1, x1, #3
+        mov     x2, #0
+        mov     x3, #0
+        call    head2_rows
+        ldr     x0, [x19, #A3]
+        lsr     x1, x0, #2
+        lsr     x0, x0, #3
+        mov     x2, #1
+        mov     x3, #0
+        call    head2_rows
+        buf     x0, A2
+        ldr     x1, [x19, #A4]
+        call    out_quant
+        call    head2_prep
+        mov     x22, #0
+1:      buf     x0, OUT_OFF
+        ldr     x9, [x19, #A3]
+        lsr     x9, x9, #2                      // fours of rows, in a5 shares
+        ldr     x10, [x19, #A5]
+        mul     x1, x22, x9
+        udiv    x1, x1, x10
+        add     x2, x22, #1
+        mul     x2, x2, x9
+        udiv    x2, x2, x10
+        mov     x3, x22
+        mov     x4, #0
+        call    head2_range
+        add     x22, x22, #1
+        ldr     x9, [x19, #A5]
+        cmp     x22, x9
+        b.lo    1b
+        buf     x0, OUT_OFF
+        call    head2_scan
+        mov     x22, x0
+        buf     x0, A0                          // the listed rows, in two shares
+        buf     x1, OUT_OFF
+        adrl    x9, g_h2
+        ldr     x2, [x9, #24]
+        mov     x3, #0
+        lsr     x4, x22, #1
+        call    out_list
+        buf     x0, A0
+        buf     x1, OUT_OFF
+        adrl    x9, g_h2
+        ldr     x2, [x9, #24]
+        lsr     x3, x22, #1
+        mov     x4, x22
+        call    out_list
+        buf     x9, OUT_OFF
+        ldr     x10, [x19, #A3]
+        add     x9, x9, x10, lsl #2
+        str     w22, [x9, #4]
+        adrl    x10, g_h2l
+        ldr     s0, [x10]
+        mov     x11, #1
+3:      ldr     s1, [x10, #64]!
+        fmaxnm  s0, s0, s1
+        add     x11, x11, #1
+        cmp     x11, #8
+        b.lo    3b
+        str     s0, [x9]
+        b       after
+        .else
 h_dequant:                                      // a0: scale format, fp16 only
         buf     x0, A1
         buf     x1, OUT_OFF
@@ -449,6 +617,7 @@ h_head2:                                        // a0 E, a1 gain, a2 x, a3 N, a4
         b.lo    3b
         str     s0, [x9]
         b       after
+        .endif
 
 copy:   cbz     x2, 2f                          // x0 = dst (advanced), x1 = src, x2 = bytes
 1:      ldrb    w9, [x1], #1
@@ -461,11 +630,13 @@ copy:   cbz     x2, 2f                          // x0 = dst (advanced), x1 = src
 ops:
         op      1, h_expf8
         op      2, h_expf1
+        .ifndef LFM3
         op      3, h_sincos64
         op      5, h_log64
         op      6, h_exp64
         op      7, h_rope_init
         op      8, h_rope_cs
+        .endif
         op      9, h_rope_apply
         op      10, h_rmsnorm
         op      11, h_softmax
@@ -473,19 +644,27 @@ ops:
         op      13, h_vec_add
         op      14, h_argmax
         op      15, h_sample
+        .ifndef LFM3
         op      17, h_quant
         op      18, h_dequant
         op      19, h_matmul
         op      20, h_dot
         op      21, h_saxpy
+        op      40, h_head2
+        .endif
         .ifdef  Q4K
         op      26, h_quant4
         op      28, h_matmul4
         .ifdef  LFM3
         op      30, h_matmul4n
+        op      41, h_expf
+        op      42, h_sigm
+        op      43, h_emb
+        op      44, h_out
+        op      45, h_attn
+        op      46, h_out2
         .endif
         .endif
-        op      40, h_head2
         .word   0, 0
 
         .bss
@@ -493,3 +672,7 @@ ops:
 inbuf:  .space  IN_MAX
 spare:  .space  16384
 h2mem:  .space  32 << 20                        // head2_init's memory
+        .ifdef  LFM3
+        .global g_ctx
+g_ctx:  .space  CTX_SIZE                        // what out_range and attn_range read of it
+        .endif

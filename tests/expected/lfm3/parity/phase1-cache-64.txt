@@ -2,6 +2,6 @@
 
 ## The Hierarchy
 
-| Level | Size | Speed | Location | Purpose |
-|-------|------|-------|----------|--------|
-| **L1** | Small (e.g., 32–128 KB) | Fastest |
+| Level | Size | Speed | Location | Typical Latency |
+|-------|------|-------|----------|-----------------|
+| **L1** | Small (e.g., 32–128 KB

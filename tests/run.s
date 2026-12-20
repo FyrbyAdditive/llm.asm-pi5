@@ -17,9 +17,17 @@
 // key and value cache have to come out the same both ways. On stderr SAME or
 // DIFFERENT after the prompt's tokens; exit status 0 or 1.
 //
-// With THINK 2, PROMPT is token ids with commas between them, a conversation
-// up to where a reply starts: they go as they are, no tokenizer, and a token
-// at a time through forward (tests/lfm3_record.py).
+// With THINK 2 or 3, PROMPT is token ids with commas between them, a
+// conversation up to where a reply starts: they go as they are, no tokenizer.
+// A slash in the place of a comma starts a new part, and the parts go in
+// turn as a prompt does, through forward_n in batches, and a token at a time
+// through forward: THINK 3 starts with a prompt, THINK 2 with single tokens
+// (tests/lfm3_record.py), and every logit is asked for, where a greedy pick
+// otherwise asks for the largest alone. Then a third line on stderr, a
+// number for each time logits were taken, the same for the same bits: after
+// each prompt, after each token that went alone, and at each pick of the
+// reply:
+//   LOGITS:7,8,9
 //
 // This file supplies what the image gets from its platform: arena_alloc,
 // cpu_off, and thread start. Buffers are filled with 0xff before use, so an
@@ -107,8 +115,9 @@ _start: ldr     x9, [sp]
         ldr     x0, [x28, #24]                  // think
         bl      number
         mov     x4, x0
+        mov     x20, #0
         cmp     x4, #2
-        b.eq    ids
+        b.hs    ids
         ldr     x0, [x28, #32]                  // prompt
         mov     x1, #0
 3:      ldrb    w9, [x0, x1]
@@ -132,13 +141,16 @@ _start: ldr     x9, [sp]
         sub     x1, x24, x25
         mov     x2, x25
         mov     x3, #2                          // logits for the last one, for a greedy pick
+        mov     x4, x25                         // (LFM3: how far into the turn)
         bl      forward_n
         add     x25, x25, x0
         cmp     x25, x24
         b.lo    4b
 
 decode: mov     x26, #0                         // tokens generated
-5:      ldr     x0, [x19, #CTX_LOGITS]          // decode, greedy
+        cbnz    x20, 52f                        // (the ids' last logits are noted)
+5:      bl      note
+52:     ldr     x0, [x19, #CTX_LOGITS]          // decode, greedy
         ldr     x1, [x19, #CTX_VOCAB]
         bl      argmax
         mov     x27, x0
@@ -162,7 +174,9 @@ decode: mov     x26, #0                         // tokens generated
         b.hs    6f                              // enough, or the context is full
         mov     x0, x27
         mov     x1, x25
-        mov     x2, #2
+        cmp     x20, #0                         // every logit, if they are noted
+        mov     x2, #1
+        cinc    x2, x2, eq
         bl      forward
         add     x25, x25, #1
         b       5b
@@ -174,41 +188,92 @@ decode: mov     x26, #0                         // tokens generated
         ldr     x1, [x19, #CTX_GEN]
         mov     x2, x26
         bl      csv
-        bl      smp_stop
+        cbz     x20, 7f
+        adr     x0, s_sums
+        adrl    x1, sums
+        ldr     w2, [x1, #-4]
+        bl      csv
+7:      bl      smp_stop
         mov     x0, #0
         b       exit
+
+// note: the logits' number, after the ones before it: the sum of the running
+// sums of their words.
+note:   ldr     x0, [x19, #CTX_LOGITS]
+        ldr     x1, [x19, #CTX_VOCAB]
+        mov     w9, #0
+        mov     w10, #0
+1:      ldr     w11, [x0], #4
+        add     w9, w9, w11
+        add     w10, w10, w9
+        subs    x1, x1, #1
+        b.ne    1b
+        adrl    x9, sums
+        ldr     w11, [x9, #-4]
+        str     w10, [x9, x11, lsl #2]
+        add     w11, w11, #1
+        str     w11, [x9, #-4]
+        ret
 fail:   mov     x0, #1
 exit:   mov     x8, #SYS_EXIT_GROUP
         svc     #0
 
-// ids: the prompt is its token ids, which go a token at a time.
-ids:    adrl    x19, g_ctx
+// ids: the prompt is its token ids, in parts: x20 THINK, x22 the end of the
+// part in hand, x26 its number, x21 its first position.
+ids:    mov     x20, x4
+        adrl    x19, g_ctx
         ldr     x0, [x28, #32]
         ldr     x10, [x19, #CTX_PROMPT]
+        adrl    x15, parts
         mov     x24, #0
+        mov     x16, #0
         mov     x13, #10
 1:      mov     x11, #0
 2:      ldrb    w12, [x0], #1
-        subs    w14, w12, #'0'                  // a comma or the end is below it
-        b.lo    3f
+        subs    w14, w12, #'0'                  // a comma, a slash or the end is
+        b.lo    3f                              // below it
         madd    x11, x11, x13, x14
         b       2b
 3:      str     w11, [x10, x24, lsl #2]
         add     x24, x24, #1
+        cmp     w12, #','
+        b.eq    1b
+        str     w24, [x15, x16, lsl #2]         // a part ends here
+        add     x16, x16, #1
         cbnz    w12, 1b
         adr     x0, s_prompt
         ldr     x1, [x19, #CTX_PROMPT]
         mov     x2, x24
         bl      csv
         mov     x25, #0
-4:      ldr     x9, [x19, #CTX_PROMPT]
+        mov     x26, #0
+4:      adrl    x15, parts
+        ldr     w22, [x15, x26, lsl #2]
+        add     x9, x26, x20
+        tbz     x9, #0, 6f
+        mov     x21, x25                        // a prompt: in batches
+5:      ldr     x9, [x19, #CTX_PROMPT]
+        add     x0, x9, x25, lsl #2
+        sub     x1, x22, x25
+        mov     x2, x25
+        mov     x3, #1
+        sub     x4, x25, x21
+        bl      forward_n
+        add     x25, x25, x0
+        cmp     x25, x22
+        b.lo    5b
+        bl      note
+        b       7f
+6:      ldr     x9, [x19, #CTX_PROMPT]          // a token at a time
         ldr     w0, [x9, x25, lsl #2]
         mov     x1, x25
         add     x25, x25, #1
-        cmp     x25, x24
-        mov     x2, #2                          // logits after the last
-        csel    x2, x2, xzr, eq
+        mov     x2, #1
         bl      forward
+        bl      note
+        cmp     x25, x22
+        b.lo    6b
+7:      add     x26, x26, #1
         cmp     x25, x24
         b.lo    4b
         b       decode
@@ -447,6 +512,7 @@ cpu_off:
 
 s_prompt:       .asciz  "PROMPT_TOKENS:"
 s_gen:          .asciz  "GEN_TOKENS:"
+s_sums:         .asciz  "LOGITS:"
 s_nl:           .asciz  "\n"
 s_same:         .asciz  "SAME\n"
 s_differ:       .asciz  "DIFFERENT\n"
@@ -454,4 +520,8 @@ s_differ:       .asciz  "DIFFERENT\n"
 
         .bss
         .balign 16
+                .space  12
+                .space  4                       // how many
+sums:           .space  (MAX_TOKENS + 1) * 4
+parts:          .space  MAX_TOKENS * 4
 scratch:        .space  256

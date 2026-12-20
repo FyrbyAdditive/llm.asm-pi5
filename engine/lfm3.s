@@ -1,5 +1,5 @@
 // ============================================================================
-// engine/lfm3.s -- LFM3 forward pass on an .asmbin v6 model. Only in the
+// engine/lfm3.s -- LFM3 forward pass on an .asmbin v7 model. Only in the
 // image for LFM3-1.7B (MODEL=lfm3; docs/DESIGN.md, D22), in the place of
 // engine/transformer.s, with the same exports.
 //
@@ -7,23 +7,24 @@
 //   u64  model_init(const void *model, u64 bytes, u64 max_seq)
 //                  bind the model where it lies and allocate every buffer.
 //                  max_seq 0 takes the model's own limit. Returns 0, or 1 if
-//                  this is not a complete .asmbin v6 model.
+//                  this is not a complete .asmbin v7 model.
 //   void forward(u64 token, u64 pos, u64 want_logits)
-//   u64  forward_n(const u32 *tokens, u64 n, u64 pos, u64 want_logits)
+//   u64  forward_n(const u32 *tokens, u64 n, u64 pos, u64 want_logits, u64 done)
 //   void row_logits(u64 row, u64 want_logits)
-//                  as engine/transformer.s's, argument for argument
-//   void attn_range(u64 kv_base, u64 pos, u64 g0, u64 g1, u64 n)
-//                  attention for kv heads g0 <= g < g1 of the layer in hand.
-//                  Called through par_attn, on any core.
+//                  as engine/transformer.s's, argument for argument, but for
+//                  done: how many tokens of this turn's prompt went before
+//                  these, which with n is all the rest of it. The oracle
+//                  takes a prompt in one call, and how it sums a token's
+//                  attention goes by the call's size (engine/lfm3x.s)
 //   void each_range(const u64 *regs, void (*routine)(void), u64, u64 r0, u64 r1)
 //                  a batch's rows r0 <= r < r1 through one of forward_n's
 //                  steps. Called through par_rows, on any core.
 //   g_ctx          the context struct (engine/constants.inc)
 //
-// Imports: arena_alloc, par_matmul, par_matmul4, par_gu, par_attn, par_rows, par_silu,
-// par_head2, par_head2_rows; from the engine rmsnorm, rope_init, rope_cs,
-// rope_apply, softmax, vec_add, dequant_row, dot2_f32, saxpy2_f32,
-// head2_size, head2_init.
+// Imports: arena_alloc, par_matmul4, par_gu, par_attn, par_rows, par_silu,
+// par_out, par_head2, par_head2_rows; from the engine rmsnorm, rope_apply,
+// sigm (lfm3x.s), emb_row, out_quant, out_gain (lfm3out.s), head2_size,
+// head2_init, vec_add.
 //
 // A layer is one of two operators and then a feed-forward block, each added
 // to the stream through a norm of its own:
@@ -39,14 +40,13 @@
 //     rmsnorm each head of q and k    rotate q and k by position
 //     append k, v to the cache        att = attention over the cache,
 //                                       KIND_NEAR over the last WINDOW of it
-//     each head of att times the first of softmax(its g, 0), which is
-//       1 / (1 + exp(-g))
+//     each head of att times 1 / (1 + exp(-g)), g its own
 //     y = W_o att
 //   x += rmsnorm(y, norm 1)           xb = rmsnorm(x, norm 2)
 //   gate|up = W_gu xb                 y = W_down (silu(gate) * up)
 //   x += rmsnorm(y, norm 3)
-// KIND_FULL rotates the first ROTATED pairs of a head by the file's base and
-// leaves the rest; KIND_NEAR rotates all of them by NEAR_THETA.
+// The rotations are the file's: for each of the two kinds, a position's
+// cosines and sines (tools/lfm3_export.py).
 //
 // A layer in the file starts on a 64-byte boundary with its kind, a u32,
 // and 60 bytes of zeros; then four norm vectors [dim] and, with attention,
@@ -55,18 +55,19 @@
 // which are [TAPS][dim] floats. The layers are not of one size: the cursor
 // that walks a layer's matrices ends at the next layer.
 //
-// The cache is [layer][kv head][position][head_dim] floats, K and V apart,
-// with room for every layer; a convolution's u is [layer][RING][dim], the
+// The cache is [layer][kv head][position][head_dim] half-precision floats,
+// K and V apart, with room for every layer; a convolution's u is
+// [layer][RING][dim] floats, the
 // position's low bits its place, so that a position done again (a guess
 // that was wrong) finds what was there before it: RING is no less than
 // TAPS - 1 and a decoded token's rows.
 //
 // Origin: the frame is engine/transformer.s's (model_init's buffers, the
 // rows of a batch, attn_range's walk), which see for its own. The model is
-// Liquid AI's LFM3-1.7B; its arithmetic was taken from the vendor's
-// description of it and checked, token for token, against llama.cpp's
-// output on the vendor's file (tests/lfm3_ref.py is that arithmetic in
-// NumPy). No code of either is here. See NOTICE.
+// Liquid AI's LFM3-1.7B; its arithmetic is llama.cpp's on the vendor's file,
+// operation for operation (docs/DESIGN.md, D26): the files named above say
+// what was rewritten from where, and here it is a convolution's sum, as GCC
+// compiled llama.cpp's loop for the oracle's build (r_u). See NOTICE.
 // ============================================================================
 
         .arch   armv8.2-a+dotprod
@@ -87,6 +88,7 @@ fn model_init
         push2   x21, x22
         push2   x23, x24
         mov     x19, x0
+        mov     x24, x0
         mov     x21, x2
         mov     x0, #1
         cmp     x1, #ASMBIN_HEADER
@@ -173,11 +175,8 @@ fn model_init
         ldr     x9, [x20, #CTX_Q_DIM]
         lsl     x0, x9, #2
         bl      carve                           // att_out
-        ldr     x9, [x20, #CTX_N_HEADS]
         ldr     x21, [x20, #CTX_MAX_SEQ]
-        mul     x0, x9, x21
-        lsl     x0, x0, #2
-        bl      carve                           // att_scr
+        str     xzr, [x22], #8                  // (a slot Qwen3's engine fills)
         ldr     x19, [x20, #CTX_HIDDEN]
         lsl     x0, x19, #3
         bl      carve                           // gate, with up behind it
@@ -198,14 +197,7 @@ fn model_init
         bl      alloc                           // logits
         lsl     x0, x19, #2
         bl      alloc                           // probs
-        ldr     x19, [x20, #CTX_HEAD_DIM]
-        lsl     x0, x19, #2
-        bl      alloc                           // inv_freq
-        mul     x23, x19, x21
-        lsl     x0, x23, #1
-        bl      alloc                           // cos, for every position
-        lsl     x0, x23, #1
-        bl      alloc                           // sin
+        add     x22, x22, #24                   // (three slots Qwen3's engine fills)
         mov     x0, #MAX_TOKENS * 4
         bl      alloc                           // prompt
         mov     x0, #MAX_TOKENS * 4
@@ -217,16 +209,11 @@ fn model_init
         ldr     x10, [x20, #CTX_KV_DIM]
         mul     x19, x9, x21
         mul     x19, x19, x10
-        lsl     x19, x19, #2
+        lsl     x19, x19, #1                    // half precision
         mov     x0, x19
         bl      alloc                           // k cache
         mov     x0, x19
         bl      alloc                           // v cache
-        add     x22, x20, #CTX_COS2
-        lsl     x0, x23, #1
-        bl      alloc                           // KIND_NEAR's cos
-        lsl     x0, x23, #1
-        bl      alloc                           // and sin
         add     x22, x20, #CTX_RING
         ldr     x9, [x20, #CTX_N_LAYERS]
         ldr     x10, [x20, #CTX_DIM]
@@ -234,42 +221,36 @@ fn model_init
         lsl     x0, x0, #RING_SHIFT + 2
         bl      alloc                           // the convolutions' u
 
-        ldr     x0, [x20, #CTX_INV_FREQ]        // each position's rotation, once:
-        ldr     x1, [x20, #CTX_HEAD_DIM]        // KIND_FULL's, of which only the
-        ldr     s0, [x20, #CTX_ROPE_THETA]      // first ROTATED pairs turn,
-        bl      rope_init
-        ldr     x9, [x20, #CTX_INV_FREQ]
-        ldr     x10, [x20, #CTX_HEAD_DIM]
-        lsr     x10, x10, #1
-        mov     x11, #ROTATED
-6:      cmp     x11, x10
-        b.hs    61f
-        str     xzr, [x9, x11, lsl #3]
-        add     x11, x11, #1
-        b       6b
-61:     add     x24, x20, #CTX_COS
-        bl      tables
-        ldr     x0, [x20, #CTX_INV_FREQ]        // and KIND_NEAR's
-        ldr     x1, [x20, #CTX_HEAD_DIM]
-        ldr     s0, k_near
-        bl      rope_init
-        add     x24, x20, #CTX_COS2
-        bl      tables
+        ldr     x9, [x24, #HDR_OFF_ROT]         // each position's rotations: the
+        add     x9, x9, x24                     // file's, KIND_FULL's and then
+        ldr     w10, [x24, #HDR_MAX_SEQ]        // KIND_NEAR's
+        ldr     x11, [x20, #CTX_HEAD_DIM]
+        mul     x10, x10, x11
+        add     x10, x9, x10, lsl #2
+        str     x9, [x20, #CTX_COS]
+        str     x10, [x20, #CTX_COS2]
 
         ldr     x0, [x20, #CTX_VOCAB]           // the output layer's coarse copy
         ldr     x1, [x20, #CTX_DIM]
         bl      head2_size
         adrl    x9, g_room                      // the caller's room for it, or ours
-        ldr     x4, [x9]
-        cbnz    x4, 8f
+        ldr     x19, [x9]
+        cbnz    x19, 8f
         bl      arena_alloc
-        mov     x4, x0
-8:
-        ldr     x0, [x20, #CTX_EMB]
+        mov     x19, x0
+8:      ldr     x2, [x20, #CTX_DIM]             // its columns are the rows' bytes,
+        sub     sp, sp, x2, lsl #2              // and the gains go in that order
+        mov     x0, sp
         ldr     x1, [x20, #CTX_FINAL_NORM]
+        bl      out_gain
+        ldr     x0, [x20, #CTX_EMB]
+        mov     x1, sp
         ldr     x2, [x20, #CTX_VOCAB]
         ldr     x3, [x20, #CTX_DIM]
+        mov     x4, x19
         bl      head2_init
+        ldr     x2, [x20, #CTX_DIM]
+        add     sp, sp, x2, lsl #2
         bl      par_head2_rows
         mov     x0, #0
 9:      pop2    x23, x24
@@ -296,25 +277,6 @@ alloc:  push2   x29, x30
         pop2    x29, x30
         ret
 
-// tables: the cos and sin at x24's two slots for positions 0 to x21 - 1, by
-// CTX_INV_FREQ. Uses x23.
-tables: push2   x29, x30
-        mov     x23, #0
-1:      ldp     x0, x1, [x24]
-        ldr     x3, [x20, #CTX_HEAD_DIM]
-        mul     x9, x23, x3
-        add     x0, x0, x9, lsl #1
-        add     x1, x1, x9, lsl #1
-        ldr     x2, [x20, #CTX_INV_FREQ]
-        lsr     x3, x3, #1
-        mov     x4, x23
-        bl      rope_cs
-        add     x23, x23, #1
-        cmp     x23, x21
-        b.lo    1b
-        pop2    x29, x30
-        ret
-
 // ----------------------------------------------------------------------------
 // void forward(u64 token, u64 pos, u64 want_logits)
 // ----------------------------------------------------------------------------
@@ -325,6 +287,7 @@ fn forward
         mov     x3, x2
         mov     x2, x1
         mov     x1, #1
+        mov     x4, #0
         bl      forward_n
         ldp     x29, x30, [sp], #32
         ret
@@ -364,6 +327,10 @@ fn forward_n
         mov     x29, sp
         adrl    x19, g_ctx
         mov     x20, x2
+        add     x9, x4, x1                      // the turn: where this pass is in it,
+        tst     x3, #4                          // and its tokens; a decoded token and
+        csel    x9, x9, xzr, eq                 // its guesses are each alone
+        stp     x4, x9, [x19, #CTX_TURN_I]
         add     x9, x1, #BATCH - 1              // the passes left, and an even
         mov     x10, #BATCH                     // share of the tokens for this one:
         udiv    x9, x9, x10                     // a pass of a few tokens costs a
@@ -463,21 +430,19 @@ fn forward_n
         mov     x3, x25
         ldr     s0, [x19, #CTX_RMS_EPS]
         bl      rmsnorm
+        ldr     x0, [x19, #CTX_X]
+        mov     x1, x25
+        bl      out_quant
+        ldr     x1, [x19, #CTX_LOGITS]
         ldr     x9, [x29, #F_WANT]              // 2: only the largest is wanted
         tbz     x9, #1, 41f
-        ldr     x0, [x19, #CTX_X]
-        ldr     x1, [x19, #CTX_LOGITS]
         bl      par_head2
         b       42f
 41:     ldr     x0, [x19, #CTX_EMB]
-        ldr     x1, [x19, #CTX_X]
-        ldr     x2, [x19, #CTX_LOGITS]
-        ldr     x3, [x19, #CTX_VOCAB]
-        mov     x4, x25
-        mov     x5, #1
-        mov     x6, #0
-        bl      par_matmul
-42:     ldr     x9, [x29, #F_ROWS]              // back to the first row
+        ldr     x2, [x19, #CTX_VOCAB]
+        bl      par_out
+42:
+        ldr     x9, [x29, #F_ROWS]              // back to the first row
         ldr     x0, [x19, #CTX_ROW]
         sub     x9, x9, #1
         mneg    x0, x0, x9
@@ -571,11 +536,12 @@ r_embed:
         ldr     x9, [x19, #CTX_HIST]
         str     w0, [x9, x20, lsl #2]
         add     x9, x25, x25, lsr #4
+        add     x9, x9, x25, lsr #7
         ldr     x10, [x19, #CTX_EMB]
         madd    x0, x0, x9, x10
         ldr     x1, [x19, #CTX_X]
         mov     x2, x25
-        b       dequant_row
+        b       emb_row
 
 // r_norm_in, r_norm_ffn: xb = rmsnorm(x) with the layer's first norm, and
 // with its third.
@@ -657,7 +623,19 @@ r_u:    mov     x17, x30
         bl      ring
         madd    x16, x15, x13, x24
         mov     x12, #0
-3:      ldr     q0, [x10, x12]
+        cmp     x15, #4
+        b.hs    3f
+31:     ldr     q0, [x10, x12]                  // the four oldest: the product
+        ldr     q1, [x11, x12]                  // rounded, then added
+        ldr     q2, [x16, x12]
+        fmul    v1.4s, v1.4s, v2.4s
+        fadd    v0.4s, v0.4s, v1.4s
+        str     q0, [x10, x12]
+        add     x12, x12, #16
+        cmp     x12, x13
+        b.lo    31b
+        b       4f
+3:      ldr     q0, [x10, x12]                  // the three newest: fused
         ldr     q1, [x11, x12]
         ldr     q2, [x16, x12]
         fmla    v0.4s, v1.4s, v2.4s
@@ -697,17 +675,17 @@ r_qk:   push2   x29, x30
         add     x11, x19, #CTX_COS2
         cmp     x9, #KIND_NEAR
         csel    x10, x11, x10, eq
-        ldp     x1, x2, [x10]
-        mul     x10, x20, x26
-        add     x1, x1, x10, lsr #1
-        add     x2, x2, x10, lsr #1
+        ldr     x1, [x10]
+        madd    x1, x20, x26, x1                // a position's cosines, then sines
+        add     x2, x1, x26, lsr #1
         ldp     x3, x9, [x19, #CTX_N_HEADS]
         add     x3, x3, x9
         lsr     x4, x26, #2
         bl      rope_apply
         bl      kv_layer
-        mul     x11, x9, x26                    // bytes between kv heads
-        madd    x12, x20, x26, x27
+        lsr     x13, x26, #1                    // a head in the cache: half precision
+        mul     x11, x9, x13                    // bytes between kv heads
+        madd    x12, x20, x13, x27
         ldp     x0, x1, [x19, #CTX_K_CACHE]
         add     x0, x0, x12
         add     x1, x1, x12
@@ -716,8 +694,11 @@ r_qk:   push2   x29, x30
 2:      mov     x5, #0
 3:      ldr     q0, [x2, x5]
         ldr     q1, [x3, x5]
-        str     q0, [x0, x5]
-        str     q1, [x1, x5]
+        fcvtn   v0.4h, v0.4s
+        fcvtn   v1.4h, v1.4s
+        lsr     x6, x5, #1
+        str     d0, [x0, x6]
+        str     d1, [x1, x6]
         add     x5, x5, #16
         cmp     x5, x26
         b.lo    3b
@@ -753,22 +734,18 @@ kv_layer:
         ldr     x10, [x19, #CTX_KV_DIM]
         mul     x27, x22, x9
         mul     x27, x27, x10
-        lsl     x27, x27, #2
+        lsl     x27, x27, #1
         ret
 
 // r_gate: each head of att_out times its gate. The gates are behind v, a
-// float a head, and softmax(g, 0)'s first is 1 / (1 + exp(-g)).
+// float a head, and a gate is 1 / (1 + exp(-g)).
 r_gate: stp     x29, x30, [sp, #-32]!
         ldr     x27, [x19, #CTX_V]
         ldr     x9, [x19, #CTX_KV_DIM]
         add     x27, x27, x9, lsl #2
         mov     x28, #0
-1:      ldr     w9, [x27, x28, lsl #2]
-        stp     w9, wzr, [sp, #16]
-        add     x0, sp, #16
-        mov     x1, #2
-        bl      softmax
-        ldr     s0, [sp, #16]
+1:      ldr     s0, [x27, x28, lsl #2]
+        bl      sigm
         ldr     x9, [x19, #CTX_ATT_OUT]
         madd    x9, x28, x26, x9
         mov     x10, #0
@@ -849,7 +826,7 @@ norm_heads:
 // buffers are this core's to move.
 // ----------------------------------------------------------------------------
 fn each_range
-        sub     sp, sp, #112 + 384
+        sub     sp, sp, #112 + 400
         stp     x29, x30, [sp]
         stp     x19, x20, [sp, #16]
         stp     x21, x22, [sp, #32]
@@ -887,177 +864,12 @@ fn each_range
         ldp     x21, x22, [sp, #32]
         ldp     x19, x20, [sp, #16]
         ldp     x29, x30, [sp]
-        add     sp, sp, #112 + 384
-        ret
-
-// ----------------------------------------------------------------------------
-// void attn_range(u64 kv_base, u64 pos, u64 g0, u64 g1, u64 n)
-// engine/transformer.s's, which see, with a first position: a token attends
-// to the CTX_WIN positions that end at its own. The blocks of the walk start
-// at the first token's first position, and a token's scores lie at their
-// positions' places in its row, so the softmax is over the part of the row
-// from its first.
-// x19 ctx, x20 kv_base, x21 pos, x22 kv head, x23 g1, x24 bytes in a head,
-// x25 n, x26 the head's position 0 in the cache, x27 the block's first
-// position, x28 token, x29 0 for the scores or 1 for the outputs, s8 scale;
-// across dot2_f32 and saxpy2_f32 x11 and x12 the pair of heads' q or output
-// and their scores, x13 max_seq, x14 pairs to go, x15 the cache at the
-// block's first position for this token, x16 its positions there. The
-// frame's last slots keep walk's return and a token's count of positions.
-// ----------------------------------------------------------------------------
-        .equ    ATT_BLOCK, 32                   // positions: 16 KiB of a kv head
-
-fn attn_range
-        stp     x29, x30, [sp, #-128]!
-        stp     x19, x20, [sp, #16]
-        stp     x21, x22, [sp, #32]
-        stp     x23, x24, [sp, #48]
-        stp     x25, x26, [sp, #64]
-        stp     x27, x28, [sp, #80]
-        str     d8, [sp, #96]
-        adrl    x19, g_ctx
-        mov     x20, x0
-        mov     x21, x1
-        mov     x22, x2
-        mov     x23, x3
-        mov     x25, x4
-        ldr     x24, [x19, #CTX_HEAD_DIM]
-        scvtf   s8, x24
-        fsqrt   s8, s8
-        fmov    s0, #1.0
-        fdiv    s8, s0, s8
-        lsl     x24, x24, #2
-1:      cmp     x22, x23
-        b.hs    9f
-        mov     x29, #0
-        bl      walk
-        mov     x28, #0
-2:      mov     x29, #1                         // each token: clear its outputs,
-        bl      group                           // softmax its heads' scores
-        mul     x10, x14, x24
-        movi    v0.2d, #0
-3:      subs    x10, x10, #16
-        str     q0, [x11, x10]
-        b.ne    3b
-        add     x16, x21, x28
-        bl      first
-        sub     x9, x16, x17
-        add     x9, x9, #1
-        str     x9, [sp, #112]
-        add     x26, x12, x17, lsl #2
-        mov     x27, x14
-4:      mov     x0, x26
-        ldr     x1, [sp, #112]
-        bl      softmax
-        ldr     x13, [x19, #CTX_MAX_SEQ]
-        add     x26, x26, x13, lsl #2
-        subs    x27, x27, #1
-        b.ne    4b
-        add     x28, x28, #1
-        cmp     x28, x25
-        b.lo    2b
-        bl      walk
-        add     x22, x22, #1
-        b       1b
-9:      ldr     d8, [sp, #96]
-        ldp     x27, x28, [sp, #80]
-        ldp     x25, x26, [sp, #64]
-        ldp     x23, x24, [sp, #48]
-        ldp     x21, x22, [sp, #32]
-        ldp     x19, x20, [sp, #16]
-        ldp     x29, x30, [sp], #128
-        ret
-
-// first: x17 = the first position the token at position x16 attends to.
-// Uses x9.
-first:  ldr     x9, [x19, #CTX_WIN]
-        subs    x17, x16, x9
-        add     x17, x17, #1
-        csel    x17, x17, xzr, ge
-        ret
-
-// walk: kv head x22's k (x29 0: score = q . k * scale) or v (1: output +=
-// score * v), for every block of positions, every token that reaches it,
-// each pair of query heads, the block's positions from the token's first up
-// to its own.
-walk:   str     x30, [sp, #104]
-        add     x9, x19, x29, lsl #3
-        ldr     x9, [x9, #CTX_K_CACHE]
-        ldr     x10, [x19, #CTX_MAX_SEQ]
-        mul     x10, x10, x24
-        madd    x10, x22, x10, x20
-        add     x26, x9, x10
-        mov     x16, x21
-        bl      first
-        mov     x27, x17
-1:      mov     x28, #0
-2:      add     x16, x21, x28                   // the token's own position
-        cmp     x16, x27
-        b.lo    7f
-        bl      first
-        add     x9, x27, #ATT_BLOCK - 1
-        cmp     x16, x9
-        csel    x9, x16, x9, lo                 // the last of the block it reads,
-        cmp     x17, x27
-        csel    x17, x17, x27, hi               // and the first
-        subs    x16, x9, x17
-        b.lo    7f
-        add     x16, x16, #1
-        bl      group
-        add     x12, x12, x17, lsl #2
-        madd    x15, x17, x24, x26
-        lsr     x14, x14, #1
-3:      mov     x0, x11                         // two query heads at a time
-        add     x1, x11, x24
-        mov     x2, x15
-        mov     x3, x12
-        add     x4, x12, x13, lsl #2
-        mov     x5, x16
-        lsr     x6, x24, #2
-        cbnz    x29, 5f
-        fmov    s0, s8
-        bl      dot2_f32
-        b       6f
-5:      bl      saxpy2_f32
-6:      add     x11, x11, x24, lsl #1
-        add     x12, x12, x13, lsl #3
-        subs    x14, x14, #1
-        b.ne    3b
-7:      add     x28, x28, #1
-        cmp     x28, x25
-        b.lo    2b
-        add     x27, x27, #ATT_BLOCK
-        add     x9, x21, x25
-        cmp     x27, x9
-        b.lo    1b
-        ldr     x30, [sp, #104]
-        ret
-
-// group: for kv head x22's query heads and token x28: x14 = how many, x11 =
-// the first one's q (x29 0) or output (1), x12 = its row of scores; x13 =
-// max_seq. Uses x9, x10.
-group:  ldp     x9, x10, [x19, #CTX_N_HEADS]
-        udiv    x14, x9, x10
-        mul     x9, x22, x14
-        ldr     x13, [x19, #CTX_MAX_SEQ]
-        ldr     x10, [x19, #CTX_ROW]
-        mul     x10, x10, x28
-        ldr     x11, [x19, #CTX_Q]
-        ldr     x12, [x19, #CTX_ATT_OUT]
-        cmp     x29, #0
-        csel    x11, x11, x12, eq
-        madd    x11, x9, x24, x11
-        add     x11, x11, x10
-        mul     x9, x9, x13
-        ldr     x12, [x19, #CTX_ATT_SCR]
-        add     x12, x12, x10
-        add     x12, x12, x9, lsl #2
+        add     sp, sp, #112 + 400
         ret
 
         .section .rodata
         .balign 4
 k_magic:        .word   ASMBIN_MAGIC
-k_near:         .word   NEAR_THETA
 
         .bss
         .balign 64
