@@ -3233,7 +3233,7 @@ Logs: `tests/logs/2026-12-18-pi5-8gb-j1-06-2gib.log` to `-j5`, `-k1` to `-k8`, `
 | `make MODEL=lfm3 test-a76` (the engine as a program on an emulated Cortex-A76) | Passes: the five prompts with both kernels of the output layer, and batches against a token at a time |
 | `make MODEL=lfm3 test-serial` (the port for programs, under KVM) | Passes: eleven checks, 1,000 requests |
 | The Qwen suites on the tree as it now is: `make test`, `make test-qemu` and `make test-serial`, each also with `MODEL=1.7b` | Pass. All 17 Qwen images, 13 for the Pi and 4 for QEMU, are byte for byte what the commit before builds |
-| The engine against llama.cpp itself (float activations), five prompts, greedy | Three replies the same to the last token (64, 60 and 192 tokens); two part at the 35th and 31st token, where the reference has two and three logits within 0.09 of each other |
+| The engine against llama.cpp itself (a CPU build: 8-bit activations, as the engine's; "float activations" stood here until 20 Dec 2026, wrongly), five prompts, greedy | Three replies the same to the last token (64, 60 and 192 tokens); two part at the 35th and 31st token, where the reference has two and three logits within 0.09 of each other |
 
 *Found on the way.*
 
@@ -3674,3 +3674,27 @@ The weights: 254,550,122 of 262,144,000 differ from the vendor's, by 0.55% of th
 *Other effects.* The file is 63 MB larger than with the layer at 6.6 bits (278.5 MB against 215). No code: the 8-bit kernel and the two passes are the ones there were. The vendor's values kept exactly would need rows and a kernel of their own for this layer; not built, not timed. It is one of the things that part the engine's replies from llama.cpp's on three of the five prompts. The file is a changed copy under the model's licence, as the card's sheet says.
 
 Log: `tests/logs/2026-12-20-host-lfm3-outq.log` (a line a pick, the weights, a line a prompt).
+
+**LFM3's 8-bit activations: what they do to the logits (20 Dec 2026).** Tim Ellis, of that point on the list: "info about 8-bit activations". On the computer, no board; the method of the entry above.
+
+*What they are.* Before each matmul the vector going in is rounded to whole numbers from -127 to 127, with a scale for each 32 values (`quant_x`). Upstream's engine does so for Qwen3, and llama.cpp on a CPU does so for 4-bit weights. With them a row is integer dot products: the 4-bit kernel's exact sums of 32 (D23) and the output layer's two passes rest on it.
+
+*How.* `tests/lfm3_ref.py` three times over the same layers, fed the recorded tokens of the five parity prompts, 438 picks: as shipped; with the rounding left out, the vector a float; and with that and the vendor's Q6_K values as the embedding, which is the vendor's file computed in floats.
+
+| Against the model as shipped | Picks with another first | Largest difference of a logit | Root mean square |
+| --- | --- | --- | --- |
+| Float activations | 4 of 438 | 0.75 | 0.044 |
+| Float activations and the vendor's embedding | 3 of 438 | 0.65 | 0.045 |
+
+At the four picks the shipped model's two best logits lay 0.001, 0.008, 0.008 and 0.088 apart; at the three, the first three of those. Of the engine's recorded tokens, 1 is not the float model's first and 2 are not the last model's, the furthest 0.03 behind.
+
+*So.* The rounding and the output layer's second quantisation together, against the vendor's file in floats, change 3 picks of 438, each a tie to within 0.01 of a logit. A reply can take other words from such a tie on. Whether a reader would find it worse was not measured.
+
+*Other effects.* The reference's order of adding moves a rounded value now and then, so the recordings are the engine's own (`docs/DESIGN.md`, section 7). Float activations would need a float kernel for the 4-bit rows; not built, not timed.
+
+*A wrong sentence, put right the same day.* This entry, D22 and section 7 said that llama.cpp keeps the vector as floats. It does not on a CPU. Read in the source the reference was built from (ggml-org/llama.cpp at 3ea58b1, `ggml/src/ggml-cpu/`): the matmul turns its input into the weight type's `vec_dot_type`, which for Q4_0 is Q8_0 (`quantize_row_q8_0`: the largest of 32 over 127 as the scale, each value rounded to the nearest whole number, the scale stored as a 16-bit float) and for Q6_K is Q8_K (blocks of 256); its dot product adds a block's 32 products as integers and scales once, as `engine/lfm3mm.s` does (D23). The build compared against was for the CPU alone (`GGML_CUDA` and `GGML_VULKAN` off). A build for a graphics card multiplies floats. So:
+
+- The rounding is the reference's own on a CPU, and not a choice of this image's. The table's first row is against a float model that llama.cpp computes only on a graphics card.
+- The engine's replies are still llama.cpp's to the last token on two of the five prompts only (`docs/DESIGN.md`, section 7). What parts them is where the two differ, and which of these does it was not measured: the vector's scale (32 bits here, 16 there), the output layer (Q8_0 rows and blocks of 32 here, the file's Q6_K and blocks of 256 there; the entry above), and the order in which floats are added.
+
+Log: `tests/logs/2026-12-20-host-lfm3-act8.log`.
