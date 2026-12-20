@@ -10,7 +10,8 @@ This is a port of [llm.asm](https://github.com/alesha-pro/llm.asm) by Alexey Fat
 - **Crazy benchmarks** see the table below!
 - **Every token is the reference engine's** for both Qwen 3 variants and LFM3. Performance, but not at a loss of quality.
 - **8.4 seconds** from a restart to the `asm-llm>` prompt, with the model on an SSD.
-- The same text on a monitor, and a second serial port with a framed protocol for programs, with a Python client, `tools/llmserial.py`.
+- **Optional HDMI display** costs about 1.5% of performance
+- **Second serial port with a framed protocol for programs** with a Python client `tools/llmserial.py`.
 ## Benchmarks
 
 These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsink and fan and no display connected. The prompt is the first of upstream's five parity prompts, 34 tokens in and 64 out (33 in for LFM3).
@@ -24,7 +25,7 @@ These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsin
 | 8 GB | Qwen3-1.7B, Q4_K | 27,960 bytes, built with `RAM=8` | 55.54 | 14.93 |
 | 8 GB | LFM3-1.7B, Q4_0 | 32,200 bytes, built with `RAM=8` | 111.65 | 16.41 |
 
-Note that building for the wrong board can lead to a performance loss, e.g. the 16 GB board's 1.7B image on the 8 GB board is 9.14 tok/s, so be sure to build the right one.
+Note that running a build built for a different board will lead to a performance loss at best, e.g. the 16 GB board's 1.7B image on the 8 GB board is 9.14 tok/s. At worst various 16 GB builds will just not run on the 8 GB model, so be sure to build the right one.
 
 | The model read from | Rate | Qwen3-0.6B, 614 MiB | A restart to the prompt |
 | --- | --- | --- | --- |
@@ -37,7 +38,7 @@ Using faster storage is pointless outside of the initial boot as it is not used 
 Before you rely on it:
 
 - **Check the Pi's boot loader is updated first.** Due to a bug in older versions where slow temperature sensor readings can rob up to 5% of performance the 4 Aug 2026 or later update is needed. The check and the update are at the top of [docs/CARD.md](docs/CARD.md).
-- Everything has been built and tuned on 8 GB and 16 GB devices. An 8 GB one starts the 0.6B card and gives the reference's tokens in all eleven checks with each model. Its 1.7B image has run there through the development loader only, not started from a card, and no drive and no port for programs has run on it.
+- **Everything has been built and tuned on 8 GB and 16 GB devices.** An 8 GB one starts the 0.6B card and gives the reference's tokens in all eleven checks with each model. Its 1.7B image has run there through the development loader only, not started from a card, and no drive and no port for programs has run on it.
 - **With the official fan and heatsink added it will auto-magically overclock to 2.9 GHz.** This may or may not be a warranty issue and is on you to work out. Without a fan the image stays at 2.4 GHz.
 - **It needs a proper, Pi 5 compatible power supply.**
 - The port for programs has not been tried on the 40-pin header's pins.
