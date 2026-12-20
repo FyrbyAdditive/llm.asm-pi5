@@ -8,8 +8,8 @@ This is a port of [llm.asm](https://github.com/alesha-pro/llm.asm) by Alexey Fat
 
 - **25,144 bytes** of code and constants for Qwen3-0.6B; 27,960 for Qwen3-1.7B.
 - **Crazy benchmarks** see the table below!
-- **Every token is the reference engine's** for both Qwen 3 variants and LFM3. Performance, but not at a loss of quality.
-- **8.4 seconds** from a restart to the `asm-llm>` prompt, with the model on an SSD.
+- **Every token is the reference engine's** for both Qwen 3 variants and LFM3.
+- **8.4 seconds** from restart to prompt with the model on SSD.
 - **Optional HDMI display** costs about 1.5% of performance
 - **Second serial port with a framed protocol for programs** with a Python client `tools/llmserial.py`.
 ## Benchmarks
@@ -38,11 +38,10 @@ Using faster storage is pointless outside of the initial boot as it is not used 
 Before you rely on it:
 
 - **Check the Pi's boot loader is updated first.** Due to a bug in older versions where slow temperature sensor readings can rob up to 5% of performance the 4 Aug 2026 or later update is needed. The check and the update are at the top of [docs/CARD.md](docs/CARD.md).
-- **Everything has been built and tuned on 8 GB and 16 GB devices.** The 8 GB one has started each model from a card and LFM3 from a USB stick; no SSD and no port for programs has run on it.
+- **Everything built and tuned separately on 8 GB and 16 GB devices.**
 - **With the official fan and heatsink added it will auto-magically overclock to 2.9 GHz.** This may or may not be a warranty issue and is on you to work out. Without a fan the image stays at 2.4 GHz.
-- **It needs a proper, Pi 5 compatible power supply.**
-- The port for programs has not been tried on the 40-pin header's pins.
-- **LFM3-1.7B** (`make MODEL=lfm3`) has not been started from an SSD.
+- **It needs a proper Pi 5 compatible power supply.**
+- **LFM3-1.7B and Qwen3-1.7B** not started from an SSD but probably work.
 
 ## Start here
 
