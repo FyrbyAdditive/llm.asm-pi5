@@ -282,6 +282,7 @@ h_quant4:                                       // output: K values, K/32 scales
         mov     x2, #0
         ldr     x4, [x19, #A1]
         lsr     x3, x4, #5
+        mov     x5, #1
         call    quant_x
         buf     x0, OUT_OFF
         ldr     x2, [x19, #A1]
@@ -304,6 +305,7 @@ h_matmul4:                                      // a0: 2, Q4_K rows
         mov     x2, #0
         ldr     x4, [x19, #A3]
         lsr     x3, x4, #5
+        mov     x5, #1
         call    quant_x
         buf     x0, A1
         buf     x1, OUT_OFF
@@ -324,6 +326,7 @@ h_matmul4n:                                     // a0 vectors of K, one after an
         mov     x1, x22
         mov     x2, #0
         lsr     x3, x4, #5
+        ldr     x5, [x19, #A0]
         call    quant_x
         add     x22, x22, #1
         ldr     x9, [x19, #A0]

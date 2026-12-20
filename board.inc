@@ -90,8 +90,11 @@
 // 12.22 with one; its output layer's first pass stays with ONE4, 16.03 with
 // two and 15.88 with four (docs/RPI5.md, 18 Dec 2026, on the 16 GB board).
 // On the 8 GB board, the first pass on three: 16.07 with two, 14.73 with
-// three.
+// three. Two to four vectors, a decoded token with its guesses, go to
+// three: the longest conversation at 17.87 tok/s, 17.36 with four (20 Dec
+// 2026, on the 8 GB board).
         .equ    ONE4L, 2
+        .equ    ONE4D, 3
 
         .equ    MAX_CPUS, 64
         .ifdef  Q4K

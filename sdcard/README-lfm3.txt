@@ -3,7 +3,7 @@ llm.asm-pi: LFM3 chat on a Raspberry Pi 5, on bare metal
 
 This card boots a Raspberry Pi 5 straight into a chat with Liquid AI's
 LFM3-1.7B language model. There is no operating system on it. The program
-that runs the model is 31 KB of AArch64 assembly on the Pi's four Cortex-A76
+that runs the model is 32 KB of AArch64 assembly on the Pi's four Cortex-A76
 cores. The same files work from a USB stick, with the program built for that.
 
 The model is not this project's and has its own licence: see the end of this

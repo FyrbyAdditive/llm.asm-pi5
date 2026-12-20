@@ -136,6 +136,9 @@ fn par_matmul
         mov     x1, x26
         lsr     x2, x22, #5
         mov     x3, #2
+        .ifdef  LFM3
+        mov     x4, x23                         // (its quant_x: one of n)
+        .endif
         bl      run
         add     x25, x25, x24
         add     x26, x26, #1
@@ -311,16 +314,20 @@ fn par_silu
 // decoded token and its two guesses, is the calling core's alone: its time is
 // the keys and values coming from memory, which all lie in one 2 GiB, where
 // four cores reading get half of what one does (docs/DESIGN.md, D11). In a
-// prompt's batch it is arithmetic, for the pool.
+// prompt's batch it is arithmetic, for the pool. LFM3's is the pool's at any
+// n: the longest conversation is written at 17.21 tok/s that way, 16.39 on
+// the calling core (docs/RPI5.md, 20 Dec 2026).
 // ----------------------------------------------------------------------------
 fn par_attn
         mov     x4, x3
         mov     x3, #0
+        .ifndef LFM3
         cmp     x4, #3
         b.hi    run
         mov     x3, x2
         mov     x2, #0
         b       attn_range                      // (kv_base, pos, 0, n_kv_heads, n)
+        .endif
 
 // run: publish the job (x0, x1, M x2, K x3, n x4 for a matmul or attention,
 // and a matmul's stride x5), do share 0, wait for the rest.
@@ -373,8 +380,12 @@ share:  adrl    x9, g_pool
         ldr     x13, [x9, #POOL_N]
         cmp     x13, #1
         .ifdef  LFM3
-        b.ne    9f
-        mov     x13, #ONE4L                     // (LFM3's rows: ONE4L)
+        mov     x16, #ONE4L                     // (LFM3's rows: ONE4L, and ONE4D
+        mov     x17, #ONE4D                     // for two to four vectors)
+        ccmp    x13, #4, #0, ne
+        b.hi    9f
+        cmp     x13, #1
+        csel    x13, x16, x17, eq
         b       81f
         .endif
         .endif
@@ -404,7 +415,10 @@ share:  adrl    x9, g_pool
         mov     x2, x3
         mov     x3, x4
         lsl     x4, x11, #5
-        b.hi    quant_x                         // (x, vector, first, last, K)
+        .ifdef  LFM3
+        ldr     x5, [x9, #POOL_N]
+        .endif
+        b.hi    quant_x                         // (x, vector, first, last, K; LFM3's: n)
         ldr     x4, [x9, #POOL_N]
         b       attn_range                      // (kv_base, pos, first, last, n)
 4:      adrl    x15, g_gap                      // its own copy of the weights,
