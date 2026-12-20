@@ -3712,4 +3712,25 @@ prompt 95.14 tok/s, from 95.49; decode 15.14, from 15.37
 
 *Not done.* A run the same hour with the KVM known to point elsewhere. The 8 GB board from a stick. The conversations with a screen.
 
+*Read afterwards, in `drivers.s`.* The image does not wait on a display. The firmware finds it before the image starts, and `fb_init` asks the firmware three things through the mailbox; each wait there ends after 16,777,216 polls at the latest, and how long a poll takes was not measured. So the two minutes were the boot loader's before it started the image, or those bounds reached; which, is not known.
+
 Logs: `tests/logs/2026-12-20-pi5-8gb-lfm3-i1-screen.log`, `-i2-screen-restart.log`, `-i3-screen.log`.
+
+**What parts LFM3's replies from llama.cpp's (20 Dec 2026).** Tim Ellis, told what the 8-bit activations do: "if this changes the output we dont do it. does it?"; and, leaving for a while: "do what you can from the list without me - remember performance but not at a loss of quality". Left on the list: which of three differences parts three of the five replies from llama.cpp's. On the computer, no board.
+
+*llama.cpp against itself.* The build of 18 Dec (this computer's own features: SVE, i8mm) and a second one for the Cortex-A76's (`-DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16`, in the reference folder), each fed the engine's recorded tokens of the five parity prompts, the prompt as one batch and a token at a time, with 8 threads (one prompt with 3 as well): the logits at all 438 picks are the same byte for byte in every case. So llama.cpp's output does not hang on the build or the batch here, and it could be an oracle for this model: D22 said there was none whose arithmetic could be repeated. Of the engine's recorded tokens 4 of 438 are not llama.cpp's first, 0.08 behind at the most: the three partings known (the 35th, 31st and 15th token) and one more further on in a reply that had parted.
+
+*The NumPy model four ways*, the same tokens fed in, each pick's logits against llama.cpp's:
+
+| The NumPy model | Picks with another first than llama.cpp | Largest difference of a logit | Root mean square |
+| --- | --- | --- | --- |
+| As shipped | 4 of 438 | 0.87 | 0.060 |
+| The vendor's Q6_K values as embedding and output layer | 7 | 0.65 | 0.060 |
+| llama.cpp's rounding of a vector (the scale a 16-bit float) | 4 | 0.83 | 0.060 |
+| Both, and llama.cpp's Q8_K before the output layer | 6 | 0.73 | 0.061 |
+
+*So.* None of the three is what parts them. With the vendor's values and llama.cpp's rounding the model is no nearer llama.cpp than as shipped: every form lies 0.06 from it, which is what the order of the float operations alone does once a rounded value falls the other way (section 7 of `docs/DESIGN.md` has 0.08 between the engine and this model, which differ in nothing else). The output layer's second quantisation moves the logits by as much (0.059, the entry of that name) and taking it out buys no pick. The replies would be llama.cpp's only if its arithmetic were repeated operation for operation, as the Qwen images repeat their oracle's: its rounding and 16-bit scales, one running sum a row in the order of the blocks, Q6_K and Q8_K at the output layer, its exponential, its norms. That is a rule 8 for LFM3 and Tim Ellis's to decide; what it costs a prompt and a reply cannot be known without the board.
+
+*Not done.* Nothing built: no image, no source and no recording is changed. The NumPy model is not llama.cpp to the bit in any of the four forms (it multiplies floats where llama.cpp adds a block's products as integers), so the table says what these differences do in it, not that an exact repeat is out of reach. llama.cpp on a Pi itself, or on a CPU that is not Arm: not run.
+
+Log: `tests/logs/2026-12-20-host-lfm3-llama.log` (llama.cpp against itself and the recording; a line a pick for the four forms, then the sums).
