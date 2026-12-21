@@ -12,6 +12,8 @@ The card holds two things this repository does not: the model and Raspberry Pi's
 | `make model` | `Qwen/Qwen3-0.6B` at revision `c1899de` from Hugging Face (1.5 GB); `alesha-pro/llm.asm` at `31ec3af` into `build/upstream` | `models/qwen3-0.6b-q8_0.asmbin`, 643,469,504 bytes | SHA-256 `14dc92c1...2796` (`FILE_SHA` in the Makefile) |
 | `make MODEL=1.7b model` | `Qwen/Qwen3-1.7B` at revision `70d244c` (4.1 GB); `jpr5/llm.asm` at `251f38d` into `build/oracle` | `models/qwen3-1.7b-q4_k.asmbin`, 1,133,805,760 bytes | SHA-256 `0a7b480e...3cf8` |
 | `make MODEL=lfm3 model` | `LFM3-1.7B-QAD-Q4_0.gguf` from `LiquidAI/LFM3-1.7B-GGUF` at revision `cd0c74c` (1.0 GB, SHA-256 `43a7d09a...7452`); nothing else | `models/lfm3-1.7b-q4_0.asmbin`, 1,126,122,560 bytes | SHA-256 `ac7b15a0...4ea2` |
+| `make MODEL=cpm5-1b model` | `MiniCPM5-1B-Q4_K_M.gguf` from `openbmb/MiniCPM5-1B-GGUF` at revision `5385560` (0.7 GB, SHA-256 `81b64d05...eafa`); nothing else | `models/minicpm5-1b-q4_k_m.asmbin`, 697,997,376 bytes | SHA-256 `c8a09c46...c9f6` |
+| `make MODEL=cpm5-2b model` | `MiniCPM5-2B-Q4_K_M.gguf` from `openbmb/MiniCPM5-2B-GGUF` at revision `8ad02b7` (1.6 GB, SHA-256 `ec2d5801...02fd`); nothing else | `models/minicpm5-2b-q4_k_m.asmbin`, 1,571,241,152 bytes | SHA-256 `4ff525c4...c6b4` |
 | `make parts` | `bcm2712-rpi-5-b.dtb` from `raspberrypi/firmware` at `c9b4ab9` (80 KB) | `build/parts/bcm2712-rpi-5-b.dtb` | SHA-256 `5dc2627a...6945` (`DTB_SHA`) |
 | `make BOARD=rpi5 card CARD=DIR` | Nothing | Seven files in `DIR` | `DIR` must be a mounted volume; nothing else |
 
@@ -20,6 +22,8 @@ The card holds two things this repository does not: the model and Raspberry Pi's
 **Model.** The 0.6B: upstream's `scripts/export_weights.py --scale-dtype fp16` turns the checkpoint into Q8_0 weights in upstream's `.asmbin` v2 form. The 1.7B: the same script as it stands in jpr5/llm.asm, with `--quant q4_k --imatrix scripts/imatrix/qwen3-1.7b.npz`, writes the layers as Q4_K rows in `.asmbin` v4 (design decision D17); its output layer stays Q8_0. Both exports are deterministic and need numpy. An image reads only its own model's file and says so of the other.
 
 LFM3-1.7B (design decision D22; started from a card and from a stick on both boards, 20 Dec 2026, the rows of `docs/CARD.md`'s "Other ways"): `tools/lfm3_export.py`, this tree's own, reads the vendor's file and writes `.asmbin` v7, the layers' 4-bit weights as they are, in the order the kernel takes them, the embedding's Q6_K values as they are, and a table of rotations (D26). It needs numpy, and takes its character classes from Python's `unicodedata`: 15.0.0 gave the sum in the table, and another version may give another file. That file is Liquid AI's model under its own licence, which goes with any copy of it (`NOTICE`): `make MODEL=lfm3 model` fetches the licence beside the vendor's file and checks its sum, and `make MODEL=lfm3 ... card` puts it on the card as `MODEL-LICENSE.txt`, with that model's own sheet, `sdcard/README-lfm3.txt`, as the card's `README.txt` (D25).
+
+MiniCPM5-1B and MiniCPM5-2B (design decision D27; started from a card and from a stick on the 8 GB board, 21 Dec 2026): `tools/cpm5_export.py`, this tree's own, reads the vendor's file and writes `.asmbin` v8, the 4-bit and 6-bit weights as they are in the order the kernels take them, the embedding's blocks as they are, and a table of rotations. It needs numpy. `make MODEL=cpm5-1b card` was run into a scratch FAT32 volume (21 Dec 2026): seven files, the image and the model those starts used, and that model's sheet.
 
 **Card.** `tools/mksd.sh` copies files into the directory it is given and refuses one that is not a mount point. It never opens a device, formats or partitions: the card's file system is whatever it came with, which has to be FAT32. `fat.s` reads a partition table that is an MBR or a GPT, and takes the first partition.
 
@@ -34,7 +38,7 @@ LFM3-1.7B (design decision D22; started from a card and from a stick on both boa
 | `cmdline.txt` | The image's own settings, one line; `sdcard/cmdline.txt` is `threads=4` |
 | `bcm2712-rpi-5-b.dtb` | Raspberry Pi's device tree for the Pi 5 |
 | `model.asmbin` | The model |
-| `README.txt` | The sheet for whoever is handed the card, `sdcard/README.txt` (D19) |
+| `README.txt` | The sheet for whoever is handed the card, `sdcard/README.txt` (D19); on a MiniCPM5 card `sdcard/README-minicpm5.txt` |
 | `LICENSE.txt` | The tree's `LICENSE` |
 | `MODEL-LICENSE.txt` | On an LFM3 card only: Liquid AI's LFM Open License v1.0, as fetched (D25). That card's `README.txt` is `sdcard/README-lfm3.txt` |
 
@@ -130,6 +134,7 @@ Tested on boot loader release 2026/12/02; 2025/03/10 behaves the same.
 | --- | --- | --- |
 | `kernel_2712.img`, `config.txt`, `cmdline.txt`, `README.txt` | This project and upstream | MIT, `LICENSE.txt` on the card |
 | `model.asmbin` | Alibaba Cloud's Qwen team | Apache-2.0 |
+| `model.asmbin` on a MiniCPM5 card | OpenBMB, changed by `tools/cpm5_export.py` as that card's sheet says | Apache-2.0 |
 | `model.asmbin` on an LFM3 card | Liquid AI, changed by `tools/lfm3_export.py` as that card's sheet says | LFM Open License v1.0, `MODEL-LICENSE.txt` on the card: no commercial use by a company whose yearly revenue, with the companies that control it or that it controls, is ten million US dollars or more (this project's reading of section 5) |
 | `bcm2712-rpi-5-b.dtb` | Raspberry Pi, built from its Linux kernel's device tree sources | That kernel's, GPL-2.0 |
 

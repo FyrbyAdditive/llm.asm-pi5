@@ -1,0 +1,62 @@
+== make MODEL=cpm5-1b test-serial
+  ok    ready       0.0 s  protocol 1, 4 threads, context 2048
+  ok    parity      9.3 s  7 prompts match the oracle
+  ok    turns       1.8 s  follow-up, reset, default max_tokens, seeded sampling
+  ok    cancel      0.9 s  in decode after 4 tokens; in prefill after 0 and 332 prompt tokens
+  ok    host        1.3 s  BUSY in a reply, a damaged CANCEL in decode (5 tokens) and in prefill (96 prompt tokens, 0 generated), a damaged GENERATE, reset with cancel
+  ok    errors      9.8 s  5 bad frames, 6 bad types, 6 bad bodies, BUSY three times, largest request
+  ok    resync      0.3 s  zeros, garbage, a cut frame, 280 single-bit flips
+  ok    fuzz        9.0 s  400 rounds of bytes, 400 of frames (79 generations)
+  ok    soak       97.9 s  1000 requests in 98 s, no framing error
+  ok    context     3.5 s  BUSY from the console's turn, takeover, CONTEXT_FULL after 3 turns at 61, stop reason 3
+  ok    modes       3.0 s  text: REPL on the port matches the oracle; off: silent
+exit 0
+== make MODEL=cpm5-1b test-a76
+python3 tests/parity.py --run build/test-cpm5-1b/run --model models/minicpm5-1b-q4_k_m.asmbin --threads 4 --prefix "qemu-aarch64 -cpu cortex-a76"
+  ok    phase1-cache-64  threads=4  34 prompt, 64 generated tokens, 310 bytes
+  ok    en-concise-64    threads=4  25 prompt, 64 generated tokens, 310 bytes
+  ok    ru-utf8-64       threads=4  32 prompt, 64 generated tokens, 466 bytes
+  ok    logic-math-96    threads=4  40 prompt, 96 generated tokens, 375 bytes
+  ok    think-mode-192   threads=4  19 prompt, 192 generated tokens, 632 bytes
+  ok    numbers-48       threads=4  54 prompt, 48 generated tokens, 231 bytes
+  ok    long-prompt-32   threads=4  712 prompt, 32 generated tokens, 135 bytes
+python3 tests/lfm3_record.py --verify --prompts --threads 4 --run build/test-cpm5-1b/run --model models/minicpm5-1b-q4_k_m.asmbin --prefix "qemu-aarch64 -cpu cortex-a76"
+  ok    phase1-cache-64  threads=4  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=4  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=4  64 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=4  96 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=4  192 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=4  48 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=4  32 sets of logits, every bit the oracle's
+exit 0
+== make MODEL=cpm5-2b test-serial
+  ok    ready       0.0 s  protocol 1, 4 threads, context 2048
+  ok    parity     18.4 s  7 prompts match the oracle
+  ok    turns       3.8 s  follow-up, reset, default max_tokens, seeded sampling
+  ok    cancel      1.4 s  in decode after 4 tokens; in prefill after 0 and 144 prompt tokens
+  ok    host        2.7 s  BUSY in a reply, a damaged CANCEL in decode (5 tokens) and in prefill (96 prompt tokens, 0 generated), a damaged GENERATE, reset with cancel
+  ok    errors     20.7 s  5 bad frames, 6 bad types, 6 bad bodies, BUSY three times, largest request
+  ok    resync      0.3 s  zeros, garbage, a cut frame, 280 single-bit flips
+  ok    fuzz       18.9 s  400 rounds of bytes, 400 of frames (79 generations)
+  ok    soak      219.1 s  1000 requests in 219 s, no framing error
+  ok    context     8.1 s  BUSY from the console's turn, takeover, CONTEXT_FULL after 3 turns at 61, stop reason 3
+  ok    modes       5.2 s  text: REPL on the port matches the oracle; off: silent
+exit 0
+== make MODEL=cpm5-2b test-a76
+python3 tests/parity.py --run build/test-cpm5-2b/run --model models/minicpm5-2b-q4_k_m.asmbin --threads 4 --prefix "qemu-aarch64 -cpu cortex-a76"
+  ok    phase1-cache-64  threads=4  34 prompt, 64 generated tokens, 310 bytes
+  ok    en-concise-64    threads=4  25 prompt, 53 generated tokens, 285 bytes
+  ok    ru-utf8-64       threads=4  32 prompt, 56 generated tokens, 375 bytes
+  ok    logic-math-96    threads=4  40 prompt, 72 generated tokens, 214 bytes
+  ok    think-mode-192   threads=4  19 prompt, 192 generated tokens, 627 bytes
+  ok    numbers-48       threads=4  50 prompt, 48 generated tokens, 256 bytes
+  ok    long-prompt-32   threads=4  712 prompt, 32 generated tokens, 135 bytes
+python3 tests/lfm3_record.py --verify --prompts --threads 4 --run build/test-cpm5-2b/run --model models/minicpm5-2b-q4_k_m.asmbin --prefix "qemu-aarch64 -cpu cortex-a76"
+  ok    phase1-cache-64  threads=4  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=4  54 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=4  57 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=4  73 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=4  192 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=4  48 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=4  32 sets of logits, every bit the oracle's
+exit 0
