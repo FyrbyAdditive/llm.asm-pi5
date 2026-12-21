@@ -4155,3 +4155,22 @@ Log: `tests/logs/2026-12-21-host-cpm5-serial-a76.log`.
 
 *With it.* `make test` and `make test-qemu` for both models, 300 and 24 checks each, every logit llama.cpp's. The Qwen and LFM3 images byte for byte. The images are 29,660 and 29,676 bytes. Not timed on the 8 GB board, whose figures the README has.
 
+**MiniCPM5: one job quantises a matmul's vectors; the 1B's feed-forward 32 rows a step (21 Dec 2026).** The same board and test as the entry above, over its kernel.
+
+*One job.* A matmul's vectors were quantised a pool job each: 192 jobs a layer for a batch of 48. One job now, a core its blocks of every vector (`quant_n` in `smp.s`, 64 bytes, in these images only). With the step below, twice in turn (`-1b-g14-q1.log`): 197.63 and 28.93 with it, 197.18 and 28.92 without. Over the kernel alone 194.48 against 194.16, and the 2B 72.10 against 72.04 (`-1b-g3-cands.log`, `-2b-g6-cands.log`).
+
+*The step.* `GU_ROWS`, the rows of the gate and of the up a core takes before it multiplies them, was LFM3's 16:
+
+| Rows a step | 1B prompt | 2B prompt |
+|---|---|---|
+| 8 | | 71.78 |
+| 16 | 194.28 | 72.04 |
+| 24 | 192.38 | 71.10 |
+| 32 | 197.19 | 71.37 |
+| 48 | 191.55 | 69.14 |
+| 64 | 190.14 | |
+
+(`-1b-g11-gu.log`, `-2b-g6-cands.log`, `-2b-g15-gu8.log`, where 16 is 72.00; decode 28.92 to 28.95 and 11.40 to 11.41 throughout.) Kept: 32 for the 1B, 16 for the 2B, which is two of its 4-bit chunks for each. On the tree's kernel the 1B gave 185.23 with 8 and 192.01 with 32 (`-1b-g4-chunks.log`).
+
+*With it.* The image of this commit booted under QEMU, two prompts with llama.cpp's tokens; its parts through both suites in scratch copies (the kernel with the one job: 300 and 24 for each model). The Qwen and LFM3 images byte for byte. 29,724 bytes for the 1B and 29,740 for the 2B. Not timed on the 8 GB board.
+

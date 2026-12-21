@@ -134,14 +134,17 @@ fn par_matmul
         mov     x26, #0
         .ifdef  CPM5
         tbnz    x22, #3, 11f                    // (MiniCPM5: they lie quantised)
-        .endif
+        mov     x0, x25                         // (and one job for them all, a
+        mov     x1, #0                          // core its blocks of 256 of every
+        lsr     x2, x22, #8                     // vector: quant_n)
+        mov     x3, #2
+        mov     x4, x23
+        mov     x5, x24
+        bl      run
+        .else
 1:      mov     x0, x25                         // a job a vector: its blocks
         mov     x1, x26
-        .ifdef  CPM5
-        lsr     x2, x22, #8                     // (MiniCPM5's are of 256)
-        .else
         lsr     x2, x22, #5
-        .endif
         mov     x3, #2
         .ifdef  LFM3
         mov     x4, x23                         // (its quant_x: one of n)
@@ -151,6 +154,7 @@ fn par_matmul
         add     x26, x26, #1
         cmp     x26, x23
         b.lo    1b
+        .endif
 11:     mov     x0, x19
         mov     x1, x20
         mov     x2, x21
@@ -184,8 +188,18 @@ fn par_matmul
 // and on: a batch's rows are 2 MB a pass and the cores' caches 512 KB, so
 // what is activated later comes back from memory, or from another core if it
 // is shared out as a job of its own. 16 timed fastest on the 16 GB board, of
-// 8, 16, 32, 64 and all (docs/RPI5.md, 18 Dec 2026).
+// 8, 16, 32, 64 and all (docs/RPI5.md, 18 Dec 2026). MiniCPM5-1B's is 32, of
+// 16, 24, 32, 48 and 64 there; the 2B's 16, of 8, 16, 24, 32 and 48
+// (docs/RPI5.md, 21 Dec 2026).
+        .ifdef  CPM5
+        .ifdef  CPM5_2B
         .equ    GU_ROWS, 16
+        .else
+        .equ    GU_ROWS, 32
+        .endif
+        .else
+        .equ    GU_ROWS, 16
+        .endif
 gu_range:
         stp     x29, x30, [sp, #-96]!
         stp     x19, x20, [sp, #16]
@@ -375,6 +389,43 @@ run:    stp     x29, x30, [sp, #-32]!
         ldp     x29, x30, [sp], #32
         ret
 
+        .ifdef  CPM5
+// quant_n: a thread's part of MiniCPM5's quantising job, (x, 0, first, last,
+// K, n): quant_x for each of the n vectors in turn, the job's stride apart.
+// A job a vector wakes the pool 192 times a layer for a batch of 48; this
+// way a prompt is written at 197.7 tok/s, 197.2 without (the 1B on the 16 GB
+// board; docs/RPI5.md, 21 Dec 2026).
+quant_n:
+        stp     x29, x30, [sp, #-64]!
+        stp     x19, x20, [sp, #16]
+        stp     x21, x22, [sp, #32]
+        stp     x23, x24, [sp, #48]
+        mov     x19, x0
+        mov     x20, #0
+        mov     x21, x2
+        mov     x22, x3
+        mov     x23, x4
+        mov     x24, x5
+1:      mov     x0, x19
+        mov     x1, x20
+        mov     x2, x21
+        mov     x3, x22
+        mov     x4, x23
+        mov     x5, x24
+        bl      quant_x
+        adrl    x9, g_pool
+        ldr     x9, [x9, #POOL_STRIDE]
+        add     x19, x19, x9
+        add     x20, x20, #1
+        cmp     x20, x24
+        b.lo    1b
+        ldp     x23, x24, [sp, #48]
+        ldp     x21, x22, [sp, #32]
+        ldp     x19, x20, [sp, #16]
+        ldp     x29, x30, [sp], #64
+        ret
+        .endif
+
 // share: run thread x0's part of the job.
 share:  adrl    x9, g_pool
         ldr     x10, [x9, #POOL_THREADS]
@@ -433,7 +484,11 @@ share:  adrl    x9, g_pool
         .ifdef  LFM3
         ldr     x5, [x9, #POOL_N]
         .endif
+        .ifdef  CPM5
+        b.hi    quant_n                         // (x, 0, first, last, K, n)
+        .else
         b.hi    quant_x                         // (x, vector, first, last, K; LFM3's: n)
+        .endif
         ldr     x4, [x9, #POOL_N]
         b       attn_range                      // (kv_base, pos, first, last, n)
 4:      adrl    x15, g_gap                      // its own copy of the weights,
