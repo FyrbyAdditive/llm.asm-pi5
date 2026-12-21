@@ -1,0 +1,24 @@
+
+[hw.py: /tmp/claude-1000/s/352080694220/scratchpad/night/qu08/build/rpi5-q35-0.8b-usb/image.img, crc32 239bbbc9, 2026-12-21 21:16:13]
+
+loader: send
+
+[hw.py: sent 38001 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3.5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6145 MiB
+  model : 510 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:248045,846,198,814,20139,279,6463,1881,436,16,11,436,17,11,321,436,18,13540,51790,321,3069,6297,65789,12482,13,248046,198,248045,74455,198,248068,271,248069,271
+### The Difference Between L1, L2, and L3 Caches
+
+In computer architecture, **L1, L2, and L3** refer to levels of **Leveraging** (or L1) caches. These are small, fast, and volatile memory units that store frequently accessed data to improve
+GEN_TOKENS:13962,561,53230,26260,436,16,11,436,17,11,321,436,18,351,13834,271,623,6165,17120,11,2972,43,16,11,436,17,11,321,436,18,332,8042,310,5684,314,2972,43,1986,3982,332,318,269,436,16,8,51790,13,4081,513,2526,11,4778,11,321,16569,4779,7896,421,3436,13418,23975,795,310,7042
+[prefill] 34 tok in 222.77 ms (152.62 tok/s)
+[decode]  64 tok in 3200.19 ms (19.69 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 

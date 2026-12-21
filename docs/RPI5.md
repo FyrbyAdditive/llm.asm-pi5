@@ -556,7 +556,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 
 ## Not verified
 
-- The images for Qwen3.5-0.8B, -2B and -4B (D28, 21 Dec 2026) on a board: none has run on one, through the loader or started by the boot loader. So there are no speeds, and what a board decides is untimed: where the file and its copies lie, the 4B's one copy on the 8 GB board, the weights a batch opens at a time, the cores a decoded token takes. On the computer the 2B's and the 4B's port for programs (`test-serial`) is not run; `make MODEL=q35-4b run` cannot start with QEMU 8.2, which reads no initrd over 2 GiB (`tests/qemu.py` gives it the file in parts).
+- The images for Qwen3.5-0.8B, -2B and -4B (D28, 21 Dec 2026) on a board: each has started on the 16 GB board through the loader, from a stick, and given llama.cpp's tokens for the first prompt, the 0.8B for six of its seven (the log's entry). Not the conversations, not the 8 GB board, none started by the boot loader. The speeds there are first ones, and what a board decides is untimed: where the file and its copies lie, the 4B's one copy on the 8 GB board, the weights a batch opens at a time, the cores a decoded token takes. On the computer the 2B's and the 4B's port for programs (`test-serial`) is not run; `make MODEL=q35-4b run` cannot start with QEMU 8.2, which reads no initrd over 2 GiB (`tests/qemu.py` gives it the file in parts).
 - The image for LFM3-1.7B with the table of the convolutions' places (21 Dec 2026): it has run through the loader on the 16 GB board, the eleven checks. Not on the 8 GB board, whose speeds in "Speed" and in the README are of the image before it; not started by the boot loader on either; and no prompt has been stopped on a board with it: that is held on the computer. What follows here is of the image before it too.
 - The images for MiniCPM5-1B and MiniCPM5-2B (D27, 21 Dec 2026) started by the boot loader on the 16 GB board: there they have run through the loader only. Started by the boot loader they have run on the 8 GB board only, from a card and from a stick (21 Dec 2026): not from an SSD. Those starts were of the images before the three changes of 21 Dec 2026 (the two-row 6-bit kernel, the one quantising job and the 1B's step, attention's `madn`); the images since have run on either board through the loader only. `DISK=nvme` and `DISPLAY=0` builds of them, and the port for programs on a board's pins (its suite passes on the computer).
 - The image for LFM3-1.7B since attention's `madn` (21 Dec 2026) started by the boot loader on either board: it has run through the loader on both, the eleven checks on each; what follows here is of the image before it.
@@ -4441,4 +4441,24 @@ The table's two forms have six runs with a run of the image before the fix besid
 *With it.* Qwen3.5's seven prompts on an emulated Cortex-A76, which the entry before had as not run: 14 checks for each of the three models (`tests/logs/2026-12-21-host-q35-a76.log`). "Speed" (LFM3's table on the 16 GB board), "Size", "Verified", "Not verified", the convolution's point in `docs/DESIGN.md`, and the README's 16 GB cell.
 
 *Not done.* The 8 GB board, whose figures are of the image before the fix. The image started by the boot loader. A prompt stopped on a board. Asked whether this gains elsewhere (Tim Ellis: "can the no copy thing improve performance elsewhere too", "i mean for other models"): Qwen3.5 keeps the three inputs before a turn by a copy of the same kind (`engine/q35.s`), and a table there is to be timed when those images reach a board; Qwen3 and MiniCPM5 copy nothing at a turn.
+
+**Qwen3.5 on the 16 GB board: the first starts (21 Dec 2026).** Tim Ellis: "stick now in pi", then "pi on and stick in".
+
+*How.* The stick LLMUSB in a blue socket, the card left in. The board takes the stick before the card, so the stick's `kernel_2712.img` was made the loader (the MiniCPM5 image that was there is kept on it as `cpm1b-16.img`), and the three files are on it as `q3508.asmbin`, `q352b.asmbin` and `q354b.asmbin` (their SHA-256 the tree's). Each image is the tree's `DISK=usb` one built to read its file's name, the tree's in every other byte: 37,640 bytes, crc32 `239bbbc9`, `ab54aff4` and `b513c5da`. The first try went before the stick was in and ended `fatal: no model` (`tests/logs/2026-12-21-pi5-16gb-q35-08-x1-first.log`).
+
+*What came.* Each started, and the first parity prompt's tokens are llama.cpp's with each. Prompt and decode, tok/s, the first run after a start, nothing tuned, the display's state not looked at:
+
+| Model | Arena | Prompt | Decode | Log |
+| --- | --- | --- | --- | --- |
+| 0.8B | 6,145 MiB | 152.62 | 19.69 | `tests/logs/2026-12-21-pi5-16gb-q35-08-x2-first.log` |
+| 2B | 5,816 MiB | 74.79 | 10.08 | `tests/logs/2026-12-21-pi5-16gb-q35-2b-x3-first.log` |
+| 4B | 3,527 MiB | 30.40 | 4.66 | `tests/logs/2026-12-21-pi5-16gb-q35-4b-x3-first.log` |
+
+The 0.8B's prompts again, a second run (`tests/logs/2026-12-21-pi5-16gb-q35-0.8b-y1-all.log`): six of the seven, every token llama.cpp's, 152.38 and 19.67 for the first. The seventh, of 956 characters, never ran: the shim writes a sent image's bootargs over the firmware's own, they were longer, and the image started with none (the `!` in the log). `tests/hw.py` now types a prompt of more than 300 characters at the console; that has not run on a board. The run was stopped there, Tim Ellis being away: the conversations, and the 2B's and the 4B's other prompts, are not run.
+
+*What the reply's time is, on the computer.* The pass timed part by part in a scratch build (a Cortex-X925, so the shares are not the Pi's): of a decoded token of the 0.8B the output layer is 34%, the feed-forward's two matmuls 29%, a recurrent layer's three 25%, its state 4% and attention's 5%; of the 2B's, 29%, 43%, 21%, 2% and 4%.
+
+*Looked at and left: the output layer in two stages.* `engine/head2.s`'s coarse copy (one scale a row, 64 columns as they are, 4-bit codes) would have about 110,000 of the 248,320 rows done again for the middle one of 189 tokens of the 0.8B, its limits being as wide as the logits are spread, as with MiniCPM5. With the rows' own scales and 4-bit codes, 16,000 a token on average with the 0.8B and 57,000 with the 2B; with 5-bit codes 430 and 790, but that copy is 85% of the rows' own bytes. So these images keep every row for every token.
+
+*Not done.* Everything a board decides (the entry before the last names it), the conversations, the 8 GB board, a start by the boot loader.
 
