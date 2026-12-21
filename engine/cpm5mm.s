@@ -988,7 +988,7 @@ rows6:  mov     x16, x30
 // row's and v24-v27 the second's, and after each goes by that sixteen's
 // scale less the next one's into the 256's sum, which is in four parts: v2,
 // v3, v30, v31 and v6, v7, v28, v29.
-// Uses x0, x1, x3, x5-x7, x9-x12, x14-x16, v0-v7, v10-v13, v16-v31.
+// Uses x0, x1, x3, x5-x7, x9-x12, x14, x15, v0-v7, v10-v13, v16-v31.
 .macro  dot6 w, x
         ldr     q5, [x3, #\w]
         ldr     q4, [x11, #\w]
@@ -1004,6 +1004,22 @@ rows6:  mov     x16, x30
         sdot    v25.4s, v21.16b, v4.4b[1]
         sdot    v26.4s, v22.16b, v4.4b[2]
         sdot    v27.4s, v23.16b, v4.4b[3]
+.endm
+.macro  quarter6 q, w, x, op
+        dot6    \w, \x
+        dot6    \w+16, \x+16
+        dot6    \w+32, \x+32
+        dot6    \w+48, \x+48
+        ldr     q16, [x15, #16 * \q]
+        ldr     q17, [x12, #16 * \q]
+        \op     v2.4s, v10.4s, v16.s[0]
+        \op     v3.4s, v11.4s, v16.s[1]
+        \op     v30.4s, v12.4s, v16.s[2]
+        \op     v31.4s, v13.4s, v16.s[3]
+        \op     v6.4s, v24.4s, v17.s[0]
+        \op     v7.4s, v25.4s, v17.s[1]
+        \op     v28.4s, v26.4s, v17.s[2]
+        \op     v29.4s, v27.4s, v17.s[3]
 .endm
 rows6x4:
         sub     x6, x4, x3
@@ -1035,36 +1051,10 @@ rows6x4:
         movi    v25.2d, #0
         movi    v26.2d, #0
         movi    v27.2d, #0
-        movi    v2.2d, #0
-        movi    v3.2d, #0
-        movi    v30.2d, #0
-        movi    v31.2d, #0
-        movi    v6.2d, #0
-        movi    v7.2d, #0
-        movi    v28.2d, #0
-        movi    v29.2d, #0
-        mov     x16, #64                        // a half's even sixteens' values, its
-        mov     w5, #4                          // odd ones' 64 on, the next half's 448
-20:     dot6    0, 0
-        dot6    16, 16
-        dot6    32, 32
-        dot6    48, 48
-        ldr     q16, [x15], #16                 // the scales, less the next
-        ldr     q17, [x12], #16
-        mla     v2.4s, v10.4s, v16.s[0]
-        mla     v3.4s, v11.4s, v16.s[1]
-        mla     v30.4s, v12.4s, v16.s[2]
-        mla     v31.4s, v13.4s, v16.s[3]
-        mla     v6.4s, v24.4s, v17.s[0]
-        mla     v7.4s, v25.4s, v17.s[1]
-        mla     v28.4s, v26.4s, v17.s[2]
-        mla     v29.4s, v27.4s, v17.s[3]
-        add     x3, x3, #64
-        add     x11, x11, #64
-        add     x10, x10, x16
-        eor     x16, x16, #384
-        subs    w5, w5, #1
-        b.ne    20b
+        quarter6 0, 0, 0, mul
+        quarter6 1, 64, 64, mla
+        quarter6 2, 128, 512, mla
+        quarter6 3, 192, 576, mla
         add     v2.4s, v2.4s, v3.4s
         add     v30.4s, v30.4s, v31.4s
         add     v6.4s, v6.4s, v7.4s
@@ -1074,8 +1064,8 @@ rows6x4:
         scvtf   v2.4s, v2.4s, #2                // (a quarter of it)
         scvtf   v6.4s, v6.4s, #2
         ldr     q18, [x9], #XS_ROW              // the vectors' scale
-        ldr     s16, [x15], #16                 // the rows' d
-        ldr     s17, [x12], #16
+        ldr     s16, [x15, #64]                 // the rows' d
+        ldr     s17, [x12, #64]
         fmul    v16.4s, v18.4s, v16.s[0]        // S
         fmul    v17.4s, v18.4s, v17.s[0]
         cbz     x17, 3f
@@ -1086,7 +1076,12 @@ rows6x4:
         fmul    v6.4s, v6.4s, v17.4s
         fadd    v0.4s, v0.4s, v2.4s
         fadd    v1.4s, v1.4s, v6.4s
-4:      cmp     x3, x14
+4:      add     x3, x3, #256
+        add     x11, x11, #256
+        add     x10, x10, #1024
+        add     x15, x15, #FL6
+        add     x12, x12, #FL6
+        cmp     x3, x14
         b.lo    2b
         mov     x5, x1
         out4    0
