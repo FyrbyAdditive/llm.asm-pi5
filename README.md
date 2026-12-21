@@ -18,14 +18,14 @@ These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsin
 
 | Board | Model | Image | Prompt, tok/s | Decode, tok/s |
 | --- | --- | --- | --- | --- |
-| 16 GB | Qwen3-0.6B, Q8_0 | 25,144 bytes | 164.89 | 28.18 |
-| 16 GB | Qwen3-1.7B, Q4_K | 27,960 bytes | 55.22 | 15.65 |
-| 16 GB | LFM3-1.7B, Q4_0 | 32,200 bytes | 111.95 | 16.59 |
-| 8 GB | Qwen3-0.6B, Q8_0 | the same image | 166.74 | 27.83 |
-| 8 GB | Qwen3-1.7B, Q4_K | 27,960 bytes, built with `RAM=8` | 55.54 | 14.93 |
-| 8 GB | LFM3-1.7B, Q4_0 | 32,200 bytes, built with `RAM=8` | 111.65 | 16.41 |
-| 8 GB | MiniCPM5-1B, Q4_K_M | 29,868 bytes, built with `RAM=8` | 187.24 | 28.94 |
-| 8 GB | MiniCPM5-2B, Q4_K_M | 29,884 bytes, built with `RAM=8` | 69.76 | 11.40 |
+| 16 GB | [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), Q8_0 | 25,144 bytes | 164.89 | 28.18 |
+| 16 GB | [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), Q4_K | 27,960 bytes | 55.22 | 15.65 |
+| 16 GB | [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF), Q4_0 | 32,200 bytes | 111.95 | 16.59 |
+| 8 GB | [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), Q8_0 | the same image | 166.74 | 27.83 |
+| 8 GB | [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), Q4_K | 27,960 bytes, built with `RAM=8` | 55.54 | 14.93 |
+| 8 GB | [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF), Q4_0 | 32,200 bytes, built with `RAM=8` | 111.65 | 16.41 |
+| 8 GB | [MiniCPM5-1B](https://huggingface.co/openbmb/MiniCPM5-1B-GGUF), Q4_K_M | 29,868 bytes, built with `RAM=8` | 187.24 | 28.94 |
+| 8 GB | [MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B-GGUF), Q4_K_M | 29,884 bytes, built with `RAM=8` | 69.76 | 11.40 |
 
 Note that running a build built for a different board will lead to a performance loss at best, e.g. the 16 GB board's 1.7B image on the 8 GB board is 9.14 tok/s. At worst various 16 GB builds will just not run on the 8 GB model, so be sure to build the right one.
 
