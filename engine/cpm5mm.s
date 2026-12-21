@@ -113,6 +113,8 @@
         .endif
         .equ    SMALL4, 6
         .equ    CHUNK6, 16384
+        .equ    SCR6, 24576
+        .equ    FL6, 80
         .equ    XS_ROW, BATCH * 4
         .equ    FL4, 80
         .equ    PF4, 3072
@@ -774,7 +776,8 @@ fn matmul6_range
         csel    x29, x29, xzr, hi
         mov     x9, #CHUNK6
         udiv    x28, x9, x21
-        sub     sp, sp, #CHUNK6
+        and     x28, x28, #~1                   // (rows6x4 takes them in twos)
+        sub     sp, sp, #SCR6
 1:      add     x24, x22, x28
         cmp     x24, x23
         csel    x24, x24, x23, lo
@@ -811,7 +814,7 @@ fn matmul6_range
         mov     x22, x24
         cmp     x22, x23
         b.lo    1b
-        add     sp, sp, #CHUNK6
+        add     sp, sp, #SCR6
 5:      ldp     d12, d13, [sp, #112]
         ldp     d10, d11, [sp, #96]
         ldp     x27, x28, [sp, #80]
@@ -858,12 +861,17 @@ row6:   sub     x6, x4, x3
 .endm
 
 // open6: x1 rows of K x2 weights at x0 to the stack for rows6x4, four times
-// each value a byte, K bytes a row, in the order they come out; asks for the
-// bytes x9 on, the next chunk's, as it goes.
-// Uses x0, x1, x10, x14, v6, v7, v16-v19, v24, v25.
+// each value a byte, K bytes a row, in the order they come out; then, CHUNK6
+// on, FL6 bytes for each 256: its sixteen scales as 32-bit numbers, each
+// less the one that follows it for its sub-block's lane (the two halves'
+// even ones and odd ones in turn; the last as it is), and d as a float. Asks
+// for the bytes x9 on, the next chunk's, as it goes.
+// Uses x0, x1, x10, x11, x13, x14, v4, v6, v7, v16-v19, v24, v25.
 open6:  mov     x10, sp
+        add     x11, x10, #CHUNK6
         movi    v24.16b, #0xfc
         movi    v25.16b, #0x0f
+        movi    v4.2d, #0
 1:      add     x14, x0, x2, lsr #1
         add     x14, x14, x2, lsr #2            // the row's scales
 2:      prfm    pldl2keep, [x0, x9]
@@ -874,8 +882,26 @@ open6:  mov     x10, sp
         add     x10, x10, #64
         cmp     x0, x14
         b.lo    2b
-        add     x0, x0, x2, lsr #4              // past its scales and d
-        add     x0, x0, x2, lsr #7
+        add     x14, x0, x2, lsr #4             // and its d
+        mov     x13, x14
+3:      prfm    pldl2keep, [x0, x9]
+        ldr     q16, [x0], #16
+        ext     v17.16b, v16.16b, v4.16b, #4
+        ssubl   v18.8h, v16.8b, v17.8b
+        ssubl2  v19.8h, v16.16b, v17.16b
+        ssubl   v16.4s, v18.4h, v4.4h
+        ssubl2  v17.4s, v18.8h, v4.8h
+        ssubl   v18.4s, v19.4h, v4.4h
+        ssubl2  v19.4s, v19.8h, v4.8h
+        ldr     h6, [x13], #2
+        fcvt    s6, h6
+        stp     q16, q17, [x11]
+        stp     q18, q19, [x11, #32]
+        str     s6, [x11, #64]
+        add     x11, x11, #FL6
+        cmp     x0, x14
+        b.lo    3b
+        mov     x0, x13                         // past d: the next row
         subs    x1, x1, #1
         b.ne    1b
         ret
@@ -953,26 +979,55 @@ rows6:  mov     x16, x30
 
 // rows6x4: the same for the four vectors from x7, of which the first x13 are
 // there; a vector's out is x26 bytes after the one before's. x17: the
-// product fused into the sum, or rounded first (0). The rows' values are
-// the opened chunk's, on the stack, of which x3 is the first row. A sixteen
-// of the row by element l is four weights of sub-block l against the four
-// vectors' values there, a lane a vector: v10-v13 the sub-blocks' first
-// sixteens, v24-v27 their second, each then by its scale into the 256's sum,
-// which is in four parts.
-// Uses x0, x3, x5-x7, x9-x16, v0-v3, v5, v10-v13, v16-v31.
-.macro  dot6 a, b, c, e, w, x
-        ldr     q5, [x12, #\w]
+// product fused into the sum, or rounded first (0). The rows are the opened
+// chunk's, on the stack, of which x3 is the first: two at a time, this one
+// and the next (a last odd row with itself), each sixteen of values read once
+// for both. A sixteen of a row by element l is four weights of sub-block l
+// against the four vectors' values there, a lane a vector. A lane's sum runs
+// on through the four sixteens that come to it in a 256, v10-v13 the first
+// row's and v24-v27 the second's, and after each goes by that sixteen's
+// scale less the next one's into the 256's sum, which is in four parts: v2,
+// v3, v30, v31 and v6, v7, v28, v29.
+// Uses x0, x1, x3, x5-x7, x9-x12, x14-x16, v0-v7, v10-v13, v16-v31.
+.macro  dot6 w, x
+        ldr     q5, [x3, #\w]
+        ldr     q4, [x11, #\w]
         ldr     q20, [x10, #\x]
         ldr     q21, [x10, #\x + 128]
         ldr     q22, [x10, #\x + 256]
         ldr     q23, [x10, #\x + 384]
-        sdot    v\a\().4s, v20.16b, v5.4b[0]
-        sdot    v\b\().4s, v21.16b, v5.4b[1]
-        sdot    v\c\().4s, v22.16b, v5.4b[2]
-        sdot    v\e\().4s, v23.16b, v5.4b[3]
+        sdot    v10.4s, v20.16b, v5.4b[0]
+        sdot    v11.4s, v21.16b, v5.4b[1]
+        sdot    v12.4s, v22.16b, v5.4b[2]
+        sdot    v13.4s, v23.16b, v5.4b[3]
+        sdot    v24.4s, v20.16b, v4.4b[0]
+        sdot    v25.4s, v21.16b, v4.4b[1]
+        sdot    v26.4s, v22.16b, v4.4b[2]
+        sdot    v27.4s, v23.16b, v4.4b[3]
 .endm
-.macro  half6 h, even, odd
-        movi    v10.2d, #0
+rows6x4:
+        sub     x6, x4, x3
+        add     x1, x1, x3, lsl #2
+        add     x9, x2, x2, lsr #3
+        adrl    x10, g_xt
+        madd    x0, x7, x9, x10                 // the four's values
+        adrl    x9, g_xd
+        add     x7, x9, x7, lsl #2              // and their scales
+        mov     x3, sp                          // the rows' values
+        add     x15, x3, #CHUNK6                // and their scales
+1:      lsr     x9, x2, #4                      // the second row, or the first again
+        add     x9, x9, x9, lsl #2              // (FL6 a 256)
+        add     x11, x3, x2
+        add     x12, x15, x9
+        cmp     x6, #1
+        csel    x11, x3, x11, eq
+        csel    x12, x15, x12, eq
+        add     x14, x3, x2
+        mov     x10, x0
+        mov     x9, x7
+        movi    v0.2d, #0
+        movi    v1.2d, #0
+2:      movi    v10.2d, #0
         movi    v11.2d, #0
         movi    v12.2d, #0
         movi    v13.2d, #0
@@ -980,78 +1035,71 @@ rows6:  mov     x16, x30
         movi    v25.2d, #0
         movi    v26.2d, #0
         movi    v27.2d, #0
-        dot6    10, 11, 12, 13, 128*\h+0, 512*\h+0
-        dot6    24, 25, 26, 27, 128*\h+64, 512*\h+64
-        dot6    10, 11, 12, 13, 128*\h+16, 512*\h+16
-        dot6    24, 25, 26, 27, 128*\h+80, 512*\h+80
-        dot6    10, 11, 12, 13, 128*\h+32, 512*\h+32
-        dot6    24, 25, 26, 27, 128*\h+96, 512*\h+96
-        dot6    10, 11, 12, 13, 128*\h+48, 512*\h+48
-        dot6    24, 25, 26, 27, 128*\h+112, 512*\h+112
-        mla     v2.4s, v10.4s, v\even\().s[0]
-        mla     v3.4s, v11.4s, v\even\().s[1]
-        mla     v30.4s, v12.4s, v\even\().s[2]
-        mla     v31.4s, v13.4s, v\even\().s[3]
-        mla     v2.4s, v24.4s, v\odd\().s[0]
-        mla     v3.4s, v25.4s, v\odd\().s[1]
-        mla     v30.4s, v26.4s, v\odd\().s[2]
-        mla     v31.4s, v27.4s, v\odd\().s[3]
-.endm
-rows6x4:
-        mov     x16, x30
-        bl      row6
-        mov     x30, x16
-        add     x9, x2, x2, lsr #3
-        adrl    x10, g_xt
-        madd    x0, x7, x9, x10                 // the four's values
-        adrl    x9, g_xd
-        add     x7, x9, x7, lsl #2              // and their scales
-        mov     x11, x12                        // the row, and its values opened
-        mov     x12, sp
-1:      add     x15, x11, x2, lsr #1
-        add     x15, x15, x2, lsr #2            // the row's scales
-        add     x16, x15, x2, lsr #4            // and its d
-        add     x14, x12, x2
-        mov     x10, x0
-        mov     x9, x7
-        movi    v1.2d, #0
-2:      ldr     q16, [x15], #16                 // the sixteens' scales
-        sxtl    v17.8h, v16.8b
-        sxtl2   v18.8h, v16.16b
-        sxtl    v16.4s, v17.4h
-        sxtl2   v17.4s, v17.8h
-        sxtl2   v19.4s, v18.8h
-        sxtl    v18.4s, v18.4h
         movi    v2.2d, #0
         movi    v3.2d, #0
         movi    v30.2d, #0
         movi    v31.2d, #0
-        half6   0, 16, 17
-        half6   1, 18, 19
+        movi    v6.2d, #0
+        movi    v7.2d, #0
+        movi    v28.2d, #0
+        movi    v29.2d, #0
+        mov     x16, #64                        // a half's even sixteens' values, its
+        mov     w5, #4                          // odd ones' 64 on, the next half's 448
+20:     dot6    0, 0
+        dot6    16, 16
+        dot6    32, 32
+        dot6    48, 48
+        ldr     q16, [x15], #16                 // the scales, less the next
+        ldr     q17, [x12], #16
+        mla     v2.4s, v10.4s, v16.s[0]
+        mla     v3.4s, v11.4s, v16.s[1]
+        mla     v30.4s, v12.4s, v16.s[2]
+        mla     v31.4s, v13.4s, v16.s[3]
+        mla     v6.4s, v24.4s, v17.s[0]
+        mla     v7.4s, v25.4s, v17.s[1]
+        mla     v28.4s, v26.4s, v17.s[2]
+        mla     v29.4s, v27.4s, v17.s[3]
+        add     x3, x3, #64
+        add     x11, x11, #64
+        add     x10, x10, x16
+        eor     x16, x16, #384
+        subs    w5, w5, #1
+        b.ne    20b
         add     v2.4s, v2.4s, v3.4s
         add     v30.4s, v30.4s, v31.4s
+        add     v6.4s, v6.4s, v7.4s
+        add     v28.4s, v28.4s, v29.4s
         add     v2.4s, v2.4s, v30.4s
+        add     v6.4s, v6.4s, v28.4s
         scvtf   v2.4s, v2.4s, #2                // (a quarter of it)
-        ldr     h28, [x16], #2
-        ldr     q29, [x9], #XS_ROW              // the vectors' scale
-        fcvt    s28, h28
-        fmul    v29.4s, v29.4s, v28.s[0]        // S
+        scvtf   v6.4s, v6.4s, #2
+        ldr     q18, [x9], #XS_ROW              // the vectors' scale
+        ldr     s16, [x15], #16                 // the rows' d
+        ldr     s17, [x12], #16
+        fmul    v16.4s, v18.4s, v16.s[0]        // S
+        fmul    v17.4s, v18.4s, v17.s[0]
         cbz     x17, 3f
-        fmla    v1.4s, v2.4s, v29.4s
+        fmla    v0.4s, v2.4s, v16.4s
+        fmla    v1.4s, v6.4s, v17.4s
         b       4f
-3:      fmul    v2.4s, v2.4s, v29.4s
-        fadd    v1.4s, v1.4s, v2.4s
-4:      add     x12, x12, #256
-        add     x10, x10, #1024
-        cmp     x12, x14
+3:      fmul    v2.4s, v2.4s, v16.4s
+        fmul    v6.4s, v6.4s, v17.4s
+        fadd    v0.4s, v0.4s, v2.4s
+        fadd    v1.4s, v1.4s, v6.4s
+4:      cmp     x3, x14
         b.lo    2b
         mov     x5, x1
+        out4    0
+        subs    x6, x6, #1
+        b.eq    5f
+        add     x5, x1, #4
         out4    1
-        add     x1, x1, #4
-        mov     x11, x16
+        add     x1, x1, #8
+        mov     x3, x11                         // past the second row
+        mov     x15, x12
         subs    x6, x6, #1
         b.ne    1b
-        ret
+5:      ret
 
 // ----------------------------------------------------------------------------
 // void emb_row4(const void *row, float *out, u64 K)

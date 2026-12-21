@@ -4136,3 +4136,22 @@ Log: `tests/logs/2026-12-21-host-cpm5-serial-a76.log`.
 
 *Not done.* As the entry above: the 16 GB board's twelve checks and its starts by the boot loader. The port for programs on a board's pins with these models.
 
+**MiniCPM5: a batch's 6-bit rows two at a time (21 Dec 2026).** On the 16 GB board through its loader, no display, warm; the first parity prompt (34 tokens, a 64-token reply), three runs an image one after another, the first given. Logs `tests/logs/2026-12-21-pi5-16gb-cpm5-…`.
+
+*Where a prompt's time goes.* A scratch image that times each step (`-1b-g2-prof.log`): of 179.5 ms for the 34 tokens, the feed-forward's gate and up take 78.4, its way down 23.0 in the twelve layers where that is 6-bit rows and 18.4 in the twelve where it is 4-bit, q and k 17.9, attention's output 15.5, the output layer for the last token 10.3, quantising the vectors 4.8, attention 2.8. The same rows cost a quarter more as 6-bit ones: the kernel bench has 10.4 cycles for 128 weights against the 4-bit kernel's 8.1 (`-1b-g7-kbench-base1.log`).
+
+*The kernel.* `rows6x4` took a row at a time and gave each sixteen's sum its scale, 16 `mla` a 256. It now takes two rows, each sixteen of the vectors' values read once for both, and a lane's sum runs on through the four sixteens that come to it in a 256: after each it goes by that sixteen's scale less the next one's into the 256's sum, the last by its own. The whole number is the same, so every bit is. `open6` writes the differences, CHUNK6 on in the opened chunk, with d as a float. 8.6 cycles (`-1b-g7-kbench-k6.log`), and 208 bytes fewer.
+
+| | Prompt | Decode |
+|---|---|---|
+| 1B, the tree's | 186.65 | 28.88 |
+| 1B, two rows | 194.16 | 28.94 |
+| 2B, the tree's | 69.53 | 11.40 |
+| 2B, two rows | 72.04 | 11.41 |
+
+(`-1b-g3-cands.log`, `-2b-g6-cands.log`; the tree's again at the end of each run, 186.54 and 69.57.)
+
+*Tried and left.* The four quarters of a 256 written out, not looped: 8.4 cycles and a prompt at 195.02, for 752 bytes (`-1b-g7-kbench-k6x.log`, `k6x` in `-1b-g3-cands.log`). A 6-bit chunk of 20,480 and of 24,576 weights: 193.81 and 193.70 where 16,384 gives 194.13 (`-1b-g4-chunks.log`).
+
+*With it.* `make test` and `make test-qemu` for both models, 300 and 24 checks each, every logit llama.cpp's. The Qwen and LFM3 images byte for byte. The images are 29,660 and 29,676 bytes. Not timed on the 8 GB board, whose figures the README has.
+
