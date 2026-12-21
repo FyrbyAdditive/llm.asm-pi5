@@ -22,11 +22,12 @@ under an emulated Cortex-A76 as well.
                    cells), alone from there (four parts joined), and one of 64
                    or more given together (64 cells at a time)
 
-Usage: lfm3_kernel.py --driver build/test-lfm3/kt [--run "qemu-aarch64 -cpu cortex-a76"] [--shared]
+Usage: lfm3_kernel.py --driver build/test-lfm3/kt [--run "qemu-aarch64 -cpu cortex-a76"] [--shared] [--head 256]
 
 --shared: only the routines MiniCPM5's images have of these (tests/cpm5_kernel.py
 holds its own): not the 4-bit rows, the gate, the rotation, a row as floats or
-the output layer.
+the output layer. Qwen3.5's images have them too, with heads of 256 in
+attention (--head 256; tests/q35_kernel.py holds its own).
 """
 import argparse
 import decimal
@@ -304,6 +305,7 @@ def main():
     ap.add_argument("--driver", required=True)
     ap.add_argument("--run", default="", help="command prefix, e.g. qemu-aarch64 -cpu cortex-a76")
     ap.add_argument("--shared", action="store_true", help="only what MiniCPM5's images have of these")
+    ap.add_argument("--head", type=int, default=128, help="a head's size in attention: 256 for Qwen3.5's images")
     args = ap.parse_args()
     rng = np.random.default_rng(26)
     cases = []
@@ -442,9 +444,9 @@ def main():
                                      (600, 1, 256, 0, 0, "split"), (0, 5, 4096, 0, 64, "tiled"), (59, 5, 4096, 59, 64, "tiled"),
                                      (130, 4, 256, 20, 100, "tiled"), (330, 3, 256, 520, 600, "tiled"), (511, 2, 4096, 1022, 1100, "tiled")):
         cells = (pos + n + 255) // 256 * 256
-        K = (rng.standard_normal((cells, 128)) * rng.uniform(0.3, 3)).astype(np.float16)
-        V = rng.standard_normal((cells, 128)).astype(np.float16)
-        q = (rng.standard_normal((n, 4, 128)) * rng.uniform(0.3, 6)).astype(f32)
+        K = (rng.standard_normal((cells, args.head)) * rng.uniform(0.3, 3)).astype(np.float16)
+        V = rng.standard_normal((cells, args.head)).astype(np.float16)
+        q = (rng.standard_normal((n, 4, args.head)) * rng.uniform(0.3, 6)).astype(f32)
         w = np.stack([np.stack([attend(q[t, h], K, V, pos + t, max(0, pos + t - win + 1), way) for h in range(4)]) for t in range(n)])
         case("attention", f"{n} at position {pos}, a window of {win}, {way}",
              record(45, [("b", 0), ("b", 1), ("b", 2), pos, n, win, ti, tn, cells, 1], [K.tobytes(), V.tobytes(), q.tobytes()], q.nbytes),

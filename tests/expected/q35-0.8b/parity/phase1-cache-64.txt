@@ -1,0 +1,3 @@
+### The Difference Between L1, L2, and L3 Caches
+
+In computer architecture, **L1, L2, and L3** refer to levels of **Leveraging** (or L1) caches. These are small, fast, and volatile memory units that store frequently accessed data to improve

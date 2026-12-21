@@ -277,14 +277,18 @@ def byte_chars():
 WHITE = [0x85, 0xA0, 0x1680, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000] + list(range(9, 14)) + [0x20] + list(range(0x2000, 0x200B))
 
 
-def classes():
+def classes(marks=False):
+    """The class of every code point; with marks (Qwen3.5's), a mark (category M) is a letter, and so
+    are the ideographs Unicode 15.1 added (U+2EBF0 to U+2EE5D), which llama.cpp's table has."""
     c = np.zeros(0x110000, np.uint8)
     for cp in range(0x110000):
         cat = unicodedata.category(chr(cp))
-        if cat[0] == "L":
+        if cat[0] == "L" or marks and cat[0] == "M":
             c[cp] = 1
         elif cat[0] == "N":
             c[cp] = 2
+    if marks:
+        c[0x2EBF0:0x2EE5E] = 1
     c[WHITE] = 3
     c[[10, 13]] = 4
     pages, index, seen = [], np.zeros(0x1100, np.uint16), {}
@@ -304,7 +308,8 @@ def fnv(b):
     return h
 
 
-def tokenizer(g, vocab):
+def tokenizer(g, vocab, marks=False, whole=True):
+    """The tokenizer's section; without whole, no table of whole pieces (its offset 0)."""
     chars = byte_chars()
     kinds = g.kv["tokenizer.ggml.token_type"]
     tokens = g.kv["tokenizer.ggml.tokens"]
@@ -350,13 +355,13 @@ def tokenizer(g, vocab):
             slot = (slot + 1) & vmask
         vt[slot] = i
 
-    parts = [b2t.tobytes(), offsets.tobytes(), data, ht.tobytes(), classes(), vt.tobytes()]
+    parts = [b2t.tobytes(), offsets.tobytes(), data, ht.tobytes(), classes(marks)] + ([vt.tobytes()] if whole else [])
     head, at = [], 6 * 8
     for i, p in enumerate(parts):
         at = (at + 63) // 64 * 64
         head.append(at)
         at += len(p)
-    out = bytearray(struct.pack("<6Q", *head))
+    out = bytearray(struct.pack("<6Q", *(head + [0] * (6 - len(head)))))
     for o, p in zip(head, parts):
         out += b"\0" * (o - len(out)) + p
     return bytes(out)

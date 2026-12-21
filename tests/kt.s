@@ -5,7 +5,8 @@
 // writes each record's output bytes to stdout. tests/kernels.py compares that
 // with the oracle's bytes; op 40 is this tree's own, for tests/head2.py, and
 // with LFM3 ops 9, 10, 12, 26 to 30 and 41 on are its routines, which
-// tests/lfm3_kernel.py holds to NumPy (46 is its output layer in two stages). The
+// tests/lfm3_kernel.py holds to NumPy (46 is its output layer in two stages;
+// 47 to 53 are Qwen3.5's, for tests/q35_kernel.py). The
 // record layout is the one the vectors in
 // tests/expected/kernels were recorded with (jpr5/llm.asm aarch64/tests):
 //
@@ -204,6 +205,18 @@ h_rope_cs:
         b       after
         .endif
 h_rope_apply:
+        .ifdef  Q35                             // a0 heads of 256, a1 32 cosines and 32 sines, a3 heads
+        buf     x0, OUT_OFF
+        buf     x1, A0
+        ldr     x2, [x19, #A3]
+        lsl     x2, x2, #10
+        bl      copy
+        buf     x0, OUT_OFF
+        buf     x1, A1
+        ldr     x2, [x19, #A3]
+        call    rope32
+        b       after
+        .endif
         .ifdef  CPM5                            // a0 heads of 128, a1 cos, a2 sin, a3 heads
         buf     x0, OUT_OFF
         buf     x1, A0
@@ -214,7 +227,9 @@ h_rope_apply:
         buf     x1, A1
         buf     x2, A2
         ldr     x3, [x19, #A3]
+        .ifndef Q35
         call    rope_pairs
+        .endif
         .else
         buf     x0, OUT_OFF
         buf     x1, A0
@@ -341,6 +356,12 @@ h_matmul4:                                      // a0: 2, Q4_K rows
         call    matmul6_range
         b       after
 1:
+        .ifdef  Q35
+        tbz     x9, #4, 2f                      // a0 18: 5-bit rows
+        call    matmul5_range
+        b       after
+2:
+        .endif
         .endif
         call    matmul4_range
         b       after
@@ -377,6 +398,13 @@ h_matmul4n:                                     // a0 vectors of K, one after an
         stp     x10, x11, [x9, #CTX_TURN_I]
         ldr     x9, [x19, #A6]
         cbz     x9, 2f
+        .ifdef  Q35
+        cmp     x9, #2                          // a6 2: 5-bit rows
+        b.ne    3f
+        call    matmul5_range
+        b       after
+3:
+        .endif
         call    matmul6_range
         b       after
 2:
@@ -413,10 +441,14 @@ h_emb:                                          // a0 a row, a1 K
         buf     x0, A0
         buf     x1, OUT_OFF
         ldr     x2, [x19, #A1]
+        .ifdef  Q35
+        call    emb_row6
+        .else
         .ifdef  CPM5
         call    emb_row4
         .else
         call    emb_row
+        .endif
         .endif
         b       after
         .ifndef CPM5                            // (MiniCPM5's is 6-bit rows as a layer's)
@@ -461,6 +493,10 @@ h_attn:                                         // a0 keys, a1 values (one kv he
         ldr     x11, [x19, #A8 + 8]             // (MiniCPM5: a9 fours of heads)
         mul     x10, x10, x11
         .endif
+        .ifdef  Q35                             // (Qwen3.5: a9 kv heads, each four heads of 256)
+        str     x11, [x9, #CTX_N_KV_HEADS]
+        lsl     x10, x10, #1
+        .endif
         str     x10, [x9, #CTX_ROW]
         ldr     x10, [x19, #A5]
         str     x10, [x9, #CTX_WIN]
@@ -477,6 +513,9 @@ h_attn:                                         // a0 keys, a1 values (one kv he
         mov     x3, #1
         .endif
         ldr     x4, [x19, #A4]
+        .ifdef  Q35                             // (every token's kv heads)
+        mul     x3, x3, x4
+        .endif
         call    attn_range
         b       after
         .ifndef CPM5                            // (MiniCPM5's output layer is one pass)
@@ -682,6 +721,104 @@ h_head2:                                        // a0 E, a1 gain, a2 x, a3 N, a4
         b       after
         .endif
 
+        .ifdef  Q35
+// ------------------------------------------------- Qwen3.5's own routines ----
+h_sigm:                                         // a0 floats, a1 how many: sigm of each
+        buf     x22, A0
+        buf     x23, OUT_OFF
+        ldr     x24, [x19, #A1]
+1:      ldr     s0, [x22], #4
+        call    sigm
+        str     s0, [x23], #4
+        subs    x24, x24, #1
+        b.ne    1b
+        b       after
+h_soft:                                         // a0 floats, a1 how many, a2 as many a: soft_eg of each
+        buf     x22, A0
+        buf     x23, OUT_OFF
+        ldr     x24, [x19, #A1]
+        buf     x25, A2
+1:      ldr     s0, [x22], #4
+        ldr     s1, [x25], #4
+        call    soft_eg
+        str     s0, [x23], #4
+        subs    x24, x24, #1
+        b.ne    1b
+        b       after
+h_gdn:                                          // a0 a head's state, a1 q, a2 k, a3 v, a4 beta, a5 eg,
+        buf     x0, OUT_OFF                     // a6 0: the state in place; out [128], then the state
+        add     x0, x0, #512
+        buf     x1, A0
+        ldr     x9, [x19, #A6]
+        cbnz    x9, 1f
+        mov     x2, #65536
+        bl      copy
+        buf     x0, OUT_OFF
+        add     x0, x0, #512
+        mov     x1, x0
+        b       2f
+1:      mov     x9, x0
+        mov     x0, x1
+        mov     x1, x9
+2:      buf     x2, A1
+        buf     x3, A2
+        buf     x4, A3
+        buf     x5, OUT_OFF
+        ldr     s0, [x19, #A4]
+        ldr     s1, [x19, #A5]
+        call    gdn
+        b       after
+h_conv4:                                        // a0 the taps [4][n], a1 to a4 four positions' n, a5 n
+        buf     x0, OUT_OFF
+        buf     x1, A0
+        buf     x2, A1
+        buf     x3, A2
+        buf     x4, A3
+        buf     x5, A4
+        ldr     x6, [x19, #A5]
+        call    conv4
+        b       after
+h_silu_n:                                       // a0 floats, a1 how many
+        buf     x0, OUT_OFF
+        buf     x1, A0
+        ldr     x2, [x19, #A1]
+        lsl     x2, x2, #2
+        bl      copy
+        buf     x0, OUT_OFF
+        ldr     x1, [x19, #A1]
+        call    silu_n
+        b       after
+h_l2n:                                          // a0 128 floats, a1 eps
+        buf     x0, OUT_OFF
+        buf     x1, A0
+        mov     x2, #512
+        bl      copy
+        buf     x0, OUT_OFF
+        ldr     s0, [x19, #A1]
+        call    l2n
+        b       after
+h_q8:                                           // a0 rows, a1 x, a2 how many rows, a3 K, a4 fused
+        buf     x0, A0
+        buf     x1, A1
+        buf     x2, OUT_OFF
+        ldr     x3, [x19, #A2]
+        ldr     x4, [x19, #A3]
+        ldr     x5, [x19, #A4]
+        call    q8_rows
+        b       after
+h_gate_mul:                                     // a0 floats, a1 as many gates, a2 how many
+        buf     x0, OUT_OFF
+        buf     x1, A0
+        ldr     x2, [x19, #A2]
+        lsl     x2, x2, #2
+        bl      copy
+        buf     x0, OUT_OFF
+        buf     x1, A1
+        ldr     x2, [x19, #A2]
+        call    gate_mul
+        b       after
+        .endif
+
 copy:   cbz     x2, 2f                          // x0 = dst (advanced), x1 = src, x2 = bytes
 1:      ldrb    w9, [x1], #1
         strb    w9, [x0], #1
@@ -726,6 +863,16 @@ ops:
         .endif
         op      43, h_emb
         op      45, h_attn
+        .ifdef  Q35
+        op      42, h_sigm
+        op      47, h_gdn
+        op      48, h_conv4
+        op      49, h_silu_n
+        op      50, h_l2n
+        op      51, h_q8
+        op      52, h_soft
+        op      53, h_gate_mul
+        .endif
         .ifndef CPM5
         op      44, h_out
         op      46, h_out2

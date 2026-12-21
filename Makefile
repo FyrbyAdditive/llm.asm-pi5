@@ -38,20 +38,24 @@ BUILD   := build
 A76     := qemu-aarch64 -cpu cortex-a76
 
 MODEL   ?= 0.6b
-ifeq ($(filter 0.6b 1.7b lfm3 cpm5-1b cpm5-2b,$(MODEL)),)
-$(error MODEL is 0.6b, 1.7b, lfm3, cpm5-1b or cpm5-2b)
+ifeq ($(filter 0.6b 1.7b lfm3 cpm5-1b cpm5-2b q35-0.8b q35-2b q35-4b,$(MODEL)),)
+$(error MODEL is 0.6b, 1.7b, lfm3, cpm5-1b, cpm5-2b, q35-0.8b, q35-2b or q35-4b)
 endif
-# CPM: MiniCPM5. LFM: the models whose arithmetic is llama.cpp's, LFM3 and
-# MiniCPM5, which share what is not their layers' own (engine/lfm3x.s,
-# lfm3out.s, the tokenizer's pieces, the tests against a recording).
-CPM     := $(filter cpm5-1b cpm5-2b,$(MODEL))
+# Q35: Qwen3.5. MC: MiniCPM5. CPM: the models on MiniCPM5's kernels
+# (engine/cpm5mm.s), which are both. LFM: the models whose arithmetic is
+# llama.cpp's, those and LFM3, which share what is not their layers' own
+# (engine/lfm3x.s, the tokenizer's pieces, the tests against a recording).
+Q35     := $(filter q35-0.8b q35-2b q35-4b,$(MODEL))
+MC      := $(filter cpm5-1b cpm5-2b,$(MODEL))
+CPM     := $(MC)$(Q35)
 LFM     := $(filter lfm3,$(MODEL))$(CPM)
 Q4K     := $(filter 1.7b,$(MODEL))$(LFM)
 V       := $(if $(CPM),-$(CPM),$(if $(LFM),-lfm3,$(if $(Q4K),-1.7b)))
-QSYM    := $(if $(Q4K),Q4K) $(if $(LFM),LFM3) $(if $(CPM),CPM5) $(if $(filter cpm5-2b,$(MODEL)),CPM5_2B)
+QSYM    := $(if $(Q4K),Q4K) $(if $(LFM),LFM3) $(if $(CPM),CPM5) $(if $(filter cpm5-2b,$(MODEL)),CPM5_2B) \
+           $(if $(Q35),Q35) $(if $(filter q35-2b,$(MODEL)),Q35_2B) $(if $(filter q35-4b,$(MODEL)),Q35_4B)
 K4      := $(if $(CPM),cpm5mm,$(if $(LFM),lfm3mm,$(if $(Q4K),matmul4)))
-ENGINE  := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(CPM),,head2) tokenizer $(if $(CPM),cpm5,$(if $(LFM),lfm3,transformer))
-FILE    := models/$(if $(CPM),mini$(CPM)-q4_k_m,$(if $(LFM),lfm3-1.7b-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0))).asmbin
+ENGINE  := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(Q35),q35x) $(if $(CPM),,head2) tokenizer $(if $(Q35),q35,$(if $(CPM),cpm5,$(if $(LFM),lfm3,transformer)))
+FILE    := models/$(if $(Q35),$(Q35:q35-%=qwen3.5-%)-q4_k_m,$(if $(MC),mini$(MC)-q4_k_m,$(if $(LFM),lfm3-1.7b-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0)))).asmbin
 export REFS := $(if $(CPM),$(CPM),$(if $(LFM),lfm3,$(if $(Q4K),1.7b)))
 # What the tests compare with, and the check of the 4-bit kernel: the oracle's
 # vectors for Q4_K rows, NumPy for LFM3's. Of the oracle's vectors LFM3's
@@ -100,7 +104,7 @@ $(T)/run.o: tests/run.s macros.inc engine/constants.inc
 	@mkdir -p $(T)
 	$(AS) $(ASFLAGS) $< -o $@
 
-KERNELS := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(CPM),,head2)
+KERNELS := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(Q35),q35x) $(if $(CPM),,head2)
 $(T)/kt: $(T)/kt.o $(KERNELS:%=$(T)/%.o)
 	ld -static $^ -o $@
 
@@ -143,12 +147,21 @@ $(T)/ser: tests/ser.s serial.s macros.inc
 	$(AS) $(ASFLAGS) serial.s -o $(T)/serial.o
 	ld -static $(T)/ser.o $(T)/serial.o -o $@
 
+# The 4B's feed-forward's rows are the widest, and only its image opens two of
+# them at a time (engine/cpm5mm.s, CHUNK6).
+WIDE := $(if $(filter q35-4b,$(MODEL)),--wide)
 test: $(T)/kt $(if $(LFM),,$(T)/kt-exact $(T)/run-exact) $(T)/run $(T)/card $(T)/fb $(T)/rp1 $(T)/ser
 	@echo "== kernel vectors, native"
 	@python3 tests/kernels.py --driver $(T)/kt --sdot $(KQ4)
 	@echo "== kernel vectors, $(A76)"
 	@python3 tests/kernels.py --driver $(T)/kt --sdot $(KQ4) --run "$(A76)"
-ifneq ($(CPM),)
+ifneq ($(Q35),)
+	@echo "== Qwen3.5's routines against NumPy, native and $(A76)"
+	@python3 tests/q35_kernel.py --driver $(T)/kt $(WIDE)
+	@python3 tests/q35_kernel.py --driver $(T)/kt $(WIDE) --run "$(A76)"
+	@python3 tests/lfm3_kernel.py --shared --head 256 --driver $(T)/kt
+	@python3 tests/lfm3_kernel.py --shared --head 256 --driver $(T)/kt --run "$(A76)"
+else ifneq ($(CPM),)
 	@echo "== MiniCPM5's routines against NumPy, native and $(A76)"
 	@python3 tests/cpm5_kernel.py --driver $(T)/kt
 	@python3 tests/cpm5_kernel.py --driver $(T)/kt --run "$(A76)"
@@ -222,13 +235,13 @@ BOARD    ?= virt
 EXACT    ?= 0
 DISPLAY  ?= 1
 DISK     ?= sd
-# RAM=8: the 1.7B's, LFM3's or MiniCPM5's image for the Pi 5 with 8 GB, where
-# the model and its copies lie closer (board.inc's RAM8) and LFM3's kernel
-# asks for a reply's rows further ahead (engine/lfm3mm.s). Nothing else has a
-# second layout.
+# RAM=8: the 1.7B's, LFM3's, MiniCPM5's or Qwen3.5's image for the Pi 5 with
+# 8 GB, where the model and its copies lie closer (board.inc's RAM8) and
+# LFM3's kernel asks for a reply's rows further ahead (engine/lfm3mm.s).
+# Nothing else has a second layout.
 ifneq ($(RAM),)
-ifeq ($(filter 8/rpi5/1.7b 8/rpi5/lfm3 8/rpi5/cpm5-1b 8/rpi5/cpm5-2b,$(RAM)/$(BOARD)/$(MODEL)),)
-$(error RAM=8 goes with BOARD=rpi5 and MODEL=1.7b, lfm3, cpm5-1b or cpm5-2b, and there is no other RAM=)
+ifeq ($(filter 8/rpi5/1.7b 8/rpi5/lfm3 $(CPM:%=8/rpi5/%),$(RAM)/$(BOARD)/$(MODEL)),)
+$(error RAM=8 goes with BOARD=rpi5 and MODEL=1.7b, lfm3, cpm5-1b, cpm5-2b, q35-0.8b, q35-2b or q35-4b, and there is no other RAM=)
 endif
 endif
 SCREEN   := $(if $(filter rpi5,$(BOARD)),$(if $(filter 0,$(DISPLAY)),,fbcon))
@@ -381,9 +394,35 @@ LFM_TERMS_SHA := 4d28ca14dedc0b3d0fcc2b3339f0e79931faa33874f3d24f522183a8fc70068
 CPM_2B   := $(filter cpm5-2b,$(MODEL))
 CPM_NAME := MiniCPM5-$(if $(CPM_2B),2B,1B)
 CPM_URL  := https://huggingface.co/openbmb/$(CPM_NAME)-GGUF/resolve/$(if $(CPM_2B),8ad02b786ab81e33d465e1c80562640c55ab2877,5385560dd3e232bcc3577fd9442c332cad2facbd)
-CPM_GGUF := models/mini$(CPM)-gguf/$(CPM_NAME)-Q4_K_M.gguf
+CPM_GGUF := models/mini$(MC)-gguf/$(CPM_NAME)-Q4_K_M.gguf
 CPM_SHA  := $(if $(CPM_2B),ec2d5801640099e97d8d7e8003ad4d81f336e757811f03a26173dddf386602fd,81b64d05a23b17b34c475f42b3e72fbde62d4b92cc34541f7a8031d0752deafa)
-ifneq ($(CPM),)
+# Qwen3.5: unsloth's file of 4-bit, 5-bit, 6-bit and 8-bit weights (0.5 GB;
+# the 2B's 1.3 GB, the 4B's 2.7 GB) and this tree's exporter,
+# tools/q35_export.py (D28), whose character classes are Python's
+# unicodedata's too.
+Q35_SIZE := $(Q35:q35-%=%)
+Q35_NAME := Qwen3.5-$(if $(filter 0.8b,$(Q35_SIZE)),0.8B,$(if $(filter 2b,$(Q35_SIZE)),2B,4B))
+Q35_REV_0.8b := 6ab461498e2023f6e3c1baea90a8f0fe38ab64d0
+Q35_REV_2b   := f6d5376be1edb4d416d56da11e5397a961aca8ae
+Q35_REV_4b   := e87f176479d0855a907a41277aca2f8ee7a09523
+Q35_SHA_0.8b := bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517
+Q35_SHA_2b   := aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223
+Q35_SHA_4b   := 00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4
+Q35_FILE_0.8b := 9068b4bf6d7a9e608405b382059918c45de88a897be187f8255bd700dc05dff5
+Q35_FILE_2b   := 4a9a7bb0dfc8f6b56bc1696c898074df0d56be541db4e4919d95d689dc9eadc9
+Q35_FILE_4b   := c9f6f8e144f6382a9e3e62e58bf3775874bf6a3df942deb249d3040ea50b13c0
+Q35_URL  := https://huggingface.co/unsloth/$(Q35_NAME)-GGUF/resolve/$(Q35_REV_$(Q35_SIZE))
+Q35_GGUF := models/qwen3.5-$(Q35_SIZE)-gguf/$(Q35_NAME)-Q4_K_M.gguf
+ifneq ($(Q35),)
+FILE_SHA := $(Q35_FILE_$(Q35_SIZE))
+model:
+	@mkdir -p $(dir $(Q35_GGUF))
+	@test -s $(Q35_GGUF) || { echo "fetching $(notdir $(Q35_GGUF))"; curl -L --fail -C - -o $(Q35_GGUF).part $(Q35_URL)/$(notdir $(Q35_GGUF)) \
+	  && mv $(Q35_GGUF).part $(Q35_GGUF); }
+	@echo "$(Q35_SHA_$(Q35_SIZE))  $(Q35_GGUF)" | sha256sum -c -
+	python3 tools/q35_export.py $(Q35_GGUF) $(FILE)
+	@echo "$(FILE_SHA)  $(FILE)" | sha256sum -c -
+else ifneq ($(CPM),)
 FILE_SHA := $(if $(CPM_2B),4ff525c4fd97455858c6990ac98b81d4c80c10325cdc9340fcb5eeb8e53ac6b4,c8a09c46bff1d2788387aa83b0ed7dd839681da442e3863fdd5d53d2275ac9f6)
 model:
 	@mkdir -p $(dir $(CPM_GGUF))
@@ -432,14 +471,15 @@ parts:
 # device tree and the model onto a mounted FAT32 volume: a card, or with
 # DISK=usb or DISK=nvme a stick or a drive. tools/mksd.sh copies files and
 # nothing else; nothing here opens a device. An LFM3 card has that model's
-# sheet and Liquid AI's licence (D25).
+# sheet and Liquid AI's licence (D25); a MiniCPM5 or a Qwen3.5 card its own
+# sheet.
 card: $(I)/image.img
 	@test "$(BOARD)" = rpi5 || { echo "a card is for the Pi: make BOARD=rpi5 card CARD=/media/you/CARD"; exit 1; }
 	@test -n "$(CARD)" || { echo "name the mounted volume: make BOARD=rpi5 card CARD=/media/you/CARD"; exit 1; }
 	@test -s $(FILE) || { echo "no model at $(FILE): run 'make MODEL=$(MODEL) model' first"; exit 1; }
 	@test -s $(PARTS)/$(DTB) || { echo "no device tree in $(PARTS): run 'make parts' first"; exit 1; }
 	@test -z "$(LFM)" || test -n "$(CPM)" || test -s $(LFM_TERMS) || { echo "no licence at $(LFM_TERMS): run 'make MODEL=lfm3 model' first"; exit 1; }
-	IMAGE=$(I)/image.img $(if $(CPM),SHEET=sdcard/README-minicpm5.txt,$(if $(LFM),SHEET=sdcard/README-lfm3.txt TERMS=$(LFM_TERMS))) tools/mksd.sh $(CARD) $(PARTS)/$(DTB) $(FILE)
+	IMAGE=$(I)/image.img $(if $(Q35),SHEET=sdcard/README-qwen35.txt,$(if $(CPM),SHEET=sdcard/README-minicpm5.txt,$(if $(LFM),SHEET=sdcard/README-lfm3.txt TERMS=$(LFM_TERMS)))) tools/mksd.sh $(CARD) $(PARTS)/$(DTB) $(FILE)
 
 .DELETE_ON_ERROR:
 .PHONY: all probe kbench loader el3 test test-a76 test-qemu test-qemu-a76 test-serial test-serial-a76 size run clean image model parts card

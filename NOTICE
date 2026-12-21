@@ -3,7 +3,8 @@ llm.asm-pi
 
 A bare-metal image for the Raspberry Pi 5, written in A64 assembly, that
 runs Qwen3-0.6B, or as a second image Qwen3-1.7B, or as a third LFM3-1.7B,
-or as two more MiniCPM5-1B and MiniCPM5-2B.
+or as two more MiniCPM5-1B and MiniCPM5-2B, or as three more Qwen3.5-0.8B,
+Qwen3.5-2B and Qwen3.5-4B.
 Copyright (c) 2026 Timothy Ellis, Fyrby Additive Manufacturing &
 Engineering, under the MIT licence in the file LICENSE. This file credits
 the work it is built on.
@@ -187,6 +188,61 @@ layout: every weight the vendor's, in another order, with a table of each
 position's rotations added. That file is a changed copy of the vendor's
 work, and the sheet a card made with MODEL=cpm5-1b or cpm5-2b carries says
 so.
+
+**Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B**
+------------------------------------------
+
+engine/q35.s
+    Ours. The models it runs are Alibaba Cloud's Qwen team's Qwen3.5-0.8B,
+    Qwen3.5-2B and Qwen3.5-4B; their layers are from llama.cpp's reading of
+    them (ggml-org/llama.cpp @3ea58b1, MIT, as above: src/models/qwen35.cpp,
+    src/models/delta-net-base.cpp), and the arithmetic is llama.cpp's, in
+    the file below, engine/cpm5mm.s and engine/lfm3x.s. Its frame is
+    engine/cpm5.s's. jpr5/llm.asm has a Qwen3.5-2B path of its own (8-bit
+    weights, its own arithmetic); it was looked at and none of its routines
+    is rewritten here.
+
+engine/q35x.s
+    The recurrent layers' state, convolution and gates, the attention's
+    gate and its rotation. Rewritten from llama.cpp (as above):
+    ggml/src/ggml-cpu ops.cpp (ggml_compute_forward_gated_delta_net,
+    ggml_compute_forward_ssm_conv, rope), vec.h and vec.cpp (ggml_v_silu,
+    ggml_vec_sigmoid_f32, ggml_vec_dot_f32), unary-ops.cpp (softplus),
+    arch/arm/repack.cpp (ggml_gemv_q8_0_4x4_q8_0, ggml_gemm_q8_0_4x4_q8_0),
+    ggml-quants.c (quantize_row_q8_0) and src/models/models.h
+    (build_gdn_l2_norm).
+    Its log1pf from glibc 2.39 sysdeps/ieee754/flt-32/s_log1pf.c, which is
+    Sun's fdlibm:
+        Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+        Developed at SunPro, a Sun Microsystems, Inc. business.
+        Permission to use, copy, modify, and distribute this
+        software is freely granted, provided that this notice
+        is preserved.
+
+engine/cpm5mm.s (assembled for these models)
+    Besides MiniCPM5's rows, Qwen3.5's 5-bit rows: the sums are llama.cpp's
+    (as above: ggml_gemv_q5_K_8x4_q8_K, ggml_gemm_q5_K_8x4_q8_K), reached
+    this tree's way.
+
+tools/q35_export.py
+    Ours, on tools/lfm3_export.py and tools/cpm5_export.py; the Q5_K and
+    Q8_0 blocks from llama.cpp's description of them.
+
+tests/q35_kernel.py (test-time only)
+    Ours. The recordings in tests/expected/q35-0.8b, q35-2b and q35-4b are
+    llama.cpp's tokens and hashes of its logits, by tests/lfm3_record.py.
+
+Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B are Alibaba Cloud's Qwen team's,
+under the Apache License 2.0 (huggingface.co/Qwen/Qwen3.5-0.8B, Qwen3.5-2B,
+Qwen3.5-4B). The files of 4-bit to 8-bit weights the images' model files are
+made from are unsloth's, under the same licence
+(huggingface.co/unsloth/Qwen3.5-0.8B-GGUF, Qwen3.5-2B-GGUF, Qwen3.5-4B-GGUF).
+No file of any is in this repository: `make MODEL=q35-0.8b model` fetches
+unsloth's file and writes it out again in this engine's layout: every weight
+that file's, in another order, with a table of each position's rotations
+added. That file is a changed copy of unsloth's, which is a changed copy of
+the Qwen team's work, and the sheet a card made with MODEL=q35-0.8b, q35-2b
+or q35-4b carries says so.
 
 Both projects are distributed under the MIT licence below, with the
 copyright notice below. That notice is kept in LICENSE beside this project's

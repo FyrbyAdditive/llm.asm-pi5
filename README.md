@@ -47,6 +47,7 @@ Before you rely on it:
 - **It needs a proper Pi 5 compatible power supply.**
 - **LFM3-1.7B, MiniCPM5 and the 8 GB build of Qwen3-1.7B** not started from an SSD but probably work.
 - **MiniCPM5-1B and MiniCPM5-2B** on the 16 GB board have only been timed through the development loader, not yet started from a card.
+- **Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B** (`MODEL=q35-0.8b`, `q35-2b`, `q35-4b`) build and give the reference engine's tokens on the computer and in QEMU. None has run on a Pi yet, so there are no figures for them.
 
 ## Start here
 
@@ -81,4 +82,4 @@ MIT. Copyright (c) 2026 Timothy Ellis, Fyrby Additive Manufacturing & Engineerin
 
 The port to the Radxa ZERO 3W, [llm.asm-radxa3w](https://github.com/FyrbyAdditive/llm.asm-radxa3w), began from this repository at its fourth milestone; the two share their first ten commits.
 
-The models, Qwen3-0.6B and Qwen3-1.7B, are Alibaba Cloud's Qwen team's, under Apache-2.0. MiniCPM5-1B and MiniCPM5-2B are OpenBMB's, under Apache-2.0. LFM3-1.7B is Liquid AI's, under its LFM Open License v1.0, which is not a free-for-all: [NOTICE](NOTICE) has what it asks. No model's file is in this repository. The card also carries a device tree from Raspberry Pi's firmware, under its own licence; the guide lists it.
+The models, Qwen3-0.6B and Qwen3-1.7B, are Alibaba Cloud's Qwen team's, under Apache-2.0, and so are Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B, whose 4-bit files are unsloth's, under the same licence. MiniCPM5-1B and MiniCPM5-2B are OpenBMB's, under Apache-2.0. LFM3-1.7B is Liquid AI's, under its LFM Open License v1.0, which is not a free-for-all: [NOTICE](NOTICE) has what it asks. No model's file is in this repository. The card also carries a device tree from Raspberry Pi's firmware, under its own licence; the guide lists it.

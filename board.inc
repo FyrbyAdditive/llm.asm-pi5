@@ -56,10 +56,32 @@
 // tok/s, 11.40 with them; docs/RPI5.md, 21 Dec 2026). On the 16 GB board the
 // 1B's lie 2.5 GiB apart (a prompt at 186.4 tok/s, 185.2 with LFM3's gap,
 // the reply the same) and the 2B's as LFM3's, the best of those timed.
+// Qwen3.5-0.8B's and -2B's copies lie as MiniCPM5-1B's and -2B's, not yet
+// timed. The 4B's file is 2.56 GiB: it is put at 1 GiB on both boards, which
+// leaves it the second range of RAM whole, and its copies lie 3 GiB apart,
+// each in the range from 4 GiB; the 8 GB board has room for one, which core
+// 1 reads (docs/DESIGN.md, D28).
+        .ifdef  CPM5_2B
+        .equ    GAP_2B, 1
+        .endif
+        .ifdef  Q35_2B
+        .equ    GAP_2B, 1
+        .endif
+        .ifdef  Q35_4B
+        .ifdef  RAM8
+        .equ    COPIES, 1
+        .else
         .equ    COPIES, 3
+        .endif
+        .else
+        .equ    COPIES, 3
+        .endif
         .ifdef  BOARD_RPI5
         .ifdef  RAM8
-        .ifdef  CPM5_2B
+        .ifdef  Q35_4B
+        .equ    COPY_GAP, 0xc0000000
+        .else
+        .ifdef  GAP_2B
         .equ    COPY_GAP, 0x61000000
         .else
         .ifdef  CPM5
@@ -72,9 +94,15 @@
         .endif
         .endif
         .endif
+        .endif
         .equ    MODEL_AT, 0x40000000
         .else
-        .ifdef  CPM5_2B
+        .ifdef  Q35_4B
+        .equ    COPY_GAP, 0xc0000000
+        .equ    MODEL_AT, 0x40000000
+        .else
+        .equ    MODEL_AT, 0x80000000
+        .ifdef  GAP_2B
         .equ    COPY_GAP, 0x98000000
         .else
         .ifdef  CPM5
@@ -87,7 +115,7 @@
         .endif
         .endif
         .endif
-        .equ    MODEL_AT, 0x80000000
+        .endif
         .endif
         .else
         .equ    COPY_GAP, 0x30000000

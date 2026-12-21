@@ -1,0 +1,4 @@
+To find the total, we can break the long sequence of numbers into smaller, manageable chunks to make the addition easier.
+
+**The sequence is:**
+`

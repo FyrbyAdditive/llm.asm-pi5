@@ -19,6 +19,7 @@ import json
 import os
 import re
 import select
+import struct
 import subprocess
 import sys
 import time
@@ -54,6 +55,64 @@ def expected(name):
     }
 
 
+ONE_READ = 0x7ffff000           # what QEMU 8.2 reads of a file: -initrd takes no larger one
+
+
+def set_prop(dtb, name, value):
+    """A property's value in a flattened device tree, in place."""
+    off_struct, off_strings = struct.unpack_from(">II", dtb, 8)
+    p = off_struct
+    while True:
+        tok = struct.unpack_from(">I", dtb, p)[0]
+        p += 4
+        if tok == 1:                            # a node: its name
+            p = (dtb.index(b"\0", p) + 4) & ~3
+        elif tok == 3:                          # a property: its length and its name's place
+            n, at = struct.unpack_from(">II", dtb, p)
+            p += 8
+            if dtb[off_strings + at:dtb.index(b"\0", off_strings + at)] == name:
+                struct.pack_into({4: ">I", 8: ">Q"}[n], dtb, p, value)
+                return
+            p = (p + n + 3) & ~3
+        elif tok == 9:
+            raise KeyError(name)
+
+
+def with_model(cmd, model, there):
+    """The QEMU command with the model as the initrd. A file larger than QEMU
+    reads at once (Qwen3.5-4B's) goes in as parts of 1 GiB by the loader
+    device, 16 MiB above where an initrd would lie, which is where the device
+    tree then is; and the device tree is QEMU's own for this command, written
+    out with a small initrd and given back with the model's place in it.
+    The parts are made once, beside the image."""
+    size = os.path.getsize(model)
+    if size <= ONE_READ:
+        return cmd + ["-initrd", model]
+    small, dtb = os.path.join(there, "small.initrd"), os.path.join(there, f"model-{os.getpid()}.dtb")
+    open(small, "wb").write(bytes(4096))
+    dump = [c for i, c in enumerate(cmd) if c not in ("-chardev", "-serial") and cmd[i - 1] not in ("-chardev", "-serial")]
+    dump[dump.index("-M") + 1] += ",dumpdtb=" + dtb
+    subprocess.run(dump + ["-initrd", small], stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+    d = bytearray(open(dtb, "rb").read())
+    off_struct, off_strings = struct.unpack_from(">II", d, 8)
+    at = d.index(b"linux,initrd-start\0", off_strings) - off_strings
+    p = d.index(struct.pack(">II", 8, at), off_struct) + 8
+    start = struct.unpack_from(">Q", d, p)[0] + (16 << 20)
+    set_prop(d, b"linux,initrd-start", start)
+    set_prop(d, b"linux,initrd-end", start + size)
+    open(dtb, "wb").write(d)
+    cmd = cmd + ["-dtb", dtb]
+    for i, off in enumerate(range(0, size, 1 << 30)):
+        part, n = os.path.join(there, f"{os.path.basename(model)}.part{i}"), min(1 << 30, size - off)
+        if not (os.path.exists(part) and os.path.getsize(part) == n
+                and os.path.getmtime(part) >= os.path.getmtime(model)):
+            with open(model, "rb") as f, open(part, "wb") as g:
+                f.seek(off)
+                g.write(f.read(n))
+        cmd += ["-device", f"loader,file={part},addr={start + off:#x},force-raw=on"]
+    return cmd
+
+
 def boot(args, machine, accel, cores, bootargs, lines=(), timeout=3600, ram="4G", model=True, until=None):
     """Run QEMU to power-off. Each of `lines` is typed when the console next
     shows its prompt, as a person would. With `until`, stop as soon as the
@@ -63,7 +122,7 @@ def boot(args, machine, accel, cores, bootargs, lines=(), timeout=3600, ram="4G"
            "-display", "none", "-serial", "stdio", "-monitor", "none",
            "-kernel", args.image, "-append", bootargs]
     if model:
-        cmd += ["-initrd", args.model]
+        cmd = with_model(cmd, args.model, os.path.dirname(args.image))
     t = time.time()
     q = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0)
     out, todo, seen = b"", list(lines), 0
