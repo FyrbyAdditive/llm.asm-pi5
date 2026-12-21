@@ -25,7 +25,7 @@ These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsin
 | 16 GB | [MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B-GGUF), Q4_K_M | 29,500 bytes | 72.13 | 11.41 |
 | 8 GB | [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), Q8_0 | the same image | 166.74 | 27.83 |
 | 8 GB | [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), Q4_K | 27,960 bytes, built with `RAM=8` | 55.54 | 14.93 |
-| 8 GB | [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF), Q4_0 | 32,200 bytes, built with `RAM=8` | 111.65 | 16.41 |
+| 8 GB | [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF), Q4_0 | 31,960 bytes, built with `RAM=8` | 111.66 | 16.42 |
 | 8 GB | [MiniCPM5-1B](https://huggingface.co/openbmb/MiniCPM5-1B-GGUF), Q4_K_M | 29,500 bytes, built with `RAM=8` | 198.85 | 29.00 |
 | 8 GB | [MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B-GGUF), Q4_K_M | 29,500 bytes, built with `RAM=8` | 72.45 | 11.41 |
 
