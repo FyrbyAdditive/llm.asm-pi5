@@ -477,7 +477,7 @@ The image for LFM3-1.7B (D22) was, before D26, 1,664 bytes more than the Qwen3-1
 
 With llama.cpp's arithmetic (D26) that image is 2,576 bytes more again, 32,200: `engine/lfm3x.s` 4,940 (llama.cpp's two exponentials; its norm, activation and rotation; attention in its three forms, with the cache as 16-bit floats) and `engine/lfm3out.s` 1,092 (the embedding's rows, the output layer's 8-bit vector and its rows) are new; `engine/lfm3mm.s` is 1,292 more (436 for llama.cpp's 8-bit form of the vector, a scale for each 32 values, and a row's sum as one chain in its order; 856 for what the 8 GB board timed fastest with those sums, 20 Dec 2026: four vectors written together so that a lane of a dot product is a vector, two rows a pass, and two to four vectors on the rows as they lie, for a prompt read at 111.65 tok/s where the chain alone read it at 87.42), `engine/head2.s` 16 more and `kernel.s` 4 more; `engine/matmul.s` is out of that image (2,936 less), `engine/math.s` 1,044 less (its norm, activation and rotation are not assembled), `engine/lfm3.s` 624 less and `smp.s` 24 less. That is 2,716, of which where the sections are aligned takes 140 back. They buy llama.cpp's own numbers, every logit; the Qwen images have none of them and are the same bytes as before.
 
-The images for MiniCPM5 (D27, 21 Dec 2026) are 29,868 bytes for the 1B and 29,884 for the 2B, as a card's and with `RAM=8` alike: 2,332 and 2,316 less than LFM3's. Per file, where LFM3's column differs: `smp.s` 1,196, `kernel.s` 3,674, `engine/cpm5mm.s` 6,000 where `engine/lfm3mm.s` is 3,312, `engine/lfm3x.s` 4,828, `engine/tokenizer.s` 1,564 (the 2B's 1,572), `engine/cpm5.s` 1,984 where `engine/lfm3.s` is 2,660, and no `engine/head2.s` (2,968) or `engine/lfm3out.s` (1,092). The kernel's 2,688 more buy the second kind of row, the vendor's 6-bit ones, in each of its three forms, the minima a Q4_K row has, and the embedding's rows and the rotation, which LFM3 has in other files. The 2B's 16 bytes are its tokenizer's cut before a number (8) and where sections are aligned.
+The images for MiniCPM5 (D27, 21 Dec 2026) are 29,500 bytes for the 1B and for the 2B, as a card's and with `RAM=8` alike: 2,700 less than LFM3's. Per file, where LFM3's column differs: `smp.s` 1,300, `kernel.s` 3,674, `engine/cpm5mm.s` 5,792 where `engine/lfm3mm.s` is 3,312, `engine/lfm3x.s` 4,592, `engine/tokenizer.s` 1,564 (the 2B's 1,572), `engine/cpm5.s` 1,984 where `engine/lfm3.s` is 2,660, and no `engine/head2.s` (2,968) or `engine/lfm3out.s` (1,092). The kernel's 2,480 more buy the second kind of row, the vendor's 6-bit ones, in each of its three forms, the minima a Q4_K row has, and the embedding's rows and the rotation, which LFM3 has in other files. The 2B's tokenizer is 8 more, its cut before a number, which the sections' alignment takes up. (They were 29,868 and 29,884 until the last entry of 21 Dec 2026.)
 
 The design's estimates, made before the code, are in `docs/DESIGN.md`, section 11; they are not limits (rule 2).
 
@@ -4173,4 +4173,58 @@ Log: `tests/logs/2026-12-21-host-cpm5-serial-a76.log`.
 (`-1b-g11-gu.log`, `-2b-g6-cands.log`, `-2b-g15-gu8.log`, where 16 is 72.00; decode 28.92 to 28.95 and 11.40 to 11.41 throughout.) Kept: 32 for the 1B, 16 for the 2B, which is two of its 4-bit chunks for each. On the tree's kernel the 1B gave 185.23 with 8 and 192.01 with 32 (`-1b-g4-chunks.log`).
 
 *With it.* The image of this commit booted under QEMU, two prompts with llama.cpp's tokens; its parts through both suites in scratch copies (the kernel with the one job: 300 and 24 for each model). The Qwen and LFM3 images byte for byte. 29,724 bytes for the 1B and 29,740 for the 2B. Not timed on the 8 GB board.
+
+**MiniCPM5: attention's sums of values in registers through a run of cells (21 Dec 2026).** The same board, no display, warm. Besides the first parity prompt: the 712-token prompt typed at the console with its 32-token reply, and the longest recorded conversation (`maths-think`, four turns, context 1,707 at its end), every token llama.cpp's in each run.
+
+*Where the time is at length.* The timing image through the conversation (`-1b-g12-profconv.log`): attention is 2.7, 44.6, 73.4 and 88.6 ms of the four turns' prompts (33, 26, 22 and 18 tokens with some 0, 440, 870 and 1,290 cells behind them; 172.4, 186.0, 198.1 and 197.0 ms in all), 3.8 µs a token a cell at every length, and 0.50, 1.47, 2.53 and 3.47 s of the four replies' 13.5, 14.3, 15.4 and 16.2 s. So it is arithmetic and not memory, and a fifth of a reply at the end.
+
+*Tried first and dropped: a batch's tokens through blocks of 64 cells*, so a block's keys and values are read once for all of them. The last turn's prompt 197.20 ms against 197.61, the 712-token prompt 4,149.84 ms against 4,128.09, the first prompt 185.67 against 186.65 (`-1b-g8-conv.log`, `-1b-g9-long.log`, `at2` in `-1b-g3-cands.log`).
+
+*A bench of the routine.* A scratch kernel bench calls `attn_range` for one four of heads, keys and values in the cache. Cycles a cell, the four heads together:
+
+| | One chunk | Split | Tiled |
+|---|---|---|---|
+| The tree's | 457.6 | 462.5 | 329.1 |
+| without the values' sums | 259.4 | 264.7 | |
+| without the dot products | 269.6 | 272.8 | |
+| without the exponentials | 398.6 | 404.9 | |
+| `madn`, 4 cells a run | 410.4 | 414.0 | 282.8 |
+| 8 | 402.2 | 406.7 | 282.9 |
+| 16 | 400.3 | 404.3 | 282.9 |
+| 64 | 396.7 | 400.7 | 282.8 |
+
+(`-1b-g16-attn-*.log`, `-1b-g17-attn-*.log`, `-1b-g19-attn-*.log`.) `mad4` read and wrote each of a cell's 128 vectors of sums: 198 cycles a cell, which is its 128 stores. `madn` keeps eight elements of each head's sum in registers through a run of cells and gives each element its cells in the order `mad4` did, fused, so every bit is the same; the tiled path gives it a tile's cells at once. A part hands it the cells since the last one, at most RUN of them, and at a new maximum those in hand go in before the sums are scaled.
+
+*What is left in a cell* (`-1b-g18-mix-abmx.log`): eight `fmla` a turn of a loop take 4.00 cycles, a load and two `fcvtl` 4.00, and the three together 7.88: a conversion from half floats holds both pipes for two cycles. A cell's 48 of them are 96 cycles and its 256 `fmla` 128. The exponentials, 59, are four scalar calls.
+
+*The run's length, in the image* (the tree's image with `madn` only):
+
+| Cells a run | Reply after the 712-token prompt | The conversation's last turn: prompt, reply |
+|---|---|---|
+| the tree's, `mad4` | 24.86 | 197.57 ms, 25.04 |
+| 1 | 24.76 | |
+| 2 | 24.96 | 192.13 ms, 25.35 |
+| 4 | 25.00 | 188.59 ms, 25.51 |
+| 8 | 24.96 | 186.96 ms, 25.46 |
+| 16 | 24.94 | |
+| 64 | 24.75 | |
+
+(`-1b-g24-pfv-long.log`, `-1b-g25-run-long.log`, `-1b-g27-run2-long.log`, `-1b-g28-run-conv.log`; the 712-token prompt itself 4,022 to 4,024 ms with any of them, 4,131 with the tree's; the first prompt's reply 28.92 with 4, 8 and 16, 28.89 with the tree's, `-1b-g26-run.log`.) With 64 the first prompt's reply was 28.86 (`-1b-g20-n1.log`): a reply's keys and values come from memory, and the values of 64 cells come a run later than their keys. Asking for a cell's value row while its key is scored did not mend it: 24.78, four cells ahead 24.81, with runs of 8 24.95 (`-1b-g24-pfv-long.log`). Kept: 4, no prefetch.
+
+*The three entries' changes together*, the tree before them and after:
+
+| | 1B before | 1B after | 2B before | 2B after |
+|---|---|---|---|---|
+| First prompt | 186.34 | 197.91 | 69.57 | 72.16 |
+| its reply | 28.91 | 28.96 | 11.40 | 11.41 |
+| The 712-token prompt, ms | 4,129.31 | 3,750.28 | 10,513.99 | 10,015.51 |
+| its reply | 24.87 | 25.05 | 10.32 | 10.37 |
+| The conversation's last turn: prompt, ms | 197.56 | 183.84 | 448.95 | 424.60 |
+| its four replies | 29.91, 28.28, 26.32, 25.03 | 30.10, 28.65, 26.83, 25.63 | 12.12, 11.37, 10.67, 10.41 | 12.19, 11.48, 10.82, 10.59 |
+
+(`-1b-g30-final.log`, `-1b-g31-final-long.log`, `-1b-g32-final-conv.log`, `-2b-g33-final.log`, `-2b-g34-final-long.log`, `-2b-g35-final-conv.log`. The 2B's bench image reads its file from the card under another name; the bytes are otherwise the tree's.)
+
+*With it.* `make test` and `make test-qemu` for both models on the tree: 300 and 24 checks each, every logit llama.cpp's. GNU `as` and clang agree. The 44 Qwen images and LFM3's two byte for byte: `engine/lfm3x.s` is LFM3's file too, and its image keeps `mad4`; whether it takes `madn` waits for its own timing. The images are 29,500 bytes each, 368 and 384 fewer than before the three entries; "Size" and `docs/DESIGN.md` have the files.
+
+*Not done.* None of the three timed on the 8 GB board, whose figures the README has: its rows stay until it is. On this board: the six prompts and six conversations of each model, a start by the boot loader, "Speed" and the README's rows for it.
 

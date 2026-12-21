@@ -288,11 +288,17 @@ fn rope_apply
         .equ    A_FIRST, 104                    // the first cell it attends to
         .equ    A_C, 112                        // split: the part; tiled: the tile's first cell
         .equ    A_CSZ, 120                      // split: cells in a part
-        .equ    A_TILE, 128                     // [64 cells][4 heads]
+        .equ    A_TILE, 128                     // [64 cells][4 heads]; a part's cells in hand
         .equ    A_QT, A_TILE + 1024             // the four q, [HD][4 heads]
         .equ    A_TMP, A_QT + HD * 16           // a part's four sums of values
         .equ    A_SIZE, A_TMP + HD * 16
         .equ    TILE, 64
+// RUN: the cells a part's sums of values take at once (MiniCPM5: madn). The
+// longest conversation's last reply is written at 25.51 tok/s with 4, 25.35
+// with 2, 25.46 with 8 and 25.04 a cell at a time; the reply to the longest
+// prompt at 25.00, 24.96, 24.96 and 24.86, at 24.94 with 16 and 24.75 with 64
+// (the 1B on the 16 GB board; docs/RPI5.md, 21 Dec 2026).
+        .equ    RUN, 4
 
 fn attn_range
         stp     x29, x30, [sp, #-112]!
@@ -471,10 +477,14 @@ split:  add     x9, x29, #256
         b       t_end
 
 // part: cells x10 to x11 into the maxima and sums at x12 and the four sums
-// of values at x13, a cell at a time.
+// of values at x13, a cell at a time; MiniCPM5's values RUN cells at a time,
+// x4 of them in hand, their weights at A_TILE.
 part:   str     x30, [sp, #A_LR2]
         mov     x14, x10
         mov     x15, x11
+        .ifdef  CPM5
+        mov     x4, #0                          // cells in hand
+        .endif
 1:      add     x1, x26, x14, lsl #8
         mov     x2, x28
         add     x3, sp, #A_VS
@@ -492,7 +502,14 @@ part:   str     x30, [sp, #A_LR2]
         bl      ll_expf
         fadd    s7, s7, s0
         b       4f
-3:      str     s0, [x12, x16, lsl #2]          // a new maximum: the sums so far
+3:
+        .ifdef  CPM5
+        cbz     x4, 31f                         // (the cells in hand go in first)
+        bl      flush
+        b       2b
+31:
+        .endif
+        str     s0, [x12, x16, lsl #2]          // a new maximum: the sums so far
         fsub    s0, s6, s0                      // come down by the step
         bl      ll_expf
         fmov    s1, #1.0
@@ -506,6 +523,30 @@ part:   str     x30, [sp, #A_LR2]
         add     x16, x16, #1
         cmp     x16, #4
         b.lo    2b
+        .ifdef  CPM5
+        ldr     q0, [sp, #A_VS]                 // the cell's weights with those in
+        add     x9, sp, #A_TILE                 // hand, RUN of them at most
+        str     q0, [x9, x4, lsl #4]
+        add     x4, x4, #1
+        add     x14, x14, #1
+        cmp     x4, #RUN
+        b.lo    5f
+        bl      flush
+5:      cmp     x14, x15
+        b.ls    1b
+        cbz     x4, 6f
+        bl      flush
+6:      ldr     x30, [sp, #A_LR2]
+        ret
+// flush: part's x4 cells in hand, the last the one before x14, into the sums.
+flush:  mov     x0, x13
+        sub     x1, x14, x4
+        add     x1, x27, x1, lsl #8
+        add     x2, sp, #A_TILE
+        mov     x3, x4
+        mov     x4, #0
+        b       madn
+        .else
         mov     x0, x13
         add     x1, x27, x14, lsl #8
         add     x2, sp, #A_VS
@@ -515,6 +556,7 @@ part:   str     x30, [sp, #A_LR2]
         b.ls    1b
         ldr     x30, [sp, #A_LR2]
         ret
+        .endif
 
 // tiled: the cells 64 at a time from cell 0, the four heads in the four lanes.
 .macro  ch_zero c, a, b
@@ -685,10 +727,16 @@ t_tile: ldr     x14, [sp, #A_C]                 // the tile's cells in view: x14
         sub     x9, x14, x9
         add     x2, sp, #A_TILE
         add     x2, x2, x9, lsl #4
+        .ifdef  CPM5
+        sub     x3, x15, x14                    // (the tile's cells at once)
+        add     x3, x3, #1
+        bl      madn
+        .else
         bl      mad4
         add     x14, x14, #1
         cmp     x14, x15
         b.ls    10b
+        .endif
         ldr     x9, [sp, #A_C]
         add     x9, x9, #TILE
         str     x9, [sp, #A_C]
@@ -785,6 +833,46 @@ dota:   dkey
         str     s0, [x3, #12]
         ret
 
+        .ifdef  CPM5
+// madn: the four sums at x0, HD floats each, += each of x3 cells' values
+// (from x1, a cell 256 bytes on) times its four floats (from x2, a cell 16
+// on), fused, a cell after another for each element as mad4 has them: eight
+// elements of each sum stay in registers through the cells, where mad4 reads
+// and writes every sum for every cell. A cell is then 410 cycles for a part
+// with runs of 4 and 283 tiled, from 458 and 329 (the 16 GB board, keys and
+// values in the cache; docs/RPI5.md, 21 Dec 2026).
+// Uses x0, x1, x5-x8, v0-v7, v16-v18.
+madn:   mov     x5, #HD / 8
+1:      .irp    j, 0, 1, 2, 3, 4, 5, 6, 7
+        ldr     q\j, [x0, #(\j / 2) * HD * 4 + (\j & 1) * 16]
+        .endr
+        mov     x6, x1
+        mov     x7, x2
+        mov     x8, x3
+2:      ldr     q16, [x6]
+        ldr     q18, [x7], #16
+        add     x6, x6, #256
+        fcvtl2  v17.4s, v16.8h
+        fcvtl   v16.4s, v16.4h
+        fmla    v0.4s, v16.4s, v18.s[0]
+        fmla    v1.4s, v17.4s, v18.s[0]
+        fmla    v2.4s, v16.4s, v18.s[1]
+        fmla    v3.4s, v17.4s, v18.s[1]
+        fmla    v4.4s, v16.4s, v18.s[2]
+        fmla    v5.4s, v17.4s, v18.s[2]
+        fmla    v6.4s, v16.4s, v18.s[3]
+        fmla    v7.4s, v17.4s, v18.s[3]
+        subs    x8, x8, #1
+        b.ne    2b
+        .irp    j, 0, 1, 2, 3, 4, 5, 6, 7
+        str     q\j, [x0, #(\j / 2) * HD * 4 + (\j & 1) * 16]
+        .endr
+        add     x0, x0, #32
+        add     x1, x1, #16
+        subs    x5, x5, #1
+        b.ne    1b
+        ret
+        .else
 // mad4: the four sums at x0, HD floats each, += the value at x1 times each
 // of the four floats at x2, fused. Uses x0, x1, x9, v0-v3, v6, v16-v23.
 .macro  mstep h, j, r
@@ -819,6 +907,7 @@ mad4:   ldr     q6, [x2]
         subs    x9, x9, #1
         b.ne    1b
         ret
+        .endif
 
 // scale1: the HD floats at x0 times s0. Uses x0, x9, v1-v4.
 scale1: mov     x9, #HD / 16
