@@ -1,0 +1,88 @@
+
+[hw.py: lb: /tmp/claude-1000/s/352080694220/scratchpad/night/lb/build/rpi5-lfm3, crc32 08f38965]
+
+loader: send
+
+[hw.py: sent 32562 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | LFM3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5834 MiB
+  model : 1073 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:124894,124899,5922,207,89509,278,5020,1184,402,25,20,402,26,20,309,402,27,29609,280,4285,309,3420,17778,39755,13831,22,124900,207,124899,63514,207,124901,124902
+# L1, L2, L3 CPU Caches: Differences and Why Locality Matters
+
+## The Hierarchy
+
+| Level | Size | Speed | Location | Typical Latency |
+|-------|------|-------|----------|-----------------|
+| **L1** | Small (e.g., 32–128 KB
+GEN_TOKENS:11,402,25,20,402,26,20,402,27,29609,340,4285,34,57741,309,9011,27315,1839,63389,8,2440,440,14224,14827,8,100,17021,1670,28648,1670,28776,1670,38957,1670,18035,520,11975,2801,13836,122725,49943,95790,122725,49943,95351,100,63905,117945,100,7575,52,25,962,1670,16295,342,77,3247,1348,229,2424,907,10073,41523
+[prefill] 33 tok in 293.55 ms (112.42 tok/s)
+[decode]  64 tok in 3760.90 ms (16.75 tok/s, cores=4) ctx=99/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 32562 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | LFM3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5834 MiB
+  model : 1073 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:124894,124899,5922,207,89509,278,5020,1184,402,25,20,402,26,20,309,402,27,29609,280,4285,309,3420,17778,39755,13831,22,124900,207,124899,63514,207,124901,124902
+# L1, L2, L3 CPU Caches: Differences and Why Locality Matters
+
+## The Hierarchy
+
+| Level | Size | Speed | Location | Typical Latency |
+|-------|------|-------|----------|-----------------|
+| **L1** | Small (e.g., 32–128 KB
+GEN_TOKENS:11,402,25,20,402,26,20,402,27,29609,340,4285,34,57741,309,9011,27315,1839,63389,8,2440,440,14224,14827,8,100,17021,1670,28648,1670,28776,1670,38957,1670,18035,520,11975,2801,13836,122725,49943,95790,122725,49943,95351,100,63905,117945,100,7575,52,25,962,1670,16295,342,77,3247,1348,229,2424,907,10073,41523
+[prefill] 33 tok in 293.52 ms (112.43 tok/s)
+[decode]  64 tok in 3759.70 ms (16.76 tok/s, cores=4) ctx=99/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 32562 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | LFM3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5834 MiB
+  model : 1073 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:124894,124899,5922,207,89509,278,5020,1184,402,25,20,402,26,20,309,402,27,29609,280,4285,309,3420,17778,39755,13831,22,124900,207,124899,63514,207,124901,124902
+# L1, L2, L3 CPU Caches: Differences and Why Locality Matters
+
+## The Hierarchy
+
+| Level | Size | Speed | Location | Typical Latency |
+|-------|------|-------|----------|-----------------|
+| **L1** | Small (e.g., 32–128 KB
+GEN_TOKENS:11,402,25,20,402,26,20,402,27,29609,340,4285,34,57741,309,9011,27315,1839,63389,8,2440,440,14224,14827,8,100,17021,1670,28648,1670,28776,1670,38957,1670,18035,520,11975,2801,13836,122725,49943,95790,122725,49943,95351,100,63905,117945,100,7575,52,25,962,1670,16295,342,77,3247,1348,229,2424,907,10073,41523
+[prefill] 33 tok in 293.64 ms (112.38 tok/s)
+[decode]  64 tok in 3759.99 ms (16.76 tok/s, cores=4) ctx=99/2048
+
+asm-llm> 
