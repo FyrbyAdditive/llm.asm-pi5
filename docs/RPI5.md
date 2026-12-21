@@ -4338,3 +4338,11 @@ The longest conversation, its four replies and its last turn's prompt, one run e
 *With it.* The eleven checks on the 16 GB board give llama.cpp's tokens. "Speed" has this board's table from them, "Verified" the two runs, the README's row for this board the image's size and the first row.
 
 *Not done.* A start by the boot loader of this image on either board.
+
+**MiniCPM5 merged (21 Dec 2026; D27).** Tim Ellis, given LFM3's figures on the 16 GB board (the entry before): "update the metrics in the README. merge into main". `main` is the branch's last commit, by a fast-forward; the tag `no-minicpm5` is the commit before the branch.
+
+*Before it.* On the branch, on the computer: both Qwen models' `make test` and `make test-qemu` pass (304 and 20 checks for the 0.6B, 308 and 20 for the 1.7B) and all 44 Qwen images are byte for byte the baseline's (`tests/logs/2026-12-21-host-qwen-before-cpm5-merge.log`). MiniCPM5's and LFM3's suites passed on this tree with the last change to an image (the entries of `madn`): 300 and 24 for each MiniCPM5 model, 280 and 20 for LFM3. On the boards through the loader: MiniCPM5's twelve checks for each model on each board, LFM3's eleven on each.
+
+*The README's table.* Every row is the image `main` now builds, each board's own run: the Qwen rows are images that did not change, the MiniCPM5 and LFM3 rows are of 21 Dec 2026 ("Speed" names each log).
+
+*Not done.* "Not verified" has it: the MiniCPM5 and LFM3 images since 21 Dec 2026's changes started by the boot loader (MiniCPM5 on the 16 GB board not at all), an SSD, the port for programs on a board's pins with MiniCPM5.
