@@ -1,0 +1,551 @@
+
+[hw.py: h1: /tmp/claude-1000/s/352080694220/scratchpad/var/h1/build/rpi5-cpm5-1b, crc32 2d39d54c]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6374 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 182.77 ms (186.03 tok/s)
+[decode]  64 tok in 2159.97 ms (29.17 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6374 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 182.85 ms (185.95 tok/s)
+[decode]  64 tok in 2160.08 ms (29.17 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+[hw.py: h1g48: /tmp/claude-1000/s/352080694220/scratchpad/var/h1g48/build/rpi5-cpm5-1b, crc32 adc3578f]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 10214 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 186.89 ms (181.93 tok/s)
+[decode]  64 tok in 3028.38 ms (20.80 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 10214 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 186.98 ms (181.84 tok/s)
+[decode]  64 tok in 3038.63 ms (20.73 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+[hw.py: h1g60: /tmp/claude-1000/s/352080694220/scratchpad/var/h1g60/build/rpi5-cpm5-1b, crc32 74b49452]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 12288 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 187.57 ms (181.27 tok/s)
+[decode]  64 tok in 3064.65 ms (20.56 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 12288 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 187.61 ms (181.23 tok/s)
+[decode]  64 tok in 3075.33 ms (20.49 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+[hw.py: h1g80: /tmp/claude-1000/s/352080694220/scratchpad/var/h1g80/build/rpi5-cpm5-1b, crc32 d33b9638]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 7526 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 183.27 ms (185.51 tok/s)
+[decode]  64 tok in 2180.56 ms (28.89 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 7526 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 183.52 ms (185.27 tok/s)
+[decode]  64 tok in 2179.79 ms (28.90 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+[hw.py: h1g88: /tmp/claude-1000/s/352080694220/scratchpad/var/h1g88/build/rpi5-cpm5-1b, crc32 3015552b]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 7142 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 183.56 ms (185.23 tok/s)
+[decode]  64 tok in 2177.39 ms (28.93 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 7142 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 183.54 ms (185.24 tok/s)
+[decode]  64 tok in 2177.45 ms (28.93 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+[hw.py: h1g90: /tmp/claude-1000/s/352080694220/scratchpad/var/h1g90/build/rpi5-cpm5-1b, crc32 ce17165f]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6758 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 184.15 ms (184.64 tok/s)
+[decode]  64 tok in 2178.77 ms (28.92 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6758 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 184.14 ms (184.64 tok/s)
+[decode]  64 tok in 2178.99 ms (28.91 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+[hw.py: h1ga0: /tmp/claude-1000/s/352080694220/scratchpad/var/h1ga0/build/rpi5-cpm5-1b, crc32 e96296f6]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5990 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 182.33 ms (186.47 tok/s)
+[decode]  64 tok in 2180.63 ms (28.89 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5990 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 182.42 ms (186.39 tok/s)
+[decode]  64 tok in 2180.20 ms (28.90 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+[hw.py: h1gc0: /tmp/claude-1000/s/352080694220/scratchpad/var/h1gc0/build/rpi5-cpm5-1b, crc32 a78997a4]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 4454 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 184.10 ms (184.69 tok/s)
+[decode]  64 tok in 2182.43 ms (28.87 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 4454 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 183.97 ms (184.82 tok/s)
+[decode]  64 tok in 2183.29 ms (28.86 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+[hw.py: h1l3: /tmp/claude-1000/s/352080694220/scratchpad/var/h1l3/build/rpi5-cpm5-1b, crc32 736ff02e]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6374 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 183.98 ms (184.81 tok/s)
+[decode]  64 tok in 2256.57 ms (27.92 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6374 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 184.07 ms (184.72 tok/s)
+[decode]  64 tok in 2257.40 ms (27.91 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+[hw.py: h1c16: /tmp/claude-1000/s/352080694220/scratchpad/var/h1c16/build/rpi5-cpm5-1b, crc32 463b234c]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6374 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 188.36 ms (180.51 tok/s)
+[decode]  64 tok in 2178.19 ms (28.92 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6374 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 188.34 ms (180.52 tok/s)
+[decode]  64 tok in 2177.66 ms (28.93 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+[hw.py: h1: /tmp/claude-1000/s/352080694220/scratchpad/var/h1/build/rpi5-cpm5-1b, crc32 2d39d54c]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6374 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 183.86 ms (184.92 tok/s)
+[decode]  64 tok in 2179.39 ms (28.91 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30230 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6374 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+The **L1, L2, and L3 CPU caches** are the three primary storage layers that hold frequently accessed data in the CPU's main memory. Their differences stem from their size, speed, and design philosophy, while **cache locality** is the fundamental principle that dictates how much data the CPU can actually read
+GEN_TOKENS:608,6664,65,38,33,445,39,33,316,445,40,28323,102252,1207,457,285,1688,5641,10191,10439,380,3525,8140,30826,1397,310,285,28323,468,1903,5577,35,7508,5497,14223,512,696,3074,33,5548,33,316,2323,9544,33,1764,6664,58696,43120,1207,357,285,7829,7069,380,56929,1070,1504,1397,285,28323,571,4838,1655
+[prefill] 34 tok in 183.82 ms (184.97 tok/s)
+[decode]  64 tok in 2178.84 ms (28.91 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 

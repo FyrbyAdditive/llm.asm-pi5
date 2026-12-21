@@ -12,7 +12,7 @@ What you need
 - A Raspberry Pi 5 with 8 GB or 16 GB of memory, its own 27 W power supply
   and a heat sink. Each has a program of its own (RAM=8 builds the 8 GB
   board's). It was built and measured on one board with 8 GB; the 16 GB
-  board's program has not yet run on one.
+  board's program has been timed on one and not yet started from a card.
 - The Pi's boot loader dated 4 Aug 2026 or later. With a monitor and no
   card in, the top of the screen gives its date. On an older one a reply
   now and then comes slower; Raspberry Pi Imager has a card that updates it.

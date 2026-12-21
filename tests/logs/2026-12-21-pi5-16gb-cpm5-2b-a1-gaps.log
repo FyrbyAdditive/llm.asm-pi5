@@ -1,0 +1,407 @@
+
+[hw.py: h2: /tmp/claude-1000/s/352080694220/scratchpad/var/h2/build/rpi5-cpm5-2b, crc32 78f941f9]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30246 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5541 MiB
+  model : 1498 MiB, 42 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+This is a great question about computer architecture. Let's break down the different levels of CPU caches and why understanding them matters.
+
+## The Three Levels of CPU Caches
+
+CPU caches are small, fast, and expensive memory layers that sit between the CPU and main RAM (DRAM). They work on the principle of
+GEN_TOKENS:2331,357,280,1997,2744,850,5727,11777,35,2789,468,4209,1402,285,1356,4171,304,28323,102252,316,3212,4603,902,9965,350,220,1307,416,11052,55208,304,28323,371,4772,130063,53975,102252,457,1681,33,5471,33,316,12823,5577,10439,380,2273,1118,285,28323,316,1903,39352,343,7807,2446,652,1773,985,376,285,7069,304
+[prefill] 34 tok in 489.18 ms (69.50 tok/s)
+[decode]  64 tok in 5526.46 ms (11.40 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30246 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5541 MiB
+  model : 1498 MiB, 42 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+This is a great question about computer architecture. Let's break down the different levels of CPU caches and why understanding them matters.
+
+## The Three Levels of CPU Caches
+
+CPU caches are small, fast, and expensive memory layers that sit between the CPU and main RAM (DRAM). They work on the principle of
+GEN_TOKENS:2331,357,280,1997,2744,850,5727,11777,35,2789,468,4209,1402,285,1356,4171,304,28323,102252,316,3212,4603,902,9965,350,220,1307,416,11052,55208,304,28323,371,4772,130063,53975,102252,457,1681,33,5471,33,316,12823,5577,10439,380,2273,1118,285,28323,316,1903,39352,343,7807,2446,652,1773,985,376,285,7069,304
+[prefill] 34 tok in 488.79 ms (69.56 tok/s)
+[decode]  64 tok in 5527.51 ms (11.40 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+[hw.py: h2g80: /tmp/claude-1000/s/352080694220/scratchpad/var/h2g80/build/rpi5-cpm5-2b, crc32 a93e3eed]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30246 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6693 MiB
+  model : 1498 MiB, 42 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+This is a great question about computer architecture. Let's break down the different levels of CPU caches and why understanding them matters.
+
+## The Three Levels of CPU Caches
+
+CPU caches are small, fast, and expensive memory layers that sit between the CPU and main RAM (DRAM). They work on the principle of
+GEN_TOKENS:2331,357,280,1997,2744,850,5727,11777,35,2789,468,4209,1402,285,1356,4171,304,28323,102252,316,3212,4603,902,9965,350,220,1307,416,11052,55208,304,28323,371,4772,130063,53975,102252,457,1681,33,5471,33,316,12823,5577,10439,380,2273,1118,285,28323,316,1903,39352,343,7807,2446,652,1773,985,376,285,7069,304
+[prefill] 34 tok in 490.34 ms (69.34 tok/s)
+[decode]  64 tok in 5531.43 ms (11.39 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30246 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6693 MiB
+  model : 1498 MiB, 42 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+This is a great question about computer architecture. Let's break down the different levels of CPU caches and why understanding them matters.
+
+## The Three Levels of CPU Caches
+
+CPU caches are small, fast, and expensive memory layers that sit between the CPU and main RAM (DRAM). They work on the principle of
+GEN_TOKENS:2331,357,280,1997,2744,850,5727,11777,35,2789,468,4209,1402,285,1356,4171,304,28323,102252,316,3212,4603,902,9965,350,220,1307,416,11052,55208,304,28323,371,4772,130063,53975,102252,457,1681,33,5471,33,316,12823,5577,10439,380,2273,1118,285,28323,316,1903,39352,343,7807,2446,652,1773,985,376,285,7069,304
+[prefill] 34 tok in 490.31 ms (69.34 tok/s)
+[decode]  64 tok in 5530.18 ms (11.39 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+[hw.py: h2g88: /tmp/claude-1000/s/352080694220/scratchpad/var/h2g88/build/rpi5-cpm5-2b, crc32 e67cebe1]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30246 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6309 MiB
+  model : 1498 MiB, 42 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+This is a great question about computer architecture. Let's break down the different levels of CPU caches and why understanding them matters.
+
+## The Three Levels of CPU Caches
+
+CPU caches are small, fast, and expensive memory layers that sit between the CPU and main RAM (DRAM). They work on the principle of
+GEN_TOKENS:2331,357,280,1997,2744,850,5727,11777,35,2789,468,4209,1402,285,1356,4171,304,28323,102252,316,3212,4603,902,9965,350,220,1307,416,11052,55208,304,28323,371,4772,130063,53975,102252,457,1681,33,5471,33,316,12823,5577,10439,380,2273,1118,285,28323,316,1903,39352,343,7807,2446,652,1773,985,376,285,7069,304
+[prefill] 34 tok in 490.30 ms (69.34 tok/s)
+[decode]  64 tok in 5525.12 ms (11.40 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30246 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 6309 MiB
+  model : 1498 MiB, 42 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+This is a great question about computer architecture. Let's break down the different levels of CPU caches and why understanding them matters.
+
+## The Three Levels of CPU Caches
+
+CPU caches are small, fast, and expensive memory layers that sit between the CPU and main RAM (DRAM). They work on the principle of
+GEN_TOKENS:2331,357,280,1997,2744,850,5727,11777,35,2789,468,4209,1402,285,1356,4171,304,28323,102252,316,3212,4603,902,9965,350,220,1307,416,11052,55208,304,28323,371,4772,130063,53975,102252,457,1681,33,5471,33,316,12823,5577,10439,380,2273,1118,285,28323,316,1903,39352,343,7807,2446,652,1773,985,376,285,7069,304
+[prefill] 34 tok in 490.13 ms (69.37 tok/s)
+[decode]  64 tok in 5526.02 ms (11.40 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+[hw.py: h2g90: /tmp/claude-1000/s/352080694220/scratchpad/var/h2g90/build/rpi5-cpm5-2b, crc32 37bb94f5]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30246 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5925 MiB
+  model : 1498 MiB, 42 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+This is a great question about computer architecture. Let's break down the different levels of CPU caches and why understanding them matters.
+
+## The Three Levels of CPU Caches
+
+CPU caches are small, fast, and expensive memory layers that sit between the CPU and main RAM (DRAM). They work on the principle of
+GEN_TOKENS:2331,357,280,1997,2744,850,5727,11777,35,2789,468,4209,1402,285,1356,4171,304,28323,102252,316,3212,4603,902,9965,350,220,1307,416,11052,55208,304,28323,371,4772,130063,53975,102252,457,1681,33,5471,33,316,12823,5577,10439,380,2273,1118,285,28323,316,1903,39352,343,7807,2446,652,1773,985,376,285,7069,304
+[prefill] 34 tok in 488.17 ms (69.65 tok/s)
+[decode]  64 tok in 5527.18 ms (11.40 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30246 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5925 MiB
+  model : 1498 MiB, 42 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+This is a great question about computer architecture. Let's break down the different levels of CPU caches and why understanding them matters.
+
+## The Three Levels of CPU Caches
+
+CPU caches are small, fast, and expensive memory layers that sit between the CPU and main RAM (DRAM). They work on the principle of
+GEN_TOKENS:2331,357,280,1997,2744,850,5727,11777,35,2789,468,4209,1402,285,1356,4171,304,28323,102252,316,3212,4603,902,9965,350,220,1307,416,11052,55208,304,28323,371,4772,130063,53975,102252,457,1681,33,5471,33,316,12823,5577,10439,380,2273,1118,285,28323,316,1903,39352,343,7807,2446,652,1773,985,376,285,7069,304
+[prefill] 34 tok in 488.26 ms (69.63 tok/s)
+[decode]  64 tok in 5526.52 ms (11.40 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+[hw.py: h2ga0: /tmp/claude-1000/s/352080694220/scratchpad/var/h2ga0/build/rpi5-cpm5-2b, crc32 4f446c9c]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30246 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5157 MiB
+  model : 1498 MiB, 42 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+This is a great question about computer architecture. Let's break down the different levels of CPU caches and why understanding them matters.
+
+## The Three Levels of CPU Caches
+
+CPU caches are small, fast, and expensive memory layers that sit between the CPU and main RAM (DRAM). They work on the principle of
+GEN_TOKENS:2331,357,280,1997,2744,850,5727,11777,35,2789,468,4209,1402,285,1356,4171,304,28323,102252,316,3212,4603,902,9965,350,220,1307,416,11052,55208,304,28323,371,4772,130063,53975,102252,457,1681,33,5471,33,316,12823,5577,10439,380,2273,1118,285,28323,316,1903,39352,343,7807,2446,652,1773,985,376,285,7069,304
+[prefill] 34 tok in 489.73 ms (69.43 tok/s)
+[decode]  64 tok in 5531.82 ms (11.39 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30246 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5157 MiB
+  model : 1498 MiB, 42 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+This is a great question about computer architecture. Let's break down the different levels of CPU caches and why understanding them matters.
+
+## The Three Levels of CPU Caches
+
+CPU caches are small, fast, and expensive memory layers that sit between the CPU and main RAM (DRAM). They work on the principle of
+GEN_TOKENS:2331,357,280,1997,2744,850,5727,11777,35,2789,468,4209,1402,285,1356,4171,304,28323,102252,316,3212,4603,902,9965,350,220,1307,416,11052,55208,304,28323,371,4772,130063,53975,102252,457,1681,33,5471,33,316,12823,5577,10439,380,2273,1118,285,28323,316,1903,39352,343,7807,2446,652,1773,985,376,285,7069,304
+[prefill] 34 tok in 489.90 ms (69.40 tok/s)
+[decode]  64 tok in 5531.44 ms (11.39 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+[hw.py: h2gc0: /tmp/claude-1000/s/352080694220/scratchpad/var/h2gc0/build/rpi5-cpm5-2b, crc32 bebb9c4e]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30246 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 3621 MiB
+  model : 1498 MiB, 42 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+This is a great question about computer architecture. Let's break down the different levels of CPU caches and why understanding them matters.
+
+## The Three Levels of CPU Caches
+
+CPU caches are small, fast, and expensive memory layers that sit between the CPU and main RAM (DRAM). They work on the principle of
+GEN_TOKENS:2331,357,280,1997,2744,850,5727,11777,35,2789,468,4209,1402,285,1356,4171,304,28323,102252,316,3212,4603,902,9965,350,220,1307,416,11052,55208,304,28323,371,4772,130063,53975,102252,457,1681,33,5471,33,316,12823,5577,10439,380,2273,1118,285,28323,316,1903,39352,343,7807,2446,652,1773,985,376,285,7069,304
+[prefill] 34 tok in 489.32 ms (69.48 tok/s)
+[decode]  64 tok in 5534.89 ms (11.38 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30246 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 3621 MiB
+  model : 1498 MiB, 42 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+This is a great question about computer architecture. Let's break down the different levels of CPU caches and why understanding them matters.
+
+## The Three Levels of CPU Caches
+
+CPU caches are small, fast, and expensive memory layers that sit between the CPU and main RAM (DRAM). They work on the principle of
+GEN_TOKENS:2331,357,280,1997,2744,850,5727,11777,35,2789,468,4209,1402,285,1356,4171,304,28323,102252,316,3212,4603,902,9965,350,220,1307,416,11052,55208,304,28323,371,4772,130063,53975,102252,457,1681,33,5471,33,316,12823,5577,10439,380,2273,1118,285,28323,316,1903,39352,343,7807,2446,652,1773,985,376,285,7069,304
+[prefill] 34 tok in 488.94 ms (69.54 tok/s)
+[decode]  64 tok in 5535.25 ms (11.38 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+[hw.py: h2: /tmp/claude-1000/s/352080694220/scratchpad/var/h2/build/rpi5-cpm5-2b, crc32 78f941f9]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30246 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5541 MiB
+  model : 1498 MiB, 42 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+This is a great question about computer architecture. Let's break down the different levels of CPU caches and why understanding them matters.
+
+## The Three Levels of CPU Caches
+
+CPU caches are small, fast, and expensive memory layers that sit between the CPU and main RAM (DRAM). They work on the principle of
+GEN_TOKENS:2331,357,280,1997,2744,850,5727,11777,35,2789,468,4209,1402,285,1356,4171,304,28323,102252,316,3212,4603,902,9965,350,220,1307,416,11052,55208,304,28323,371,4772,130063,53975,102252,457,1681,33,5471,33,316,12823,5577,10439,380,2273,1118,285,28323,316,1903,39352,343,7807,2446,652,1773,985,376,285,7069,304
+[prefill] 34 tok in 488.75 ms (69.57 tok/s)
+[decode]  64 tok in 5527.32 ms (11.40 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 30246 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4 ]
+loader: ok
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5541 MiB
+  model : 1498 MiB, 42 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:0,130072,8448,220,77524,285,4176,1118,445,38,33,445,39,33,316,445,40,28323,102252,316,3212,25844,43120,9965,35,130073,220,130072,130071,220,8,130063,9,130063
+This is a great question about computer architecture. Let's break down the different levels of CPU caches and why understanding them matters.
+
+## The Three Levels of CPU Caches
+
+CPU caches are small, fast, and expensive memory layers that sit between the CPU and main RAM (DRAM). They work on the principle of
+GEN_TOKENS:2331,357,280,1997,2744,850,5727,11777,35,2789,468,4209,1402,285,1356,4171,304,28323,102252,316,3212,4603,902,9965,350,220,1307,416,11052,55208,304,28323,371,4772,130063,53975,102252,457,1681,33,5471,33,316,12823,5577,10439,380,2273,1118,285,28323,316,1903,39352,343,7807,2446,652,1773,985,376,285,7069,304
+[prefill] 34 tok in 489.14 ms (69.51 tok/s)
+[decode]  64 tok in 5526.58 ms (11.40 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 

@@ -53,7 +53,9 @@
 // likewise: the 1B's 1.125 GiB apart (a prompt at 187.4 tok/s, 186.1 with
 // LFM3's gap, the reply the same), the 2B's 1.516 GiB (with LFM3's gap its
 // second copy would lie across 4 GiB and none is made: a reply at 8.00
-// tok/s, 11.40 with them; docs/RPI5.md, 21 Dec 2026).
+// tok/s, 11.40 with them; docs/RPI5.md, 21 Dec 2026). On the 16 GB board the
+// 1B's lie 2.5 GiB apart (a prompt at 186.4 tok/s, 185.2 with LFM3's gap,
+// the reply the same) and the 2B's as LFM3's, the best of those timed.
         .equ    COPIES, 3
         .ifdef  BOARD_RPI5
         .ifdef  RAM8
@@ -72,10 +74,18 @@
         .endif
         .equ    MODEL_AT, 0x40000000
         .else
+        .ifdef  CPM5_2B
+        .equ    COPY_GAP, 0x98000000
+        .else
+        .ifdef  CPM5
+        .equ    COPY_GAP, 0xa0000000
+        .else
         .ifdef  LFM3
         .equ    COPY_GAP, 0x98000000
         .else
         .equ    COPY_GAP, 0x80000000
+        .endif
+        .endif
         .endif
         .equ    MODEL_AT, 0x80000000
         .endif
