@@ -4,7 +4,8 @@ llm.asm-pi: MiniCPM5 chat on a Raspberry Pi 5, on bare metal
 This card boots a Raspberry Pi 5 straight into a chat with one of OpenBMB's
 MiniCPM5 language models: MiniCPM5-1B, or MiniCPM5-2B if the card was made
 for it. There is no operating system on it. The program that runs the model
-is 30 KB of AArch64 assembly on the Pi's four Cortex-A76 cores.
+is 30 KB of AArch64 assembly on the Pi's four Cortex-A76 cores. The same files
+work from a USB stick, with the program built for that.
 
 What you need
 -------------

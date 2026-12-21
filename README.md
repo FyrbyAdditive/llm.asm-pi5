@@ -44,7 +44,7 @@ Before you rely on it:
 - **With the official fan and heatsink added it will auto-magically overclock to 2.9 GHz.** This may or may not be a warranty issue and is on you to work out. Without a fan the image stays at 2.4 GHz.
 - **It needs a proper Pi 5 compatible power supply.**
 - **LFM3-1.7B, MiniCPM5 and the 8 GB build of Qwen3-1.7B** not started from an SSD but probably work.
-- **MiniCPM5-1B and MiniCPM5-2B** have run on the 8 GB board only, sent through the development loader: not yet started from a card on their own, and not on the 16 GB board.
+- **MiniCPM5-1B and MiniCPM5-2B** have not yet run on the 16 GB board.
 
 ## Start here
 
