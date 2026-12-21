@@ -1,0 +1,11 @@
+Let's break down this problem step by step to understand the sequence of events.
+
+Step 1: Alice starts with 3 apples.
+Alice's initial number of apples = 3
+
+Step 2: Bob gives Alice 4 more apples.
+The number of apples Alice has after receiving from Bob = Initial apples + Apples received
+Alice's current number of apples = 3 + 4 = 7
+
+Step 3: Alice eats 2 apples.
+The number of

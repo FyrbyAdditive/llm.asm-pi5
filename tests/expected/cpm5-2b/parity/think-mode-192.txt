@@ -1,0 +1,9 @@
+We need to compute 17 * 23. This is a straightforward multiplication. Let's compute: 17 * 23 = 17 * (20 + 3) = 17*20 + 17*3 = 340 + 51 = 391. Alternatively, 23 * 17 = 23*10 + 23*7 = 230 + 161 = 391. So answer is 391.
+
+But the user asked "What is 17 * 23?" So answer: 391.
+
+We should respond with the answer. Possibly also show the multiplication steps? The user didn't ask for explanation, just "What is 17 * 23?" So answer: 391.
+
+Thus final answer: 391.
+
+We should respond in a friendly tone? The instruction says "Please reason step by step, and put your final answer within \boxed{}." So we need to show reasoning steps and

@@ -1,0 +1,7 @@
+We can solve this step by step:
+
+1. Alice starts with 3 apples.
+2. Bob gives her 4 more apples, so she now has 3 + 4 = 7 apples.
+3. Alice eats 2 apples, so she has 7 - 2 = 5 apples.
+
+Therefore, Alice has 5 apples.

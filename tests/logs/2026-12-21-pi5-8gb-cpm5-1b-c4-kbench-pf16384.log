@@ -1,0 +1,146 @@
+
+[hw.py: /tmp/claude-1000/s/352080694220/scratchpad/var/kbp16384/build/rpi5-cpm5-1b-8gb/kbench.img, crc32 d4811eaf, 2026-12-21 00:29:39 PF4 and PF6 16384]
+
+  0.85 RPi: BOOTSYS release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  0.85 MFG_VER: 3
+  0.85 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev d04171 stc 859972
+  0.86 AON_RESET: 00000000 PM_RSTS 00000020
+  0.87 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 0
+  0.87 EEPROM ID 0x852015
+  0.88 SFDP v1.0 Param v1.0 Capacity 4096KB
+  0.88 RP1_BOOT chip ID: 0x20001927
+  0.89 PCIEx1: PWR 0 DET_WAKE 0
+  0.89 part 00000000 reset_info 00000000
+  0.89 PMIC power-on reset-event 00000000 rtc 00000a22 alarm 00000000 enabled 0
+  0.90 uSD voltage 3.3V
+  0.91 SDRAM_CONFIG: 14 board-rev 00000001
+  0.91 Initialising SDRAM rank 2 total-size: 64Gbit part: 0 (0x14 0x14) odt: 0
+  0.92 memsys_init: 0 64Gbit MCB 0x80015ff0: 7920
+  0.92 DDR 4267 Mbps dual-rank:1 byte-mode:0 size-gbit:64 part-config:0 odt:0 lpddr4x:1
+  1.63 RP1 FW: load 0
+  1.64 RP1_BOOT chip ID: 0x20001927
+  2.85 RP1 FW: load 1
+  3.11 SDC start - success
+  3.34 OTP boardrev d04171 bootrom a a
+  3.34 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  3.34 VC-JTAG unlocked
+  3.37 RP1_BOOT chip ID: 0x20001927
+
+  4.12 AB: P:N C:1
+  4.16 PCI2 init
+  4.16 PCI2 reset
+  4.18 PCI2 inbound window 3b000000 8192KB
+  4.20 PCIe scan 00001de4:00000001
+  4.20 RP1_CHIP_INFO 20001927
+
+  4.20 RPi: BOOTLOADER release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  4.21 MFG_VER: 3
+  4.21 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev d04171 stc 4218055
+  4.22 EEPROM ID 0x852015
+  4.23 SFDP v1.0 Param v1.0 Capacity 4096KB
+  4.23 PCIEx1: PWR 0 DET_WAKE 0
+  4.23 M.2 PCIe HAT not detected.
+  4.24  state 03
+  4.24 usb_pd_init status 3
+  4.24 USB_PD CONFIG 0 43
+  4.26 XHCI-STOP
+  4.26 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.27 USBSTS 1
+  4.27 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.27 xHC0 ports 3 slots 31 intrs 4
+  4.29 XHCI-STOP
+  4.29 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.29 USBSTS 1
+  4.30 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.30 xHC1 ports 3 slots 31 intrs 4
+  4.31 USB-PD: src-cap PDO object1 0x0a0191f4
+  4.31 Current 5000 mA
+  4.31 Voltage 5000 mV
+  4.32 USB-PD: src-cap PDO object2 0x0002d12c
+  4.32 Current 3000 mA
+  4.32 Voltage 9000 mV
+  4.32 USB-PD: src-cap PDO object3 0x0003c0e1
+  4.33 Current 2250 mA
+  4.33 Voltage 12000 mV
+  4.33 USB-PD: src-cap PDO object4 0x0004b0b4
+  4.34 Current 1800 mA
+  4.34 Voltage 15000 mV
+  4.38 SD_OC: 0
+  4.38 Boot mode: SD (01) order f4
+  4.90 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  4.91 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  5.10 OCR c0ff8000 [279]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  5.11 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  5.12 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  5.12 MBR: 0x00002000,124727296 type: 0x0c
+  5.13 MBR: 0x00000000,       0 type: 0x00
+  5.13 MBR: 0x00000000,       0 type: 0x00
+  5.13 MBR: 0x00000000,       0 type: 0x00
+  5.14 Trying partition: 0
+  5.14 type: 32 lba: 8192 'mkfs.fat' ' LLMASMMBR  ' clusters 1948387 (64)
+  5.15 rsc 64 fat-sectors 15232 root dir cluster 2 sectors 0 entries 0
+  5.15 FAT32 clusters 1948387
+  5.16 [sdcard] autoboot.txt not found
+  5.16 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  5.17 Trying partition: 1
+  5.17 type: 32 lba: 8192 'mkfs.fat' ' LLMASMMBR  ' clusters 1948387 (64)
+  5.17 rsc 64 fat-sectors 15232 root dir cluster 2 sectors 0 entries 0
+  5.18 FAT32 clusters 1948387
+  5.19 Read config.txt bytes      164 hnd 0x1ddf5
+  5.19 [sdcard] pieeprom.upd not found
+  5.19 usb_max_current_enable default 0 max-current 5000
+
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+loader: ok
+k 1536 8 1 50000 1947436
+k 4608 3 1 50000 2154830
+k 1537 8 1 50000 1697300
+k 4609 3 1 50000 1849470
+k 1536 10 48 2000 1734855
+k 4608 3 48 2000 2140910
+k 1537 10 48 2000 2232753
+k 4609 3 48 2000 2117769
+k 1536 10 4 20000 2192811
+k 1536 10 3 20000 2192803
+k 1536 10 2 20000 2191999
+k 1537 10 3 20000 2295841
+k 1536 80000 1 16 6508168
+k 4608 26000 1 16 6330009
+k 1537 40000 1 16 3115456
+k 4609 14000 1 16 3301172
+k 1536 9216 48 4 3254090
+k 4609 1536 48 4 2199196
+o 1249624
+o 4998458
+o 1249621
+o 1249622
+o 1249622
+o 1249622
+o 781018
+o 1249622
+o 2499235
+o 1327723
+o 1341305
+o 4998458
+o 1249622
+o 2499234
+o 1327723
+o 1249622
+o 2733537
+o 1327722
+o 1249622
+o 781017
+o 781018
+o 3498926
+o 2499236
+o 3124039
+o 4998462
+o 5154664
+o 3846475
+o 1581968
+kbench: done

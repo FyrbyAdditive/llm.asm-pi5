@@ -1,4 +1,4 @@
-/* tests/lfm3_oracle.c -- LFM3's oracle: llama.cpp's greedy reply to a
+/* tests/lfm3_oracle.c -- LFM3's oracle, and MiniCPM5's: llama.cpp's greedy reply to a
    conversation given as token ids, with tests/run.s's command line and output
    (test-time only; tests/lfm3_record.py builds it against a llama.cpp
    checkout and records from it).
@@ -26,7 +26,6 @@
 #include "llama.h"
 
 #define CONTEXT 2048
-#define IM_END 124900
 
 static void quiet(enum ggml_log_level l, const char *t, void *u) { (void) l; (void) t; (void) u; }
 
@@ -71,6 +70,8 @@ int main(int argc, char **argv) {
         list("PROMPT_TOKENS:", p, np);
         return 0;
     }
+    llama_token im_end;
+    if (llama_tokenize(v, "<|im_end|>", 10, &im_end, 1, false, true) != 1) return 1;
     struct llama_context_params cp = llama_context_default_params();
     cp.n_ctx = CONTEXT; cp.n_batch = CONTEXT; cp.n_threads = nt; cp.n_threads_batch = nt; cp.no_perf = 1;
     struct llama_context *c = llama_init_from_model(m, cp);
@@ -90,7 +91,7 @@ int main(int argc, char **argv) {
         const float *l = llama_get_logits_ith(c, -1);
         int best = 0;
         for (int i = 1; i < nv; i++) if (l[i] > l[best]) best = i;
-        if (ng >= max || best == IM_END || llama_vocab_is_eog(v, best)) break;
+        if (ng >= max || best == im_end || llama_vocab_is_eog(v, best)) break;
         g[ng++] = best;
         if (ng >= max || pos >= CONTEXT) break;
         if (llama_decode(c, llama_batch_get_one(g + ng - 1, 1))) return 1;

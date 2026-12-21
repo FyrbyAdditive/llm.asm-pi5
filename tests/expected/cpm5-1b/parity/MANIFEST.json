@@ -1,0 +1,85 @@
+{
+  "sampling": "greedy (temp 0)",
+  "model_sha256": "167405aa5f50b7a0d2c89a179ddcf73869752965a5cfa7c2ab67ccb29f7cbd7e",
+  "gguf_sha256": "81b64d05a23b17b34c475f42b3e72fbde62d4b92cc34541f7a8031d0752deafa",
+  "recorded_from": "llama.cpp 3ea58b1 (-DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0; ldd (Ubuntu GLIBC 2.39-0ubuntu8.13) 2.39), 4 threads, context and batch 2048, through tests/lfm3_oracle.c (tests/lfm3_record.py)",
+  "prompts": [
+    {
+      "name": "phase1-cache-64",
+      "prompt": "Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters.",
+      "max_tokens": 64,
+      "think": false,
+      "prompt_tokens": 34,
+      "gen_tokens": 64,
+      "text_sha256": "fa533480697dcd5f975dab7408bde9cf308a6f13c4b81eee1588fdce0de678a7",
+      "logits": 64,
+      "logits_sha256": "0cd75fd0f922a77ec42deebf1e0c23ad5ec783e5dd8f972dc9f0998e41c33e7c"
+    },
+    {
+      "name": "en-concise-64",
+      "prompt": "Explain how a CPU cache works in 3 concise sentences.",
+      "max_tokens": 64,
+      "think": false,
+      "prompt_tokens": 25,
+      "gen_tokens": 64,
+      "text_sha256": "9b2680f42eb52af760a35a1a4baafc05825d2eba305005015893c36a31e032fc",
+      "logits": 64,
+      "logits_sha256": "4457dcc0c5b0577f076d547a6d110b84ffabed11a08a396fcd87cf89aacc89ff"
+    },
+    {
+      "name": "ru-utf8-64",
+      "prompt": "Объясни в двух предложениях, как работает стек вызовов в процессоре.",
+      "max_tokens": 64,
+      "think": false,
+      "prompt_tokens": 32,
+      "gen_tokens": 64,
+      "text_sha256": "8cc09ec5368d0e14395d969f4e47897165f7085fb3a74c887c35e29f19e29267",
+      "logits": 64,
+      "logits_sha256": "2bd0bf54db6e9f462585526d391ea4356ed359a0ec904d727a477351e8ecdaac"
+    },
+    {
+      "name": "logic-math-96",
+      "prompt": "If Alice has 3 apples and Bob gives her 4 more, then she eats 2, how many apples does Alice have?",
+      "max_tokens": 96,
+      "think": false,
+      "prompt_tokens": 40,
+      "gen_tokens": 96,
+      "text_sha256": "33ccd7503c3a3c0b08fa16cc72477017aa08da63d9c20db747b4c0783e3acb14",
+      "logits": 96,
+      "logits_sha256": "df0f2758e3d30b1c3c0fd696ef2e5046742a42b5af1dcf2a1952f322e6a7b171"
+    },
+    {
+      "name": "think-mode-192",
+      "prompt": "What is 17 * 23?",
+      "max_tokens": 192,
+      "think": true,
+      "prompt_tokens": 19,
+      "gen_tokens": 192,
+      "text_sha256": "6df6282437531569d72d569eb5bdbbaa85fd2a90896ceefbbccdacc52bf7efa4",
+      "logits": 192,
+      "logits_sha256": "960be670f2514701d7912bc9c26a4e88d65e015755d67dc4f89253f834e106f3"
+    },
+    {
+      "name": "numbers-48",
+      "prompt": "Add  12345 and   678, then list:\n\n  9 dates after 2026-12-20,\t 3.14159 and 1 000 000.",
+      "max_tokens": 48,
+      "think": false,
+      "prompt_tokens": 54,
+      "gen_tokens": 48,
+      "text_sha256": "13fda036cac7a7b02e2dc09b8986581768e1e51bb9108d8df395beb358617d4d",
+      "logits": 48,
+      "logits_sha256": "ed8571a8eed674aaf3c1cfafe61d32a79a5ba2ea4be13935c624cb7d784d704a"
+    },
+    {
+      "name": "long-prompt-32",
+      "prompt": "Add these numbers: 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3 + 0 + 7 + 4 + 1 + 8 + 5 + 2 + 9 + 6 + 3. What is the total?",
+      "max_tokens": 32,
+      "think": false,
+      "prompt_tokens": 712,
+      "gen_tokens": 32,
+      "text_sha256": "25499b007841468e5de33938ddf380529157b7d9a59452b79b209d265564c59d",
+      "logits": 32,
+      "logits_sha256": "93ae2e426510d9f0b3c47d432e6dd6174b7d266c1f6f38a96ad3d3e535d51b36"
+    }
+  ]
+}

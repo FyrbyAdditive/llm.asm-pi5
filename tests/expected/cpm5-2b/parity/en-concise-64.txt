@@ -1,0 +1,1 @@
+CPU cache is a small, fast memory located closer to the processor than main RAM. It stores frequently used data to reduce the time needed to access main memory. By keeping this data readily available, the CPU can perform more operations quickly without waiting for slower main memory.

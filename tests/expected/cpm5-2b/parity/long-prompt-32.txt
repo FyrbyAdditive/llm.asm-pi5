@@ -1,0 +1,4 @@
+To find the total sum of the given numbers, let's analyze the pattern in the sequence.
+
+### Step 1: Identify the Repeating Pattern
+The

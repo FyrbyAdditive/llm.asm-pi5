@@ -8,7 +8,7 @@ This is a port of [llm.asm](https://github.com/alesha-pro/llm.asm) by Alexey Fat
 
 - **25,144 bytes** of code and constants for Qwen3-0.6B; 27,960 for Qwen3-1.7B.
 - **Crazy benchmarks** see the table below!
-- **Every token is the reference engine's** for both Qwen 3 variants and LFM3.
+- **Every token is the reference engine's** for both Qwen 3 variants, LFM3 and MiniCPM5.
 - **8.4 seconds** from restart to prompt with the model on SSD.
 - **Optional HDMI display** costs about 1.5% of performance
 - **Second serial port with a framed protocol for programs** with a Python client `tools/llmserial.py`.
@@ -24,6 +24,8 @@ These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsin
 | 8 GB | Qwen3-0.6B, Q8_0 | the same image | 166.74 | 27.83 |
 | 8 GB | Qwen3-1.7B, Q4_K | 27,960 bytes, built with `RAM=8` | 55.54 | 14.93 |
 | 8 GB | LFM3-1.7B, Q4_0 | 32,200 bytes, built with `RAM=8` | 111.65 | 16.41 |
+| 8 GB | MiniCPM5-1B, Q4_K_M | 29,868 bytes, built with `RAM=8` | 187.24 | 28.94 |
+| 8 GB | MiniCPM5-2B, Q4_K_M | 29,884 bytes, built with `RAM=8` | 69.76 | 11.40 |
 
 Note that running a build built for a different board will lead to a performance loss at best, e.g. the 16 GB board's 1.7B image on the 8 GB board is 9.14 tok/s. At worst various 16 GB builds will just not run on the 8 GB model, so be sure to build the right one.
 
@@ -42,6 +44,7 @@ Before you rely on it:
 - **With the official fan and heatsink added it will auto-magically overclock to 2.9 GHz.** This may or may not be a warranty issue and is on you to work out. Without a fan the image stays at 2.4 GHz.
 - **It needs a proper Pi 5 compatible power supply.**
 - **LFM3-1.7B and the 8 GB build of Qwen3-1.7B** not started from an SSD but probably work.
+- **MiniCPM5-1B and MiniCPM5-2B** have run on the 8 GB board only, sent through the development loader: not yet started from a card on their own, and not on the 16 GB board.
 
 ## Start here
 
@@ -76,4 +79,4 @@ MIT. Copyright (c) 2026 Timothy Ellis, Fyrby Additive Manufacturing & Engineerin
 
 The port to the Radxa ZERO 3W, [llm.asm-radxa3w](https://github.com/FyrbyAdditive/llm.asm-radxa3w), began from this repository at its fourth milestone; the two share their first ten commits.
 
-The models, Qwen3-0.6B and Qwen3-1.7B, are Alibaba Cloud's Qwen team's, under Apache-2.0. LFM3-1.7B is Liquid AI's, under its LFM Open License v1.0, which is not a free-for-all: [NOTICE](NOTICE) has what it asks. No model's file is in this repository. The card also carries a device tree from Raspberry Pi's firmware, under its own licence; the guide lists it.
+The models, Qwen3-0.6B and Qwen3-1.7B, are Alibaba Cloud's Qwen team's, under Apache-2.0. MiniCPM5-1B and MiniCPM5-2B are OpenBMB's, under Apache-2.0. LFM3-1.7B is Liquid AI's, under its LFM Open License v1.0, which is not a free-for-all: [NOTICE](NOTICE) has what it asks. No model's file is in this repository. The card also carries a device tree from Raspberry Pi's firmware, under its own licence; the guide lists it.

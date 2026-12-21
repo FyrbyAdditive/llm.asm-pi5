@@ -22,7 +22,11 @@ under an emulated Cortex-A76 as well.
                    cells), alone from there (four parts joined), and one of 64
                    or more given together (64 cells at a time)
 
-Usage: lfm3_kernel.py --driver build/test-lfm3/kt [--run "qemu-aarch64 -cpu cortex-a76"]
+Usage: lfm3_kernel.py --driver build/test-lfm3/kt [--run "qemu-aarch64 -cpu cortex-a76"] [--shared]
+
+--shared: only the routines MiniCPM5's images have of these (tests/cpm5_kernel.py
+holds its own): not the 4-bit rows, the gate, the rotation, a row as floats or
+the output layer.
 """
 import argparse
 import decimal
@@ -274,18 +278,40 @@ def attend(q, K, V, pos, first, way):
     return (vf * (f32(1) / Sf)).astype(f32)
 
 
+def check(driver, run, cases, whose):
+    """Run the cases' records through the driver; 1 if any output is not what its case wants."""
+    r = subprocess.run(shlex.split(run) + [os.path.abspath(driver)], input=b"".join(c[2] for c in cases), capture_output=True)
+    if r.returncode:
+        sys.exit(f"driver exit status {r.returncode}")
+    at, bad, count = 0, {}, {}
+    for group, name, _, w in cases:
+        count[group] = count.get(group, 0) + 1
+        size, same = w if isinstance(w, tuple) else (len(w), w.__eq__)
+        if not same(r.stdout[at:at + size]):
+            bad.setdefault(group, []).append(name)
+        at += size
+    for group, n in count.items():
+        if group in bad:
+            print(f"  FAIL  {whose} {group}: {len(bad[group])} of {n} cases differ, first: {bad[group][0]}")
+        else:
+            print(f"  ok    {whose} {group}: {n} cases, " + ("the largest where NumPy has it, the same float"
+                                                             if "stages" in group else "every bit NumPy's"))
+    return 1 if bad else 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--driver", required=True)
     ap.add_argument("--run", default="", help="command prefix, e.g. qemu-aarch64 -cpu cortex-a76")
+    ap.add_argument("--shared", action="store_true", help="only what MiniCPM5's images have of these")
     args = ap.parse_args()
     rng = np.random.default_rng(26)
-    recs, want, names = [], [], []
+    cases = []
 
     def case(group, name, rec, w):
-        recs.append(rec)
-        want.append(w)
-        names.append((group, name))
+        if args.shared and (group.startswith("4-bit") or "output layer" in group or name in ("the gate",) or "rotation of" in name):
+            return
+        cases.append((group, name, rec, w))
 
     # the 4-bit rows
     for n, k in ((48, 256), (33, 2048), (16, 7680), (7, 1024)):
@@ -421,26 +447,10 @@ def main():
         q = (rng.standard_normal((n, 4, 128)) * rng.uniform(0.3, 6)).astype(f32)
         w = np.stack([np.stack([attend(q[t, h], K, V, pos + t, max(0, pos + t - win + 1), way) for h in range(4)]) for t in range(n)])
         case("attention", f"{n} at position {pos}, a window of {win}, {way}",
-             record(45, [("b", 0), ("b", 1), ("b", 2), pos, n, win, ti, tn, cells], [K.tobytes(), V.tobytes(), q.tobytes()], q.nbytes),
+             record(45, [("b", 0), ("b", 1), ("b", 2), pos, n, win, ti, tn, cells, 1], [K.tobytes(), V.tobytes(), q.tobytes()], q.nbytes),
              w.astype("<f4").tobytes())
 
-    r = subprocess.run(shlex.split(args.run) + [os.path.abspath(args.driver)], input=b"".join(recs), capture_output=True)
-    if r.returncode:
-        sys.exit(f"driver exit status {r.returncode}")
-    at, bad, count = 0, {}, {}
-    for (group, name), w in zip(names, want):
-        count[group] = count.get(group, 0) + 1
-        size, same = w if isinstance(w, tuple) else (len(w), w.__eq__)
-        if not same(r.stdout[at:at + size]):
-            bad.setdefault(group, []).append(name)
-        at += size
-    for group, n in count.items():
-        if group in bad:
-            print(f"  FAIL  LFM3's {group}: {len(bad[group])} of {n} cases differ, first: {bad[group][0]}")
-        else:
-            print(f"  ok    LFM3's {group}: {n} cases, " + ("the largest where NumPy has it, the same float"
-                                                           if "stages" in group else "every bit NumPy's"))
-    sys.exit(1 if bad else 0)
+    sys.exit(check(args.driver, args.run, cases, "the shared" if args.shared else "LFM3's"))
 
 
 if __name__ == "__main__":

@@ -292,6 +292,10 @@ fn tok_encode
         mov     x26, x9
         cmp     x9, x20
         b.hs    .Lemit
+        .ifdef  CPM5_2B                         // (MiniCPM5-2B's file has the numbers cut
+        cmp     w10, #C_NUMBER                  // out first: white space before one is
+        b.eq    .Lemit                          // whole. tools/cpm5_export.py)
+        .endif
         cmp     x16, x24
         csel    x26, x16, x9, hi
 
@@ -451,9 +455,16 @@ fn tok_chat
         add     x0, x0, #4
         add     x10, x19, x0, lsl #2
         adr     x9, k_chat + 16
+        .ifdef  CPM5                            // (MiniCPM5: <think> and a new line, or
+        mov     w11, #7                         // an empty <think>\n\n</think>\n\n block)
+        cbnz    x20, 1f
+        mov     w11, #9
+        add     x9, x9, #28
+        .else
         mov     w11, #6                         // the six after it
         cbnz    x20, 1f
         mov     w11, #7                         // and the end of thinking
+        .endif
 1:      add     x0, x0, x11
 2:      ldr     w12, [x9], #4
         str     w12, [x10], #4
@@ -520,7 +531,13 @@ k_ht_mult:      .quad   HT_MULT
         .ifdef  LFM3
 k_chat:         .word   TOK_BOS, TOK_IM_START, TOK_USER, TOK_NL
                 .word   TOK_IM_END, TOK_NL, TOK_IM_START, TOK_ASSISTANT, TOK_NL
+        .ifdef  CPM5
+                .word   TOK_THINK_START, TOK_NL
+                .word   TOK_IM_END, TOK_NL, TOK_IM_START, TOK_ASSISTANT, TOK_NL
+                .word   TOK_THINK_START, TOK_NL2, TOK_THINK_END, TOK_NL2
+        .else
                 .word   TOK_THINK_START, TOK_THINK_END
+        .endif
         .else
 k_chat:         .word   TOK_IM_START, TOK_USER, TOK_NL
                 .word   TOK_IM_END, TOK_NL, TOK_IM_START, TOK_ASSISTANT, TOK_NL

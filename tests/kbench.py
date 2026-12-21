@@ -33,6 +33,7 @@ if not out:
 cells = []
 for m in re.finditer(rb"k (\d+) (\d+) (\d+) (\d+) (\d+)\r?\n", out):
     k, rows, n, reps, ticks = map(int, m.groups())
+    k &= ~1                                     # (MiniCPM5's bench: K + 1 for 6-bit rows)
     cycles = ticks * args.mhz / 54.0
     cells.append("%.1f" % (cycles * 128 / (k * rows * n * reps)))
 print("cycles per 128 weights  %s  %s" % ("  ".join(cells), args.note))

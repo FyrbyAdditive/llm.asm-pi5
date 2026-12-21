@@ -115,6 +115,7 @@ ll_expf:
 // ----------------------------------------------------------------------------
 // float sigm(float x)
 // ----------------------------------------------------------------------------
+        .ifndef CPM5                            // (MiniCPM5 has no gate)
 fn sigm
         mov     x12, x30
         fneg    s0, s0
@@ -123,6 +124,7 @@ fn sigm
         fadd    s0, s1, s0
         fdiv    s0, s1, s0
         ret     x12
+        .endif
 
 // ----------------------------------------------------------------------------
 // ll_vexp_k: the constants ll_vexp reads, v16-v27. Clobbers x9.
@@ -234,6 +236,7 @@ fn rmsnorm
         b.ne    2b
         ret
 
+        .ifndef CPM5                            // (MiniCPM5's is engine/cpm5mm.s's)
 // ----------------------------------------------------------------------------
 // void rope_apply(float *vec, const float *cos, const float *sin,
 //                 u64 n_heads, u64 head_dim)
@@ -261,6 +264,8 @@ fn rope_apply
         sub     x3, x3, #1
         b       1b
 4:      ret
+
+        .endif
 
 // ----------------------------------------------------------------------------
 // void attn_range(u64 kv_base, u64 pos, u64 g0, u64 g1, u64 n)
@@ -314,7 +319,12 @@ fn attn_range
         b.hs    9f
         ldr     x9, [x19, #CTX_MAX_SEQ]
         lsl     x9, x9, #8                      // a kv head's bytes: HD halves a cell
+        .ifdef  CPM5                            // (MiniCPM5 has eight query heads to
+        lsr     x10, x22, #1                    // a kv head: x22 counts fours of them)
+        madd    x9, x10, x9, x20
+        .else
         madd    x9, x22, x9, x20
+        .endif
         ldp     x26, x27, [x19, #CTX_K_CACHE]
         add     x26, x26, x9
         add     x27, x27, x9

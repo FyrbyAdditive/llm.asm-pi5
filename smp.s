@@ -46,7 +46,7 @@
 //                                    layer's coarse copy, of which thread t's
 //                                    share is t g_gap bytes on; 0: the arena's
 //
-// Imports: quant_x, matmul_range (with Q4K: matmul4_range), matmul_list, attn_range (with LFM3: each_range), silu_mul, head2_prep,
+// Imports: quant_x, matmul_range (with Q4K: matmul4_range; with CPM5: matmul6_range too), matmul_list, attn_range (with LFM3: each_range), silu_mul, head2_prep,
 // head2_range, head2_scan, head2_rows and g_h2 (engine), cpu_off (the
 // caller's way to end a core: PSCI CPU_OFF in the image); for bring-up psci, timer_ns,
 // secondary_entry and g_cpus.
@@ -132,9 +132,16 @@ fn par_matmul
         mov     x24, x6
         mov     x25, x1
         mov     x26, #0
+        .ifdef  CPM5
+        tbnz    x22, #3, 11f                    // (MiniCPM5: they lie quantised)
+        .endif
 1:      mov     x0, x25                         // a job a vector: its blocks
         mov     x1, x26
+        .ifdef  CPM5
+        lsr     x2, x22, #8                     // (MiniCPM5's are of 256)
+        .else
         lsr     x2, x22, #5
+        .endif
         mov     x3, #2
         .ifdef  LFM3
         mov     x4, x23                         // (its quant_x: one of n)
@@ -144,7 +151,7 @@ fn par_matmul
         add     x26, x26, #1
         cmp     x26, x23
         b.lo    1b
-        mov     x0, x19
+11:     mov     x0, x19
         mov     x1, x20
         mov     x2, x21
         mov     x3, x22
@@ -251,6 +258,7 @@ fn par_rows
         mov     x3, #6
         b       run
 
+        .ifndef CPM5                            // (MiniCPM5's is 6-bit rows as a layer's)
 // ----------------------------------------------------------------------------
 // void par_out(const void *E, float *out, u64 N)
 // Every row of LFM3's output layer (engine/lfm3out.s), each core from its own
@@ -261,7 +269,9 @@ fn par_out
         mov     x4, #0
         b       run
         .endif
+        .endif
 
+        .ifndef CPM5                            // (MiniCPM5's output layer is one pass)
 fn par_head2
         stp     x29, x30, [sp, #-32]!
         stp     x19, x20, [sp, #16]
@@ -298,6 +308,7 @@ fn par_head2_rows
         lsr     x2, x2, #2
         mov     x3, #5
         b       run
+        .endif
 
 // ----------------------------------------------------------------------------
 // void par_silu(float *gate, const float *up, u64 n)
@@ -414,7 +425,11 @@ share:  adrl    x9, g_pool
         b.eq    3f
         mov     x2, x3
         mov     x3, x4
+        .ifdef  CPM5
+        lsl     x4, x11, #8
+        .else
         lsl     x4, x11, #5
+        .endif
         .ifdef  LFM3
         ldr     x5, [x9, #POOL_N]
         .endif
@@ -426,6 +441,7 @@ share:  adrl    x9, g_pool
         cmp     x14, #COPIES
         csel    x15, x15, xzr, ls
         mul     x15, x15, x14
+        .ifndef CPM5
         cmp     x12, #5
         b.hi    5f
         b.eq    7f
@@ -459,10 +475,12 @@ share:  adrl    x9, g_pool
         mov     x2, x14
         mov     x3, x15
         b       head2_rows
+        .endif
 5:
         .ifdef  LFM3
         cmp     x12, #6
         b.eq    each_range                      // (registers, routine, -, first, last)
+        .ifndef CPM5
         cmp     x12, #7
         b.ne    5f
         add     x0, x0, x15                     // the output layer's rows:
@@ -470,6 +488,7 @@ share:  adrl    x9, g_pool
         mov     x3, x4
         b       out_range
 5:
+        .endif
         .endif
         add     x0, x0, x15
         mov     x2, x12
@@ -485,8 +504,15 @@ share:  adrl    x9, g_pool
         .ifdef  LFM3
         tbnz    x2, #1, gu_range
         .endif
+        .ifdef  CPM5
+        tst     x2, #4                          // (MiniCPM5: bit 2 for 6-bit rows, bit 3
+        and     x2, x2, #~15                    // for vectors that lay quantised)
+        b.ne    matmul6_range
+        b       matmul4_range
+        .else
         and     x2, x2, #~1                     // an odd K: Q4_K rows
         b       matmul4_range
+        .endif
         .endif
 3:      add     x0, x0, x3, lsl #5
         add     x1, x1, x3, lsl #5

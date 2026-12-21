@@ -1,0 +1,5 @@
+This is a great question about computer architecture. Let's break down the different levels of CPU caches and why understanding them matters.
+
+## The Three Levels of CPU Caches
+
+CPU caches are small, fast, and expensive memory layers that sit between the CPU and main RAM (DRAM). They work on the principle of

@@ -18,6 +18,9 @@
         .arch   armv8.2-a+dotprod+crc
         .include "macros.inc"
         .include "board.inc"
+        .ifdef  CPM5
+        .include "engine/constants.inc"
+        .endif
 
         .equ    FAR, 0x80000000
 
@@ -39,6 +42,11 @@ fn kernel_main
         movk    w0, #3, lsl #16
         mov     w1, #3
         bl      mbox
+        .endif
+        .ifdef  CPM5                            // MiniCPM5's 6-bit rows as a prompt's
+        adrl    x9, g_ctx                       // fours have them, the product rounded
+        mov     x10, #1 << 20
+        str     x10, [x9, #CTX_TURN_N]
         .endif
         adr     x19, table
 1:      ldp     x20, x21, [x19]                 // weights (0: ours), K
@@ -68,10 +76,19 @@ fn kernel_main
         mov     x4, x22
         mov     x5, x23
         lsl     x6, x22, #2
+        .ifdef  CPM5                            // (MiniCPM5: K + 1 for 6-bit rows)
+        tbz     x21, #0, 31f
+        and     x2, x21, #~1
+        bl      matmul6_range
+        b       32f
+31:     bl      matmul4_range
+32:
+        .else
         .ifdef  Q4K
         bl      matmul4_range
         .else
         bl      matmul_range
+        .endif
         .endif
         subs    x26, x26, #1
         b.ne    3b
@@ -299,6 +316,27 @@ k_rstc: .long   0x5a000020                      // the password, full reset
         .equ    PM_WDOG, 0x24
         .endif
         .balign 8
+        .ifdef  CPM5                            // MODEL=cpm5-1b: engine/cpm5mm.s on its rows,
+table:  .quad   0, 1536, 8, 1, 50000            // 4-bit and (K + 1) 6-bit. In the cache, one vector
+        .quad   0, 4608, 3, 1, 50000
+        .quad   0, 1537, 8, 1, 50000
+        .quad   0, 4609, 3, 1, 50000
+        .quad   0, 1536, 10, 48, 2000           // in the cache, a batch
+        .quad   0, 4608, 3, 48, 2000
+        .quad   0, 1537, 10, 48, 2000
+        .quad   0, 4609, 3, 48, 2000
+        .quad   0, 1536, 10, 4, 20000           // a four, a three, a pair
+        .quad   0, 1536, 10, 3, 20000
+        .quad   0, 1536, 10, 2, 20000
+        .quad   0, 1537, 10, 3, 20000
+        .quad   FAR, 1536, 80000, 1, 16         // from memory, one vector
+        .quad   FAR, 4608, 26000, 1, 16
+        .quad   FAR, 1537, 40000, 1, 16
+        .quad   FAR, 4609, 14000, 1, 16
+        .quad   FAR, 1536, 9216, 48, 4          // from memory, a batch
+        .quad   FAR, 4609, 1536, 48, 4
+        .quad   0, 0, 0, 0, 0
+        .else
         .ifdef  LFM3                            // MODEL=lfm3: engine/lfm3mm.s on its rows
 table:  .quad   0, 2048, 8, 1, 50000            // in the cache, one vector
         .quad   0, 7680, 2, 1, 50000
@@ -347,6 +385,7 @@ table:  .quad   0, 1024, 7, 1, 100000           // in the cache, one vector
         .quad   0, 0, 0, 0, 0
         .endif
         .endif
+        .endif
 s_done: .asciz  "kbench: done\n"
 s_trap: .asciz  "kbench: trap\n"
 
@@ -356,3 +395,7 @@ g_w:    .space  65536
 g_out:  .space  1 << 21                         // 15,360 rows of 32 vectors
         .global g_h2
 g_h2:   .space  32
+        .ifdef  CPM5
+        .global g_ctx
+g_ctx:  .space  CTX_SIZE
+        .endif

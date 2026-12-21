@@ -49,14 +49,26 @@
 // within 1 GiB, not 2 (docs/RPI5.md, 17 Dec 2026). LFM3's copies lie further
 // apart on both boards, by what each timed best with: 64 MiB there (its
 // prompts 0.1% faster, the reply the same) and 384 MiB on the 16 GB board
-// (0.5% and 0.1%; docs/RPI5.md, 19 Dec 2026).
+// (0.5% and 0.1%; docs/RPI5.md, 19 Dec 2026). MiniCPM5's on the 8 GB board
+// likewise: the 1B's 1.125 GiB apart (a prompt at 187.4 tok/s, 186.1 with
+// LFM3's gap, the reply the same), the 2B's 1.516 GiB (with LFM3's gap its
+// second copy would lie across 4 GiB and none is made: a reply at 8.00
+// tok/s, 11.40 with them; docs/RPI5.md, 21 Dec 2026).
         .equ    COPIES, 3
         .ifdef  BOARD_RPI5
         .ifdef  RAM8
+        .ifdef  CPM5_2B
+        .equ    COPY_GAP, 0x61000000
+        .else
+        .ifdef  CPM5
+        .equ    COPY_GAP, 0x48000000
+        .else
         .ifdef  LFM3
         .equ    COPY_GAP, 0x64000000
         .else
         .equ    COPY_GAP, 0x60000000
+        .endif
+        .endif
         .endif
         .equ    MODEL_AT, 0x40000000
         .else
@@ -96,6 +108,10 @@
 // the 16 GB one.
         .equ    ONE4L, 2
         .equ    ONE4D, 3
+// MiniCPM5's reply's matmuls, its output layer among them, are on ONE4L as
+// LFM3's: the 1B at 28.92 tok/s with two and 26.16 with three, the 2B at
+// 11.40 with two, 10.20 with three and 9.69 with four (docs/RPI5.md, 21 Dec
+// 2026, on the 8 GB board).
 
         .equ    MAX_CPUS, 64
         .ifdef  Q4K

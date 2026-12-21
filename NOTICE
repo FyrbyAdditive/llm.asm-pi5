@@ -2,7 +2,8 @@ llm.asm-pi
 ==========
 
 A bare-metal image for the Raspberry Pi 5, written in A64 assembly, that
-runs Qwen3-0.6B, or as a second image Qwen3-1.7B, or as a third LFM3-1.7B.
+runs Qwen3-0.6B, or as a second image Qwen3-1.7B, or as a third LFM3-1.7B,
+or as two more MiniCPM5-1B and MiniCPM5-2B.
 Copyright (c) 2026 Timothy Ellis, Fyrby Additive Manufacturing &
 Engineering, under the MIT licence in the file LICENSE. This file credits
 the work it is built on.
@@ -148,6 +149,44 @@ company whose yearly revenue, counted together with the companies that
 control it or that it controls, is ten million US dollars or more. A card
 made with MODEL=lfm3 carries the licence as MODEL-LICENSE.txt and a sheet
 that says what was changed.
+
+
+**MiniCPM5-1B and MiniCPM5-2B**
+-------------------------------
+
+engine/cpm5.s
+    Ours. The models it runs are OpenBMB's MiniCPM5-1B and MiniCPM5-2B;
+    their layers are from the vendor's configuration
+    (huggingface.co/openbmb/MiniCPM5-1B, MiniCPM5-2B) and llama.cpp's
+    reading of its files, and the arithmetic is llama.cpp's, in the file
+    below and engine/lfm3x.s. Its frame is engine/lfm3.s's.
+
+engine/cpm5mm.s
+    MiniCPM5's 4-bit and 6-bit rows, its embedding's rows and its rotation.
+    The sums are llama.cpp's (ggml-org/llama.cpp @3ea58b1, MIT, as above):
+    ggml/src/ggml-cpu/arch/arm/repack.cpp (ggml_gemv_q4_K_8x4_q8_K,
+    ggml_gemm_q4_K_8x4_q8_K, ggml_gemv_q6_K_8x4_q8_K,
+    ggml_gemm_q6_K_8x4_q8_K), ggml-cpu/repack.cpp
+    (ggml_quantize_mat_q8_K_4x4), ggml-quants.c (dequantize_row_q4_K,
+    quantize_row_q8_K_ref) and ggml-cpu/ops.cpp (rope), reached this tree's
+    way. Its frame is engine/lfm3mm.s's.
+
+tools/cpm5_export.py
+    Ours, on tools/lfm3_export.py; the Q4_K and Q6_K blocks from llama.cpp's
+    description of them.
+
+tests/cpm5_kernel.py (test-time only)
+    Ours. The recordings in tests/expected/cpm5-1b and cpm5-2b are
+    llama.cpp's tokens and hashes of its logits, by tests/lfm3_record.py.
+
+MiniCPM5-1B and MiniCPM5-2B are OpenBMB's, under the Apache License 2.0
+(huggingface.co/openbmb/MiniCPM5-1B-GGUF, MiniCPM5-2B-GGUF). No file of
+either is in this repository: `make MODEL=cpm5-1b model` fetches the vendor's
+own file of 4-bit and 6-bit weights and writes it out again in this engine's
+layout: every weight the vendor's, in another order, with a table of each
+position's rotations added. That file is a changed copy of the vendor's
+work, and the sheet a card made with MODEL=cpm5-1b or cpm5-2b carries says
+so.
 
 Both projects are distributed under the MIT licence below, with the
 copyright notice below. That notice is kept in LICENSE beside this project's

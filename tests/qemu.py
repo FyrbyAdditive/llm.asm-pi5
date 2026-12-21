@@ -176,9 +176,14 @@ def main():
                       f"{len(c['lines'])} turns, {c['gen_tokens']} tokens  {'differs: ' + ', '.join(bad) if bad else ''}", flush=True)
         if "errors" in checks:
             low = (os.path.getsize(args.model) + (255 << 20)) >> 28 << 8    # MiB that hold the model and little else
+            few = ""
+            if low < (os.path.getsize(args.model) >> 20) + 136:             # QEMU puts it 128 MiB up: that, with 8 to
+                low = (os.path.getsize(args.model) >> 20) + 143 & ~7        # 16 MiB over, where a context of 2,048 has
+                few = "ctx=8192"                                            # room and one of 8,192 has not
             for what, kw, need in (("no model", {"model": False}, b"fatal: no model"),
-                                   (f"{low / 1024:g} GiB of RAM", {"ram": f"{low}M"}, b"fatal: not enough RAM")):
-                out, secs = boot(args, machine, accel, cores, "", timeout=30, until=need, **kw)
+                                   (f"{low} MiB of RAM" if few else f"{low / 1024:g} GiB of RAM", {"ram": f"{low}M"},
+                                    b"fatal: not enough RAM")):
+                out, secs = boot(args, machine, accel, cores, few if "ram" in kw else "", timeout=30, until=need, **kw)
                 ok = need in out
                 failed |= not ok
                 print(f"  {'ok  ' if ok else 'FAIL'}  {name:10s} errors   {what:16s} {secs:6.1f} s  "

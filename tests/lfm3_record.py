@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Record LFM3's expected tokens and logits from its oracle (test-time only).
+"""Record LFM3's expected tokens and logits from its oracle (test-time only),
+or with REFS=cpm5-1b or REFS=cpm5-2b in the environment MiniCPM5's, the same
+way from the same llama.cpp (docs/DESIGN.md, D27), with prompts of its own
+besides: numbers after runs of spaces, which its two files' tokenizers cut
+differently, and a prompt longer than llama.cpp takes in one piece. --prompts
+records the prompts alone and leaves the conversations as they are.
 
 LFM3's oracle is llama.cpp on the vendor's file (docs/DESIGN.md, D26): one
 commit of it, built by one compiler for the Cortex-A76's instructions, at 4
@@ -38,8 +43,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from record_refs import CHATS, PROMPTS, sha256
 
-OUT = os.path.join(HERE, "expected", "lfm3")
-BOS, IM_START, IM_END, THINK, THINK_END, USER, ASSISTANT, NL = 124894, 124899, 124900, 124901, 124902, 5922, 63514, 207
+REFS = os.environ.get("REFS") or "lfm3"
+OUT = os.path.join(HERE, "expected", REFS)
+if REFS == "lfm3":
+    BOS, IM_START, IM_END, USER, ASSISTANT, NL = 124894, 124899, 124900, 5922, 63514, 207
+    OPEN = ([124901, 124902], [124901])        # what a reply starts after: <think></think>, or thinking <think>
+else:
+    BOS, IM_START, IM_END, USER, ASSISTANT, NL = 0, 130072, 130073, 8448, 130071, 220
+    OPEN = ([8, 130063, 9, 130063], [8, 220])  # <think>, two new lines, </think>, two more; or <think> and one
+    PROMPTS = PROMPTS + [
+        ("numbers-48", "Add  12345 and   678, then list:\n\n  9 dates after 2026-12-20,\t 3.14159 and 1 000 000.", 48, False),
+        # more than 512 tokens in the 1,023 bytes the image takes
+        ("long-prompt-32", "Add these numbers: " + " + ".join(str(i * 7 % 10) for i in range(230)) + ". What is the total?", 32, False),
+    ]
 CONTEXT = 2048                                  # the oracle's, tests/run.s's and the image's default
 THREADS = 4                                     # the oracle's: D26
 COMMIT = "3ea58b1"                              # ggml-org/llama.cpp
@@ -65,7 +81,7 @@ def call(cmd, n, parts, threads=THREADS):
 def prompt_ids(oracle, text, think):
     r = subprocess.run(oracle + ["1", "0", "0", text], capture_output=True, check=True)
     mid = [int(x) for x in re.search(r"PROMPT_TOKENS:([0-9,]*)", r.stderr.decode()).group(1).split(",") if x]
-    return [BOS, IM_START, USER, NL] + mid + [IM_END, NL, IM_START, ASSISTANT, NL, THINK] + ([] if think else [THINK_END])
+    return [BOS, IM_START, USER, NL] + mid + [IM_END, NL, IM_START, ASSISTANT, NL] + OPEN[bool(think)]
 
 
 def talk(oracle, lines, n, think, ctx):
@@ -127,7 +143,7 @@ def main():
     ap.add_argument("--run")
     ap.add_argument("--threads", default="1,3,4")
     ap.add_argument("--prefix", default="")
-    ap.add_argument("--prompts", action="store_true", help="with --verify: the five prompts only")
+    ap.add_argument("--prompts", action="store_true", help="the prompts only")
     args = ap.parse_args()
     if args.verify:
         verify(args)
@@ -164,6 +180,8 @@ def main():
         json.dump(dict(base, prompts=entries), f, indent=2, ensure_ascii=False)
         f.write("\n")
 
+    if args.prompts:
+        return
     there = os.path.join(OUT, "chat")
     os.makedirs(there, exist_ok=True)
     entries, lines = [], None

@@ -204,12 +204,25 @@ h_rope_cs:
         b       after
         .endif
 h_rope_apply:
+        .ifdef  CPM5                            // a0 heads of 128, a1 cos, a2 sin, a3 heads
+        buf     x0, OUT_OFF
+        buf     x1, A0
+        ldr     x2, [x19, #A3]
+        lsl     x2, x2, #9
+        bl      copy
+        buf     x0, OUT_OFF
+        buf     x1, A1
+        buf     x2, A2
+        ldr     x3, [x19, #A3]
+        call    rope_pairs
+        .else
         buf     x0, OUT_OFF
         buf     x1, A0
         buf     x2, A1
         ldr     x3, [x19, #A2]
         ldr     x4, [x19, #A3]
         call    rope_apply
+        .endif
         b       after
 h_rmsnorm:
         buf     x0, OUT_OFF
@@ -281,7 +294,11 @@ h_quant4:                                       // output: K values, K/32 scales
         mov     x1, #0
         mov     x2, #0
         ldr     x4, [x19, #A1]
+        .ifdef  CPM5
+        lsr     x3, x4, #8
+        .else
         lsr     x3, x4, #5
+        .endif
         mov     x5, #1
         call    quant_x
         buf     x0, OUT_OFF
@@ -304,7 +321,11 @@ h_matmul4:                                      // a0: 2, Q4_K rows
         mov     x1, #0
         mov     x2, #0
         ldr     x4, [x19, #A3]
+        .ifdef  CPM5
+        lsr     x3, x4, #8
+        .else
         lsr     x3, x4, #5
+        .endif
         mov     x5, #1
         call    quant_x
         buf     x0, A1
@@ -314,6 +335,13 @@ h_matmul4:                                      // a0: 2, Q4_K rows
         ldr     x4, [x19, #A5]
         mov     x5, #1
         mov     x6, #0
+        .ifdef  CPM5
+        ldr     x9, [x19, #A0]                  // a0 6: 6-bit rows
+        tbz     x9, #2, 1f
+        call    matmul6_range
+        b       after
+1:
+        .endif
         call    matmul4_range
         b       after
         .ifdef  LFM3
@@ -325,7 +353,11 @@ h_matmul4n:                                     // a0 vectors of K, one after an
         add     x0, x0, x9, lsl #2
         mov     x1, x22
         mov     x2, #0
+        .ifdef  CPM5
+        lsr     x3, x4, #8
+        .else
         lsr     x3, x4, #5
+        .endif
         ldr     x5, [x19, #A0]
         call    quant_x
         add     x22, x22, #1
@@ -339,6 +371,16 @@ h_matmul4n:                                     // a0 vectors of K, one after an
         ldr     x4, [x19, #A5]
         ldr     x5, [x19, #A0]
         lsl     x6, x4, #2
+        .ifdef  CPM5
+        adrl    x9, g_ctx                       // a7 and a8 the turn; a6 1: 6-bit rows
+        ldp     x10, x11, [x19, #A6 + 8]
+        stp     x10, x11, [x9, #CTX_TURN_I]
+        ldr     x9, [x19, #A6]
+        cbz     x9, 2f
+        call    matmul6_range
+        b       after
+2:
+        .endif
         call    matmul4_range
         b       after
         .endif
@@ -355,6 +397,7 @@ h_expf:                                         // a0 floats, a1 how many: ll_ex
         subs    x24, x24, #1
         b.ne    1b
         b       after
+        .ifndef CPM5
 h_sigm:                                         // the same, sigm
         buf     x22, A0
         buf     x23, OUT_OFF
@@ -365,12 +408,18 @@ h_sigm:                                         // the same, sigm
         subs    x24, x24, #1
         b.ne    1b
         b       after
+        .endif
 h_emb:                                          // a0 a row, a1 K
         buf     x0, A0
         buf     x1, OUT_OFF
         ldr     x2, [x19, #A1]
+        .ifdef  CPM5
+        call    emb_row4
+        .else
         call    emb_row
+        .endif
         b       after
+        .ifndef CPM5                            // (MiniCPM5's is 6-bit rows as a layer's)
 h_out:                                          // a0 rows, a1 x, a2 K, a3 N; out [N], then g_x8
         adrl    x9, g_ctx
         ldr     x10, [x19, #A2]
@@ -397,6 +446,7 @@ h_out:                                          // a0 rows, a1 x, a2 K, a3 N; ou
         add     x2, x2, x2, lsr #6
         bl      copy
         b       after
+        .endif
 h_attn:                                         // a0 keys, a1 values (one kv head's cells), a2 q [n][4 heads],
         adrl    x9, g_ctx                       // a3 pos, a4 n, a5 window, a6 and a7 the turn, a8 cells
         buf     x10, A0
@@ -407,6 +457,10 @@ h_attn:                                         // a0 keys, a1 values (one kv he
         buf     x10, OUT_OFF
         str     x10, [x9, #CTX_ATT_OUT]
         mov     x10, #2048                      // four heads of 128 floats a token
+        .ifdef  CPM5
+        ldr     x11, [x19, #A8 + 8]             // (MiniCPM5: a9 fours of heads)
+        mul     x10, x10, x11
+        .endif
         str     x10, [x9, #CTX_ROW]
         ldr     x10, [x19, #A5]
         str     x10, [x9, #CTX_WIN]
@@ -417,10 +471,15 @@ h_attn:                                         // a0 keys, a1 values (one kv he
         mov     x0, #0
         ldr     x1, [x19, #A3]
         mov     x2, #0
+        .ifdef  CPM5
+        ldr     x3, [x19, #A8 + 8]
+        .else
         mov     x3, #1
+        .endif
         ldr     x4, [x19, #A4]
         call    attn_range
         b       after
+        .ifndef CPM5                            // (MiniCPM5's output layer is one pass)
 h_out2:                                         // a0 rows, a1 gain, a2 x, a3 N, a4 K, a5 shares;
         adrl    x9, g_ctx                       // out [N], lower limit, rows redone
         ldr     x10, [x19, #A4]
@@ -499,6 +558,7 @@ h_out2:                                         // a0 rows, a1 gain, a2 x, a3 N,
         b.lo    3b
         str     s0, [x9]
         b       after
+        .endif
         .else
 h_dequant:                                      // a0: scale format, fp16 only
         buf     x0, A1
@@ -661,11 +721,15 @@ ops:
         .ifdef  LFM3
         op      30, h_matmul4n
         op      41, h_expf
+        .ifndef CPM5
         op      42, h_sigm
+        .endif
         op      43, h_emb
-        op      44, h_out
         op      45, h_attn
+        .ifndef CPM5
+        op      44, h_out
         op      46, h_out2
+        .endif
         .endif
         .endif
         .word   0, 0

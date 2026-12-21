@@ -133,12 +133,14 @@ fn kernel_main
         ldp     x19, x20, [x9]                  // cores 1 to 3 (board.inc), and
         sub     x20, x20, x19                   // after each room for that core's
         mov     x2, #0                          // share of the output layer's
+        .ifndef CPM5                            // (MiniCPM5's images have none)
         cmp     x20, #ASMBIN_HEADER             // coarse copy (engine/head2.s)
         b.lo    1f
         ldr     w0, [x19, #HDR_DIM + 24]        // vocab
         ldr     w1, [x19, #HDR_DIM]
         bl      head2_size
         mov     x2, x0
+        .endif
 1:      mov     x0, x19
         mov     x1, x20
         bl      mem_copies
@@ -909,10 +911,14 @@ t_cmd:          .asciz  "/clear"
                 .endif
                 .byte   0
 
+        .ifdef  CPM5
+s_ban1:         .asciz  "\n==============================================================\n  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly\n  cores : "
+        .else
         .ifdef  LFM3
 s_ban1:         .asciz  "\n==============================================================\n  llm.asm-pi | LFM3 on bare metal, pure A64 assembly\n  cores : "
         .else
 s_ban1:         .asciz  "\n==============================================================\n  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly\n  cores : "
+        .endif
         .endif
 s_ban2:         .asciz  " online of "
         .ifdef  BOARD_RPI5
@@ -956,6 +962,9 @@ s_no_model:     .asciz  "\nfatal: no model (model.asmbin on the card)\n"
 s_no_model:     .asciz  "\nfatal: no model (pass it as the initrd)\n"
         .endif
         .endif
+        .ifdef  CPM5
+s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v8 MiniCPM5 model\n"
+        .else
         .ifdef  LFM3
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v7 LFM3 model\n"
         .else
@@ -963,6 +972,7 @@ s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v7 LFM3 model\n"
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v4 Qwen3 Q4_K model\n"
         .else
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v2 Qwen3 Q8_0 model\n"
+        .endif
         .endif
         .endif
 s_bench:        .ascii  "Explain how a CPU cache works in 3 concise sentences."

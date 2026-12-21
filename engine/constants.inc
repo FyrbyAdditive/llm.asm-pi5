@@ -5,8 +5,13 @@
 // --- .asmbin header (128 bytes) ---
         .equ    ASMBIN_MAGIC, 0x4c4d5341        // "ASML"
         .ifdef  LFM3                            // the image for LFM3-1.7B (D22):
+        .ifdef  CPM5                            // (or for MiniCPM5, D27: llama.cpp's
+        .equ    ASMBIN_VERSION, 8               // arithmetic as well, the vendor's Q4_K
+        .equ    ASMBIN_FLAGS, 207               // and Q6_K rows, tools/cpm5_export.py)
+        .else
         .equ    ASMBIN_VERSION, 7               // its own layers, 4-bit rows with a scale
         .equ    ASMBIN_FLAGS, 79                // per 32 (64), tools/lfm3_export.py
+        .endif
         .equ    HDR_OFF_ROT, 88                 // u64: the rotations, HDR_MAX_SEQ positions of
                                                 // head_dim / 2 cosines and as many sines,
                                                 // KIND_FULL's and then KIND_NEAR's
@@ -37,7 +42,8 @@
         .equ    HDR_LAYER_STRIDE, 88
         .equ    HDR_OFF_FINAL_NORM, 96
         .equ    HDR_FILE_SIZE, 104
-        .equ    HDR_OFF_LM_HEAD, 112            // 0: the embedding is the output head
+        .equ    HDR_OFF_LM_HEAD, 112            // 0: the embedding is the output head (v8: the
+                                                // embedding; HDR_OFF_EMBED has the output layer)
         .equ    HDR_Q4_MASK, 120                // u32, version 4: which matrices are Q4
 
 // --- tokenizer section: four u64 offsets from the section start ---
@@ -67,6 +73,18 @@
         .equ    HT_MASK, 0x7ffff
         .equ    HT_MULT, 0x9e3779b97f4a7c15
 
+        .ifdef  CPM5
+// --- MiniCPM5: chat template tokens ---
+        .equ    TOK_BOS, 0
+        .equ    TOK_IM_START, 130072
+        .equ    TOK_IM_END, 130073
+        .equ    TOK_THINK_START, 8
+        .equ    TOK_THINK_END, 9
+        .equ    TOK_USER, 8448
+        .equ    TOK_ASSISTANT, 130071
+        .equ    TOK_NL, 220
+        .equ    TOK_NL2, 130063
+        .else
         .ifdef  LFM3
 // --- LFM3: chat template tokens, and what the file does not say ---
         .equ    TOK_BOS, 124894
@@ -92,6 +110,7 @@
         .equ    TOK_ASSISTANT, 77091
         .equ    TOK_NL, 198
         .equ    TOK_NL2, 271
+        .endif
         .endif
 
         .equ    MAX_TOKENS, 8192                // prompt and reply buffers
@@ -150,6 +169,7 @@
         .equ    CTX_CLS, 344                    // the tokenizer's two further tables
         .equ    CTX_VT, 352
         .equ    CTX_RING, 360                   // [n_layers][RING][dim]: a convolution's inputs
+        .equ    CTX_TOK_EMB, 360                // (MiniCPM5: the embedding's rows)
         .equ    CTX_WIN, 368                    // the positions the layer in hand attends to
         .equ    CTX_TURN_I, 376                 // the pass in hand: its first token's place in its
         .equ    CTX_TURN_N, 384                 // turn, and the turn's tokens; 0: each token alone
