@@ -1,12 +1,12 @@
 # llm.asm-pi5
 
-LLM chat on a bare Raspberry Pi 5 8/16 GB over-engineered for performance but not at a loss of quality. Boots read-only (runs from RAM) from either an SD card, USB stick or SSD that boots straight into the model with no operating system, in around 25 KB of A64 assembly.
+LLM chat on a bare Raspberry Pi 5 8/16 GB over-engineered for performance but not at a loss of quality. Boots read-only (runs from RAM) from either an SD card, USB stick or SSD that boots straight into the model with no operating system, in around 25-30 KB of A64 assembly.
 
 llm.asm-pi5 is probably the fastest way to run supported LLMs on the Raspberry Pi 5.
 
 This is a port of [llm.asm](https://github.com/alesha-pro/llm.asm) by Alexey Fateev (alesha-pro) to the Raspberry Pi 5. The original engine came via the A64 translation in [jpr5/llm.asm](https://github.com/jpr5/llm.asm) by Jordan Ritter.
 
-- **25,144 bytes** of code and constants for Qwen3-0.6B; 27,960 for Qwen3-1.7B.
+- **Tiny** 25,144 bytes for Qwen3-0.6B; 27,960 for Qwen3-1.7B and so on.
 - **Crazy benchmarks** see the table below!
 - **Every token is the reference engine's** for both Qwen 3 variants, LFM3 and MiniCPM5.
 - **8.4 seconds** from restart to prompt with the model on SSD.
@@ -43,7 +43,7 @@ Before you rely on it:
 - **Everything built and tuned separately for 8 GB and 16 GB devices.**
 - **With the official fan and heatsink added it will auto-magically overclock to 2.9 GHz.** This may or may not be a warranty issue and is on you to work out. Without a fan the image stays at 2.4 GHz.
 - **It needs a proper Pi 5 compatible power supply.**
-- **LFM3-1.7B and the 8 GB build of Qwen3-1.7B** not started from an SSD but probably work.
+- **LFM3-1.7B, MiniCPM5 and the 8 GB build of Qwen3-1.7B** not started from an SSD but probably work.
 - **MiniCPM5-1B and MiniCPM5-2B** have run on the 8 GB board only, sent through the development loader: not yet started from a card on their own, and not on the 16 GB board.
 
 ## Start here
