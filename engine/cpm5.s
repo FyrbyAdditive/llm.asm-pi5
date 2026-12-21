@@ -616,7 +616,7 @@ matmul: push2   x29, x30
 // buffers are this core's to move.
 // ----------------------------------------------------------------------------
 fn each_range
-        sub     sp, sp, #112 + 400
+        sub     sp, sp, #112 + ((CTX_SIZE + 15) & ~15)
         stp     x29, x30, [sp]
         stp     x19, x20, [sp, #16]
         stp     x21, x22, [sp, #32]
@@ -654,7 +654,7 @@ fn each_range
         ldp     x21, x22, [sp, #32]
         ldp     x19, x20, [sp, #16]
         ldp     x29, x30, [sp]
-        add     sp, sp, #112 + 400
+        add     sp, sp, #112 + ((CTX_SIZE + 15) & ~15)
         ret
 
         .section .rodata

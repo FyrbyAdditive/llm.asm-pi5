@@ -1,0 +1,46 @@
+# Qwen3.5-0.8B, -2B and -4B (D28): the seven prompts on an emulated Cortex-A76 (qemu-aarch64 -cpu cortex-a76), on the computer, 21 Dec 2026.
+=== make MODEL=q35-0.8b test-a76
+  ok    phase1-cache-64  threads=4  34 prompt, 64 generated tokens, 241 bytes
+  ok    en-concise-64    threads=4  25 prompt, 64 generated tokens, 350 bytes
+  ok    ru-utf8-64       threads=4  31 prompt, 63 generated tokens, 616 bytes
+  ok    logic-math-96    threads=4  39 prompt, 96 generated tokens, 299 bytes
+  ok    think-mode-192   threads=4  20 prompt, 192 generated tokens, 420 bytes
+  ok    numbers-48       threads=4  69 prompt, 48 generated tokens, 103 bytes
+  ok    long-prompt-32   threads=4  711 prompt, 32 generated tokens, 139 bytes
+  ok    phase1-cache-64  threads=4  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=4  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=4  64 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=4  96 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=4  192 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=4  48 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=4  32 sets of logits, every bit the oracle's
+=== make MODEL=q35-2b test-a76
+  ok    phase1-cache-64  threads=4  34 prompt, 64 generated tokens, 308 bytes
+  ok    en-concise-64    threads=4  25 prompt, 64 generated tokens, 343 bytes
+  ok    ru-utf8-64       threads=4  31 prompt, 57 generated tokens, 481 bytes
+  ok    logic-math-96    threads=4  39 prompt, 96 generated tokens, 335 bytes
+  ok    think-mode-192   threads=4  20 prompt, 192 generated tokens, 494 bytes
+  ok    numbers-48       threads=4  69 prompt, 48 generated tokens, 123 bytes
+  ok    long-prompt-32   threads=4  711 prompt, 32 generated tokens, 146 bytes
+  ok    phase1-cache-64  threads=4  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=4  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=4  58 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=4  96 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=4  192 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=4  48 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=4  32 sets of logits, every bit the oracle's
+=== make MODEL=q35-4b test-a76
+  ok    phase1-cache-64  threads=4  34 prompt, 64 generated tokens, 291 bytes
+  ok    en-concise-64    threads=4  25 prompt, 64 generated tokens, 305 bytes
+  ok    ru-utf8-64       threads=4  31 prompt, 64 generated tokens, 572 bytes
+  ok    logic-math-96    threads=4  39 prompt, 96 generated tokens, 295 bytes
+  ok    think-mode-192   threads=4  20 prompt, 192 generated tokens, 552 bytes
+  ok    numbers-48       threads=4  69 prompt, 48 generated tokens, 121 bytes
+  ok    long-prompt-32   threads=4  711 prompt, 32 generated tokens, 133 bytes
+  ok    phase1-cache-64  threads=4  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=4  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=4  64 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=4  96 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=4  192 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=4  48 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=4  32 sets of logits, every bit the oracle's

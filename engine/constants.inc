@@ -211,9 +211,9 @@
         .ifdef  CPM5
         .equ    CTX_SIZE, 392
         .else                                   // LFM3's convolutions (engine/lfm3.s):
-        .equ    CTX_RKEEP, 392                  // [n_layers][TAPS - 1][dim]: their inputs before
-        .equ    CTX_TPOS, 400                   // the turn, and the turn's first position
-        .equ    CTX_SIZE, 408
+        .equ    CTX_RMAP, 392                   // a byte each: the places of the TAPS - 1 positions
+        .equ    CTX_TPOS, 416                   // before the turn, then of the turn's RING; and
+        .equ    CTX_SIZE, 424                   // the turn's first position
         .endif
         .endif
         .else
