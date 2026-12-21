@@ -21,7 +21,7 @@ Each ported file names its sources and what was changed in its header.
 No file was copied; every routine was rewritten to docs/DESIGN.md.
 
 
-1. Ported from llm.asm
+**Ported from llm.asm**
 ----------------------
 
 engine/math.s
@@ -68,7 +68,7 @@ tests/kt.s (test-time only)
     The record format of jpr5/llm.asm aarch64/tests.
 
 
-2. Ours, and what was read for it
+**Ours, and what was read for it**
 ---------------------------------
 
 engine/head2.s
@@ -93,7 +93,7 @@ fan.s
     theirs.
 
 
-3. LFM3-1.7B
+**LFM3-1.7B**
 ------------
 
 engine/lfm3.s
@@ -154,7 +154,7 @@ copyright notice below. That notice is kept in LICENSE beside this project's
 own.
 
 ------------------------------------------------------------------------------
-MIT License
+**MIT License**
 
 Copyright (c) 2026 Alexey Fateev (alesha-pro)
 

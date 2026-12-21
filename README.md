@@ -38,7 +38,7 @@ Using faster storage is pointless outside of the initial boot as it is not used 
 Before you rely on it:
 
 - **Check the Pi's boot loader is updated first.** Due to a bug in older versions where slow temperature sensor readings can rob up to 5% of performance the 4 Aug 2026 or later update is needed. The check and the update are at the top of [docs/CARD.md](docs/CARD.md).
-- **Everything built and tuned separately on 8 GB and 16 GB devices.**
+- **Everything built and tuned separately for 8 GB and 16 GB devices.**
 - **With the official fan and heatsink added it will auto-magically overclock to 2.9 GHz.** This may or may not be a warranty issue and is on you to work out. Without a fan the image stays at 2.4 GHz.
 - **It needs a proper Pi 5 compatible power supply.**
 - **LFM3-1.7B and the 8 GB build of Qwen3-1.7B** not started from an SSD but probably work.
