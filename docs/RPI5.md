@@ -394,7 +394,11 @@ From reading other implementations on 12 Dec 2026, at Tim Ellis's word ("researc
 
 ### Possible later improvements that wait for a decision
 
-None. The coarser first pass of the output layer, the last one here, was counted on 14 Dec 2026 and moved to the rejected list below.
+| Idea | What it could give | What it costs | What it needs |
+| --- | --- | --- | --- |
+| MiniCPM5's 6-bit batch kernel with the four quarters of a 256 written out, not looped (`rows6x4` in `engine/cpm5mm.s`); the branch `k6-written-out` (`282b591`) has it | 8.4 cycles for 128 weights where the loop has 8.6. On the 16 GB board with the 1B, before 21 Dec 2026's two later changes: prompt 195.02 for 194.16, decode 28.91 for 28.94 | 752 bytes: both models' images 30,252 for 29,500 | Tim Ellis's word; on 21 Dec 2026, "save the 6 bit kernel idea somewhere we can come back to it". Then its timing on the tree as it is, both models on both boards: in only if the prompt gains and decode is not lower. Every bit is the tree's, and both models' suites pass on the branch (the log's entry) |
+
+The coarser first pass of the output layer was counted on 14 Dec 2026 and moved to the rejected list below.
 
 ### Build-time options, not built
 
@@ -4346,3 +4350,17 @@ The longest conversation, its four replies and its last turn's prompt, one run e
 *The README's table.* Every row is the image `main` now builds, each board's own run: the Qwen rows are images that did not change, the MiniCPM5 and LFM3 rows are of 21 Dec 2026 ("Speed" names each log).
 
 *Not done.* "Not verified" has it: the MiniCPM5 and LFM3 images since 21 Dec 2026's changes started by the boot loader (MiniCPM5 on the 16 GB board not at all), an SSD, the port for programs on a board's pins with MiniCPM5.
+
+**A candidate on a branch, not in the tree: the 6-bit batch kernel's quarters written out (21 Dec 2026).** Tim Ellis, told why it had been left out: "save the 6 bit kernel idea somewhere we can come back to it". The branch is `k6-written-out` (`282b591`), one commit on `main`: `rows6x4` in `engine/cpm5mm.s` with the four quarters of a 256 as a macro used four times, the first a `mul` where the loop cleared eight registers and used `mla`, and no loop counter.
+
+```
+prompt 195.02 tok/s, from 194.16; decode 28.91, from 28.94
+```
+
+MiniCPM5-1B's first parity prompt on the 16 GB board through the loader, no display, the first of three runs each; "from" is the looped kernel, the tree's, in the same run of candidates (`tests/logs/2026-12-21-pi5-16gb-cpm5-1b-g3-cands.log`, `k6x` and `k6`). The other two runs: 195.15 and 28.92, 195.16 and 28.92, for 194.27 and 28.93, 194.16 and 28.92. That was before the day's two later changes (one job quantising a matmul's vectors, attention's `madn`), which the branch has.
+
+*Why it was left.* 752 bytes (2.5% of the image) for 0.44% of a prompt, about 0.8 ms of the 34-token one, and nothing for decode, whose rows are not this kernel's. The two rows a turn it builds on gave 4% and took 208 bytes off.
+
+*The branch.* Both models' images 30,252 bytes for 29,500 (the 1B's CRC-32 `4eca703a`, with `RAM=8` `5fc44194`; the 2B's `c5d7e6e0` and `8898dcfa`); `engine/cpm5mm.s` 6,544 for 5,792. `make test` and `test-qemu` pass for both models, 300 and 24 checks each, every logit llama.cpp's (`tests/logs/2026-12-21-host-cpm5-k6-written-out.log`, on the branch). No other image is touched: the file is in MiniCPM5's two only.
+
+*Not done.* The branch's images on a board. To go in it needs its timing on this tree, both models on both boards, the prompt up and decode not lower; and his word. "Possible later improvements that wait for a decision" has the row.
