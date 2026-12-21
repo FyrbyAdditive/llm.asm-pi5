@@ -173,7 +173,13 @@
         .equ    CTX_WIN, 368                    // the positions the layer in hand attends to
         .equ    CTX_TURN_I, 376                 // the pass in hand: its first token's place in its
         .equ    CTX_TURN_N, 384                 // turn, and the turn's tokens; 0: each token alone
+        .ifdef  CPM5
         .equ    CTX_SIZE, 392
+        .else                                   // LFM3's convolutions (engine/lfm3.s):
+        .equ    CTX_RKEEP, 392                  // [n_layers][TAPS - 1][dim]: their inputs before
+        .equ    CTX_TPOS, 400                   // the turn, and the turn's first position
+        .equ    CTX_SIZE, 408
+        .endif
         .else
         .equ    CTX_SIZE, 328
         .endif

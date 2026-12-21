@@ -28,6 +28,10 @@
 // each prompt, after each token that went alone, and at each pick of the
 // reply:
 //   LOGITS:7,8,9
+// An exclamation mark in the place of a slash ends a prompt that is taken
+// back, as generate (kernel.s) takes back one that is stopped: it goes in, in
+// batches, and the part after it starts at the position it started at. No
+// logits are taken after it, and it is no part in the count of parts.
 //
 // This file supplies what the image gets from its platform: arena_alloc,
 // cpu_off, and thread start. Buffers are filled with 0xff before use, so an
@@ -219,7 +223,8 @@ exit:   mov     x8, #SYS_EXIT_GROUP
         svc     #0
 
 // ids: the prompt is its token ids, in parts: x20 THINK, x22 the end of the
-// part in hand, x26 its number, x21 its first position.
+// part in hand, x26 its number, x21 its first position, x27 the tokens and
+// x28 the parts taken back.
 ids:    mov     x20, x4
         adrl    x19, g_ctx
         ldr     x0, [x28, #32]
@@ -238,7 +243,10 @@ ids:    mov     x20, x4
         add     x24, x24, #1
         cmp     w12, #','
         b.eq    1b
-        str     w24, [x15, x16, lsl #2]         // a part ends here
+        cmp     w12, #'!'
+        cset    w14, eq
+        orr     w14, w24, w14, lsl #31
+        str     w14, [x15, x16, lsl #2]         // a part ends here (bit 31: taken back)
         add     x16, x16, #1
         cbnz    w12, 1b
         adr     x0, s_prompt
@@ -247,12 +255,20 @@ ids:    mov     x20, x4
         bl      csv
         mov     x25, #0
         mov     x26, #0
+        mov     x27, #0
+        mov     x28, #0
 4:      adrl    x15, parts
         ldr     w22, [x15, x26, lsl #2]
+        tst     w22, #0x80000000
+        and     x22, x22, #0x7fffffff
+        sub     x22, x22, x27                   // the position it ends at
+        b.ne    41f                             // one to take back goes as a prompt
         add     x9, x26, x20
+        sub     x9, x9, x28
         tbz     x9, #0, 6f
-        mov     x21, x25                        // a prompt: in batches
+41:     mov     x21, x25                        // a prompt: in batches
 5:      ldr     x9, [x19, #CTX_PROMPT]
+        add     x9, x9, x27, lsl #2
         add     x0, x9, x25, lsl #2
         sub     x1, x22, x25
         mov     x2, x25
@@ -262,9 +278,18 @@ ids:    mov     x20, x4
         add     x25, x25, x0
         cmp     x25, x22
         b.lo    5b
-        bl      note
+        adrl    x15, parts
+        ldr     w9, [x15, x26, lsl #2]
+        tbz     w9, #31, 51f
+        sub     x9, x25, x21                    // taken back: as if never given
+        add     x27, x27, x9
+        add     x28, x28, #1
+        mov     x25, x21
+        b       7f
+51:     bl      note
         b       7f
 6:      ldr     x9, [x19, #CTX_PROMPT]          // a token at a time
+        add     x9, x9, x27, lsl #2
         ldr     w0, [x9, x25, lsl #2]
         mov     x1, x25
         add     x25, x25, #1
@@ -274,7 +299,8 @@ ids:    mov     x20, x4
         cmp     x25, x22
         b.lo    6b
 7:      add     x26, x26, #1
-        cmp     x25, x24
+        add     x9, x25, x27
+        cmp     x9, x24
         b.lo    4b
         b       decode
 

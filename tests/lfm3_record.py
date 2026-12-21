@@ -24,7 +24,10 @@ The manifests also hold a hash of the oracle's LOGITS line, a number for the
 bits of every logit it gave: after each prompt, after each token that went
 alone and at each pick. --verify gives tests/run.s the same ids the same way
 and compares its line: the five prompts, at each of --threads, and each
-conversation's last turn, which has the turns before it in it.
+conversation's last turn, which has the turns before it in it. The first two
+conversations go a second time with prompts in them that are taken back, one
+of a few tokens before the first turn and one of three batches before the
+last, as generate takes back a prompt that is stopped: the same line.
 
 Usage: lfm3_record.py --llama DIR --gguf FILE --model models/lfm3-1.7b-q4_0.asmbin
        lfm3_record.py --verify --run build/test-lfm3/run --model models/lfm3-1.7b-q4_0.asmbin
@@ -130,6 +133,16 @@ def verify(args):
         failed |= bad
         print(f"  {'FAIL' if bad else 'ok  '}  {c['name']:16s} threads={THREADS}  {c['logits']} sets of logits to position "
               f"{c['positions']}, " + ("not the oracle's" if bad else "every bit the oracle's"), flush=True)
+    for c in [] if args.prompts else m["chats"][:2]:
+        parts = c["last_call"].split("/")
+        first = parts[0].split(",")
+        back = (first * 130)[:130]              # three batches
+        took = ",".join(first[:7]) + "!" + "/".join(parts[:-1]) + ("/" if parts[:-1] else "") + ",".join(back) + "!" + parts[-1]
+        lg = call(cmd, c["max_tokens"], [took])[2]
+        bad = lg != c["logits_sha256"]
+        failed |= bad
+        print(f"  {'FAIL' if bad else 'ok  '}  {c['name']:16s} threads={THREADS}  with two prompts taken back, "
+              + ("not the same logits" if bad else "the same logits"), flush=True)
     sys.exit(1 if failed else 0)
 
 

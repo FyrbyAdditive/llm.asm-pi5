@@ -60,7 +60,11 @@
 // [layer][RING][dim] floats, the
 // position's low bits its place, so that a position done again (a guess
 // that was wrong) finds what was there before it: RING is no less than
-// TAPS - 1 and a decoded token's rows.
+// TAPS - 1 and a decoded token's rows. A prompt has more positions than
+// that, and one that is stopped leaves the turn as if never begun (generate,
+// kernel.s): so the TAPS - 1 positions' u before a turn are kept when its
+// first pass comes ([layer][TAPS - 1][dim]), and put back when a turn's first
+// pass comes at that position again, which is how a turn begins again.
 //
 // Origin: the frame is engine/transformer.s's (model_init's buffers, the
 // rows of a batch, attn_range's walk), which see for its own. The model is
@@ -220,6 +224,13 @@ fn model_init
         mul     x0, x9, x10
         lsl     x0, x0, #RING_SHIFT + 2
         bl      alloc                           // the convolutions' u
+        add     x22, x20, #CTX_RKEEP
+        ldr     x9, [x20, #CTX_N_LAYERS]
+        ldr     x10, [x20, #CTX_DIM]
+        mul     x0, x9, x10
+        add     x0, x0, x0, lsl #1              // TAPS - 1 of them, floats
+        lsl     x0, x0, #3
+        bl      alloc                           // and those before a turn
 
         ldr     x9, [x24, #HDR_OFF_ROT]         // each position's rotations: the
         add     x9, x9, x24                     // file's, KIND_FULL's and then
@@ -331,7 +342,38 @@ fn forward_n
         tst     x3, #4                          // and its tokens; a decoded token and
         csel    x9, x9, xzr, eq                 // its guesses are each alone
         stp     x4, x9, [x19, #CTX_TURN_I]
-        add     x9, x1, #BATCH - 1              // the passes left, and an even
+        tst     x3, #12                         // a turn's first pass (no decoded
+        ccmp    x4, #0, #0, eq                  // token's, nor row_logits): the
+        b.ne    5f                              // convolutions' u at the TAPS - 1
+        ldr     x9, [x19, #CTX_TPOS]            // positions before it are kept, or
+        str     x20, [x19, #CTX_TPOS]           // put back if the turn began here
+        cmp     x9, x20                         // before
+        ldr     x10, [x19, #CTX_DIM]
+        ldr     x11, [x19, #CTX_N_LAYERS]
+        ldr     x12, [x19, #CTX_RING]
+        ldr     x13, [x19, #CTX_RKEEP]
+        lsl     x11, x11, #RING_SHIFT
+        mov     x14, #0                         // the layer's first place of RING
+1:      mov     x15, #TAPS - 1
+2:      sub     x16, x20, x15
+        and     x16, x16, #RING - 1
+        add     x16, x16, x14
+        mul     x16, x16, x10
+        add     x16, x12, x16, lsl #2
+        csel    x17, x13, x16, eq               // from
+        csel    x16, x16, x13, eq               // to
+        mov     x5, x10
+3:      ldp     q0, q1, [x17], #32
+        stp     q0, q1, [x16], #32
+        sub     x5, x5, #8
+        cbnz    x5, 3b
+        add     x13, x13, x10, lsl #2
+        sub     x15, x15, #1
+        cbnz    x15, 2b
+        add     x14, x14, #RING
+        sub     x6, x14, x11
+        cbnz    x6, 1b
+5:      add     x9, x1, #BATCH - 1              // the passes left, and an even
         mov     x10, #BATCH                     // share of the tokens for this one:
         udiv    x9, x9, x10                     // a pass of a few tokens costs a
         add     x21, x1, x9                     // read of all the weights
