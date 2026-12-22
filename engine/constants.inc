@@ -6,8 +6,14 @@
         .equ    ASMBIN_MAGIC, 0x4c4d5341        // "ASML"
         .ifdef  LFM3                            // the image for LFM3-1.7B (D22):
         .ifdef  Q35                             // (or for Qwen3.5, D28: its recurrent
-        .equ    ASMBIN_VERSION, 9               // layers besides, 5-bit and 8-bit rows
-        .equ    ASMBIN_FLAGS, 463               // (256), tools/q35_export.py)
+        .ifdef  Q35_MTP                         // layers besides, 5-bit and 8-bit rows
+        .equ    ASMBIN_VERSION, 10              // (256), tools/q35_export.py; or with
+        .equ    ASMBIN_FLAGS, 975               // the head, D29: rows of floats, and
+        .equ    HDR_OFF_HEAD, 120               // a u32, the head's place in 64s (512))
+        .else
+        .equ    ASMBIN_VERSION, 9
+        .equ    ASMBIN_FLAGS, 463
+        .endif
         .equ    HDR_SSM, 112                    // two u32: those layers' value heads and
                                                 // key heads
         .else
@@ -206,7 +212,20 @@
         .equ    CTX_S_POS0, 464                 // the last pass: its first position,
         .equ    CTX_S_N, 472                    // and its rows
         .equ    CTX_S_TPOS, 480                 // the turn's first position
+        .ifdef  Q35_MTP                         // the head (D29):
+        .equ    CTX_HEAD, 488                   // its part of the file
+        .equ    CTX_HP, 496                     // [2][dim]: the stream after the final norm at the
+                                                // position before the next token's, and the same
+                                                // where the turn began
+        .equ    CTX_LOG0, 504                   // the logits of a decoded token's pass's first row:
+                                                // [GUESSES + 1] of ([dim] a row's stream, [vocab])
+        .equ    CTX_SIZE, 512
+        .equ    GUESSES, 2                      // tokens the head guesses after a decoded one: no
+                                                // more, for a pass's rows are the token and its
+                                                // guesses, and three rows' states are kept
+        .else
         .equ    CTX_SIZE, 496
+        .endif
         .else
         .ifdef  CPM5
         .equ    CTX_SIZE, 392

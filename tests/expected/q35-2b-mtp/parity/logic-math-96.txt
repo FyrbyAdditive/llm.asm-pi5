@@ -1,0 +1,8 @@
+To find out how many apples Alice has, let's break down the steps logically:
+
+1.  **Start with the initial amount**: Alice begins with **3** apples.
+2.  **Add the new apples**: Bob gives her 4 more.
+    $$3 + 4 = 7$$
+    She now has 7 apples.
+3.  **Subtract the eaten apples**: She eats 2 of them.
+    $$7 -

@@ -1,0 +1,1 @@
+A CPU cache is a small, high-speed memory located physically close to the processor that stores frequently accessed data and instructions. When the CPU requests information, it first checks this cache; if the data is found (a "hit"), it is retrieved instantly, whereas a miss forces the CPU to wait for slower main memory.

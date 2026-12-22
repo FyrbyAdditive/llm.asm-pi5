@@ -19,6 +19,15 @@
 //   void  q8_rows(const void *W, const float *x, float *out, u64 rows,
 //                 u64 K, u64 fused)
 //                  out = W x for 8-bit rows (.asmbin v9), x quantised here
+//   void  f32_rows(const float *W, const float *x, float *out, u64 rows,
+//                  u64 K, u64 alone)
+//                  out = W x for rows of floats (.asmbin v10, the files with
+//                  the head: MODEL=q35-2b-mtp, q35-4b-mtp, D29)
+//   void  q8v(const float *x, void *out, u64 K)
+//   void  q8_dots(const void *W, const void *q, float *out, u64 rows, u64 K,
+//                 u64 n, u64 stride)
+//                  those images' in the place of q8_rows: the head's first
+//                  matrix, 8-bit rows, on a pass's vectors together
 //   float soft_eg(float x, float a)        expf(softplus(x) * a)
 //   float sigm(float x)                    1 / (1 + expf(-x))
 //   void  gate_mul(float *out, const float *gate, u64 n)
@@ -53,6 +62,12 @@
 //              scale times d, rounded), fused into the running sum for a
 //              vector llama.cpp takes alone and rounded first for one it
 //              takes among four (engine/cpm5mm.s has which)
+//   f32_rows   ggml-cpu.c, ggml_compute_forward_mul_mat on floats: a call of
+//              four tokens or more is llamafile's (llamafile/sgemm.cpp,
+//              tinyBLAS): a cell is one sum of four lanes, fused, over each
+//              4, the lanes then first and second, third and fourth, then
+//              those. Fewer, and a decoded token, is ggml_vec_dot_f32's, as
+//              gdn has it
 //   soft_eg    unary-ops.cpp, softplus: x above 20, or log1pf(expf(x)); the
 //              C library's expf (engine/lfm3x.s, ll_expf) and its log1pf
 //   sigm, gate_mul     vec.h, ggml_vec_sigmoid_f32: the C library's expf
@@ -257,19 +272,14 @@ fn l2n
         xtn     v\a\().4h, v\a\().4s
         xtn2    v\a\().8h, v\b\().4s
 .endm
-fn q8_rows
-        sub     sp, sp, #Q8_SCR
-        mov     x9, sp
-        add     x10, sp, x4
-        add     x11, x1, x4, lsl #2
-        mov     w12, #127
-        scvtf   s26, w12
-        fmov    s27, #1.0
-1:      ldp     q0, q1, [x1]
-        ldp     q2, q3, [x1, #32]
-        ldp     q4, q5, [x1, #64]
-        ldp     q6, q7, [x1, #96]
-        add     x1, x1, #128
+// q8q: quantize_row_q8_0 of the floats at \in up to x11, the values to \out and a
+// scale for each 32 to x10; s26 has 127 and s27 1. Uses v0-v7, v16-v23.
+.macro  q8q in, out
+1:      ldp     q0, q1, [\in]
+        ldp     q2, q3, [\in, #32]
+        ldp     q4, q5, [\in, #64]
+        ldp     q6, q7, [\in, #96]
+        add     \in, \in, #128
         fabs    v16.4s, v0.4s
         fabs    v17.4s, v1.4s
         fabs    v18.4s, v2.4s
@@ -302,9 +312,20 @@ fn q8_rows
         xtn2    v0.16b, v2.8h
         xtn     v4.8b, v4.8h
         xtn2    v4.16b, v6.8h
-        stp     q0, q4, [x9], #32
-        cmp     x1, x11
+        stp     q0, q4, [\out], #32
+        cmp     \in, x11
         b.lo    1b
+.endm
+        .ifndef Q35_MTP
+fn q8_rows
+        sub     sp, sp, #Q8_SCR
+        mov     x9, sp
+        add     x10, sp, x4
+        add     x11, x1, x4, lsl #2
+        mov     w12, #127
+        scvtf   s26, w12
+        fmov    s27, #1.0
+        q8q     x1, x9
 3:      mov     x9, sp                          // a row
         add     x10, sp, x4
         add     x12, x0, x4                     // its scales
@@ -334,6 +355,117 @@ fn q8_rows
         b.ne    3b
         add     sp, sp, #Q8_SCR
         ret
+        .else
+// ----------------------------------------------------------------------------
+// void q8v(const float *x, void *out, u64 K)
+// The head's input as its first matrix takes it: K values quantised as
+// q8_rows does a vector, the values to out and a scale as a float for each 32
+// behind them. K a multiple of 32.
+// void q8_dots(const void *W, const void *q, float *out, u64 rows, u64 K,
+//              u64 n, u64 stride)
+// out[r] = row r of W, from the row at W, on each of n vectors as q8v left
+// them, a vector's sums fused; a vector and its out lie a stride after the
+// one before. Uses x9-x16, v0-v7.
+// ----------------------------------------------------------------------------
+fn q8v
+        add     x10, x1, x2
+        add     x11, x0, x2, lsl #2
+        mov     w12, #127
+        scvtf   s26, w12
+        fmov    s27, #1.0
+        q8q     x0, x1
+        ret
+
+fn q8_dots
+1:      add     x12, x0, x4                     // the row's scales
+        mov     x13, x1
+        mov     x14, x2
+        mov     x15, x5
+2:      mov     x9, x0
+        mov     x10, x12
+        mov     x11, x13
+        add     x16, x13, x4                    // the vector's
+        movi    d0, #0
+3:      ldp     q1, q2, [x9], #32
+        ldp     q3, q4, [x11], #32
+        movi    v5.2d, #0
+        sdot    v5.4s, v1.16b, v3.16b
+        sdot    v5.4s, v2.16b, v4.16b
+        addv    s5, v5.4s
+        scvtf   s5, s5
+        ldr     h6, [x10], #2
+        ldr     s7, [x16], #4
+        fcvt    s6, h6
+        fmul    s6, s6, s7
+        fmadd   s0, s5, s6, s0
+        cmp     x9, x12
+        b.lo    3b
+        str     s0, [x14]
+        add     x13, x13, x6
+        add     x14, x14, x6
+        subs    x15, x15, #1
+        b.ne    2b
+        mov     x0, x10
+        add     x2, x2, #4
+        subs    x3, x3, #1
+        b.ne    1b
+        ret
+        .endif
+
+        .ifdef  Q35_MTP
+// ----------------------------------------------------------------------------
+// void f32_rows(const float *W, const float *x, float *out, u64 rows, u64 K,
+//               u64 alone)
+// rows a multiple of 4, K of 16. A call's rows four at a time, a cell's sum
+// each; a token alone a row at a time, its four sums.
+// Uses x9-x13, v0-v4, v16-v23.
+// ----------------------------------------------------------------------------
+fn f32_rows
+        cbnz    x5, 3f
+1:      add     x9, x0, x4, lsl #2
+        add     x10, x9, x4, lsl #2
+        add     x11, x10, x4, lsl #2
+        mov     x12, x1
+        mov     x13, x9
+        zero4
+2:      ldr     q4, [x12], #16
+        ldr     q16, [x0], #16
+        ldr     q17, [x9], #16
+        ldr     q18, [x10], #16
+        ldr     q19, [x11], #16
+        fmla    v0.4s, v16.4s, v4.4s
+        fmla    v1.4s, v17.4s, v4.4s
+        fmla    v2.4s, v18.4s, v4.4s
+        fmla    v3.4s, v19.4s, v4.4s
+        cmp     x0, x13
+        b.lo    2b
+        faddp   v0.4s, v0.4s, v1.4s
+        faddp   v2.4s, v2.4s, v3.4s
+        faddp   v0.4s, v0.4s, v2.4s
+        str     q0, [x2], #16
+        mov     x0, x11
+        subs    x3, x3, #4
+        b.ne    1b
+        ret
+3:      mov     x12, x1
+        add     x13, x0, x4, lsl #2
+        zero4
+4:      ldp     q16, q17, [x0], #32
+        ldp     q18, q19, [x0], #32
+        ldp     q20, q21, [x12], #32
+        ldp     q22, q23, [x12], #32
+        fmla    v0.4s, v16.4s, v20.4s
+        fmla    v1.4s, v17.4s, v21.4s
+        fmla    v2.4s, v18.4s, v22.4s
+        fmla    v3.4s, v19.4s, v23.4s
+        cmp     x0, x13
+        b.lo    4b
+        red
+        str     s0, [x2], #4
+        subs    x3, x3, #1
+        b.ne    3b
+        ret
+        .endif
 
 // ----------------------------------------------------------------------------
 // float sigm(float x)

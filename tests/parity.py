@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Whole-engine parity: run tests/run.s on the parity prompts and compare the
 reply bytes and both token lists with the oracle's recordings in
-tests/expected/parity, at each thread count; and where the recordings have
-texts for the tokenizer alone, each text's ids, once.
+tests/expected/parity, at each thread count; where the recordings have
+texts for the tokenizer alone, each text's ids, once; and for a file with
+the head (D29), that half of its guesses over the prompts are the token that
+came.
 
 Usage: parity.py --run build/test/run --model models/qwen3-0.6b-q8_0.asmbin
                  [--threads 1,4] [--prefix "qemu-aarch64 -cpu cortex-a76"]
@@ -29,6 +31,7 @@ def main():
 
     manifest = json.load(open(os.path.join(args.expected, "MANIFEST.json")))
     failed = False
+    made = right = 0            # the head's guesses (D29), where the test program says them
     for p in manifest["prompts"]:
         want = {
             "text": open(os.path.join(args.expected, p["name"] + ".txt"), "rb").read(),
@@ -42,6 +45,9 @@ def main():
             err = r.stderr.decode(errors="replace")
             m_p = re.search(r"PROMPT_TOKENS:([0-9,]*)", err)
             m_g = re.search(r"GEN_TOKENS:([0-9,]*)", err)
+            m_h = re.search(r"GUESSES:(\d+),(\d+)", err)
+            if m_h:
+                made, right = made + int(m_h.group(1)), right + int(m_h.group(2))
             got = {"text": r.stdout, "prompt": m_p.group(1) if m_p else None,
                    "gen": m_g.group(1) if m_g else None}
             bad = [k for k in want if got[k] != want[k]]
@@ -56,6 +62,13 @@ def main():
             else:
                 print(f"  ok    {p['name']:16s} threads={t}  {p['prompt_tokens']} prompt, "
                       f"{p['gen_tokens']} generated tokens, {len(want['text'])} bytes")
+    if made or os.environ.get("REFS", "").endswith("-mtp"):
+        # No oracle says which tokens a head guesses, and a wrong guess costs time and no token: so what is held is
+        # that half of them are the token that came, which a head that is read or run wrongly does not reach.
+        bad = 2 * right < made or not made
+        failed |= bad
+        print(f"  {'FAIL' if bad else 'ok  '}  the head's guesses   {made} made, {right} the token that came"
+              + (": under half" if bad else ""))
     for i, x in enumerate(manifest.get("texts", [])):          # the tokenizer alone (tests/lfm3_record.py)
         r = subprocess.run(shlex.split(args.prefix) + [args.run, args.model, args.threads.split(",")[0], "1", "0", x["text"]],
                            capture_output=True)

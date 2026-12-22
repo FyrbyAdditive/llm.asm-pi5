@@ -287,6 +287,18 @@ fn par_gdn
         mov     x2, x1
         mov     x3, #8
         b       run
+        .ifdef  Q35_MTP
+// ----------------------------------------------------------------------------
+// void par_eh(const u64 *regs, u64 rows)
+// The head's first matrix on a pass's rows (the images for a file with the
+// head, D29): each core its share of the matrix's rows, through
+// engine/q35.s's eh_range.
+// ----------------------------------------------------------------------------
+fn par_eh
+        mov     x2, x1
+        mov     x3, #10
+        b       run
+        .endif
         .endif
 
         .ifndef CPM5                            // (MiniCPM5's is 6-bit rows as a layer's)
@@ -555,6 +567,10 @@ share:  adrl    x9, g_pool
         .ifdef  Q35
         cmp     x12, #8
         b.eq    gdn_range                       // (registers, -, -, first, last)
+        .ifdef  Q35_MTP
+        cmp     x12, #10
+        b.eq    eh_range                        // (registers, -, -, first, last)
+        .endif
         .endif
         .ifndef CPM5
         cmp     x12, #7

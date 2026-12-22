@@ -5,7 +5,8 @@ way from the same llama.cpp (docs/DESIGN.md, D27), with prompts of its own
 besides: numbers after runs of spaces, which its two files' tokenizers cut
 differently, and a prompt longer than llama.cpp takes in one piece. With
 REFS=q35-0.8b, q35-2b or q35-4b Qwen3.5's (D28), with MiniCPM5's prompts; its
-prompts have no token before the first tag. --prompts records the prompts
+prompts have no token before the first tag. REFS=q35-2b-mtp and q35-4b-mtp
+are the files with the head (D29), recorded the same way, without a draft. --prompts records the prompts
 alone and leaves the conversations as they are. With the prompts go four
 texts' ids, for the tokenizer alone (TEXTS).
 

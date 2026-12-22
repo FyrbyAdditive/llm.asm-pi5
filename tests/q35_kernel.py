@@ -16,6 +16,10 @@ tests/lfm3_kernel.py --shared --head 256.
   the 5-bit rows   the same
   the 6-bit rows   the same, fused or rounded first by the vector's place
   the 8-bit rows   a recurrent layer's beta and alpha, fused or rounded first
+  rows of floats   the same two in a file with the head (--floats; D29): a
+                   call's sum, and a token's alone
+  the head's first matrix (--floats, in the place of the 8-bit rows): its
+                   input quantised, and 8-bit rows on a pass's inputs together
   the embedding    a 6-bit row as floats
   the rotation     of a head's first 64, pairs 32 apart
   attention        eight heads on two kv heads and sixteen on four, of 256
@@ -26,7 +30,7 @@ tests/lfm3_kernel.py --shared --head 256.
 --wide adds batches on 6-bit rows of 9216, the 4B's feed-forward's, which only
 its image opens two of at a time (engine/cpm5mm.s, CHUNK6).
 
-Usage: q35_kernel.py --driver build/test-q35-0.8b/kt [--run "qemu-aarch64 -cpu cortex-a76"] [--wide]
+Usage: q35_kernel.py --driver build/test-q35-0.8b/kt [--run "qemu-aarch64 -cpu cortex-a76"] [--wide] [--floats]
 """
 import argparse
 import os
@@ -98,6 +102,14 @@ def rows8(W, wd, x, fused):
         sc = (wd[:, b].astype(f32) * xd[b]).astype(f32)
         acc = fma(s[:, b], sc, acc) if fused else (acc + (s[:, b] * sc).astype(f32)).astype(f32)
     return acc
+
+
+def rowsf(W, x):
+    """llamafile's tinyBLAS on floats: a cell is one sum of four lanes, fused."""
+    acc = np.zeros((len(W), 4), f32)
+    for o in range(0, W.shape[1], 4):
+        acc = fma(W[:, o:o + 4], x[o:o + 4], acc)
+    return ((acc[:, 0] + acc[:, 1]).astype(f32) + (acc[:, 2] + acc[:, 3]).astype(f32)).astype(f32)
 
 
 # --- the state ---
@@ -183,6 +195,7 @@ def main():
     ap.add_argument("--driver", required=True)
     ap.add_argument("--run", default="", help="command prefix, e.g. qemu-aarch64 -cpu cortex-a76")
     ap.add_argument("--wide", action="store_true", help="the 4B's image: batches on 6-bit rows of 9216 too")
+    ap.add_argument("--floats", action="store_true", help="an image for a file with the head: rows of floats")
     args = ap.parse_args()
     rng = np.random.default_rng(28)
     cases = []
@@ -232,7 +245,7 @@ def main():
                  b"".join(rows6(W, x[i], i >= four).astype("<f4").tobytes() for i in range(v)))
 
     # the 8-bit rows
-    for n, k in ((32, 1024), (32, 2048), (64, 2560), (2, 32)):
+    for n, k in ((32, 1024), (32, 2048), (64, 2560), (2, 32)) if not args.floats else ():
         for c in range(7):
             x = vector(rng, max(k, 256), c)[:k]
             W = rng.integers(-127, 128, (n, k), dtype=np.int8)
@@ -245,6 +258,36 @@ def main():
                 case("8-bit rows", f"{n} rows of {k}, case {c}, " + ("fused" if fused else "rounded first"),
                      record(51, [("b", 0), ("b", 1), n, k, fused], [X.rows_q8(blk).tobytes(), x.tobytes()], 4 * n),
                      rows8(W, wd, x, fused).astype("<f4").tobytes())
+
+    # rows of floats: a call of four tokens or more, and a token alone
+    for n, k in ((32, 2048), (64, 2560), (32, 1024), (4, 16)) if args.floats else ():
+        for c in range(7):
+            x = vector(rng, max(k, 256), c)[:k]
+            W = (rng.standard_normal((n, k)) * rng.uniform(1e-3, 0.5)).astype(f32)
+            W[rng.integers(0, n)] = 0
+            for one, want in ((0, rowsf(W, x)), (1, dot(W, x))):
+                case("rows of floats", f"{n} rows of {k}, case {c}, " + ("a token alone" if one else "a call's"),
+                     record(54, [("b", 0), ("b", 1), n, k, one], [W.tobytes(), x.tobytes()], 4 * n), want.astype("<f4").tobytes())
+
+    # the head's first matrix: its input quantised, and 8-bit rows on a pass's inputs together
+    for n, k, m in ((20, 64, 3), (600, 2048, 2), (300, 4096, 1), (200, 5120, 1), (24, 64, 1)) if args.floats else ():
+        for c in range(7):
+            xs = [vector(rng, max(k, 256), (c + j) % 7)[:k] for j in range(m)]
+            W = rng.integers(-127, 128, (n, k), dtype=np.int8)
+            wd = (np.abs(rng.standard_normal((n, k // 32))) * rng.uniform(1e-4, 0.02)).astype(np.float16)
+            if c == 4:
+                W[:] = rng.choice(np.array([-128, 127], np.int8), W.shape)
+            wd[rng.integers(0, n), rng.integers(0, k // 32)] = 0
+            blk = np.concatenate([wd.view(np.uint8).reshape(n, k // 32, 2), W.view(np.uint8).reshape(n, k // 32, 32)], axis=2)
+            qs = []
+            for x in xs:
+                q, d = quant8(x)
+                qs.append(q.astype(np.int8).tobytes() + d.astype("<f4").tobytes())
+            case("the head's first matrix", f"{k} values quantised, case {c}", record(55, [("b", 0), k], [xs[0].tobytes()], k + k // 8), qs[0])
+            stride = 4 * n
+            case("the head's first matrix", f"{n} rows of {k} on {m}, case {c}",
+                 record(56, [("b", 0), ("b", 1), n, k, m, stride], [X.rows_q8(blk).tobytes(), b"".join(q.ljust(stride, b"\0") for q in qs)], stride * m),
+                 b"".join(rows8(W, wd, x, True).astype("<f4").tobytes() for x in xs))
 
     # the embedding: a 6-bit row as floats
     for k in (1024, 2048, 2560, 256):

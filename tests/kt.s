@@ -6,7 +6,7 @@
 // with the oracle's bytes; op 40 is this tree's own, for tests/head2.py, and
 // with LFM3 ops 9, 10, 12, 26 to 30 and 41 on are its routines, which
 // tests/lfm3_kernel.py holds to NumPy (46 is its output layer in two stages;
-// 47 to 53 are Qwen3.5's, for tests/q35_kernel.py). The
+// 47 to 56 are Qwen3.5's, for tests/q35_kernel.py). The
 // record layout is the one the vectors in
 // tests/expected/kernels were recorded with (jpr5/llm.asm aarch64/tests):
 //
@@ -797,6 +797,7 @@ h_l2n:                                          // a0 128 floats, a1 eps
         ldr     s0, [x19, #A1]
         call    l2n
         b       after
+        .ifndef Q35_MTP
 h_q8:                                           // a0 rows, a1 x, a2 how many rows, a3 K, a4 fused
         buf     x0, A0
         buf     x1, A1
@@ -806,6 +807,33 @@ h_q8:                                           // a0 rows, a1 x, a2 how many ro
         ldr     x5, [x19, #A4]
         call    q8_rows
         b       after
+        .else
+h_q8v:                                          // a0 x, a1 K
+        buf     x0, A0
+        buf     x1, OUT_OFF
+        ldr     x2, [x19, #A1]
+        call    q8v
+        b       after
+h_q8d:                                          // a0 rows, a1 vectors as q8v leaves them, a2 how many rows,
+        buf     x0, A0                          // a3 K, a4 vectors, a5 bytes from one to the next
+        buf     x1, A1
+        buf     x2, OUT_OFF
+        ldr     x3, [x19, #A2]
+        ldr     x4, [x19, #A3]
+        ldr     x5, [x19, #A4]
+        ldr     x6, [x19, #A5]
+        call    q8_dots
+        b       after
+h_f32:                                          // a0 rows, a1 x, a2 how many rows, a3 K, a4 alone
+        buf     x0, A0
+        buf     x1, A1
+        buf     x2, OUT_OFF
+        ldr     x3, [x19, #A2]
+        ldr     x4, [x19, #A3]
+        ldr     x5, [x19, #A4]
+        call    f32_rows
+        b       after
+        .endif
 h_gate_mul:                                     // a0 floats, a1 as many gates, a2 how many
         buf     x0, OUT_OFF
         buf     x1, A0
@@ -869,9 +897,15 @@ ops:
         op      48, h_conv4
         op      49, h_silu_n
         op      50, h_l2n
-        op      51, h_q8
         op      52, h_soft
         op      53, h_gate_mul
+        .ifdef  Q35_MTP
+        op      54, h_f32
+        op      55, h_q8v
+        op      56, h_q8d
+        .else
+        op      51, h_q8
+        .endif
         .endif
         .ifndef CPM5
         op      44, h_out

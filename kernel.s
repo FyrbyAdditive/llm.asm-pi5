@@ -642,6 +642,22 @@ fn generate
         ldr     w12, [x11, x21, lsl #2]
         cmp     w12, w23
         b.eq    23f                             // then its row is this token's
+        .ifdef  Q35_MTP
+20:     str     w23, [x11, x21, lsl #2]         // a pass: the token, and when the
+        ldr     s0, [x29, #F_TEMP]              // pick is greedy the head's guesses
+        fcmp    s0, #0.0                        // after it (engine/q35.s, head_n),
+        cset    x2, le                          // which first takes the rows of
+        mov     x0, x21                         // the last pass that the picks
+        mov     x1, #1                          // agreed to; after the prompt, one
+        cbz     w9, 21f                         // row on what the prompt left
+        add     x0, x9, #1
+        sub     x1, x21, x9
+        orr     x2, x2, #6
+21:     bl      head_n
+        add     x1, x0, #1
+        ldr     x11, [x19, #CTX_HIST]
+        add     x0, x11, x21, lsl #2
+        .else
 20:     add     x0, x11, x21, lsl #2            // a pass: the token, and when the
         str     w23, [x0]                       // pick is greedy and it and the
         mov     x1, #1                          // one before have come together
@@ -666,6 +682,7 @@ fn generate
         mov     x1, #3
         cmp     x15, x1
         csel    x1, x15, x1, lo
+        .endif
 22:     add     x10, x21, x1
         sub     x10, x10, #1
         stp     w21, w10, [x29, #F_PASS]
@@ -681,7 +698,22 @@ fn generate
         bl      row_logits
         add     x21, x21, #1
         b       12b
-13:     bl      timer_ns
+13:
+        .ifdef  Q35_MTP
+        ldr     w9, [x29, #F_PASS]              // the head's rows for what the picks
+        ldr     x10, [x19, #CTX_MAX_SEQ]        // agreed to of the last pass, and its
+        cmp     w9, #0                          // stream kept for the token after
+        ccmp    x21, x10, #2, ne
+        b.hs    131f
+        ldr     x11, [x19, #CTX_HIST]
+        str     w23, [x11, x21, lsl #2]
+        add     x0, x9, #1
+        sub     x1, x21, x9
+        mov     x2, #6
+        bl      head_n
+131:
+        .endif
+        bl      timer_ns
         sub     x28, x0, x28
 
         ldr     x9, [x25, #O_SINGLE]            // close the turn in the cache

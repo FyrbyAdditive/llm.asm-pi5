@@ -1,0 +1,3 @@
+### The Hierarchy of CPU Caches
+
+Modern CPUs rely on **cache memory** to speed up data access, bypassing the much slower main memory (RAM). The hierarchy of caches is designed to balance **speed** (latency) with **capacity**. As you move down the hierarchy, access times decrease, but

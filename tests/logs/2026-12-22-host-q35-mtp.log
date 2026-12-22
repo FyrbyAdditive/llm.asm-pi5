@@ -1,0 +1,84 @@
+Qwen3.5 with the head (D29): the checks on the computer, 22 Dec 2026.
+Each line is a make target; ok and fail count its checks.
+
+The two models' suites:
+q35-2b-mtp test ok=319 fail=0 EXIT 0
+q35-2b-mtp test-qemu ok=24 fail=0 EXIT 0
+q35-2b-mtp test-a76 ok=19 fail=0 EXIT 0
+q35-2b-mtp test-serial ok=11 fail=0 EXIT 0
+q35-4b-mtp test ok=319 fail=0 EXIT 0
+q35-4b-mtp test-qemu ok=24 fail=0 EXIT 0
+q35-4b-mtp test-a76 ok=19 fail=0 EXIT 0
+q35-4b-mtp test-serial ok=11 fail=0 EXIT 0
+
+The head's guesses over each model's seven prompts at 1, 2, 3, 4 and 8 threads (tests/parity.py):
+  ok    the head's guesses   2360 made, 1585 the token that came
+  ok    the head's guesses   2260 made, 1635 the token that came
+
+Its routines against NumPy, natively and on an emulated Cortex-A76 (tests/q35_kernel.py --floats):
+  ok    Qwen3.5's rows of floats: 56 cases, every bit NumPy's
+  ok    Qwen3.5's the head's first matrix: 70 cases, every bit NumPy's
+  ok    Qwen3.5's rows of floats: 56 cases, every bit NumPy's
+  ok    Qwen3.5's the head's first matrix: 70 cases, every bit NumPy's
+  ok    Qwen3.5's rows of floats: 56 cases, every bit NumPy's
+  ok    Qwen3.5's the head's first matrix: 70 cases, every bit NumPy's
+  ok    Qwen3.5's rows of floats: 56 cases, every bit NumPy's
+  ok    Qwen3.5's the head's first matrix: 70 cases, every bit NumPy's
+
+The other models' make test with the changed tests:
+0.6b test ok=304 fail=0 EXIT 0
+1.7b test ok=308 fail=0 EXIT 0
+lfm3 test ok=286 fail=0 EXIT 0
+cpm5-1b test ok=306 fail=0 EXIT 0
+cpm5-2b test ok=306 fail=0 EXIT 0
+q35-0.8b test ok=316 fail=0 EXIT 0
+q35-2b test ok=316 fail=0 EXIT 0
+q35-4b test ok=316 fail=0 EXIT 0
+
+Every image of the models without the head, built from the commit before and from this one
+(a scratch script: 44 of Qwen3, 14 of LFM3, 28 of MiniCPM5, 42 of Qwen3.5), name, bytes and crc32,
+the two lists compared:
+128 images before, 128 after, 0 lines differ
+
+Guesses that are the token that came, over the seven prompts and each conversation's first turn at
+4 threads (a scratch script on the test program's GUESSES line; G guesses a pass, rows the output
+layer's rows a guess is read from; the tree has G=2 and every row, the others are scratch builds):
+2b G=2 rows=248320 all: tokens 1712 made 1464 right 967: 66.1% right, 2.30 tokens a pass
+2b G=1 rows=98304 all: tokens 1712 made 968 right 731: 75.5% right, 1.75 tokens a pass
+2b G=1 rows=64000 all: tokens 1712 made 978 right 721: 73.7% right, 1.73 tokens a pass
+2b G=1 rows=32000 all: tokens 1712 made 988 right 711: 72.0% right, 1.71 tokens a pass
+2b G=2 rows=32000 all: tokens 1712 made 1546 right 926: 59.9% right, 2.18 tokens a pass
+2b G=2 rows=64000 all: tokens 1712 made 1512 right 943: 62.4% right, 2.23 tokens a pass
+2b G=1 rows=248320 all: tokens 1712 made 961 right 738: 76.8% right, 1.76 tokens a pass
+2b G=2 rows=98304 all: tokens 1712 made 1484 right 957: 64.5% right, 2.27 tokens a pass
+4b G=1 rows=64000 all: tokens 1631 made 902 right 718: 79.6% right, 1.79 tokens a pass
+4b G=1 rows=32000 all: tokens 1631 made 916 right 704: 76.9% right, 1.76 tokens a pass
+4b G=1 rows=98304 all: tokens 1631 made 894 right 726: 81.2% right, 1.80 tokens a pass
+4b G=2 rows=32000 all: tokens 1631 made 1418 right 911: 64.2% right, 2.27 tokens a pass
+4b G=2 rows=64000 all: tokens 1631 made 1392 right 924: 66.4% right, 2.31 tokens a pass
+4b G=1 rows=248320 all: tokens 1631 made 883 right 737: 83.5% right, 1.82 tokens a pass
+4b G=2 rows=98304 all: tokens 1631 made 1350 right 945: 70.0% right, 2.38 tokens a pass
+4b G=2 rows=248320 all: tokens 1631 made 1320 right 960: 72.7% right, 2.43 tokens a pass
+
+More guesses a pass, with as many states more kept (the scratch tuning tree's test program, its
+arguments as symbols; tokens: tests/parity.py at 4 threads, then the guesses as above):
+2b guesses=3 grows=0 cores4=3 cores6=4: tokens ok=11 fail=0 all: tokens 1712 made 1932 right 1055: 54.6% right, 2.61 tokens a pass
+2b guesses=4 grows=0 cores4=3 cores6=4: tokens ok=11 fail=0 all: tokens 1712 made 2392 right 1101: 46.0% right, 2.80 tokens a pass
+2b guesses=5 grows=0 cores4=3 cores6=4: tokens ok=11 fail=0 all: tokens 1712 made 2845 right 1130: 39.7% right, 2.94 tokens a pass
+4b guesses=3 grows=0 cores4=3 cores6=4: tokens ok=11 fail=0 all: tokens 1631 made 1665 right 1065: 64.0% right, 2.88 tokens a pass
+4b guesses=4 grows=0 cores4=3 cores6=4: tokens ok=11 fail=0 all: tokens 1631 made 2044 right 1109: 54.3% right, 3.12 tokens a pass
+4b guesses=5 grows=0 cores4=3 cores6=4: tokens ok=11 fail=0 all: tokens 1631 made 2425 right 1135: 46.8% right, 3.29 tokens a pass
+
+The same tree with other settings, tokens at 1 and 4 threads and every logit (tests/lfm3_record.py
+--verify), and its suites:
+mtpx 2b test ok=318 fail=0 EXIT 0
+mtpx 2b test-qemu ok=24 fail=0 EXIT 0
+2b guesses=3 grows=64000 cores4=2 cores6=2: tokens ok=18 fail=0 logits ok=29 fail=0 all: tokens 1712 made 2010 right 1029: 51.2% right, 2.51 tokens a pass
+2b guesses=5 grows=32000 cores4=4 cores6=3: tokens ok=18 fail=0 logits ok=29 fail=0 all: tokens 1712 made 3100 right 1079: 34.8% right, 2.70 tokens a pass
+2b guesses=1 grows=0 cores4=3 cores6=4: tokens ok=18 fail=0 logits ok=29 fail=0 all: tokens 1712 made 961 right 738: 76.8% right, 1.76 tokens a pass
+2b guesses=0 grows=0 cores4=2 cores6=4: tokens ok=18 fail=0 logits ok=29 fail=0 all: tokens 1712 made 0 right 0: 0.0% right, 1.00 tokens a pass
+2b guesses=4 grows=98304 cores4=3 cores6=2: tokens ok=18 fail=0 logits ok=29 fail=0 all: tokens 1712 made 2428 right 1092: 45.0% right, 2.76 tokens a pass
+mtpx 4b test ok=318 fail=0 EXIT 0
+mtpx 4b test-qemu ok=24 fail=0 EXIT 0
+4b guesses=3 grows=64000 cores4=2 cores6=2: tokens ok=18 fail=0 logits ok=29 fail=0 all: tokens 1631 made 1776 right 1028: 57.9% right, 2.70 tokens a pass
+4b guesses=5 grows=32000 cores4=4 cores6=3: tokens ok=18 fail=0 logits ok=29 fail=0 all: tokens 1631 made 2745 right 1071: 39.0% right, 2.91 tokens a pass

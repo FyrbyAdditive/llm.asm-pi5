@@ -38,21 +38,22 @@ BUILD   := build
 A76     := qemu-aarch64 -cpu cortex-a76
 
 MODEL   ?= 0.6b
-ifeq ($(filter 0.6b 1.7b lfm3 cpm5-1b cpm5-2b q35-0.8b q35-2b q35-4b,$(MODEL)),)
-$(error MODEL is 0.6b, 1.7b, lfm3, cpm5-1b, cpm5-2b, q35-0.8b, q35-2b or q35-4b)
+ifeq ($(filter 0.6b 1.7b lfm3 cpm5-1b cpm5-2b q35-0.8b q35-2b q35-4b q35-2b-mtp q35-4b-mtp,$(MODEL)),)
+$(error MODEL is 0.6b, 1.7b, lfm3, cpm5-1b, cpm5-2b, q35-0.8b, q35-2b, q35-4b, q35-2b-mtp or q35-4b-mtp)
 endif
 # Q35: Qwen3.5. MC: MiniCPM5. CPM: the models on MiniCPM5's kernels
 # (engine/cpm5mm.s), which are both. LFM: the models whose arithmetic is
 # llama.cpp's, those and LFM3, which share what is not their layers' own
 # (engine/lfm3x.s, the tokenizer's pieces, the tests against a recording).
-Q35     := $(filter q35-0.8b q35-2b q35-4b,$(MODEL))
+Q35     := $(filter q35-0.8b q35-2b q35-4b q35-2b-mtp q35-4b-mtp,$(MODEL))
+MTP     := $(filter %-mtp,$(MODEL))
 MC      := $(filter cpm5-1b cpm5-2b,$(MODEL))
 CPM     := $(MC)$(Q35)
 LFM     := $(filter lfm3,$(MODEL))$(CPM)
 Q4K     := $(filter 1.7b,$(MODEL))$(LFM)
 V       := $(if $(CPM),-$(CPM),$(if $(LFM),-lfm3,$(if $(Q4K),-1.7b)))
 QSYM    := $(if $(Q4K),Q4K) $(if $(LFM),LFM3) $(if $(CPM),CPM5) $(if $(filter cpm5-2b,$(MODEL)),CPM5_2B) \
-           $(if $(Q35),Q35) $(if $(filter q35-2b,$(MODEL)),Q35_2B) $(if $(filter q35-4b,$(MODEL)),Q35_4B)
+           $(if $(Q35),Q35) $(if $(filter q35-2b%,$(MODEL)),Q35_2B) $(if $(filter q35-4b%,$(MODEL)),Q35_4B) $(if $(MTP),Q35_MTP)
 K4      := $(if $(CPM),cpm5mm,$(if $(LFM),lfm3mm,$(if $(Q4K),matmul4)))
 ENGINE  := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(Q35),q35x) $(if $(CPM),,head2) tokenizer $(if $(Q35),q35,$(if $(CPM),cpm5,$(if $(LFM),lfm3,transformer)))
 FILE    := models/$(if $(Q35),$(Q35:q35-%=qwen3.5-%)-q4_k_m,$(if $(MC),mini$(MC)-q4_k_m,$(if $(LFM),lfm3-1.7b-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0)))).asmbin
@@ -102,7 +103,7 @@ $(T)/kt.o: tests/kt.s macros.inc engine/constants.inc
 
 $(T)/run.o: tests/run.s macros.inc engine/constants.inc
 	@mkdir -p $(T)
-	$(AS) $(ASFLAGS) $< -o $@
+	$(AS) $(ASFLAGS) $(if $(MTP),--defsym Q35_MTP=1) $< -o $@
 
 KERNELS := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(Q35),q35x) $(if $(CPM),,head2)
 $(T)/kt: $(T)/kt.o $(KERNELS:%=$(T)/%.o)
@@ -149,7 +150,7 @@ $(T)/ser: tests/ser.s serial.s macros.inc
 
 # The 4B's feed-forward's rows are the widest, and only its image opens two of
 # them at a time (engine/cpm5mm.s, CHUNK6).
-WIDE := $(if $(filter q35-4b,$(MODEL)),--wide)
+WIDE := $(if $(filter q35-4b%,$(MODEL)),--wide) $(if $(MTP),--floats)
 test: $(T)/kt $(if $(LFM),,$(T)/kt-exact $(T)/run-exact) $(T)/run $(T)/card $(T)/fb $(T)/rp1 $(T)/ser
 	@echo "== kernel vectors, native"
 	@python3 tests/kernels.py --driver $(T)/kt --sdot $(KQ4)
@@ -241,7 +242,7 @@ DISK     ?= sd
 # Nothing else has a second layout.
 ifneq ($(RAM),)
 ifeq ($(filter 8/rpi5/1.7b 8/rpi5/lfm3 $(CPM:%=8/rpi5/%),$(RAM)/$(BOARD)/$(MODEL)),)
-$(error RAM=8 goes with BOARD=rpi5 and MODEL=1.7b, lfm3, cpm5-1b, cpm5-2b, q35-0.8b, q35-2b or q35-4b, and there is no other RAM=)
+$(error RAM=8 goes with BOARD=rpi5 and MODEL=1.7b, lfm3, cpm5-1b, cpm5-2b, q35-0.8b, q35-2b, q35-4b, q35-2b-mtp or q35-4b-mtp, and there is no other RAM=)
 endif
 endif
 SCREEN   := $(if $(filter rpi5,$(BOARD)),$(if $(filter 0,$(DISPLAY)),,fbcon))
@@ -401,7 +402,7 @@ CPM_SHA  := $(if $(CPM_2B),ec2d5801640099e97d8d7e8003ad4d81f336e757811f03a26173d
 # tools/q35_export.py (D28), whose character classes are Python's
 # unicodedata's too.
 Q35_SIZE := $(Q35:q35-%=%)
-Q35_NAME := Qwen3.5-$(if $(filter 0.8b,$(Q35_SIZE)),0.8B,$(if $(filter 2b,$(Q35_SIZE)),2B,4B))
+Q35_NAME := Qwen3.5-$(if $(filter 0.8b,$(Q35_SIZE)),0.8B,$(if $(filter 2b%,$(Q35_SIZE)),2B,4B))
 Q35_REV_0.8b := 6ab461498e2023f6e3c1baea90a8f0fe38ab64d0
 Q35_REV_2b   := f6d5376be1edb4d416d56da11e5397a961aca8ae
 Q35_REV_4b   := e87f176479d0855a907a41277aca2f8ee7a09523
@@ -411,7 +412,14 @@ Q35_SHA_4b   := 00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4
 Q35_FILE_0.8b := 9068b4bf6d7a9e608405b382059918c45de88a897be187f8255bd700dc05dff5
 Q35_FILE_2b   := 4a9a7bb0dfc8f6b56bc1696c898074df0d56be541db4e4919d95d689dc9eadc9
 Q35_FILE_4b   := c9f6f8e144f6382a9e3e62e58bf3775874bf6a3df942deb249d3040ea50b13c0
-Q35_URL  := https://huggingface.co/unsloth/$(Q35_NAME)-GGUF/resolve/$(Q35_REV_$(Q35_SIZE))
+# The files with the head (D29) are other files: 1.3 GB and 2.8 GB.
+Q35_REV_2b-mtp := e05864f8066d874d5f85aaff007ae57a2a7d1efe
+Q35_REV_4b-mtp := 86835bf9949e4d14d6860f7910b1340ad4f271a9
+Q35_SHA_2b-mtp := 18c92228fc1498a02506f64593f7cc8cc02f406f732a217c6ba99ad1254d4f0b
+Q35_SHA_4b-mtp := 3874209241c9a397e2f62cd3f70f80fd2dfbf0dfccb6838416bdb48a714e8630
+Q35_FILE_2b-mtp := a33cd268c06fd27709f1c2d65837bd7299518ab25dfbbe107510233c4e4b769b
+Q35_FILE_4b-mtp := ebd7ebd8a64ddb98185fe293ae53d0023e27f82128ac7f49e2e10c7bb727c6b5
+Q35_URL  := https://huggingface.co/unsloth/$(Q35_NAME)$(if $(MTP),-MTP)-GGUF/resolve/$(Q35_REV_$(Q35_SIZE))
 Q35_GGUF := models/qwen3.5-$(Q35_SIZE)-gguf/$(Q35_NAME)-Q4_K_M.gguf
 ifneq ($(Q35),)
 FILE_SHA := $(Q35_FILE_$(Q35_SIZE))

@@ -51,6 +51,14 @@ the sixteen bytes of low bits at 16i.
 
 An 8-bit row is K int8 and then K/32 fp16 scales, one for each 32.
 
+A file with the model's head for multi-token prediction (unsloth's
+Qwen3.5-2B-MTP-GGUF, Qwen3.5-4B-MTP-GGUF; D29) is written as .asmbin v10, for
+the MODEL=q35-2b-mtp and q35-4b-mtp images: a recurrent layer's q, k and v
+are 4-bit or 6-bit rows there (bit 3 of the layer's flags says 6-bit), its
+beta and alpha rows of floats, and after the last layer comes the head: its
+three norms, its first matrix as 8-bit rows of 2 dim, and a layer of
+attention. The header's u32 at 120 is the head's place in 64s.
+
 Host tool: Python 3 and numpy, nothing else.
 """
 import hashlib
@@ -65,8 +73,10 @@ from lfm3_export import Gguf
 
 VERSION = 9
 FLAGS = 463
+VERSION_MTP = 10                # a file with the head (D29)
+FLAGS_MTP = 975
 POSITIONS = 8192                # the rotations' table
-GGUF_Q8_0, GGUF_Q4_K, GGUF_Q5_K, GGUF_Q6_K = 8, 12, 13, 14
+GGUF_F32, GGUF_Q8_0, GGUF_Q4_K, GGUF_Q5_K, GGUF_Q6_K = 0, 8, 12, 13, 14
 SCALE = float.fromhex("0x1.356656p-1")          # powf(1e7, -2 / 64)
 ROTATIONS_SHA = "3f75812867c888f549f817a623e88ac1f8199fdca92fc0bfa9239e0bde9cc7aa"
 NAMES = (b"Qwen3.5-0.8B", b"Qwen3.5-2B", b"Qwen3.5-4B")
@@ -132,7 +142,10 @@ def main():
         sys.exit("not Qwen3.5-0.8B, -2B or -4B")
     dim = int(kv[A + "embedding_length"])
     hidden = int(kv[A + "feed_forward_length"])
-    layers = int(kv[A + "block_count"])
+    mtp = int(kv.get(A + "nextn_predict_layers", 0))
+    if mtp > 1:
+        sys.exit("more than one block in the head")
+    layers = int(kv[A + "block_count"]) - mtp
     heads = int(kv[A + "attention.head_count"])
     n_kv = int(kv[A + "attention.head_count_kv"])
     head_dim = int(kv[A + "attention.key_length"])
@@ -175,14 +188,22 @@ def main():
         out.write(cpm.rows_q6k(*g.q6_k("token_embd.weight", vocab, dim, r0, r0 + 8000)).tobytes())
     pad()
     off_layers = out.tell()
-    for l in range(layers):
+    off_head = 0
+    for l in range(layers + mtp):
         p = "blk.%d." % l
         pad()
+        if l == layers:                         # the head: its own vectors and matrix, then a layer of attention
+            off_head = out.tell()
+            for n in ("enorm", "hnorm", "shared_head_norm"):
+                out.write(g.f32(p + "nextn." + n + ".weight").tobytes())
+            pad()
+            out.write(rows_q8(q8_0(g, p + "nextn.eh_proj.weight", dim, 2 * dim)).tobytes())
+            pad()
         head = out.tell()
         out.write(b"\0" * 64)
         out.write(g.f32(p + "attn_norm.weight").tobytes())
         out.write(g.f32(p + "post_attention_norm.weight").tobytes())
-        if l % 4 == 3:
+        if l % 4 == 3 or l == layers:
             out.write(g.f32(p + "attn_q_norm.weight").tobytes())
             out.write(g.f32(p + "attn_k_norm.weight").tobytes())
             pad()
@@ -199,13 +220,21 @@ def main():
                 out.write(a.tobytes())
             taps = g.f32(p + "ssm_conv1d.weight").reshape(chan, 4)                         # [channel][tap]
             out.write(np.ascontiguousarray(taps.T).tobytes())
-            pad()
-            out.write(rows_q5k(q5_k(g, p + "attn_qkv.weight", chan, dim)).tobytes())
+            if mtp:
+                flags |= 8 * matrix(p + "attn_qkv.weight", chan, dim)
+            else:
+                pad()
+                out.write(rows_q5k(q5_k(g, p + "attn_qkv.weight", chan, dim)).tobytes())
             pad()
             out.write(q4(p + "attn_gate.weight", vdim, dim).tobytes())
             pad()
-            out.write(rows_q8(q8_0(g, p + "ssm_beta.weight", vh, dim)).tobytes())
-            out.write(rows_q8(q8_0(g, p + "ssm_alpha.weight", vh, dim)).tobytes())
+            for n in ("ssm_beta.weight", "ssm_alpha.weight"):
+                if mtp:
+                    a = g.f32(p + n)
+                    assert a.size == vh * dim, (n, a.size)
+                    out.write(a.tobytes())
+                else:
+                    out.write(rows_q8(q8_0(g, p + n, vh, dim)).tobytes())
             pad()
             out.write(rows_q5k(q5_k(g, p + "ssm_out.weight", dim, vdim)).tobytes())
         pad()
@@ -231,10 +260,11 @@ def main():
     names = [t.decode() for t in kv["tokenizer.ggml.tokens"]]
     eos = (names.index("<|im_end|>"), names.index("<|endoftext|>"))
     out.seek(0)
-    out.write(struct.pack("<II8I2f4I6Q3I", base.MAGIC, VERSION, dim, hidden, layers, heads, n_kv, head_dim, vocab,
-                          POSITIONS, float(kv[A + "attention.layer_norm_rms_epsilon"]),
-                          float(kv[A + "rope.freq_base"]), eos[0], eos[1], (1 << base.HT_BITS) - 1, FLAGS,
-                          off_tok, off_out, off_layers, off_rot, off_norm, size, vh, kh, 0))
+    out.write(struct.pack("<II8I2f4I6Q3I", base.MAGIC, VERSION_MTP if mtp else VERSION, dim, hidden, layers, heads, n_kv,
+                          head_dim, vocab, POSITIONS, float(kv[A + "attention.layer_norm_rms_epsilon"]),
+                          float(kv[A + "rope.freq_base"]), eos[0], eos[1], (1 << base.HT_BITS) - 1,
+                          FLAGS_MTP if mtp else FLAGS, off_tok, off_out, off_layers, off_rot, off_norm, size, vh, kh,
+                          off_head >> 6))
     out.close()
     print("%s: %d bytes" % (sys.argv[2], size))
 
