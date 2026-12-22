@@ -56,6 +56,9 @@
 // tok/s, 11.40 with them; docs/RPI5.md, 21 Dec 2026). On the 16 GB board the
 // 1B's lie 2.5 GiB apart (a prompt at 186.4 tok/s, 185.2 with LFM3's gap,
 // the reply the same) and the 2B's as LFM3's, the best of those timed.
+// Qwen3-4B's file (D30; the 16 GB board alone) is 2.3 GiB: from 1 GiB it
+// ends before 4, and its copies begin at 4, 7 and 10 GiB, no two streams
+// within 2 GiB of each other. Neither number has been timed.
         .equ    COPIES, 3
         .ifdef  BOARD_RPI5
         .ifdef  RAM8
@@ -74,6 +77,10 @@
         .endif
         .equ    MODEL_AT, 0x40000000
         .else
+        .ifdef  Q3_4B
+        .equ    COPY_GAP, 0xc0000000
+        .equ    MODEL_AT, 0x40000000
+        .else
         .ifdef  CPM5_2B
         .equ    COPY_GAP, 0x98000000
         .else
@@ -88,6 +95,7 @@
         .endif
         .endif
         .equ    MODEL_AT, 0x80000000
+        .endif
         .endif
         .else
         .equ    COPY_GAP, 0x30000000

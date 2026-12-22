@@ -19,9 +19,11 @@ import json
 import os
 import re
 import select
+import struct
 import subprocess
 import sys
 import time
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # The oracle's recordings: tests/expected, or for another model the directory
@@ -54,16 +56,66 @@ def expected(name):
     }
 
 
+INITRD_MOST = 0x7ffff000    # what QEMU (8.2) reads of an initrd: one read(), and Linux gives a call no more
+PIECE = 1 << 30
+MODEL_AT = 0x40000000 + (132 << 20)     # QEMU puts an initrd 128 MiB up in RAM, and with none the device tree there
+TREES = {}
+
+
+def with_model(image, model, machine):
+    """QEMU's arguments that put the model in RAM where the image finds it. A
+    file that -initrd can read is the initrd. A longer one (Qwen3-4B's) goes in
+    as pieces of 1 GiB under build/virt-model/, each through a loader device,
+    with a device tree that names where they lie as the initrd: QEMU's own
+    tree for this machine, dumped, with those two properties' values changed.
+    The Makefile's `run` asks for the same."""
+    size = os.path.getsize(model)
+    if size <= INITRD_MOST:
+        return ["-initrd", model]
+    stem = os.path.join(HERE, "..", "build", "virt-model", os.path.basename(model))
+    os.makedirs(os.path.dirname(stem), exist_ok=True)
+    cmd = []
+    for i in range(-(-size // PIECE)):
+        piece, n = f"{stem}.{i}", min(PIECE, size - i * PIECE)
+        if not (os.path.exists(piece) and os.path.getsize(piece) == n and os.path.getmtime(piece) >= os.path.getmtime(model)):
+            with open(model, "rb") as f, open(piece, "wb") as g:
+                f.seek(i * PIECE)
+                g.write(f.read(n))
+        cmd += ["-device", f"loader,file={piece},addr={MODEL_AT + i * PIECE:#x},force-raw=on"]
+    key = " ".join(machine)
+    if key not in TREES:
+        TREES[key] = f"{stem}.{zlib.crc32(key.encode()):08x}.dtb"
+        subprocess.run(["qemu-system-aarch64", *machine, "-display", "none", "-kernel", image, "-initrd", image,
+                        "-machine", "dumpdtb=" + TREES[key]], check=True, stderr=subprocess.DEVNULL)
+        b = bytearray(open(TREES[key], "rb").read())
+        o_struct, o_strings = struct.unpack_from(">2I", b, 8)
+        want = {"linux,initrd-start": MODEL_AT, "linux,initrd-end": MODEL_AT + size}
+        p = o_struct
+        while want:
+            token, = struct.unpack_from(">I", b, p)             # 1: a node and its name; 3: a property; 9: the end
+            p += 4
+            if token == 1:
+                p = (b.index(b"\0", p) + 4) & ~3
+            elif token == 3:
+                n, name = struct.unpack_from(">2I", b, p)
+                name = bytes(b[o_strings + name:b.index(b"\0", o_strings + name)]).decode()
+                if name in want:
+                    struct.pack_into(">Q", b, p + 8, want.pop(name))
+                p = (p + 8 + n + 3) & ~3
+            elif token == 9:
+                raise SystemExit("qemu.py: QEMU's device tree has no " + ", ".join(want))
+        open(TREES[key], "wb").write(b)
+    return cmd + ["-dtb", TREES[key]]
+
+
 def boot(args, machine, accel, cores, bootargs, lines=(), timeout=3600, ram="4G", model=True, until=None):
     """Run QEMU to power-off. Each of `lines` is typed when the console next
     shows its prompt, as a person would. With `until`, stop as soon as the
     console has shown those bytes (for a boot that ends in a halt, not a
     power-off). Returns the console log and seconds."""
-    cmd = ["qemu-system-aarch64", "-M", machine, *accel, "-smp", str(cores), "-m", ram,
-           "-display", "none", "-serial", "stdio", "-monitor", "none",
-           "-kernel", args.image, "-append", bootargs]
-    if model:
-        cmd += ["-initrd", args.model]
+    cmd = ["qemu-system-aarch64", "-M", machine, *accel, "-smp", str(cores), "-m", ram]
+    cmd += with_model(args.image, args.model, cmd[1:]) if model else []
+    cmd += ["-display", "none", "-serial", "stdio", "-monitor", "none", "-kernel", args.image, "-append", bootargs]
     t = time.time()
     q = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0)
     out, todo, seen = b"", list(lines), 0

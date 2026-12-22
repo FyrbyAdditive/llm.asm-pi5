@@ -3,7 +3,7 @@ llm.asm-pi
 
 A bare-metal image for the Raspberry Pi 5, written in A64 assembly, that
 runs Qwen3-0.6B, or as a second image Qwen3-1.7B, or as a third LFM3-1.7B,
-or as two more MiniCPM5-1B and MiniCPM5-2B.
+or as two more MiniCPM5-1B and MiniCPM5-2B, or as a sixth Qwen3-4B.
 Copyright (c) 2026 Timothy Ellis, Fyrby Additive Manufacturing &
 Engineering, under the MIT licence in the file LICENSE. This file credits
 the work it is built on.
@@ -187,6 +187,34 @@ layout: every weight the vendor's, in another order, with a table of each
 position's rotations added. That file is a changed copy of the vendor's
 work, and the sheet a card made with MODEL=cpm5-1b or cpm5-2b carries says
 so.
+
+
+**Qwen3-4B**
+------------
+
+engine/cpm5.s, engine/cpm5mm.s, engine/lfm3x.s, engine/tokenizer.s
+    As above; assembled for MODEL=4b they run Alibaba Cloud's Qwen team's
+    Qwen3-4B. Its layers are from llama.cpp's reading of the Qwen team's
+    file (ggml-org/llama.cpp @3ea58b1, MIT, as above: src/models/qwen3.cpp),
+    and the arithmetic is llama.cpp's, in those files; a 6-bit row of the
+    embedding as floats is ggml-quants.c's dequantize_row_q6_K, rewritten
+    in engine/cpm5mm.s. The tokenizer's pieces follow llama.cpp's reading
+    of Qwen's rule (src/unicode.cpp, the split it has for "qwen2"), read as
+    a description.
+
+tools/qwen3_export.py
+    Ours, on tools/cpm5_export.py and tools/lfm3_export.py.
+
+The recordings in tests/expected/4b are llama.cpp's tokens and hashes of
+its logits, by tests/lfm3_record.py.
+
+Qwen3-4B is Alibaba Cloud's Qwen team's, under the Apache License 2.0
+(huggingface.co/Qwen/Qwen3-4B, and its file of 4-bit and 6-bit weights at
+huggingface.co/Qwen/Qwen3-4B-GGUF). No file of it is in this repository:
+`make MODEL=4b model` fetches the Qwen team's own Qwen3-4B-Q4_K_M.gguf and
+writes it out again in this engine's layout: every weight the Qwen team's,
+in another order, with a table of each position's rotations added. That
+file is a changed copy of their work, and the sheet a card carries says so.
 
 Both projects are distributed under the MIT licence below, with the
 copyright notice below. That notice is kept in LICENSE beside this project's

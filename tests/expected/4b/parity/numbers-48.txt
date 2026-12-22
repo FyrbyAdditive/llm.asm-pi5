@@ -1,0 +1,9 @@
+Let's break down the problem step by step.
+
+---
+
+### **1. Add 12345 and 678**
+
+$$
+12345 + 678 = 13023
+

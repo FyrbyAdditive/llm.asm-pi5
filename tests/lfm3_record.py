@@ -3,8 +3,10 @@
 or with REFS=cpm5-1b or REFS=cpm5-2b in the environment MiniCPM5's, the same
 way from the same llama.cpp (docs/DESIGN.md, D27), with prompts of its own
 besides: numbers after runs of spaces, which its two files' tokenizers cut
-differently, and a prompt longer than llama.cpp takes in one piece. --prompts
-records the prompts alone and leaves the conversations as they are.
+differently, and a prompt longer than llama.cpp takes in one piece. With
+REFS=4b Qwen3-4B's (D30), with those prompts too and one of source text; its
+turn has no first token. --prompts records the prompts alone and leaves the
+conversations as they are.
 
 LFM3's oracle is llama.cpp on the vendor's file (docs/DESIGN.md, D26): one
 commit of it, built by one compiler for the Cortex-A76's instructions, at 4
@@ -45,12 +47,21 @@ from record_refs import CHATS, PROMPTS, sha256
 
 REFS = os.environ.get("REFS") or "lfm3"
 OUT = os.path.join(HERE, "expected", REFS)
+FIRST = [124894] if REFS == "lfm3" else [] if REFS == "4b" else [0]    # a conversation's first token
 if REFS == "lfm3":
-    BOS, IM_START, IM_END, USER, ASSISTANT, NL = 124894, 124899, 124900, 5922, 63514, 207
+    IM_START, IM_END, USER, ASSISTANT, NL = 124899, 124900, 5922, 63514, 207
     OPEN = ([124901, 124902], [124901])        # what a reply starts after: <think></think>, or thinking <think>
 else:
-    BOS, IM_START, IM_END, USER, ASSISTANT, NL = 0, 130072, 130073, 8448, 130071, 220
-    OPEN = ([8, 130063, 9, 130063], [8, 220])  # <think>, two new lines, </think>, two more; or <think> and one
+    if REFS == "4b":
+        IM_START, IM_END, USER, ASSISTANT, NL = 151644, 151645, 872, 77091, 198
+        OPEN = ([151667, 271, 151668, 271], [])    # <think>, two new lines, </think>, two more; or nothing
+        PROMPTS = PROMPTS + [
+            ("source-32", "What does this print?\n\n```python\ndef f(x):\n    if x % 2 == 0:\n\t\treturn x // 2   # halve\n"
+                          "    return 3 * x + 1\n\n\nprint([f(n) for n in (6, 7, 27)])\n```\n", 32, False),
+        ]
+    else:
+        IM_START, IM_END, USER, ASSISTANT, NL = 130072, 130073, 8448, 130071, 220
+        OPEN = ([8, 130063, 9, 130063], [8, 220])  # <think>, two new lines, </think>, two more; or <think> and one
     PROMPTS = PROMPTS + [
         ("numbers-48", "Add  12345 and   678, then list:\n\n  9 dates after 2026-12-20,\t 3.14159 and 1 000 000.", 48, False),
         # more than 512 tokens in the 1,023 bytes the image takes
@@ -81,7 +92,7 @@ def call(cmd, n, parts, threads=THREADS):
 def prompt_ids(oracle, text, think):
     r = subprocess.run(oracle + ["1", "0", "0", text], capture_output=True, check=True)
     mid = [int(x) for x in re.search(r"PROMPT_TOKENS:([0-9,]*)", r.stderr.decode()).group(1).split(",") if x]
-    return [BOS, IM_START, USER, NL] + mid + [IM_END, NL, IM_START, ASSISTANT, NL] + OPEN[bool(think)]
+    return FIRST + [IM_START, USER, NL] + mid + [IM_END, NL, IM_START, ASSISTANT, NL] + OPEN[bool(think)]
 
 
 def talk(oracle, lines, n, think, ctx):
@@ -94,7 +105,7 @@ def talk(oracle, lines, n, think, ctx):
         fed = sum(map(len, parts))
         if fed and fed + len(prompt) + 64 >= ctx:
             parts, fed = [], 0                  # no room: the conversation starts over
-        prompt = (prompt[1:] if fed else prompt)[:ctx]
+        prompt = (prompt[len(FIRST):] if fed else prompt)[:ctx]
         parts = parts + [prompt]
         fed += len(prompt)
         _, gen, lg, count = call(oracle, n, parts)

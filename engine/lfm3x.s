@@ -1,7 +1,8 @@
 // ============================================================================
 // engine/lfm3x.s -- LFM3's arithmetic outside its matmuls, operation for
 // operation what llama.cpp's CPU code does (docs/DESIGN.md, D26). Only in the
-// image for LFM3-1.7B, where engine/math.s has the same for Qwen3.
+// image for LFM3-1.7B, where engine/math.s has the same for Qwen3, and in
+// MiniCPM5's (D27) and Qwen3-4B's (D30), whose arithmetic is llama.cpp's too.
 //
 // Exported (AAPCS64):
 //   void  rmsnorm(float *out, const float *x, const float *w, u64 n, float eps)
@@ -236,7 +237,7 @@ fn rmsnorm
         b.ne    2b
         ret
 
-        .ifndef CPM5                            // (MiniCPM5's is engine/cpm5mm.s's)
+        .ifndef MC5                             // (MiniCPM5's is engine/cpm5mm.s's)
 // ----------------------------------------------------------------------------
 // void rope_apply(float *vec, const float *cos, const float *sin,
 //                 u64 n_heads, u64 head_dim)
@@ -299,8 +300,9 @@ fn rope_apply
 // prompt at 25.00, 24.96, 24.96 and 24.86, at 24.94 with 16 and 24.75 with 64
 // (the 16 GB board). LFM3's at 19.46 with 16, 19.43 with 8, 19.31 with 4,
 // 19.03 with 2 and 18.95 a cell at a time (the 8 GB board; docs/RPI5.md,
-// 21 Dec 2026).
-        .ifdef  CPM5
+// 21 Dec 2026). Qwen3-4B's is LFM3's, whose heads to a kv head it has: a
+// first guess, not timed.
+        .ifdef  MC5
         .equ    RUN, 4
         .else
         .equ    RUN, 16
@@ -331,7 +333,7 @@ fn attn_range
         b.hs    9f
         ldr     x9, [x19, #CTX_MAX_SEQ]
         lsl     x9, x9, #8                      // a kv head's bytes: HD halves a cell
-        .ifdef  CPM5                            // (MiniCPM5 has eight query heads to
+        .ifdef  MC5                             // (MiniCPM5 has eight query heads to
         lsr     x10, x22, #1                    // a kv head: x22 counts fours of them)
         madd    x9, x10, x9, x20
         .else

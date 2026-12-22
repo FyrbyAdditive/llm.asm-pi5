@@ -204,7 +204,7 @@ h_rope_cs:
         b       after
         .endif
 h_rope_apply:
-        .ifdef  CPM5                            // a0 heads of 128, a1 cos, a2 sin, a3 heads
+        .ifdef  MC5                             // a0 heads of 128, a1 cos, a2 sin, a3 heads
         buf     x0, OUT_OFF
         buf     x1, A0
         ldr     x2, [x19, #A3]
@@ -413,10 +413,14 @@ h_emb:                                          // a0 a row, a1 K
         buf     x0, A0
         buf     x1, OUT_OFF
         ldr     x2, [x19, #A1]
+        .ifdef  Q3_4B
+        call    emb_row6
+        .else
         .ifdef  CPM5
         call    emb_row4
         .else
         call    emb_row
+        .endif
         .endif
         b       after
         .ifndef CPM5                            // (MiniCPM5's is 6-bit rows as a layer's)

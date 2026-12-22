@@ -59,11 +59,11 @@ class Machine:
         self.dir = tempfile.mkdtemp(prefix="llm-")
         path = os.path.join(self.dir, "s")
         accel = qemu.TCG if args.a76 else qemu.KVM
+        machine = ["-M", "virt", *accel, "-smp", "4", "-m", "4G"]
         self.q = subprocess.Popen(
-            ["qemu-system-aarch64", "-M", "virt", *accel, "-smp", "4", "-m", "4G",
-             "-display", "none", "-monitor", "none",
+            ["qemu-system-aarch64", *machine, "-display", "none", "-monitor", "none",
              "-chardev", f"socket,id=llm,path={path},server=on,wait=on", "-serial", "chardev:llm",
-             "-kernel", args.image, "-initrd", args.model, "-append", bootargs],
+             "-kernel", args.image, *qemu.with_model(args.image, args.model, machine), "-append", bootargs],
             stdin=subprocess.DEVNULL)
         for _ in range(100):
             if os.path.exists(path):

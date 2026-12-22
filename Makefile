@@ -12,7 +12,10 @@
 #   MODEL=cpm5-1b   the same for MiniCPM5-1B, and MODEL=cpm5-2b for MiniCPM5-2B
 #                   (docs/DESIGN.md, D27): one engine, engine/cpm5.s, and each its
 #                   recording, tests/expected/cpm5-1b and cpm5-2b.
-#   RAM=8           with BOARD=rpi5 and a MODEL but the 0.6b: the image for the Pi 5 with 8 GB
+#   MODEL=4b        the same for Qwen3-4B (docs/DESIGN.md, D30), on MiniCPM5's
+#                   engine: llama.cpp on the Qwen team's Q4_K_M file is its
+#                   oracle, tests/expected/4b its recording. The 16 GB Pi 5 alone.
+#   RAM=8           with BOARD=rpi5 and a MODEL but the 0.6b and the 4b: the image for the Pi 5 with 8 GB
 #                   (docs/DESIGN.md, D20). Without it, the one for 16 GB.
 #   make run        chat with it in QEMU; ARGS='prompt="..." max_tokens=64' for bootargs
 #   make test-qemu  boot it in QEMU and compare with the oracle
@@ -26,7 +29,8 @@
 #   make kbench     the kernel bench for BOARD (tests/kbench.s, tests/kbench.py)
 #   make loader     the development loader for BOARD (tests/loader.s)
 #   make model      fetch the model's checkpoint and export it (MODEL=1.7b for the larger,
-#                   MODEL=lfm3 for LFM3's file, MODEL=cpm5-1b or cpm5-2b for MiniCPM5's)
+#                   MODEL=lfm3 for LFM3's file, MODEL=cpm5-1b or cpm5-2b for MiniCPM5's,
+#                   MODEL=4b for Qwen3-4B's)
 #   make parts      fetch Raspberry Pi's device tree for the Pi 5
 #   make card       with BOARD=rpi5 and CARD=/where/it/is/mounted: the image, the
 #                   model and the parts onto a mounted FAT32 card, stick or drive
@@ -38,20 +42,22 @@ BUILD   := build
 A76     := qemu-aarch64 -cpu cortex-a76
 
 MODEL   ?= 0.6b
-ifeq ($(filter 0.6b 1.7b lfm3 cpm5-1b cpm5-2b,$(MODEL)),)
-$(error MODEL is 0.6b, 1.7b, lfm3, cpm5-1b or cpm5-2b)
+ifeq ($(filter 0.6b 1.7b lfm3 cpm5-1b cpm5-2b 4b,$(MODEL)),)
+$(error MODEL is 0.6b, 1.7b, lfm3, cpm5-1b, cpm5-2b or 4b)
 endif
-# CPM: MiniCPM5. LFM: the models whose arithmetic is llama.cpp's, LFM3 and
-# MiniCPM5, which share what is not their layers' own (engine/lfm3x.s,
-# lfm3out.s, the tokenizer's pieces, the tests against a recording).
-CPM     := $(filter cpm5-1b cpm5-2b,$(MODEL))
+# Q34: Qwen3-4B. CPM: the models on MiniCPM5's engine, MiniCPM5 and Qwen3-4B.
+# LFM: the models whose arithmetic is llama.cpp's, LFM3 and those, which
+# share what is not their layers' own (engine/lfm3x.s, lfm3out.s, the
+# tokenizer's pieces, the tests against a recording).
+Q34     := $(filter 4b,$(MODEL))
+CPM     := $(filter cpm5-1b cpm5-2b,$(MODEL))$(Q34)
 LFM     := $(filter lfm3,$(MODEL))$(CPM)
 Q4K     := $(filter 1.7b,$(MODEL))$(LFM)
 V       := $(if $(CPM),-$(CPM),$(if $(LFM),-lfm3,$(if $(Q4K),-1.7b)))
-QSYM    := $(if $(Q4K),Q4K) $(if $(LFM),LFM3) $(if $(CPM),CPM5) $(if $(filter cpm5-2b,$(MODEL)),CPM5_2B)
+QSYM    := $(if $(Q4K),Q4K) $(if $(LFM),LFM3) $(if $(CPM),CPM5) $(if $(filter cpm5-2b,$(MODEL)),CPM5_2B) $(if $(Q34),Q3_4B)
 K4      := $(if $(CPM),cpm5mm,$(if $(LFM),lfm3mm,$(if $(Q4K),matmul4)))
 ENGINE  := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(CPM),,head2) tokenizer $(if $(CPM),cpm5,$(if $(LFM),lfm3,transformer))
-FILE    := models/$(if $(CPM),mini$(CPM)-q4_k_m,$(if $(LFM),lfm3-1.7b-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0))).asmbin
+FILE    := models/$(if $(Q34),qwen3-4b-q4_k_m,$(if $(CPM),mini$(CPM)-q4_k_m,$(if $(LFM),lfm3-1.7b-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0)))).asmbin
 export REFS := $(if $(CPM),$(CPM),$(if $(LFM),lfm3,$(if $(Q4K),1.7b)))
 # What the tests compare with, and the check of the 4-bit kernel: the oracle's
 # vectors for Q4_K rows, NumPy for LFM3's. Of the oracle's vectors LFM3's
@@ -149,7 +155,7 @@ test: $(T)/kt $(if $(LFM),,$(T)/kt-exact $(T)/run-exact) $(T)/run $(T)/card $(T)
 	@echo "== kernel vectors, $(A76)"
 	@python3 tests/kernels.py --driver $(T)/kt --sdot $(KQ4) --run "$(A76)"
 ifneq ($(CPM),)
-	@echo "== MiniCPM5's routines against NumPy, native and $(A76)"
+	@echo "== $(if $(Q34),Qwen3-4B,MiniCPM5)'s routines against NumPy, native and $(A76)"
 	@python3 tests/cpm5_kernel.py --driver $(T)/kt
 	@python3 tests/cpm5_kernel.py --driver $(T)/kt --run "$(A76)"
 	@python3 tests/lfm3_kernel.py --shared --driver $(T)/kt
@@ -225,7 +231,8 @@ DISK     ?= sd
 # RAM=8: the 1.7B's, LFM3's or MiniCPM5's image for the Pi 5 with 8 GB, where
 # the model and its copies lie closer (board.inc's RAM8) and LFM3's kernel
 # asks for a reply's rows further ahead (engine/lfm3mm.s). Nothing else has a
-# second layout.
+# second layout: Qwen3-4B's file and its three copies are 9.3 GiB, and its
+# image is the 16 GB board's alone (D30).
 ifneq ($(RAM),)
 ifeq ($(filter 8/rpi5/1.7b 8/rpi5/lfm3 8/rpi5/cpm5-1b 8/rpi5/cpm5-2b,$(RAM)/$(BOARD)/$(MODEL)),)
 $(error RAM=8 goes with BOARD=rpi5 and MODEL=1.7b, lfm3, cpm5-1b or cpm5-2b, and there is no other RAM=)
@@ -343,10 +350,13 @@ size: $(I)/image.img
 	@size $(IMAGE_O) | awk 'NR>1 {printf "%6d  %s\n", $$1, $$6}'
 	@wc -c $< | awk '{printf "%6d  image\n", $$1}'
 
-# Chat with the image in QEMU (KVM, 4 cores). Ctrl-A X leaves QEMU.
+# Chat with the image in QEMU (KVM, 4 cores). Ctrl-A X leaves QEMU. The model
+# is the initrd, or what tests/qemu.py gives a file QEMU reads no initrd from
+# (Qwen3-4B's, past 2 GiB).
+VIRT := -M virt -accel kvm -cpu host -smp 4 -m 4G
 run: $(I)/image.img
-	qemu-system-aarch64 -M virt -accel kvm -cpu host -smp 4 -m 4G -nographic \
-	  -kernel $< -initrd $(FILE) -append '$(ARGS)'
+	qemu-system-aarch64 $(VIRT) -nographic -kernel $< -append '$(ARGS)' \
+	  $$(python3 -c 'import sys; sys.path.insert(0, "tests"); import qemu; print(*qemu.with_model("$<", "$(FILE)", "$(VIRT)".split()))')
 
 clean:
 	rm -rf $(BUILD)/engine* $(BUILD)/clang* $(BUILD)/test* $(BUILD)/virt* $(BUILD)/rpi5*
@@ -383,7 +393,21 @@ CPM_NAME := MiniCPM5-$(if $(CPM_2B),2B,1B)
 CPM_URL  := https://huggingface.co/openbmb/$(CPM_NAME)-GGUF/resolve/$(if $(CPM_2B),8ad02b786ab81e33d465e1c80562640c55ab2877,5385560dd3e232bcc3577fd9442c332cad2facbd)
 CPM_GGUF := models/mini$(CPM)-gguf/$(CPM_NAME)-Q4_K_M.gguf
 CPM_SHA  := $(if $(CPM_2B),ec2d5801640099e97d8d7e8003ad4d81f336e757811f03a26173dddf386602fd,81b64d05a23b17b34c475f42b3e72fbde62d4b92cc34541f7a8031d0752deafa)
-ifneq ($(CPM),)
+# Qwen3-4B: the Qwen team's file of 4-bit and 6-bit weights (2.5 GB) and this
+# tree's exporter, tools/qwen3_export.py.
+Q34_URL  := https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b
+Q34_GGUF := models/qwen3-4b-gguf/Qwen3-4B-Q4_K_M.gguf
+Q34_SHA  := 7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5
+ifneq ($(Q34),)
+FILE_SHA := 120e615c053d6171fc9ccaf6496f3e378e472581cb4bd01df5fe736a7a204e91
+model:
+	@mkdir -p $(dir $(Q34_GGUF))
+	@test -s $(Q34_GGUF) || { echo "fetching $(notdir $(Q34_GGUF))"; curl -L --fail -C - -o $(Q34_GGUF).part $(Q34_URL)/$(notdir $(Q34_GGUF)) \
+	  && mv $(Q34_GGUF).part $(Q34_GGUF); }
+	@echo "$(Q34_SHA)  $(Q34_GGUF)" | sha256sum -c -
+	python3 tools/qwen3_export.py $(Q34_GGUF) $(FILE)
+	@echo "$(FILE_SHA)  $(FILE)" | sha256sum -c -
+else ifneq ($(CPM),)
 FILE_SHA := $(if $(CPM_2B),4ff525c4fd97455858c6990ac98b81d4c80c10325cdc9340fcb5eeb8e53ac6b4,c8a09c46bff1d2788387aa83b0ed7dd839681da442e3863fdd5d53d2275ac9f6)
 model:
 	@mkdir -p $(dir $(CPM_GGUF))
@@ -439,7 +463,7 @@ card: $(I)/image.img
 	@test -s $(FILE) || { echo "no model at $(FILE): run 'make MODEL=$(MODEL) model' first"; exit 1; }
 	@test -s $(PARTS)/$(DTB) || { echo "no device tree in $(PARTS): run 'make parts' first"; exit 1; }
 	@test -z "$(LFM)" || test -n "$(CPM)" || test -s $(LFM_TERMS) || { echo "no licence at $(LFM_TERMS): run 'make MODEL=lfm3 model' first"; exit 1; }
-	IMAGE=$(I)/image.img $(if $(CPM),SHEET=sdcard/README-minicpm5.txt,$(if $(LFM),SHEET=sdcard/README-lfm3.txt TERMS=$(LFM_TERMS))) tools/mksd.sh $(CARD) $(PARTS)/$(DTB) $(FILE)
+	IMAGE=$(I)/image.img $(if $(Q34),,$(if $(CPM),SHEET=sdcard/README-minicpm5.txt,$(if $(LFM),SHEET=sdcard/README-lfm3.txt TERMS=$(LFM_TERMS)))) tools/mksd.sh $(CARD) $(PARTS)/$(DTB) $(FILE)
 
 .DELETE_ON_ERROR:
 .PHONY: all probe kbench loader el3 test test-a76 test-qemu test-qemu-a76 test-serial test-serial-a76 size run clean image model parts card

@@ -521,7 +521,7 @@ fn generate
         mov     x3, #MAX_TOKENS
         ldr     x9, [x25, #O_RAW]
         cbz     x9, 4f
-        .ifdef  LFM3
+        .ifdef  TOK_BOS
         tok     w9, TOK_BOS                     // LFM3's first token, which tok_chat
         str     w9, [x2], #4                    // gives and raw text has not
         sub     x3, x3, #1
@@ -551,7 +551,7 @@ fn generate
         bl      con_puts
 6:      mov     x21, #0
 7:
-        .ifdef  LFM3
+        .ifdef  TOK_BOS
         cbz     x21, 71f                        // LFM3's prompt starts with the
         ldr     x9, [x19, #CTX_PROMPT]          // conversation's first token: a
         sub     x20, x20, #1                    // later turn's goes without it
@@ -911,10 +911,10 @@ t_cmd:          .asciz  "/clear"
                 .endif
                 .byte   0
 
-        .ifdef  CPM5
+        .ifdef  MC5
 s_ban1:         .asciz  "\n==============================================================\n  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly\n  cores : "
         .else
-        .ifdef  LFM3
+        .ifdef  TOK_BOS                         // (LFM3's: Qwen3-4B's image has LFM3 too)
 s_ban1:         .asciz  "\n==============================================================\n  llm.asm-pi | LFM3 on bare metal, pure A64 assembly\n  cores : "
         .else
 s_ban1:         .asciz  "\n==============================================================\n  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly\n  cores : "
@@ -962,16 +962,20 @@ s_no_model:     .asciz  "\nfatal: no model (model.asmbin on the card)\n"
 s_no_model:     .asciz  "\nfatal: no model (pass it as the initrd)\n"
         .endif
         .endif
-        .ifdef  CPM5
+        .ifdef  MC5
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v8 MiniCPM5 model\n"
         .else
-        .ifdef  LFM3
+        .ifdef  TOK_BOS
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v7 LFM3 model\n"
+        .else
+        .ifdef  Q3_4B
+s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v11 Qwen3-4B model\n"
         .else
         .ifdef  Q4K
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v4 Qwen3 Q4_K model\n"
         .else
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v2 Qwen3 Q8_0 model\n"
+        .endif
         .endif
         .endif
         .endif

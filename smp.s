@@ -190,12 +190,16 @@ fn par_matmul
 // is shared out as a job of its own. 16 timed fastest on the 16 GB board, of
 // 8, 16, 32, 64 and all (docs/RPI5.md, 18 Dec 2026). MiniCPM5-1B's is 32, of
 // 16, 24, 32, 48 and 64 there; the 2B's 16, of 8, 16, 24, 32 and 48
-// (docs/RPI5.md, 21 Dec 2026).
+// (docs/RPI5.md, 21 Dec 2026). Qwen3-4B's is the 2B's, and not timed.
         .ifdef  CPM5
         .ifdef  CPM5_2B
         .equ    GU_ROWS, 16
         .else
+        .ifdef  Q3_4B
+        .equ    GU_ROWS, 16
+        .else
         .equ    GU_ROWS, 32
+        .endif
         .endif
         .else
         .equ    GU_ROWS, 16

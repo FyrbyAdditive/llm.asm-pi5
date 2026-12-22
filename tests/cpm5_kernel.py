@@ -8,7 +8,10 @@ multiply-add rounded once, on random inputs and on the ones that are hard: a
 vector's outliers, zeros and ties, the largest weights. The rows are built in
 the vendor's form and laid out by tools/cpm5_export.py, so the file's layout
 is held too. The routines the images share with LFM3's are held by
-tests/lfm3_kernel.py --shared.
+tests/lfm3_kernel.py --shared. With REFS=4b in the environment the routines
+are Qwen3-4B's image's (D30), which is on this engine: that model's widths,
+its embedding's row, which is a 6-bit one, LFM3's rotation of a head's
+halves, and four heads to a kv head.
 
   the vector       quantised a block of 256 (llama.cpp's Q8_K), as a vector on
                    its own lies
@@ -16,9 +19,10 @@ tests/lfm3_kernel.py --shared.
   the 6-bit rows   the same, a row's product fused into its sum or rounded
                    first by where llama.cpp would have had the vector in its
                    call
-  the embedding    a row of the vendor's blocks as floats
-  the rotation     of adjacent pairs
-  attention        sixteen heads on two kv heads
+  the embedding    a row of the vendor's blocks as floats (Qwen3-4B: a 6-bit
+                   row as it lies)
+  the rotation     of adjacent pairs (Qwen3-4B: of a head's halves)
+  attention        sixteen heads on two kv heads (Qwen3-4B: on four)
 
 Usage: cpm5_kernel.py --driver build/test-cpm5-1b/kt [--run "qemu-aarch64 -cpu cortex-a76"]
 """
@@ -33,6 +37,8 @@ import cpm5_export as X
 from lfm3_kernel import attend, check, fma, record
 
 f32, f64 = np.float32, np.float64
+Q34 = os.environ.get("REFS") == "4b"
+WIDE = {1536: 2560, 4608: 4096, 6144: 9728} if Q34 else {}      # Qwen3-4B's widths for MiniCPM5's
 
 
 def q8k(x):
@@ -143,6 +149,7 @@ def main():
         cases.append((group, name, rec, w))
 
     for n, k in ((48, 256), (33, 1536), (9, 4608), (16, 6144), (7, 2048)):
+        k = WIDE.get(k, k)
         for c in range(7):
             x = vector(rng, k, c)
             case("vector", f"{k} values, case {c}", record(26, [("b", 0), k], [x.tobytes()], k + k // 8), alone(x))
@@ -158,6 +165,7 @@ def main():
                      (11, 1536, ((2, 8, 10), (3, 0, 3), (5, 0, 5), (6, 48, 54), (8, 0, 11), (33, 0, 33))),
                      (5, 6144, ((3, 0, 3), (7, 0, 7), (21, 0, 21), (22, 0, 22), (48, 0, 51), (48, 0, 48))),
                      (70, 2048, ((9, 0, 9), (20, 0, 23), (31, 0, 31))), (9, 4608, ((4, 4, 9), (12, 0, 12), (47, 0, 47)))):
+        k = WIDE.get(k, k)
         for v, ti, tn in vs:
             x = np.stack([vector(rng, k, (0, 0, 0, 1, 2, 4, 5, 6)[rng.integers(0, 8)]) for _ in range(v)])
             blk, W = blocks4(rng, n, k)
@@ -171,7 +179,12 @@ def main():
                  b"".join(rows6(W, x[i], i >= four).astype("<f4").tobytes() for i in range(v)))
 
     # the embedding
-    for k in (1536, 2048, 256):
+    for k in (2560, 256) if Q34 else ():
+        for c in range(3):
+            R, (v, sc, d) = parts6(rng, 1, k, c == 2)
+            w = ((d[0].repeat(16) * sc[0].astype(f32)).astype(f32).repeat(16) * v[0].astype(f32)).astype(f32)
+            case("embedding and rotation", f"a 6-bit row of {k} as floats, case {c}", record(43, [("b", 0), k], [R], 4 * k), w.tobytes())
+    for k in () if Q34 else (1536, 2048, 256):
         for c in range(3):
             blk, (codes, sc, mn, d, dmin) = blocks4(rng, 1, k, c == 2)
             w = ((d[0].repeat(8) * sc[0].reshape(-1).astype(f32)).astype(f32).repeat(32) * codes[0].astype(f32)).astype(f32)
@@ -180,7 +193,15 @@ def main():
                  record(43, [("b", 0), k], [blk.tobytes()], 4 * k), w.tobytes())
 
     # the rotation
-    for heads in (18, 4, 1):
+    for heads in (40, 4, 1) if Q34 else ():
+        v = rng.standard_normal((heads, 128)).astype(f32)
+        ang = rng.uniform(-40, 40, 64)
+        c, s = np.cos(ang).astype(f32), np.sin(ang).astype(f32)
+        a, b = v[:, :64], v[:, 64:]
+        w = np.concatenate([fma(a, c, -(b * s).astype(f32)), fma(a, s, (b * c).astype(f32))], axis=1)
+        case("embedding and rotation", f"the rotation of {heads} heads",
+             record(9, [("b", 0), ("b", 1), heads, 128], [c.tobytes(), s.tobytes()], v.nbytes, v.tobytes()), w.tobytes())
+    for heads in () if Q34 else (18, 4, 1):
         v = (rng.standard_normal((heads, 64, 2)) * 5).astype(f32)
         ang = rng.uniform(-40, 40, 64)
         c, s = np.cos(ang).astype(f32), np.sin(ang).astype(f32)
@@ -189,18 +210,19 @@ def main():
         case("embedding and rotation", f"the rotation of {heads} heads",
              record(9, [("b", 0), ("b", 1), ("b", 2), heads], [v.tobytes(), c.tobytes(), s.tobytes()], v.nbytes), w.tobytes())
 
-    # attention: sixteen heads, eight to a kv head
+    # attention: sixteen heads, eight to a kv head (Qwen3-4B: four)
+    per = 4 if Q34 else 8
     for pos, n, ti, tn, way in ((37, 1, 0, 0, "chunk"), (60, 3, 60, 63, "chunk"), (301, 1, 0, 0, "split"), (59, 5, 59, 64, "tiled")):
         cells = (pos + n + 255) // 256 * 256
-        K = (rng.standard_normal((2, cells, 128)) * rng.uniform(0.3, 3)).astype(np.float16)
-        V = rng.standard_normal((2, cells, 128)).astype(np.float16)
+        K = (rng.standard_normal((16 // per, cells, 128)) * rng.uniform(0.3, 3)).astype(np.float16)
+        V = rng.standard_normal((16 // per, cells, 128)).astype(np.float16)
         q = (rng.standard_normal((n, 16, 128)) * rng.uniform(0.3, 6)).astype(f32)
-        w = np.stack([np.stack([attend(q[t, h], K[h // 8], V[h // 8], pos + t, 0, way) for h in range(16)]) for t in range(n)])
+        w = np.stack([np.stack([attend(q[t, h], K[h // per], V[h // per], pos + t, 0, way) for h in range(16)]) for t in range(n)])
         case("attention", f"{n} at position {pos}, {way}",
              record(45, [("b", 0), ("b", 1), ("b", 2), pos, n, 1 << 40, ti, tn, cells, 4], [K.tobytes(), V.tobytes(), q.tobytes()], q.nbytes),
              w.astype("<f4").tobytes())
 
-    sys.exit(check(args.driver, args.run, cases, "MiniCPM5's"))
+    sys.exit(check(args.driver, args.run, cases, "Qwen3-4B's" if Q34 else "MiniCPM5's"))
 
 
 if __name__ == "__main__":

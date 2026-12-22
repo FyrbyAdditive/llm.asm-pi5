@@ -28,6 +28,12 @@
 // time; tok_chat writes that model's turn, the conversation's first token
 // before it. Those parts are ours, from the vendor's tokenizer.json read as
 // a description; the other images have no byte of them.
+//
+// Assembled with Q3_4B as well (MODEL=4b; D30) it is Qwen3's as llama.cpp
+// has it, which that image's tokens are held to: LFM3's pieces, but a number
+// is a piece of its own, the long s is no s after an apostrophe, and no
+// piece is looked up whole; tok_chat writes Qwen3's turn, which has no token
+// before it.
 // ============================================================================
 
         .arch   armv8.2-a+dotprod
@@ -262,6 +268,9 @@ fn tok_encode
         bl      span
         b       .Lemit
 .Lnumbers:
+        .ifdef  Q3_4B                           // (Qwen3-4B: one number a piece)
+        b       .Lemit
+        .endif
         mov     w16, #2                         // two more at most
         mov     x9, x26
 1:      cmp     x9, x20
@@ -299,6 +308,9 @@ fn tok_encode
         cmp     x16, x24
         csel    x26, x16, x9, hi
 
+        .ifdef  Q3_4B                           // (Qwen3-4B: every piece is merged)
+.Lemit: sub     x16, x26, x24
+        .else
 .Lemit: mov     w9, #0x9dc5                     // is the piece a token? FNV-1a
         movk    w9, #0x811c, lsl #16
         mov     w10, #0x0193
@@ -337,6 +349,7 @@ fn tok_encode
 4:      add     w9, w9, #1
         and     w9, w9, #VT_MASK
         b       2b
+        .endif
 5:      mov     x0, x24                         // no: its bytes, merged
         mov     x1, x16
         mov     x2, x21
@@ -423,16 +436,21 @@ chr:    ldrb    w12, [x9]
 
 // low: w12 a letter of either case to its small one; the long s is an s.
 // Uses x13.
-low:    cmp     w12, #0x17f
+low:
+        .ifndef Q3_4B                           // (Qwen3-4B: it is not)
+        cmp     w12, #0x17f
         b.ne    1f
         mov     w12, #'s'
         ret
+        .endif
 1:      sub     w13, w12, #'A'
         cmp     w13, #25
         b.hi    2f
         orr     w12, w12, #0x20
 2:      ret
+        .endif
 
+        .ifdef  TOK_BOS
 // ----------------------------------------------------------------------------
 // u64 tok_chat(const u8 *text, u64 len, u32 *out, u64 max, u64 think)
 //   <|startoftext|><|im_start|>user\n TEXT <|im_end|>\n<|im_start|>assistant\n<think>
@@ -528,7 +546,7 @@ fn tok_bytes
         .section .rodata
         .balign 8
 k_ht_mult:      .quad   HT_MULT
-        .ifdef  LFM3
+        .ifdef  TOK_BOS
 k_chat:         .word   TOK_BOS, TOK_IM_START, TOK_USER, TOK_NL
                 .word   TOK_IM_END, TOK_NL, TOK_IM_START, TOK_ASSISTANT, TOK_NL
         .ifdef  CPM5

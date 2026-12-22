@@ -1,0 +1,7 @@
+Certainly! Here's an explanation of the differences between **L1**, **L2**, and **L3** CPU caches, and why **cache locality** is important in computer architecture.
+
+---
+
+## **1. What are CPU Caches?**
+
+CPU caches are small, fast memory units that are located on the CPU

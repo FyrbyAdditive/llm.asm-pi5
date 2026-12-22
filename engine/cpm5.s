@@ -2,6 +2,8 @@
 // engine/cpm5.s -- MiniCPM5's forward pass on an .asmbin v8 model. Only in the
 // images for MiniCPM5-1B and MiniCPM5-2B (MODEL=cpm5-1b, cpm5-2b;
 // docs/DESIGN.md, D27), in the place of engine/lfm3.s, with the same exports.
+// Assembled with Q3_4B as well (MODEL=4b; D30) it is Qwen3-4B's on an .asmbin
+// v11 model, the same pass but for what "Qwen3-4B" says below.
 //
 // Exported (AAPCS64):
 //   u64  model_init(const void *model, u64 bytes, u64 max_seq)
@@ -14,7 +16,8 @@
 //
 // Imports: arena_alloc, par_matmul4, par_gu, par_attn, par_rows, par_silu;
 // from the engine rmsnorm (lfm3x.s), emb_row4, rope_pairs (cpm5mm.s),
-// vec_add.
+// vec_add. Qwen3-4B: emb_row6 (cpm5mm.s) and rope_apply (lfm3x.s) for those
+// two.
 //
 // The output layer is every row for every token. The other images find a
 // greedy pick's largest logit in two stages (engine/head2.s), a coarse copy
@@ -44,6 +47,12 @@
 // The cache is [layer][kv head][position][head_dim] half-precision floats, K
 // and V apart. A kv head has eight query heads, which attention takes four at
 // a time (engine/lfm3x.s).
+//
+// Qwen3-4B: each head of q and of k is normed before it is rotated, by two
+// vectors of a head's size that follow the layer's two norms in the file; the
+// rotation turns a head's two halves against each other, as LFM3's does; a
+// kv head has four query heads; and the embedding is the output layer, whose
+// 6-bit row is made floats for a token.
 //
 // llama.cpp is given a prompt in one call, and how it sums a token's
 // attention and a 6-bit row goes by the call's size and the token's place in
@@ -105,7 +114,11 @@ fn model_init
         csel    x10, x21, x10, lo
         str     x10, [x20, #CTX_MAX_SEQ]
 2:      ldp     x9, x10, [x20, #CTX_N_HEADS]
+        .ifdef  Q3_4B
+        cmp     x9, x10, lsl #2                 // (Qwen3-4B: four)
+        .else
         cmp     x9, x10, lsl #3                 // eight query heads to a kv head
+        .endif
         b.ne    9f
         ldr     x11, [x20, #CTX_HEAD_DIM]
         mul     x9, x9, x11
@@ -139,9 +152,11 @@ fn model_init
         ldr     x9, [x19, #HDR_OFF_FINAL_NORM]
         add     x9, x9, x19
         str     x9, [x20, #CTX_FINAL_NORM]
+        .ifndef Q3_4B                           // (Qwen3-4B's are the output layer's)
         ldr     x9, [x19, #HDR_OFF_LM_HEAD]     // the embedding's rows
         add     x9, x9, x19
         str     x9, [x20, #CTX_TOK_EMB]
+        .endif
         ldr     x9, [x19, #HDR_OFF_ROT]         // each position's rotations
         add     x9, x9, x19
         str     x9, [x20, #CTX_COS]
@@ -314,6 +329,9 @@ fn forward_n
         str     x9, [x29, #F_KIND]              // its matrices
         add     x23, x24, #64
         add     x24, x23, x25, lsl #3
+        .ifdef  Q3_4B
+        add     x24, x24, x26, lsl #1           // (and a head's two)
+        .endif
         add     x24, x24, #63
         and     x24, x24, #~63
         adr     x9, r_norm_in
@@ -487,11 +505,21 @@ r_embed:
         str     w0, [x9, x20, lsl #2]
         lsr     x9, x25, #1                     // 144 bytes for each 256 weights
         add     x9, x9, x25, lsr #4
+        .ifdef  Q3_4B
+        add     x9, x9, x25, lsr #2             // (Qwen3-4B: a 6-bit row of the
+        add     x9, x9, x25, lsr #7             // output layer, 210)
+        ldr     x10, [x19, #CTX_EMB]
+        .else
         ldr     x10, [x19, #CTX_TOK_EMB]
+        .endif
         madd    x0, x0, x9, x10
         ldr     x1, [x19, #CTX_X]
         mov     x2, x25
+        .ifdef  Q3_4B
+        b       emb_row6
+        .else
         b       emb_row4
+        .endif
 
 // r_norm_in: xb = rmsnorm(x) with the layer's first norm.
 r_norm_in:
@@ -517,13 +545,38 @@ r_add:  ldp     x0, x1, [x19, #CTX_X]
 
 // r_qk: rotate q and k by the position, and append k and v to the cache.
 r_qk:   push2   x29, x30
+        .ifdef  Q3_4B
+        ldr     x27, [x19, #CTX_Q]              // Qwen3-4B: each head of q normed
+        mov     x28, #0                         // by the layer's third vector, and
+1:      mov     x0, x27                         // of k by its fourth
+        mov     x1, x27
+        ldr     x9, [x19, #CTX_N_HEADS]
+        add     x2, x23, x25, lsl #3
+        cmp     x28, x9
+        add     x10, x2, x26
+        csel    x2, x2, x10, lo
+        lsr     x3, x26, #2
+        ldr     s0, [x19, #CTX_RMS_EPS]
+        bl      rmsnorm
+        add     x27, x27, x26
+        add     x28, x28, #1
+        ldp     x9, x10, [x19, #CTX_N_HEADS]
+        add     x9, x9, x10
+        cmp     x28, x9
+        b.lo    1b
+        .endif
         ldr     x0, [x19, #CTX_Q]               // q and k are adjacent
         ldr     x1, [x19, #CTX_COS]
         madd    x1, x20, x26, x1                // a position's cosines, then sines
         add     x2, x1, x26, lsr #1
         ldp     x3, x9, [x19, #CTX_N_HEADS]
         add     x3, x3, x9
+        .ifdef  Q3_4B
+        lsr     x4, x26, #2
+        bl      rope_apply
+        .else
         bl      rope_pairs
+        .endif
         bl      kv_layer
         lsr     x13, x26, #1                    // a head in the cache: half precision
         mul     x11, x9, x13                    // bytes between kv heads

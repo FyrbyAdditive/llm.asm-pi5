@@ -65,6 +65,7 @@ Building needs nothing but the tools. The tests need more: the model (`make mode
 | | `rpi5` | The board's image |
 | `MODEL` | `0.6b` (default) | Qwen3-0.6B, Q8_0 |
 | | `1.7b` | Qwen3-1.7B with Q4_K layers (D17): a second image, with a second kernel in it, and tests of its own |
+| | `4b` | Qwen3-4B, the Qwen team's Q4_K_M weights (D30): an image for the 16 GB board only, on MiniCPM5's engine, held to llama.cpp. Not yet run on a board |
 | `DISK` | `sd` (default) | With `BOARD=rpi5`: the model read from the card slot |
 | | `usb` | From a USB drive. No card reader in the image |
 | | `nvme` | From an NVMe drive on the PCIe connector. No card reader in the image |
@@ -494,6 +495,8 @@ With llama.cpp's arithmetic (D26) that image is 2,576 bytes more again, 32,200: 
 
 The images for MiniCPM5 (D27, 21 Dec 2026) are 29,500 bytes for the 1B and for the 2B, as a card's and with `RAM=8` alike: 2,460 less than LFM3's. Per file, where LFM3's column differs: `smp.s` 1,300, `kernel.s` 3,674, `engine/cpm5mm.s` 5,792 where `engine/lfm3mm.s` is 3,312, `engine/lfm3x.s` 4,592, `engine/tokenizer.s` 1,564 (the 2B's 1,572), `engine/cpm5.s` 1,984 where `engine/lfm3.s` is 2,660, and no `engine/head2.s` (2,968) or `engine/lfm3out.s` (1,092). The kernel's 2,480 more buy the second kind of row, the vendor's 6-bit ones, in each of its three forms, the minima a Q4_K row has, and the embedding's rows and the rotation, which LFM3 has in other files. The 2B's tokenizer is 8 more, its cut before a number, which the sections' alignment takes up. (They were 29,868 and 29,884 until the last entry of 21 Dec 2026.)
 
+The image for Qwen3-4B (D30, 22 Dec 2026) is 29,164 bytes as a card's, 1,204 more than the 1.7B's and 336 fewer than MiniCPM5's, whose files it is: `engine/cpm5mm.s` 5,568, `engine/lfm3x.s` 4,676, `engine/cpm5.s` 2,060, `engine/tokenizer.s` 1,368, `kernel.s` 3,612. It has no `RAM=8` form. The log's entry of 22 Dec 2026 has the rest.
+
 The design's estimates, made before the code, are in `docs/DESIGN.md`, section 11; they are not limits (rule 2).
 
 ## Verified
@@ -547,9 +550,11 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 | **MiniCPM5-1B and MiniCPM5-2B on the Pi 5 with 8 GB** (`make BOARD=rpi5 MODEL=cpm5-1b RAM=8`, `tests/hw.py` with `REFS=cpm5-1b`, and the 2B's, 21 Dec 2026; D27) | Six prompts and the six conversations, the image sent through the loader, the model read from the card; 4 cores at 2.9 GHz | Match, all twelve for each model (`tests/logs/2026-12-21-pi5-8gb-cpm5-1b-m7-all.log`, `2026-12-21-pi5-8gb-cpm5-2b-m8-all.log`; the images before the three changes of 21 Dec 2026 in `-1b-f2-all.log` and `-2b-b1-all.log`). The loader's shim cannot pass the prompt of 712 tokens: typed at the console it gives the 1B llama.cpp's tokens (`-1b-m2-final-long.log`) |
 | **MiniCPM5-1B and MiniCPM5-2B on the Pi 5 with 16 GB** (`make BOARD=rpi5 MODEL=cpm5-1b`, `tests/hw.py` with `REFS=cpm5-1b`, and the 2B's, 21 Dec 2026; D27) | Six prompts and the six conversations, the image sent through the loader, the model read from the card, no display; 4 cores at 2.9 GHz | Match, all twelve for each model (`tests/logs/2026-12-21-pi5-16gb-cpm5-1b-h1-all.log`, `2026-12-21-pi5-16gb-cpm5-2b-h2-all.log`). The prompt of 712 tokens typed at the console there gives llama.cpp's tokens too (`-1b-g31-final-long.log`, `-2b-g34-final-long.log`) |
 | **The MiniCPM5 images started by the boot loader on the Pi 5 with 8 GB** (`RAM=8`, and `RAM=8 DISK=usb`; a scratch script at the console, 21 Dec 2026; D27) | Each image as the card's or the stick's `kernel_2712.img`, no loader between: `/bench` twice, then three conversations of four turns typed after a `/reboot` each | llama.cpp's tokens in every turn, both models, from the card and from the stick; the rates as through the loader (`tests/logs/2026-12-21-pi5-8gb-cpm5-1b-g1-stick.log`, `-1b-g2-card.log`, `-2b-c1-stick.log`, `-2b-c2-card.log`) |
+| **Qwen3-4B, on the computer and on no board** (`make MODEL=4b test`, `test-qemu`, `test-serial`, `test-a76`, 22 Dec 2026; D30) | Against llama.cpp (D26's build) on the Qwen team's file: eight prompts' bytes and tokens at 1, 2, 3, 4 and 8 threads; every logit of the prompts at 1, 3 and 4 threads and of the six conversations to their last turn; the image under KVM, the prompts as boots, the session, the conversations typed, the two refusals; the port's protocol; the eight prompts on an emulated Cortex-A76; the routines against NumPy, natively and on an emulated Cortex-A76 | Match: 308, 26, 11 and 16 checks (`tests/logs/2026-12-22-host-4b.log`) |
 
 ## Not verified
 
+- The image for Qwen3-4B (D30, 22 Dec 2026) on a board: it has run on the computer only. Its start on the 16 GB board with a file of 2.3 GiB, its speed, and each constant the log's entry calls a first guess.
 - The images for MiniCPM5-1B and MiniCPM5-2B (D27, 21 Dec 2026) started by the boot loader on the 16 GB board: there they have run through the loader only. Started by the boot loader they have run on the 8 GB board only, from a card and from a stick (21 Dec 2026): not from an SSD. Those starts were of the images before the three changes of 21 Dec 2026 (the two-row 6-bit kernel, the one quantising job and the 1B's step, attention's `madn`); the images since have run on either board through the loader only. `DISK=nvme` and `DISPLAY=0` builds of them, and the port for programs on a board's pins (its suite passes on the computer).
 - The image for LFM3-1.7B since attention's `madn` (21 Dec 2026) started by the boot loader on either board: it has run through the loader on both, the eleven checks on each; what follows here is of the image before it.
 - The image for LFM3-1.7B as it is since llama.cpp's arithmetic (D26, 20 Dec 2026) on any board but the bench's two, and from an SSD: it has been started by the boot loader from a card and from a stick on both, with a screen on both (20 Dec 2026), with `/bench` typed at its console and the reply's text compared, and on the 8 GB board from its card with three conversations typed and the tokens compared; either image with `DISPLAY=0`, and a conversation typed on the 16 GB board, are not run (the image before D26 had three conversations typed, the rows above that say "before"). Its port for programs has run on the 8 GB board's header (20 Dec 2026), not on the 16 GB board's. The places of its three copies and the distance a reply's rows are asked for ahead were timed on each board with the image before D26 (19 Dec 2026), and on the 8 GB board the cores for a reply; the address of its one vector's values was chosen on the 8 GB board alone. Its oracle is one build of llama.cpp (D26): another compiler, C library or count of threads was not compared.
@@ -4364,3 +4369,56 @@ MiniCPM5-1B's first parity prompt on the 16 GB board through the loader, no disp
 *The branch.* Both models' images 30,252 bytes for 29,500 (the 1B's CRC-32 `4eca703a`, with `RAM=8` `5fc44194`; the 2B's `c5d7e6e0` and `8898dcfa`); `engine/cpm5mm.s` 6,544 for 5,792. `make test` and `test-qemu` pass for both models, 300 and 24 checks each, every logit llama.cpp's (`tests/logs/2026-12-21-host-cpm5-k6-written-out.log`, on the branch). No other image is touched: the file is in MiniCPM5's two only.
 
 *Not done.* The branch's images on a board. To go in it needs its timing on this tree, both models on both boards, the prompt up and decode not lower; and his word. "Possible later improvements that wait for a decision" has the row.
+
+**Qwen3-4B: a sixth image, on MiniCPM5's engine and held to llama.cpp (22 Dec 2026).** Tim Ellis: "can you background task adding Qwen3 4B while this stuff is happening too"; on the board, "probably it only fits on 16GB board"; and, told that the jpr5 engine has no importance matrix for this model, "to help it choose it should do it optimally. if that means doing it another way to 1.7B, so be it." That is D30. All of it on the computer: nothing went to a board, and no speed here is measured. The branch is `qwen3-4b`; the tag `no-qwen3-4b` is the commit before it.
+
+*The two ways.* The 1.7B's way is the jpr5 engine's Q4_K rows. Its exporter at 251f38d takes this model's sizes, but `scripts/imatrix/` has a matrix for the 0.6B and the 1.7B only, and so has its newest commit (ecd0506, 21 Dec 2026); one could be made here with its `scripts/make_imatrix.py`, and the file would then be this bench's own quantisation, which no one has weighed. The other way is MiniCPM5's (D27): llama.cpp at 3ea58b1 in D26's build as the oracle, on the Qwen team's own `Qwen3-4B-Q4_K_M.gguf` (`Qwen/Qwen3-4B-GGUF` at revision `bc64014`, 2,497,280,256 bytes, SHA-256 `7485fe6f...fdf5`). Counted from the 16 GB board's figures for the other images, expected and not measured:
+
+| | The 1.7B's way | MiniCPM5's way |
+| --- | --- | --- |
+| What a prompt's kernel takes, measured on another model | 78 thousand million weights a second (the 1.7B, 55.22 tok/s) | 143 (MiniCPM5-2B, 72.13 tok/s) |
+| A prompt, this model's 3.63 thousand million layer weights: expected | about 21 tok/s | about 39 tok/s |
+| Read for a decoded token | about 2,330 MB | 2,491 MB |
+| A reply, at the 16 GB a second both read: expected | about 6.9 tok/s | about 6.4 tok/s |
+
+The second was taken: a prompt nearly twice as fast for a reply expected about 7% slower, and weights that are the Qwen team's as published. The 7% is the six bits of half the layers' v and down rows and of the output layer. Whether the output layer in two stages (`engine/head2.s`) would win some of it back for this model was not tried: it lost for MiniCPM5 (D27) and wins for the other Qwen3 images.
+
+*What was built.* `MODEL=4b`: `engine/cpm5.s`, `engine/cpm5mm.s`, `engine/lfm3x.s` and the tokenizer assembled with `Q3_4B` beside MiniCPM5's symbols. A norm for each head of q and k (18 instructions in `r_qk`); `rope_apply` where MiniCPM5 has `rope_pairs`; four heads to a key head; the embedding as the output layer's 6-bit rows, a row made floats by `emb_row6`, new, where `emb_row4` was; `MAX_K` 9,728 and both chunks 24,576; `GU_ROWS` 16 and `RUN` 16. `tools/qwen3_export.py` writes `.asmbin` v11, 2,505,535,936 bytes (SHA-256 `120e615c...4e91`, CRC-32 `20c22467`), in 12 seconds. `board.inc`: the file at 1 GiB, a copy every 3 GiB. The Makefile refuses `RAM=8` with it. The first run of the whole engine against llama.cpp gave its logits bit for bit.
+
+*The tokenizer.* The plan was the other Qwen3 images' tokenizer, which merges a text whole (D4). Against llama.cpp's tokenizer on this model's file it gave other tokens for 103 of 178 texts: the parity prompts and plain sentences agree, and text with runs of spaces, tabs, indents or source code does not. So this image has LFM3's split into pieces with Qwen's rule as llama.cpp reads it (`qwen2`): a number a piece, no piece looked up whole, no long s. With it 2,128 of 2,131 texts give llama.cpp's tokens: the recorded prompts and conversations' lines, hand-made ones (apostrophes in both cases, marks, ideographs of Unicode 15.1, white space of every kind), 600 pieces of this tree's files and 1,500 strings of characters at random. The three that differ have `<think>` typed out: llama.cpp makes that tag, and five more, its own token wherever it is written, and the images take typed text as text. The 0.6B and the 1.7B are as they were, without the split (D4).
+
+*Checks, all on the computer.* The recordings are llama.cpp's: eight prompts and the six conversations (3,602 reply tokens, the longest to position 1,702).
+
+| Suite | Passed | Failed |
+| --- | --- | --- |
+| `make MODEL=4b test` | 308 | 0 |
+| `make MODEL=4b test-qemu` | 26 | 0 |
+| `make MODEL=4b test-serial` | 11 | 0 |
+| `make MODEL=4b test-a76` | 16 | 0 |
+| `make test`, `test-qemu`, `test-serial` (the 0.6B) | 335 | 0 |
+| `make MODEL=1.7b test`, `test-qemu`, `test-serial` | 339 | 0 |
+| `make MODEL=lfm3 test`, `MODEL=cpm5-1b test`, `MODEL=cpm5-2b test` | 880 | 0 |
+
+`make MODEL=4b test` has every logit: the eight prompts at 1, 3 and 4 threads (1,749 sets of 151,936) and each conversation to its last turn (4,013 sets). Log: `tests/logs/2026-12-22-host-4b.log`. QEMU 8.2 would not take the file as an initrd (`rom: file models/qwen3-4b-q4_k_m.asmbin: read error: rc=2147479552 (expected 2505535936)`: it reads an initrd with one call, and Linux gives a call 2 GiB less a page), so `tests/qemu.py` now gives a file that long as pieces of 1 GiB by loader devices, 132 MiB up in RAM, with QEMU's own device tree for the machine dumped and its two initrd addresses changed; a shorter file is the initrd as before, and `make run` asks `tests/qemu.py` for the same arguments. The image is not changed for it. `fat.s` as a Linux program loaded this model's file, 2.3 GiB in two pieces out of order, from a card's image of 3 GiB and gave its bytes back; `sd.s`, `usb.s` and `nvme.s` were read for a file past 2 GiB and count in 64 bits throughout.
+
+*Every other image is the bytes it was.* 64 images built at `7f9ab27` and on the branch, there from nothing in a directory of their own, the same size and CRC-32 each: the 0.6B's eight, and the 1.7B's, LFM3's and each MiniCPM5's fourteen (`BOARD=virt`, `virt-llm`, and `rpi5` with each `DISK=`, with and without the screen, with and without `RAM=8`).
+
+*Size.* `make BOARD=rpi5 MODEL=4b size`:
+
+| File | Qwen3-4B | Qwen3-1.7B | MiniCPM5-2B |
+| --- | --- | --- | --- |
+| `smp.s` | 1,300 | 1,160 | 1,300 |
+| `kernel.s` | 3,612 | 3,633 | 3,674 |
+| `engine/math.s` | 2,256 | 3,300 | 2,256 |
+| `engine/cpm5mm.s` | 5,568 | | 5,792 |
+| `engine/lfm3x.s` | 4,676 | | 4,592 |
+| `engine/tokenizer.s` | 1,368 | 608 | 1,572 |
+| `engine/cpm5.s` | 2,060 | | 1,984 |
+| `engine/matmul.s`, `matmul4.s`, `head2.s`, `transformer.s` | | 10,888 | |
+| The platform's other files, the same in each | 8,293 | 8,293 | 8,293 |
+| **Image**, the card's | **29,164** | **27,960** | **29,500** |
+
+1,204 bytes more than the 1.7B's and 336 fewer than MiniCPM5-2B's. Against MiniCPM5's: `emb_row6` is 224 fewer than `emb_row4` and `rope_pairs`, `engine/lfm3x.s` 84 more for `rope_apply`, `engine/cpm5.s` 76 more for the heads' norms, the tokenizer 204 fewer than the 2B's without the whole pieces' table and the first token. The other forms: `DISPLAY=0` 27,316; `DISK=usb` 30,988 and 29,140; `DISK=nvme` 30,596 and 28,684; `BOARD=virt` 25,256.
+
+*Not done, and what is a guess.* The image has not run on a board. First guesses, none timed: the file at 1 GiB and the copies 3 GiB apart; the chunks of 24,576; `GU_ROWS` 16; `RUN` 16; a decoded token on two cores; rows asked for 3,072 bytes ahead. The two expected rates above are counts. Not built: an image for the 8 GB board, where the file and one copy would fit and three would not. `make MODEL=4b probe` does not link, as LFM3's and MiniCPM5's do not. For the bench: `models/qwen3-4b-q4_k_m.asmbin` as `model.asmbin` on the card or stick, 2,505,535,936 bytes, and `build/rpi5-4b/image.img` (the card's) or `build/rpi5-4b-usb/image.img`, on the 16 GB board.
+
