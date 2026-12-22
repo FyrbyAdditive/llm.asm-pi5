@@ -373,8 +373,8 @@ clean:
 # Q4_K rows (docs/DESIGN.md, D17). With MODEL=lfm3: the vendor's file of
 # 4-bit weights (1.0 GB) and its licence beside it, which goes on a card with
 # the model (D25), and this tree's own exporter (tools/lfm3_export.py, which
-# takes its character classes from Python's unicodedata: 15.0.0 gave the sum
-# below).
+# takes its character classes from Python's unicodedata, and the ideographs
+# of Unicode 15.1 as llama.cpp's table has them: 15.0.0 gave the sum below).
 SRC      := https://github.com/$(if $(Q4K),jpr5,alesha-pro)/llm.asm
 SRC_REV  := $(if $(Q4K),251f38dca6edf69a41511019fc9fd577b86b4144,31ec3af03ce17c3179488357e24adcf0b3db738e)
 SRC_DIR  := $(BUILD)/$(if $(Q4K),oracle,upstream)
@@ -423,7 +423,7 @@ model:
 	python3 tools/q35_export.py $(Q35_GGUF) $(FILE)
 	@echo "$(FILE_SHA)  $(FILE)" | sha256sum -c -
 else ifneq ($(CPM),)
-FILE_SHA := $(if $(CPM_2B),4ff525c4fd97455858c6990ac98b81d4c80c10325cdc9340fcb5eeb8e53ac6b4,c8a09c46bff1d2788387aa83b0ed7dd839681da442e3863fdd5d53d2275ac9f6)
+FILE_SHA := $(if $(CPM_2B),22ccfe66448237f7d13067ad37f590a304e6faefd61113b96e5baa986d8e27b1,eb60ebf68cece56dd958bf27ae0047e286819ca86e5fc204c9d8ab67d8911707)
 model:
 	@mkdir -p $(dir $(CPM_GGUF))
 	@test -s $(CPM_GGUF) || { echo "fetching $(notdir $(CPM_GGUF))"; curl -L --fail -C - -o $(CPM_GGUF).part $(CPM_URL)/$(notdir $(CPM_GGUF)) \
@@ -432,7 +432,7 @@ model:
 	python3 tools/cpm5_export.py $(CPM_GGUF) $(FILE)
 	@echo "$(FILE_SHA)  $(FILE)" | sha256sum -c -
 else ifneq ($(LFM),)
-FILE_SHA := ac7b15a025f5c7afb6d61fb11164aee0e36c6825b7ee85c13bd5fb5eae774ea2
+FILE_SHA := d536699c0803c136514478fd989f6d8b62806ba4d8c9bf21b246c752e6583771
 model:
 	@mkdir -p $(dir $(LFM_GGUF))
 	@test -s $(LFM_GGUF) || { echo "fetching $(notdir $(LFM_GGUF))"; curl -L --fail -C - -o $(LFM_GGUF).part $(LFM_URL)/$(notdir $(LFM_GGUF)) \

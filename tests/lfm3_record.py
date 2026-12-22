@@ -6,7 +6,8 @@ besides: numbers after runs of spaces, which its two files' tokenizers cut
 differently, and a prompt longer than llama.cpp takes in one piece. With
 REFS=q35-0.8b, q35-2b or q35-4b Qwen3.5's (D28), with MiniCPM5's prompts; its
 prompts have no token before the first tag. --prompts records the prompts
-alone and leaves the conversations as they are.
+alone and leaves the conversations as they are. With the prompts go four
+texts' ids, for the tokenizer alone (TEXTS).
 
 LFM3's oracle is llama.cpp on the vendor's file (docs/DESIGN.md, D26): one
 commit of it, built by one compiler for the Cortex-A76's instructions, at 4
@@ -64,6 +65,17 @@ else:
         # more than 512 tokens in the 1,023 bytes the image takes
         ("long-prompt-32", "Add these numbers: " + " + ".join(str(i * 7 % 10) for i in range(230)) + ". What is the total?", 32, False),
     ]
+# The tokenizer alone (tests/parity.py): what the prompts do not reach. The ideographs Unicode 15.1 added,
+# which llama.cpp's table has as letters; pairs of LFM3's 293,320 merges whose rank is 2^18 or more (six
+# full stops, a per cent sign before an empty line, a plus before a greater-than, Hebrew points); marks,
+# numbers and what follows an apostrophe.
+TEXTS = [
+    "Which is older: \U0002ebf0's form, \U0002ee5d\u6f22's or \u5b57\U0002ebf1x?",
+    "Wait...... is 50%\n\nmore, a+>b, '...' or \u05e9\u05b8\u05c1\u05dc\u05d5\u05b9\u05dd?",
+    "e\u0301 a\u0308\u0304b \u0928\u092e\u0938\u094d\u0924\u0947 \u0645\u064e\u0631\u0652\u062d\u064e\u0628\u064b\u0627 "
+    "\u0e44\u0e17\u0e22 1\ufe0f\u20e3 x\u20dd 1234567 12 345  3.14159\t\u0663\u0664 \u00bd \u00b2 \u216b",
+    "I'm sure we'LL say DON'T, K's and '\u017f; it's 9:15, $5.00, #1.",
+]
 CONTEXT = 2048                                  # the oracle's, tests/run.s's and the image's default
 THREADS = 4                                     # the oracle's: D26
 COMMIT = "3ea58b1"                              # ggml-org/llama.cpp
@@ -195,7 +207,8 @@ def main():
                         "logits": count, "logits_sha256": lg})
         print(f"  {name:16s} prompt_tok={len(ptok):3d} gen_tok={len(gtok):3d} bytes={len(text)}", flush=True)
     with open(os.path.join(there, "MANIFEST.json"), "w") as f:
-        json.dump(dict(base, prompts=entries), f, indent=2, ensure_ascii=False)
+        texts = [{"text": t, "ids": ",".join(map(str, prompt_ids(oracle, t, False)))} for t in TEXTS]
+        json.dump(dict(base, prompts=entries, texts=texts), f, indent=2, ensure_ascii=False)
         f.write("\n")
 
     if args.prompts:

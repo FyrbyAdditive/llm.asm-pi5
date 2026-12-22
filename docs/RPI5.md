@@ -466,7 +466,7 @@ Bytes of code and constants per file in the `BOARD=rpi5` images, on 16 Dec 2026 
 | `engine/lfm3x.s` | | | 4,704 |
 | `engine/lfm3out.s` | | | 1,092 |
 | `engine/head2.s` | 2,952 | 2,952 | 2,968 |
-| `engine/tokenizer.s` | 608 | 608 | 1,524 |
+| `engine/tokenizer.s` | 608 | 608 | 1,528 |
 | `engine/transformer.s` | 2,276 | 2,296 |  |
 | `engine/lfm3.s` | | | 2,804 |
 | **Image** | **25,144** | **27,960** | **32,104** |
@@ -553,6 +553,8 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 | **MiniCPM5-1B and MiniCPM5-2B on the Pi 5 with 8 GB** (`make BOARD=rpi5 MODEL=cpm5-1b RAM=8`, `tests/hw.py` with `REFS=cpm5-1b`, and the 2B's, 21 Dec 2026; D27) | Six prompts and the six conversations, the image sent through the loader, the model read from the card; 4 cores at 2.9 GHz | Match, all twelve for each model (`tests/logs/2026-12-21-pi5-8gb-cpm5-1b-m7-all.log`, `2026-12-21-pi5-8gb-cpm5-2b-m8-all.log`; the images before the three changes of 21 Dec 2026 in `-1b-f2-all.log` and `-2b-b1-all.log`). The loader's shim cannot pass the prompt of 712 tokens: typed at the console it gives the 1B llama.cpp's tokens (`-1b-m2-final-long.log`) |
 | **MiniCPM5-1B and MiniCPM5-2B on the Pi 5 with 16 GB** (`make BOARD=rpi5 MODEL=cpm5-1b`, `tests/hw.py` with `REFS=cpm5-1b`, and the 2B's, 21 Dec 2026; D27) | Six prompts and the six conversations, the image sent through the loader, the model read from the card, no display; 4 cores at 2.9 GHz | Match, all twelve for each model (`tests/logs/2026-12-21-pi5-16gb-cpm5-1b-h1-all.log`, `2026-12-21-pi5-16gb-cpm5-2b-h2-all.log`). The prompt of 712 tokens typed at the console there gives llama.cpp's tokens too (`-1b-g31-final-long.log`, `-2b-g34-final-long.log`) |
 | **The MiniCPM5 images started by the boot loader on the Pi 5 with 8 GB** (`RAM=8`, and `RAM=8 DISK=usb`; a scratch script at the console, 21 Dec 2026; D27) | Each image as the card's or the stick's `kernel_2712.img`, no loader between: `/bench` twice, then three conversations of four turns typed after a `/reboot` each | llama.cpp's tokens in every turn, both models, from the card and from the stick; the rates as through the loader (`tests/logs/2026-12-21-pi5-8gb-cpm5-1b-g1-stick.log`, `-1b-g2-card.log`, `-2b-c1-stick.log`, `-2b-c2-card.log`) |
+| LFM3 and MiniCPM5: the tokenizer against llama.cpp's beyond the prompts (22 Dec 2026). On the computer | Four texts' ids recorded from llama.cpp for each of the six llama.cpp models and compared by `tests/parity.py`: the ideographs of Unicode 15.1 before an apostrophe, pairs of rank 2^18 and above, marks and numbers, what follows an apostrophe. And 1,500 random texts each for LFM3 and both MiniCPM5 against llama.cpp's tokenizer (a scratch script) | Match: the texts in each model's `make test`, and none of the 1,500 differs (`tests/logs/2026-12-22-host-tokenizer-classes.log`) |
+| The new LFM3 and MiniCPM5 files, and LFM3's image with a rank of 19 bits, on the 16 GB board (21 Dec 2026) | Five prompts and a conversation, the tokens against llama.cpp's, through the loader from the stick, before and after in turn, twice round | Match, every token, in all fourteen runs (`tests/logs/2026-12-21-pi5-16gb-lfm3-ta1-cl_o.log` to `-ta6-cl_x.log`, `-cpm5-1b-tb1-c1_o.log` to `-tb4-c1_n.log`, `-cpm5-2b-tc1-c2_o.log` to `-tc4-c2_n.log`); the rates in the log's entry |
 
 ## Not verified
 
@@ -578,6 +580,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 - Two UARTs at once: QEMU 8.2.2 has one, so the console and the LLM port have only run in separate images. `llm_baud=` sets divisors that QEMU ignores (on the Pi's debug UART three rates above the default have carried frames to the idle image, 12 Dec 2026, and the suite's generations, 14 Dec 2026). The Pi's LLM UART (RP1) will also need its pins and clock set up in M5.
 - The plan's 24-hour soak of the LLM port: the longest is 5,000 requests in 28 minutes, twice (12 Dec 2026). Line noise: every damaged frame so far was damaged on purpose by the test, or by the UART's 32 bytes.
 - `raw=1` and `single_turn=1` against the oracle, and in the suites beyond a smoke run: on the board they give what the same sources give under KVM (14 Dec 2026, two and three lines, and two with both set).
+- The LFM3 and MiniCPM5 files of 22 Dec 2026, and LFM3's image with a rank of 19 bits, on the 8 GB board and from a card: checked and timed on the 16 GB board from the stick only.
 
 ## Milestones
 
@@ -4461,4 +4464,41 @@ The 0.8B's prompts again, a second run (`tests/logs/2026-12-21-pi5-16gb-q35-0.8b
 *Looked at and left: the output layer in two stages.* `engine/head2.s`'s coarse copy (one scale a row, 64 columns as they are, 4-bit codes) would have about 110,000 of the 248,320 rows done again for the middle one of 189 tokens of the 0.8B, its limits being as wide as the logits are spread, as with MiniCPM5. With the rows' own scales and 4-bit codes, 16,000 a token on average with the 0.8B and 57,000 with the 2B; with 5-bit codes 430 and 790, but that copy is 85% of the rows' own bytes. So these images keep every row for every token.
 
 *Not done.* Everything a board decides (the entry before the last names it), the conversations, the 8 GB board, a start by the boot loader.
+
+**LFM3 and MiniCPM5: the tokenizer's classes are llama.cpp's, and LFM3's merges past 2^18 are made (22 Dec 2026).** Found while Qwen3.5's exporter was written (D28): its classes had to be llama.cpp's table's, and LFM3's and MiniCPM5's were Python's. Tim Ellis: "push yes, what is class table fix?", then "yes, and assess the performance impact and report on that directly".
+
+*What was wrong.* Two faults in the tokenizer, neither reached by a recorded prompt, so every recorded token was and is llama.cpp's.
+
+1. The classes. A text is split into pieces by each code point's class, and the exporter took the classes from Python's `unicodedata`, Unicode 15.0. llama.cpp's table is 15.1's, in which 622 ideographs more are letters (U+2EBF0 to U+2EE5D). After one of them an apostrophe's piece is another: `\U0002ebf0's` gave other tokens than llama.cpp's with LFM3 and with both MiniCPM5 files. Qwen3.5's files had them already.
+2. LFM3's merges. `engine/tokenizer.s` keeps a pair's key as its rank and its place in 32 bits, the top one for "no merge": 18 bits of rank. LFM3 has 293,320 merges, and the 31,176 of rank 262,144 and above were never made (six full stops, a per cent sign before an empty line, Hebrew points among them). In `main` since D22. MiniCPM5 has 129,794 merges and Qwen3.5 247,587.
+
+*The fix.* `tools/lfm3_export.py` sets those ideographs as letters whatever the Python, and refuses a file with more merges than the image can tell apart. In the LFM3 image alone a rank is 19 bits, and all of them set is the empty rank (`RANK19`): 4 bytes in `engine/tokenizer.s`, 1,528 from 1,524, and the image's size as before, 32,104. The three model files are new, each 256 bytes more (its table of classes):
+
+| File | Bytes | SHA-256 |
+| --- | --- | --- |
+| `models/lfm3-1.7b-q4_0.asmbin` | 1,126,122,816 | `d536699c...3771` |
+| `models/minicpm5-1b-q4_k_m.asmbin` | 697,997,632 | `eb60ebf6...1707` |
+| `models/minicpm5-2b-q4_k_m.asmbin` | 1,571,241,408 | `22ccfe66...27b1` |
+
+*How it is held.* `tests/lfm3_record.py` records four texts' ids from llama.cpp besides the prompts, for the tokenizer alone, and `tests/parity.py` compares them: those ideographs before an apostrophe; pairs of rank 2^18 and above; marks and numbers; what follows an apostrophe. With the old file the first fails for LFM3 and both MiniCPM5; with the old tokenizer the second fails for LFM3. All six llama.cpp models were recorded again (llama.cpp built for the Cortex-A76, `--build build-a76`): every recording byte for byte but `MANIFEST.json`, which has the texts and the new file's sum. Against llama.cpp's tokenizer on random texts of mixed scripts, marks, numbers and punctuation (a scratch script): LFM3 44 of 600 differed before, 41 with the classes alone, none with both; then 1,500 more, none for LFM3 and none for either MiniCPM5 (4 of 600 before).
+
+Suites, on the computer (`tests/logs/2026-12-22-host-tokenizer-classes.log`): `make test` for LFM3 286 checks, MiniCPM5-1B and -2B 306 each, Qwen3.5's three 316 each, Qwen3-0.6B 304 and -1.7B 308; `test-qemu` for LFM3 20 and MiniCPM5 24 each; `test-serial` for LFM3 11; `test-a76` for the six llama.cpp models. No failure.
+
+*Images.* Qwen3's 44, MiniCPM5's 28 and Qwen3.5's 42 are byte for byte what they were. LFM3's 14 are other bytes of the same sizes (37 symbols move by 4): the card's 32,104 crc32 `92f4a35f`, `RAM=8` `e9e81dc6`, `DISPLAY=0` 30,240 `4ca88f00`, `DISK=usb` 33,928 `e17e5c5c`, `DISK=nvme` 33,536 `6d5aecdd`, `BOARD=virt` 28,196 `d17afe00`.
+
+*On the 16 GB board (21 Dec 2026).* Through the loader, the model on the stick LLMUSB, old and new side by side on it, each image the tree's `DISK=usb` one built to read its file's name; five prompts and the conversation `maths`, in turn, twice round; the display's state not looked at. Every token llama.cpp's in every run. Prompt and decode, tok/s; the last column the conversation's decode:
+
+| Run | What | `phase1-cache-64` | `en-concise-64` | `ru-utf8-64` | `logic-math-96` | `think-mode-192` | `maths` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| LFM3 `ta4` | image and file before | 111.95 / 16.54 | 106.17 / 15.85 | 112.20 / 15.62 | 111.39 / 16.94 | 97.18 / 17.69 | 18.94 |
+| LFM3 `ta5` | new image, new file | 112.02 / 16.53 | 106.17 / 15.86 | 112.21 / 15.64 | 111.45 / 16.96 | 97.21 / 17.79 | 18.95 |
+| LFM3 `ta6` | new image, old file | 111.97 / 16.53 | 106.18 / 15.85 | 112.20 / 15.64 | 111.41 / 16.95 | 97.23 / 17.70 | 18.93 |
+| MiniCPM5-1B `tb3` | file before | 197.95 / 28.93 | 190.88 / 27.35 | 204.07 / 28.12 | 209.09 / 27.81 | 178.17 / 28.30 | 28.31 |
+| MiniCPM5-1B `tb4` | new file | 197.87 / 28.95 | 190.82 / 27.37 | 203.93 / 28.12 | 209.11 / 27.80 | 178.33 / 28.30 | 28.32 |
+| MiniCPM5-2B `tc3` | file before | 72.06 / 11.41 | 70.24 / 11.24 | 74.90 / 11.39 | 76.21 / 11.33 | 66.30 / 11.56 | 11.55 |
+| MiniCPM5-2B `tc4` | new file | 72.12 / 11.41 | 70.27 / 11.24 | 74.93 / 11.39 | 76.26 / 11.33 | 66.25 / 11.56 | 11.55 |
+
+The first round reads the same (`ta1` to `ta3`, `tb1`, `tb2`, `tc1`, `tc2`). No direction: where a figure is lower it is by less than two runs of one image differ. MiniCPM5's images are the bytes they were. Logs: `tests/logs/2026-12-21-pi5-16gb-lfm3-ta1-cl_o.log` to `-ta6-cl_x.log`, `-cpm5-1b-tb1-c1_o.log` to `-tb4-c1_n.log`, `-cpm5-2b-tc1-c2_o.log` to `-tc4-c2_n.log`.
+
+*Not done.* The 8 GB board: not timed with the new files or LFM3's new image. A start by the boot loader. A card or stick written before this has the old file: the image reads it as before, and those ideographs and LFM3's late merges give other tokens than llama.cpp's until its file is replaced.
 

@@ -278,8 +278,9 @@ WHITE = [0x85, 0xA0, 0x1680, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000] + list(rang
 
 
 def classes(marks=False):
-    """The class of every code point; with marks (Qwen3.5's), a mark (category M) is a letter, and so
-    are the ideographs Unicode 15.1 added (U+2EBF0 to U+2EE5D), which llama.cpp's table has."""
+    """The class of every code point, as llama.cpp's table has it (Unicode 15.1): the ideographs that
+    added (U+2EBF0 to U+2EE5D) are letters, whatever this Python's Unicode is. With marks (Qwen3.5's),
+    a mark (category M) is a letter too."""
     c = np.zeros(0x110000, np.uint8)
     for cp in range(0x110000):
         cat = unicodedata.category(chr(cp))
@@ -287,8 +288,7 @@ def classes(marks=False):
             c[cp] = 1
         elif cat[0] == "N":
             c[cp] = 2
-    if marks:
-        c[0x2EBF0:0x2EE5E] = 1
+    c[0x2EBF0:0x2EE5E] = 1
     c[WHITE] = 3
     c[[10, 13]] = 4
     pages, index, seen = [], np.zeros(0x1100, np.uint16), {}
@@ -308,8 +308,10 @@ def fnv(b):
     return h
 
 
-def tokenizer(g, vocab, marks=False, whole=True):
-    """The tokenizer's section; without whole, no table of whole pieces (its offset 0)."""
+def tokenizer(g, vocab, marks=False, whole=True, ranks=1 << 18):
+    """The tokenizer's section; without whole, no table of whole pieces (its offset 0). ranks is how
+    many merges engine/tokenizer.s can tell apart: a rank is 18 bits of a pair's key, and with LFM3's
+    table 19, less the empty one."""
     chars = byte_chars()
     kinds = g.kv["tokenizer.ggml.token_type"]
     tokens = g.kv["tokenizer.ggml.tokens"]
@@ -331,6 +333,7 @@ def tokenizer(g, vocab, marks=False, whole=True):
     ht = np.zeros(1 << HT_BITS, np.dtype([("key", "<u8"), ("merged", "<u4"), ("rank", "<u4")]))
     ht["rank"] = 0xFFFFFFFF
     mask = (1 << HT_BITS) - 1
+    assert len(g.kv["tokenizer.ggml.merges"]) <= ranks
     for rank, m in enumerate(g.kv["tokenizer.ggml.merges"]):
         left, right = m.decode().split(" ")
         key = by_text[left] << 32 | by_text[right]
@@ -399,7 +402,7 @@ def main():
 
     out.write(b"\0" * 128)
     off_tok = out.tell()
-    out.write(tokenizer(g, vocab))
+    out.write(tokenizer(g, vocab, ranks=(1 << 19) - 1))
     pad()
     off_emb = out.tell()
     for r0 in range(0, vocab, 8000):

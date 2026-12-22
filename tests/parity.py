@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Whole-engine parity: run tests/run.s on the parity prompts and compare the
 reply bytes and both token lists with the oracle's recordings in
-tests/expected/parity, at each thread count.
+tests/expected/parity, at each thread count; and where the recordings have
+texts for the tokenizer alone, each text's ids, once.
 
 Usage: parity.py --run build/test/run --model models/qwen3-0.6b-q8_0.asmbin
                  [--threads 1,4] [--prefix "qemu-aarch64 -cpu cortex-a76"]
@@ -55,6 +56,14 @@ def main():
             else:
                 print(f"  ok    {p['name']:16s} threads={t}  {p['prompt_tokens']} prompt, "
                       f"{p['gen_tokens']} generated tokens, {len(want['text'])} bytes")
+    for i, x in enumerate(manifest.get("texts", [])):          # the tokenizer alone (tests/lfm3_record.py)
+        r = subprocess.run(shlex.split(args.prefix) + [args.run, args.model, args.threads.split(",")[0], "1", "0", x["text"]],
+                           capture_output=True)
+        m_p = re.search(r"PROMPT_TOKENS:([0-9,]*)", r.stderr.decode(errors="replace"))
+        bad = r.returncode or not m_p or m_p.group(1) != x["ids"]
+        failed |= bool(bad)
+        print(f"  {'FAIL' if bad else 'ok  '}  text {i + 1:<11d} {x['ids'].count(',') + 1} prompt tokens, "
+              + ("not the oracle's" if bad else "the oracle's"))
     sys.exit(1 if failed else 0)
 
 

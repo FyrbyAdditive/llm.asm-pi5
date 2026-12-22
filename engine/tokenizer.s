@@ -49,7 +49,9 @@
 // is looked up once and kept in g_key beside the tokens, as rank << 13 | the
 // pair's place, so that the lowest of the keys is the lowest rank at the
 // first place it occurs, which is the pair upstream merges. A pair that does
-// not merge keeps the table's empty rank and has its top bit set. A merge
+// not merge keeps the table's empty rank and has its top bit set: a rank is
+// under 2^18. LFM3 has 293,320 merges, so there a rank is the key's 19 bits,
+// and all of them set is the empty rank. A merge
 // moves the tokens and keys after it down one, the keys counting one less,
 // and looks up the two pairs the new token is in.
 // x2 tokens, x3 a pair's place, x10 the table, x11 keys, x12 n, x16 the
@@ -57,6 +59,11 @@
 // ----------------------------------------------------------------------------
         .if     MAX_TOKENS > 1 << 13
         .error  "a pair's place is 13 bits of its key"
+        .endif
+        .ifdef  LFM3
+        .ifndef CPM5
+        .set    RANK19, 1                       // LFM3 alone (tools/lfm3_export.py)
+        .endif
         .endif
         .ifdef  LFM3
 bpe:                                            // one piece's: tok_encode is below
@@ -104,7 +111,12 @@ fn tok_encode
         umin    v4.4s, v4.4s, v5.4s
         uminv   s4, v4.4s
         fmov    w13, s4
-        tbnz    w13, #31, 8f                    // nothing left to merge
+        .ifdef  RANK19
+        cmn     w13, #1 << 13                   // nothing left to merge
+        b.hs    8f
+        .else
+        tbnz    w13, #31, 8f
+        .endif
         and     x3, x13, #0x1fff                // where
         bl      look                            // what
         add     x4, x2, x3, lsl #2
