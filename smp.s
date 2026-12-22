@@ -298,6 +298,17 @@ fn par_eh
         mov     x2, x1
         mov     x3, #10
         b       run
+
+// ----------------------------------------------------------------------------
+// void par_gl(-, u64 rows)
+// A guess's listed rows of the output layer (the images for a file with the
+// head, D29): each core its share of the list, through engine/q35.s's
+// gl_range.
+// ----------------------------------------------------------------------------
+fn par_gl
+        mov     x2, x1
+        mov     x3, #12
+        b       run
         .endif
         .endif
 
@@ -365,7 +376,7 @@ fn par_silu
 // ----------------------------------------------------------------------------
 // void par_attn(u64 kv_base, u64 pos, u64 n_kv_heads, u64 n)
 // n: the tokens of this forward pass. The attention of one token, or of a
-// decoded token and its two guesses, is the calling core's alone: its time is
+// decoded token and its guesses, is the calling core's alone: its time is
 // the keys and values coming from memory, which all lie in one 2 GiB, where
 // four cores reading get half of what one does (docs/DESIGN.md, D11). In a
 // prompt's batch it is arithmetic, for the pool. LFM3's is the pool's at any
@@ -570,6 +581,8 @@ share:  adrl    x9, g_pool
         .ifdef  Q35_MTP
         cmp     x12, #10
         b.eq    eh_range                        // (registers, -, -, first, last)
+        cmp     x12, #12
+        b.eq    gl_range                        // (-, -, -, first, last; x15)
         .endif
         .endif
         .ifndef CPM5

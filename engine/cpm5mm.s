@@ -146,6 +146,7 @@
         .equ    XS_ROW, BATCH * 4
         .equ    FL4, 80
         .equ    PF4, 3072
+        .equ    EACH4, 16384                    // weights at a time for a decoded token and one guess
         .equ    PF6, 3072
 
 // A batch, on the chunk open4 left on the stack: a row's codes a byte each, K
@@ -279,6 +280,14 @@
 fn quant_x
         adrl    x15, g_xt
         add     x9, x4, x4, lsr #3
+        .ifdef  Q35_MTP
+        cmp     x5, #2                          // (and both rows of a decoded token
+        b.ne    60f                             // with one guess: matmul4_range)
+        adrl    x10, g_ctx
+        ldr     x10, [x10, #CTX_S]
+        tbnz    x10, #8, 6f
+60:
+        .endif
         sub     x10, x5, #1                     // on its own: the last of a count
         cmp     x1, x10                         // that is one more than fours
         and     x10, x5, #3
@@ -420,6 +429,14 @@ fn quant_x
         b.hs    5f
         cmp     x25, #1
         b.eq    6f
+        .ifdef  Q35_MTP
+        cmp     x25, #2                         // a decoded token and one guess:
+        b.ne    76f                             // each as one alone (below)
+        adrl    x9, g_ctx
+        ldr     x9, [x9, #CTX_S]
+        tbnz    x9, #8, 77f
+76:
+        .endif
         mov     x9, #CHUNK4
         udiv    x28, x9, x21                    // rows in a chunk, and two for a
         cmp     x25, #SMALL4                    // few vectors
@@ -487,8 +504,33 @@ fn quant_x
         mov     x2, x21
         mov     x3, x22
         mov     x4, x23
+        .ifdef  Q35_MTP
+        mov     x7, #0
+        .endif
         bl      \rows
         b       5b
+        .ifdef  Q35_MTP
+77:     mov     x9, #EACH4                      // a decoded token and its one guess
+        udiv    x28, x9, x21                    // (Qwen3.5 with the head, D29): EACH4
+78:     add     x24, x22, x28                   // weights' rows at a time, each of
+        cmp     x24, x23                        // the two through them as one alone
+        csel    x24, x24, x23, lo               // goes, while they are in the core's
+        mov     x27, #0                         // cache
+79:     mov     x0, x19
+        madd    x1, x27, x26, x20
+        mov     x2, x21
+        mov     x3, x22
+        mov     x4, x24
+        mov     x7, x27
+        bl      \rows
+        add     x27, x27, #1
+        cmp     x27, x25
+        b.lo    79b
+        mov     x22, x24
+        cmp     x22, x23
+        b.lo    78b
+        b       5b
+        .endif
 .endm
 
 fn matmul4_range
@@ -529,6 +571,10 @@ fn matmul5_range
         dot4    \acc, 23, 3, \x+96
 .endm
 rows4:  adrl    x8, g_xt
+        .ifdef  Q35_MTP
+        add     x9, x2, x2, lsr #3
+        madd    x8, x7, x9, x8                  // vector x7's values
+        .endif
         sub     x6, x4, x3                      // rows to do
         add     x1, x1, x3, lsl #2
         lsr     x10, x2, #1
@@ -661,6 +707,10 @@ open4:  mov     x10, sp
         reg5    \acc, 3, 23, \p + 12, \x + 96
 .endm
 rows5:  adrl    x8, g_xt
+        .ifdef  Q35_MTP
+        add     x9, x2, x2, lsr #3
+        madd    x8, x7, x9, x8                  // vector x7's values
+        .endif
         sub     x6, x4, x3                      // rows to do
         add     x1, x1, x3, lsl #2
         lsr     x10, x2, #4
@@ -969,6 +1019,13 @@ fn matmul6_range
         cmp     x25, #1
         b.eq    6f
         adrl    x9, g_ctx
+        .ifdef  Q35_MTP
+        cmp     x25, #2                         // a decoded token and one guess, as
+        b.ne    76f                             // matmul4_range's
+        ldr     x10, [x9, #CTX_S]
+        tbnz    x10, #8, 77f
+76:
+        .endif
         ldp     x10, x11, [x9, #CTX_TURN_I]
         and     x29, x11, #~3                   // the call's fours, and this pass's
         subs    x29, x29, x10                   // of them
@@ -1031,6 +1088,28 @@ fn matmul6_range
         mov     x7, #0
         bl      rows6
         b       5b
+        .ifdef  Q35_MTP
+77:     mov     x9, #EACH4
+        udiv    x28, x9, x21
+78:     add     x24, x22, x28
+        cmp     x24, x23
+        csel    x24, x24, x23, lo
+        mov     x27, #0
+79:     mov     x0, x19
+        madd    x1, x27, x26, x20
+        mov     x2, x21
+        mov     x3, x22
+        mov     x4, x24
+        mov     x7, x27
+        bl      rows6
+        add     x27, x27, #1
+        cmp     x27, x25
+        b.lo    79b
+        mov     x22, x24
+        cmp     x22, x23
+        b.lo    78b
+        b       5b
+        .endif
 
 // row6: x12 = row x3 of the K x2 wide 6-bit rows at x0, x6 = x4 - x3, and
 // x1 at out[x3]. Leaves in x9 the bytes between rows.

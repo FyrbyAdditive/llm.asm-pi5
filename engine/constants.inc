@@ -204,11 +204,11 @@
         .equ    CTX_CHAN, 408                   // the convolution's channels, 128 (2 KH + H)
         .equ    CTX_VDIM, 416                   // the values' width, 128 H
         .equ    CTX_RLN, 424                    // how many of the layers they are
-        .equ    CTX_STATE, 432                  // [4][layer][value head][128][128]
+        .equ    CTX_STATE, 432                  // [2][layer][value head][128][128]
         .equ    CTX_SRING, 440                  // [layer][8][channels]: the convolution's inputs
         .equ    CTX_CSAVE, 448                  // [layer][3][channels]: those before the turn
-        .equ    CTX_S, 456                      // a byte each: the state's buffer where the turn
-                                                // began, and the last pass's last three rows'
+        .equ    CTX_S, 456                      // bit 0: the state's buffer where the turn began;
+                                                // bit 8: the last pass was a decoded token's
         .equ    CTX_S_POS0, 464                 // the last pass: its first position,
         .equ    CTX_S_N, 472                    // and its rows
         .equ    CTX_S_TPOS, 480                 // the turn's first position
@@ -219,12 +219,22 @@
                                                 // where the turn began
         .equ    CTX_LOG0, 504                   // the logits of a decoded token's pass's first row:
                                                 // [GUESSES + 1] of ([dim] a row's stream, [vocab])
-        .equ    CTX_SIZE, 512
-        .equ    GUESSES, 2                      // tokens the head guesses after a decoded one: no
-                                                // more, for a pass's rows are the token and its
-                                                // guesses, and three rows' states are kept
+        .equ    CTX_GLIST, 512                  // u32 [vocab - GUESS_ROWS]: the rows past the first
+        .equ    CTX_GN, 520                     // GUESS_ROWS that a guess is read from too, how many,
+        .equ    CTX_GMASK, 528                  // and the scripts they are of, a bit each
+        .equ    CTX_SV, 536                     // [layer][KEEP - 1]: what a state takes of a guess
+        .equ    CTX_SSCR, 544                   // [value head]: a core's own state for its guesses
+        .equ    CTX_SIZE, 560
+        .equ    GUESSES, 3                      // tokens the head guesses after a decoded one, at
+        .equ    KEEP, GUESSES + 1               // most; a pass's rows are the token and its guesses,
+                                                // and so many rows' states are kept
+        .equ    GUESS_ROWS, 32000               // a guess is the largest of the output layer's first
+                                                // rows, so many
         .else
-        .equ    CTX_SIZE, 496
+        .equ    CTX_SV, 488
+        .equ    CTX_SSCR, 496
+        .equ    CTX_SIZE, 512
+        .equ    KEEP, 3                         // a pass's rows at most: a token and two guesses
         .endif
         .else
         .ifdef  CPM5

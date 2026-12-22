@@ -1,0 +1,42 @@
+Qwen3.5: two states, the head's guesses tuned, the 0.8B with the head (D28, D29): the checks on the computer, 22 Dec 2026.
+Each line is a make target; ok and fail count its checks.
+
+The three models with the head:
+q35-0.8b-mtp test-a76 ok=19 fail=0 EXIT 0
+q35-0.8b-mtp test ok=319 fail=0 EXIT 0
+q35-0.8b-mtp test-qemu ok=24 fail=0 EXIT 0
+q35-0.8b-mtp test-serial ok=11 fail=0 EXIT 0
+q35-2b-mtp test-a76 ok=19 fail=0 EXIT 0
+q35-2b-mtp test ok=319 fail=0 EXIT 0
+q35-2b-mtp test-qemu ok=24 fail=0 EXIT 0
+q35-2b-mtp test-serial ok=11 fail=0 EXIT 0
+q35-4b-mtp test-a76 ok=19 fail=0 EXIT 0
+q35-4b-mtp test ok=319 fail=0 EXIT 0
+q35-4b-mtp test-qemu ok=24 fail=0 EXIT 0
+q35-4b-mtp test-serial ok=11 fail=0 EXIT 0
+
+The three plain models:
+q35-0.8b test-a76 ok=18 fail=0 EXIT 0
+q35-0.8b test ok=316 fail=0 EXIT 0
+q35-0.8b test-qemu ok=24 fail=0 EXIT 0
+q35-0.8b test-serial ok=11 fail=0 EXIT 0
+q35-2b test ok=316 fail=0 EXIT 0
+q35-2b test-qemu ok=24 fail=0 EXIT 0
+q35-4b test ok=316 fail=0 EXIT 0
+q35-4b test-qemu ok=24 fail=0 EXIT 0
+
+The other models' boots under QEMU with the changed tests/qemu.py:
+0.6b test-qemu ok=20 fail=0 EXIT 0
+lfm3 test-qemu ok=20 fail=0 EXIT 0
+1.7b test-qemu ok=20 fail=0 EXIT 0
+cpm5-1b test-qemu ok=24 fail=0 EXIT 0
+cpm5-2b test-qemu ok=24 fail=0 EXIT 0
+
+The head's guesses over each model's seven prompts at 1, 2, 3, 4 and 8 threads (tests/parity.py), the 0.8B, the 2B, the 4B:
+  ok    the head's guesses   2090 made, 1490 the token that came
+  ok    the head's guesses   2095 made, 1485 the token that came
+  ok    the head's guesses   2150 made, 1620 the token that came
+
+Every image of the models without the head, built from the commit before and from this one (a scratch script),
+name, bytes and crc32, the two lists compared:
+129 images before, 129 after, 42 differ, of them 0 not Qwen3.5's

@@ -38,14 +38,14 @@ BUILD   := build
 A76     := qemu-aarch64 -cpu cortex-a76
 
 MODEL   ?= 0.6b
-ifeq ($(filter 0.6b 1.7b lfm3 cpm5-1b cpm5-2b q35-0.8b q35-2b q35-4b q35-2b-mtp q35-4b-mtp,$(MODEL)),)
-$(error MODEL is 0.6b, 1.7b, lfm3, cpm5-1b, cpm5-2b, q35-0.8b, q35-2b, q35-4b, q35-2b-mtp or q35-4b-mtp)
+ifeq ($(filter 0.6b 1.7b lfm3 cpm5-1b cpm5-2b q35-0.8b q35-2b q35-4b q35-0.8b-mtp q35-2b-mtp q35-4b-mtp,$(MODEL)),)
+$(error MODEL is 0.6b, 1.7b, lfm3, cpm5-1b, cpm5-2b, q35-0.8b, q35-2b, q35-4b, q35-0.8b-mtp, q35-2b-mtp or q35-4b-mtp)
 endif
 # Q35: Qwen3.5. MC: MiniCPM5. CPM: the models on MiniCPM5's kernels
 # (engine/cpm5mm.s), which are both. LFM: the models whose arithmetic is
 # llama.cpp's, those and LFM3, which share what is not their layers' own
 # (engine/lfm3x.s, the tokenizer's pieces, the tests against a recording).
-Q35     := $(filter q35-0.8b q35-2b q35-4b q35-2b-mtp q35-4b-mtp,$(MODEL))
+Q35     := $(filter q35-0.8b q35-2b q35-4b q35-0.8b-mtp q35-2b-mtp q35-4b-mtp,$(MODEL))
 MTP     := $(filter %-mtp,$(MODEL))
 MC      := $(filter cpm5-1b cpm5-2b,$(MODEL))
 CPM     := $(MC)$(Q35)
@@ -242,7 +242,7 @@ DISK     ?= sd
 # Nothing else has a second layout.
 ifneq ($(RAM),)
 ifeq ($(filter 8/rpi5/1.7b 8/rpi5/lfm3 $(CPM:%=8/rpi5/%),$(RAM)/$(BOARD)/$(MODEL)),)
-$(error RAM=8 goes with BOARD=rpi5 and MODEL=1.7b, lfm3, cpm5-1b, cpm5-2b, q35-0.8b, q35-2b, q35-4b, q35-2b-mtp or q35-4b-mtp, and there is no other RAM=)
+$(error RAM=8 goes with BOARD=rpi5 and MODEL=1.7b, lfm3, cpm5-1b, cpm5-2b, q35-0.8b, q35-2b, q35-4b, q35-0.8b-mtp, q35-2b-mtp or q35-4b-mtp, and there is no other RAM=)
 endif
 endif
 SCREEN   := $(if $(filter rpi5,$(BOARD)),$(if $(filter 0,$(DISPLAY)),,fbcon))
@@ -402,7 +402,7 @@ CPM_SHA  := $(if $(CPM_2B),ec2d5801640099e97d8d7e8003ad4d81f336e757811f03a26173d
 # tools/q35_export.py (D28), whose character classes are Python's
 # unicodedata's too.
 Q35_SIZE := $(Q35:q35-%=%)
-Q35_NAME := Qwen3.5-$(if $(filter 0.8b,$(Q35_SIZE)),0.8B,$(if $(filter 2b%,$(Q35_SIZE)),2B,4B))
+Q35_NAME := Qwen3.5-$(if $(filter 0.8b%,$(Q35_SIZE)),0.8B,$(if $(filter 2b%,$(Q35_SIZE)),2B,4B))
 Q35_REV_0.8b := 6ab461498e2023f6e3c1baea90a8f0fe38ab64d0
 Q35_REV_2b   := f6d5376be1edb4d416d56da11e5397a961aca8ae
 Q35_REV_4b   := e87f176479d0855a907a41277aca2f8ee7a09523
@@ -412,7 +412,10 @@ Q35_SHA_4b   := 00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4
 Q35_FILE_0.8b := 9068b4bf6d7a9e608405b382059918c45de88a897be187f8255bd700dc05dff5
 Q35_FILE_2b   := 4a9a7bb0dfc8f6b56bc1696c898074df0d56be541db4e4919d95d689dc9eadc9
 Q35_FILE_4b   := c9f6f8e144f6382a9e3e62e58bf3775874bf6a3df942deb249d3040ea50b13c0
-# The files with the head (D29) are other files: 1.3 GB and 2.8 GB.
+# The files with the head (D29) are other files: 0.6 GB, 1.3 GB and 2.8 GB.
+Q35_REV_0.8b-mtp := cf8a611f6ed2c2060046219a19f12cd3d5ecd67c
+Q35_SHA_0.8b-mtp := ac7c9d7a1b3e3695bb3bd50f8ceaa97f9c93e99ccc3d3d1a620301b6dd6d3d86
+Q35_FILE_0.8b-mtp := 99e10c285beca7a7ebce6e82f1413aaedcce1c4920d9a56dac6f0bb0957e441b
 Q35_REV_2b-mtp := e05864f8066d874d5f85aaff007ae57a2a7d1efe
 Q35_REV_4b-mtp := 86835bf9949e4d14d6860f7910b1340ad4f271a9
 Q35_SHA_2b-mtp := 18c92228fc1498a02506f64593f7cc8cc02f406f732a217c6ba99ad1254d4f0b

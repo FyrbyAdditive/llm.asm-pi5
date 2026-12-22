@@ -1,0 +1,1 @@
+A CPU cache acts as a tiny, fast memory subsystem that stores frequently accessed data and instructions to prevent them from being read from slower main memory. It uses a hierarchy of levels—L1, L2, and L3—to store data in a way that minimizes latency and improves performance. Finally, it is managed

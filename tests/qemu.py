@@ -236,9 +236,11 @@ def main():
         if "errors" in checks:
             low = (os.path.getsize(args.model) + (255 << 20)) >> 28 << 8    # MiB that hold the model and little else
             few = ""
-            if low < (os.path.getsize(args.model) >> 20) + 136:             # QEMU puts it 128 MiB up: that, with 8 to
-                low = (os.path.getsize(args.model) >> 20) + 143 & ~7        # 16 MiB over, where a context of 2,048 has
-                few = "ctx=8192"                                            # room and one of 8,192 has not
+            size = os.path.getsize(args.model) >> 20                        # QEMU puts it 128 MiB up: where under 8 MiB
+            if low < size + 136 or low >= size + 224:                       # are over, or 96 and more, which hold a small
+                low = size + 143 & ~7                                       # model's buffers: that, with 8 to 16 MiB over,
+                few = "ctx=8192"                                            # where a context of 2,048 has room and one of
+                                                                            # 8,192 has not
             for what, kw, need in (("no model", {"model": False}, b"fatal: no model"),
                                    (f"{low} MiB of RAM" if few else f"{low / 1024:g} GiB of RAM", {"ram": f"{low}M"},
                                     b"fatal: not enough RAM")):

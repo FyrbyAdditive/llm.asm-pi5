@@ -55,19 +55,24 @@
 // floats, K and V apart. A kv head has four query heads (engine/lfm3x.s).
 //
 // A recurrent layer's state is [value head][128][128] floats, and there are
-// four of each: generate (kernel.s) takes a decoded token's pass with two
-// guessed tokens after it and goes on from whichever row the picks agree to,
-// and a prompt that is stopped leaves the turn as if never begun. So the
-// states after a pass's last three rows are kept, each in a buffer of its
-// own, and so is the state where the turn began: CTX_S has which buffer that
-// is and which three the last pass wrote, CTX_S_POS0 and CTX_S_N the pass,
-// and CTX_S_TPOS the turn's first position. A pass begins from the state
-// after the row before its position if the last pass had that row, from
-// nothing at position 0, and otherwise from the turn's start. A turn begins
-// at a pass that is not a decoded token's and has none of the turn done. No
-// state is copied: a row reads one buffer and writes another, or the same
-// one, and a batch's rows before its last three go through one buffer, a
-// head's 64 KiB at a time in its core's cache.
+// two of each: the state in hand, and the state where the turn began, for a
+// prompt that is stopped leaves the turn as if never begun. CTX_S has which
+// buffer the turn's start is (bit 0) and whether the last pass was a decoded
+// token's (bit 8), CTX_S_POS0 and CTX_S_N the pass, and CTX_S_TPOS the
+// turn's first position. generate (kernel.s) takes a decoded token's pass
+// with guessed tokens after it and goes on from whichever row the picks
+// agree to. So of that pass only the token's own row goes to the state in
+// hand: a guess's rows go through a state of the core's own (CTX_SSCR),
+// which is not kept, and what the state took of each guess is (CTX_SV: its
+// q, k and v, its beta and its decay). The next pass does the guesses that
+// stood again from those, before its own rows. A pass begins from the state
+// in hand if the last pass was a decoded token's and had the row before its
+// position, or was a prompt's and ended there; from nothing at position 0;
+// and otherwise from the turn's start. A turn begins at a pass that is not a
+// decoded token's and has none of the turn done: the state in hand is then
+// its start, and the other buffer is written. No state is copied: a row
+// reads one buffer and writes the other, or the same one, a head's 64 KiB at
+// a time in its core's cache.
 // The convolution's inputs are kept by position, eight of them
 // ([recurrent layer][position & 7][channels]); the three before a turn's
 // first position are saved when it begins and put back when it begins again.
@@ -99,6 +104,12 @@
 // output layer, each behind a copy of its row's stream (CTX_LOG0), where the
 // other images read it once for each row a pick agrees to: row_logits only
 // says whose are in hand.
+// A guess is the largest of fewer logits than a pick: the output layer's
+// first GUESS_ROWS rows, and of the rows after them those whose tokens are
+// of a script the conversation has (gscan, gclass: CTX_GLIST, through
+// par_gl). And it is sent only where it leads the second largest by 1.25,
+// or 0.5 for a guess after the first; a pass's guesses end at the first that
+// does not, GUESSES at most.
 //
 // Origin: the frame is engine/cpm5.s's, which is engine/lfm3.s's. The model
 // is Alibaba's Qwen3.5; its arithmetic is llama.cpp's on unsloth's file,
@@ -292,12 +303,32 @@ fn model_init
         bl      alloc                           // k cache
         mov     x0, x19
         bl      alloc                           // v cache
-        ldr     x9, [x20, #CTX_RLN]             // four states of every recurrent
+        ldr     x9, [x20, #CTX_RLN]             // two states of every recurrent
         ldr     x10, [x20, #CTX_SSM_H]          // layer,
         mul     x0, x9, x10
-        lsl     x0, x0, #18
+        lsl     x0, x0, #17
         bl      arena_alloc
         str     x0, [x20, #CTX_STATE]
+        ldp     x10, x11, [x20, #CTX_SSM_H]     // what a state takes of a guess (svp),
+        add     x9, x10, x11, lsl #1
+        lsl     x9, x9, #9
+        add     x9, x9, x10, lsl #3
+        ldr     x10, [x20, #CTX_RLN]
+        mul     x0, x9, x10
+        mov     x9, #KEEP - 1
+        mul     x0, x0, x9
+        bl      arena_alloc
+        str     x0, [x20, #CTX_SV]
+        ldr     x0, [x20, #CTX_SSM_H]           // and a state and an out for each core
+        lsl     x0, x0, #17                     // (by its first head)
+        bl      arena_alloc
+        str     x0, [x20, #CTX_SSCR]
+        .ifdef  Q35_MTP
+        ldr     x0, [x20, #CTX_VOCAB]
+        lsl     x0, x0, #2
+        bl      arena_alloc
+        str     x0, [x20, #CTX_GLIST]
+        .endif
         ldr     x9, [x20, #CTX_RLN]             // eight positions' inputs to its
         ldr     x10, [x20, #CTX_CHAN]           // convolution,
         mul     x19, x9, x10
@@ -403,9 +434,6 @@ fn forward
 // kept one. Bit 2: the last of those streams is kept. (want_logits bits 8 to
 // 10 in forward_n, and bit 4 for the call.)
 // ----------------------------------------------------------------------------
-        .if     GUESSES > 2
-        .error  "three rows' states are kept: a token and two guesses"
-        .endif
 fn head_n
         lsl     x3, x2, #8
         add     x3, x3, #4 + 16
@@ -591,6 +619,32 @@ fn forward_n
         ldr     x1, [x19, #CTX_SSM_H]
         bl      par_gdn
         ldp     x29, x30, [sp], #48
+        ldr     x9, [x29, #F_WANT]              // a decoded token's guesses: what the
+        tbz     x9, #2, 52f                     // state takes of each is kept, for the
+        mov     x13, #1                         // pass that knows which stood
+50:     cmp     x13, x21
+        b.hs    52f
+        sub     x0, x13, #1
+        sub     x1, x22, x22, lsr #2
+        bl      svp
+        ldr     x10, [x19, #CTX_ROW]
+        mul     x10, x10, x13
+        ldr     x11, [x19, #CTX_ATT_SCR]
+        add     x11, x11, x10
+51:     ldp     q0, q1, [x11], #32
+        stp     q0, q1, [x0], #32
+        subs    x9, x9, #32
+        b.ne    51b
+        ldr     x11, [x19, #CTX_UP]
+        add     x11, x11, x10
+        ldr     x9, [x19, #CTX_SSM_H]
+53:     ldp     q0, q1, [x11], #32
+        stp     q0, q1, [x0], #32
+        subs    x9, x9, #4
+        b.ne    53b
+        add     x13, x13, #1
+        b       50b
+52:
         adr     x9, r_dn2
         bl      each
         ldr     x1, [x19, #CTX_GATE]            // xb = W (silu(z) * out)
@@ -696,12 +750,54 @@ fn forward_n
         mov     x3, x25
         ldr     s0, [x19, #CTX_RMS_EPS]
         bl      rmsnorm
-        ldr     x3, [x19, #CTX_VOCAB]
+        ldr     x9, [x29, #F_ROWS]
+        ldr     x10, [x29, #F_G]
+        cmp     x9, x10
+        b.ne    71f
+        bl      gscan                           // (at the first guess: its tokens are the true ones)
+71:     mov     x3, #GUESS_ROWS
         bl      out
-        ldr     x0, [x19, #CTX_LOGITS]
-        ldr     x1, [x19, #CTX_VOCAB]
+        ldr     x1, [x19, #CTX_GN]
+        cbz     x1, 72f
+        mov     x0, #0
+        bl      par_gl
+72:     ldr     x0, [x19, #CTX_LOGITS]
+        ldr     x1, [x19, #CTX_GN]
+        mov     x11, #GUESS_ROWS
+        add     x1, x1, x11
         bl      argmax
-        add     x20, x20, #1                    // the guess: the next position's token
+        ldr     x9, [x19, #CTX_LOGITS]          // the guess, and its lead over the second
+        ldr     w10, [x9, x0, lsl #2]           // largest: under 1.25 it is not sent, and
+        mov     w11, #0xff800000                // no more are made
+        str     w11, [x9, x0, lsl #2]
+        stp     x0, x10, [sp, #-16]!
+        mov     x0, x9
+        ldr     x1, [x19, #CTX_GN]
+        mov     x11, #GUESS_ROWS
+        add     x1, x1, x11
+        bl      argmax
+        ldr     x9, [x19, #CTX_LOGITS]
+        ldr     s1, [x9, x0, lsl #2]
+        ldp     x0, x10, [sp], #16
+        fmov    s0, w10
+        fsub    s0, s0, s1
+        ldr     x10, [x29, #F_ROWS]
+        ldr     x11, [x29, #F_G]
+        fmov    s1, #1.25                       // (1.25 for the first guess, 0.5 after)
+        fmov    s2, #0.5
+        cmp     x10, x11
+        fcsel   s1, s1, s2, eq
+        fcmp    s0, s1
+        b.ge    70f
+        sub     x10, x10, x11
+        str     x10, [x29, #F_ROWS]
+        b       5f
+70:     mov     x10, #GUESS_ROWS                // (a listed row's token)
+        subs    x9, x0, x10
+        b.lo    73f
+        ldr     x10, [x19, #CTX_GLIST]
+        ldr     w0, [x10, x9, lsl #2]
+73:     add     x20, x20, #1                    // the next position's token
         ldr     x9, [x19, #CTX_HIST]
         str     w0, [x9, x20, lsl #2]
         ldr     x9, [x29, #F_G]
@@ -782,6 +878,7 @@ state_in:
         tst     x9, #4
         ccmp    x10, #0, #0, eq
         cset    x13, eq
+        mov     x15, #0
         cbnz    x20, 1f
         mov     x12, #0                         // position 0: from nothing, in
         mov     x14, #0                         // buffer 0
@@ -806,42 +903,35 @@ state_in:
         b       4f
 1:      ldp     x10, x11, [x19, #CTX_S_POS0]
         sub     x10, x20, x10
-        sub     x10, x10, #1                    // the last pass's row before here
-        cmp     x10, x11
+        sub     x10, x10, #1                    // the last pass's rows after its first
+        cmp     x10, x11                        // and before here
         b.hs    2f
-        sub     x10, x10, x11                   // one of its last three (or the
-        adds    x10, x10, #3                    // third from last, for a batch)
-        csel    x10, x10, xzr, pl
-        add     x10, x10, #1
-        lsl     x10, x10, #3
-        lsr     x14, x12, x10
-        and     x14, x14, #0xff
+        tbnz    x12, #8, 30f                    // (a decoded token's guesses: redone)
+        sub     x11, x11, #1                    // a prompt is gone on from at its end
+        cmp     x10, x11
+        b.ne    2f
+        mov     x10, #0
+30:     mov     x15, x10
+        and     x14, x12, #1                    // from the state in hand
+        eor     x14, x14, #1
         cbz     x13, 4f
-        and     x12, x12, #~0xff                // a turn begins: from here on its
-        orr     x12, x12, x14                   // start is this state
-        str     x20, [x19, #CTX_S_TPOS]
+        mov     x12, x14                        // a turn begins: its start is this
+        str     x20, [x19, #CTX_S_TPOS]         // state, and the other is written
         mov     x0, #0
         bl      taps
         b       4f
-2:      and     x14, x12, #0xff                 // the turn begins again
+2:      and     x14, x12, #1                    // the turn begins again
         mov     x0, #1
         bl      taps
-4:      and     x9, x12, #0xff                  // the three that are not its start
-        mov     x15, x9
-        mov     x10, #0
-        mov     x11, #8
-5:      cmp     x10, x9
-        b.eq    6f
-        lsl     x16, x10, x11
-        orr     x15, x15, x16
-        add     x11, x11, #8
-6:      add     x10, x10, #1
-        cmp     x10, #4
-        b.lo    5b
-        str     x15, [x19, #CTX_S]
+4:      and     x12, x12, #1
+        eor     x9, x12, #1                     // written: the one that is not its start
+        orr     x9, x9, x15, lsl #8
+        stp     x14, x9, [x29, #F_SIN]
+        ldr     x9, [x29, #F_WANT]
+        and     x9, x9, #4
+        orr     x12, x12, x9, lsl #6
+        str     x12, [x19, #CTX_S]
         stp     x20, x21, [x19, #CTX_S_POS0]
-        lsr     x15, x15, #8
-        stp     x14, x15, [x29, #F_SIN]
         ret     x28
 
 // zero: x1 bytes at x0, a multiple of 64.
@@ -897,10 +987,10 @@ taps:   ldr     x1, [x19, #CTX_CHAN]
         .endif
         ret
 
-// ring_save: the pass's last three rows' inputs to this layer's convolution,
+// ring_save: the pass's last KEEP rows' inputs to this layer's convolution,
 // kept by position for the passes to come.
 ring_save:
-        subs    x9, x21, #3
+        subs    x9, x21, #KEEP
         csel    x9, x9, xzr, hs
 1:      cmp     x9, x21
         b.hs    9f
@@ -983,6 +1073,68 @@ out:    ldr     x1, [x19, #CTX_X]
 outs:   ldr     x0, [x19, #CTX_EMB]             // (x5 vectors from x1, x6 apart, to x2)
         orr     x4, x25, #4
         b       par_matmul4
+
+        .ifdef  Q35_MTP
+// gscan: the scripts of the tokens at positions 0 to x20, a bit each, and where
+// they are not the ones the list was made for, the list again: the rows past
+// the first GUESS_ROWS whose tokens are of those scripts. Uses x0-x4, x9-x17.
+gscan:  push2   x29, x30
+        ldr     x13, [x19, #CTX_HIST]
+        mov     x14, #0
+        mov     x15, x20
+1:      ldr     w0, [x13, x15, lsl #2]
+        bl      gclass
+        orr     x14, x14, x0
+        subs    x15, x15, #1
+        b.pl    1b
+        ldr     x9, [x19, #CTX_GMASK]
+        cmp     x9, x14
+        b.eq    9f
+        str     x14, [x19, #CTX_GMASK]
+        ldr     x16, [x19, #CTX_GLIST]
+        mov     x15, #GUESS_ROWS
+        mov     x17, #0
+2:      mov     x0, x15
+        bl      gclass
+        tst     x0, x14
+        b.eq    3f
+        str     w15, [x16, x17, lsl #2]
+        add     x17, x17, #1
+3:      add     x15, x15, #1
+        ldr     x9, [x19, #CTX_VOCAB]
+        cmp     x15, x9
+        b.lo    2b
+        str     x17, [x19, #CTX_GN]
+9:      pop2    x29, x30
+        ret
+
+// gclass: x0 = the bit of token x0's script, or 0: by the first byte of its
+// first character that is not ASCII, C2 to DF in fours, E0 to EF each, F0 on.
+// Uses x1-x4, x9-x12.
+gclass: str     x30, [sp, #-16]!
+        bl      tok_bytes
+        mov     x2, #0
+1:      cbz     x1, 9f
+        ldrb    w3, [x0], #1
+        sub     x1, x1, #1
+        tbz     w3, #7, 1b
+        cmp     w3, #0xc2
+        b.lo    9f
+        sub     w4, w3, #0xc0
+        lsr     w4, w4, #2
+        cmp     w3, #0xe0
+        b.lo    2f
+        and     w4, w3, #15
+        add     w4, w4, #8
+        cmp     w3, #0xf0
+        b.lo    2f
+        mov     w4, #24
+2:      mov     x2, #1
+        lsl     x2, x2, x4
+9:      mov     x0, x2
+        ldr     x30, [sp], #16
+        ret
+        .endif
 
 // r_final: x = rmsnorm(x, final norm), where it lies.
 r_final:
@@ -1417,6 +1569,39 @@ fn each_range
 // A thread's part of eh: rows r0 <= r < r1 of the head's first matrix on
 // every row of the pass. regs: the matrix, and the pass's rows.
 // ----------------------------------------------------------------------------
+fn gl_range
+        stp     x29, x30, [sp, #-64]!
+        stp     x19, x20, [sp, #16]
+        stp     x21, x22, [sp, #32]
+        stp     x23, x24, [sp, #48]
+        adrl    x19, g_ctx
+        ldr     x20, [x19, #CTX_EMB]
+        add     x20, x20, x15
+        ldr     x21, [x19, #CTX_GLIST]
+        mov     x22, x3
+        mov     x23, x4
+        ldr     x24, [x19, #CTX_LOGITS]
+        mov     x9, #GUESS_ROWS
+        add     x24, x24, x9, lsl #2
+1:      cmp     x22, x23
+        b.hs    9f
+        ldr     w3, [x21, x22, lsl #2]
+        add     x4, x3, #1
+        add     x1, x24, x22, lsl #2
+        sub     x1, x1, x3, lsl #2
+        mov     x0, x20
+        ldr     x2, [x19, #CTX_DIM]
+        mov     x5, #1
+        mov     x6, #0
+        bl      matmul6_range
+        add     x22, x22, #1
+        b       1b
+9:      ldp     x23, x24, [sp, #48]
+        ldp     x21, x22, [sp, #32]
+        ldp     x19, x20, [sp, #16]
+        ldp     x29, x30, [sp], #64
+        ret
+
 fn eh_range
         adrl    x9, g_ctx
         ldp     x10, x5, [x0]
@@ -1456,46 +1641,60 @@ fn gdn_range
         sub     x22, x22, x22, lsr #2
         mov     x23, x3
         mov     x24, x4
+        ldr     x28, [x19, #CTX_SSCR]
+        add     x28, x28, x3, lsl #17
 1:      cmp     x23, x24
         b.hs    9f
-        mov     x25, #0
-        ldr     x26, [x29, #F_SIN]
-2:      sub     x9, x25, x21                    // the first of the three until the
-        adds    x9, x9, #3                      // last two rows
-        csel    x9, x9, xzr, pl
-        lsl     x9, x9, #3
-        ldr     x27, [x29, #F_SF]
-        lsr     x27, x27, x9
-        and     x27, x27, #0xff
-        mov     x0, x27
+        ldr     x0, [x29, #F_SIN]
         bl      sbuf
-        mov     x1, x0
-        mov     x0, x26
+        mov     x26, x0
+        ldrb    w0, [x29, #F_SF]
         bl      sbuf
-        ldr     x9, [x19, #CTX_ROW]             // the row's buffers
+        mov     x20, x0
+        ldrb    w25, [x29, #F_SF + 1]
+        neg     x25, x25
+2:      ldr     x9, [x19, #CTX_ROW]             // the row's buffers
         mul     x9, x9, x25
         ldr     x10, [x19, #CTX_ATT_SCR]
         add     x10, x10, x9
-        ldp     x11, x12, [x19, #CTX_SSM_H]
+        ldr     x5, [x19, #CTX_ATT_OUT]
+        add     x5, x5, x9
+        add     x5, x5, x23, lsl #9
+        ldr     x14, [x19, #CTX_UP]
+        add     x14, x14, x9
+        mov     x27, x20                        // the pass's first row, and a prompt's
+        cmp     x25, #0                         // others: to the state in hand
+        b.eq    4f
+        b.gt    3f
+        ldrb    w0, [x29, #F_SF + 1]            // a guess that stood, again: where it
+        add     x0, x0, x25                     // began from, with what was kept of
+        mov     x1, x22                         // it, and its out to nobody
+        bl      svp
+        mov     x10, x0
+        add     x14, x0, x9
+        add     x5, x28, #1 << 16
+        mov     x27, x26
+        b       4f
+3:      ldr     x9, [x29, #F_WANT]              // a decoded token's guesses: in the
+        tst     x9, #4                          // core's own
+        csel    x27, x28, x20, ne
+4:      ldp     x11, x12, [x19, #CTX_SSM_H]
         udiv    x13, x23, x12                   // its key head
         msub    x13, x13, x12, x23
         add     x2, x10, x13, lsl #9
         add     x3, x2, x12, lsl #9
         add     x4, x23, x12, lsl #1
         add     x4, x10, x4, lsl #9
-        ldr     x5, [x19, #CTX_ATT_OUT]
-        add     x5, x5, x9
-        add     x5, x5, x23, lsl #9
-        ldr     x10, [x19, #CTX_UP]
-        add     x10, x10, x9
-        ldr     s0, [x10, x23, lsl #2]
-        add     x10, x10, x11, lsl #2
-        ldr     s1, [x10, x23, lsl #2]
+        ldr     s0, [x14, x23, lsl #2]
+        add     x14, x14, x11, lsl #2
+        ldr     s1, [x14, x23, lsl #2]
+        mov     x0, x26
+        mov     x1, x27
         bl      gdn
         mov     x26, x27
         add     x25, x25, #1
         cmp     x25, x21
-        b.lo    2b
+        b.lt    2b
         add     x23, x23, #1
         b       1b
 9:      ldp     x27, x28, [sp, #80]
@@ -1504,6 +1703,18 @@ fn gdn_range
         ldp     x21, x22, [sp, #32]
         ldp     x19, x20, [sp, #16]
         ldp     x29, x30, [sp], #96
+        ret
+
+// svp: x0 = where recurrent layer x1's guess x0 has its vectors kept, x9
+// their bytes; its beta and eg lie after them. Uses x10-x12.
+svp:    ldp     x11, x12, [x19, #CTX_SSM_H]
+        add     x9, x11, x12, lsl #1
+        lsl     x9, x9, #9
+        add     x10, x9, x11, lsl #3
+        mov     x12, #KEEP - 1
+        madd    x0, x1, x12, x0
+        ldr     x12, [x19, #CTX_SV]
+        madd    x0, x0, x10, x12
         ret
 
 // sbuf: x0 = head x23's state in buffer x0 of recurrent layer x22. Uses x9.
