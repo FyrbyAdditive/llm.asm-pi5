@@ -47,7 +47,7 @@ Before you rely on it:
 - **It needs a proper Pi 5 compatible power supply.**
 - **LFM3-1.7B, MiniCPM5 and the 8 GB build of Qwen3-1.7B** not started from an SSD but probably work.
 - **MiniCPM5-1B and MiniCPM5-2B** on the 16 GB board have only been timed through the development loader, not yet started from a card.
-- **Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B** (`MODEL=q35-0.8b`, `q35-2b`, `q35-4b`) build and give the reference engine's tokens on the computer and in QEMU. None has run on a Pi yet, so there are no figures for them.
+- **Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B** (`MODEL=q35-0.8b`, `q35-2b`, `q35-4b`) build and give the reference engine's tokens on the computer, in QEMU and, through the development loader, on the 16 GB board. Nothing is tuned on a board yet, so they are not in the table: the first figures are under [Speed](docs/RPI5.md#speed).
 
 ## Start here
 

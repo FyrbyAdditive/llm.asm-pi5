@@ -352,6 +352,18 @@ On the 16 GB board, the tree's images of 29,500 bytes the same way, no display (
 | think-mode-192 | 19 | 178.10 | 28.31 | 66.33 | 11.56 |
 | numbers-48 | 54, the 2B 50 | 201.46 | 27.57 | 71.61 | 11.24 |
 
+Qwen3.5-0.8B, -2B and -4B (`MODEL=q35-0.8b`, `q35-2b`, `q35-4b`; D28) on the 16 GB board, nothing tuned on a board yet: each the tree's `DISK=usb` image built to read its file's name, sent through the loader, the model read from a stick, the display's state not looked at (`tests/logs/2026-12-22-pi5-16gb-q35-0.8b-y2-all.log`, `-2b-y2-all.log`, `-4b-y2-all.log`); every token is llama.cpp's. The prompts are the same five in this model's tokens, the one with numbers, and one of 711 tokens typed at the console.
+
+| Prompt | Tokens in | 0.8B prompt, tok/s | 0.8B decode, tok/s | 2B prompt, tok/s | 2B decode, tok/s | 4B prompt, tok/s | 4B decode, tok/s |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| phase1-cache-64 | 34 | 152.07 | 19.68 | 74.67 | 10.07 | 30.42 | 4.66 |
+| en-concise-64, which is `/bench` | 25 | 134.77 | 19.42 | 68.10 | 10.07 | 28.11 | 4.46 |
+| ru-utf8-64 | 31 | 148.75 | 19.98 | 73.79 | 9.98 | 30.05 | 4.59 |
+| logic-math-96 | 39 | 160.77 | 19.46 | 77.99 | 9.83 | 31.91 | 4.20 |
+| think-mode-192 | 20 | 122.06 | 18.98 | 63.72 | 9.86 | 26.45 | 4.33 |
+| numbers-48 | 69 | 162.74 | 20.45 | 79.63 | 10.13 | 32.04 | 4.40 |
+| long-prompt-32 | 711 | 177.40 | 18.73 | 86.53 | 10.06 | 34.04 | 4.25 |
+
 The figures quoted elsewhere are the first row's. No other engine has been timed on either board: a like-for-like run of llama.cpp under Linux, as the Radxa fork has, is not done.
 
 Where the model is read from changes the start, not the rates:
@@ -555,10 +567,11 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 | **The MiniCPM5 images started by the boot loader on the Pi 5 with 8 GB** (`RAM=8`, and `RAM=8 DISK=usb`; a scratch script at the console, 21 Dec 2026; D27) | Each image as the card's or the stick's `kernel_2712.img`, no loader between: `/bench` twice, then three conversations of four turns typed after a `/reboot` each | llama.cpp's tokens in every turn, both models, from the card and from the stick; the rates as through the loader (`tests/logs/2026-12-21-pi5-8gb-cpm5-1b-g1-stick.log`, `-1b-g2-card.log`, `-2b-c1-stick.log`, `-2b-c2-card.log`) |
 | LFM3 and MiniCPM5: the tokenizer against llama.cpp's beyond the prompts (22 Dec 2026). On the computer | Four texts' ids recorded from llama.cpp for each of the six llama.cpp models and compared by `tests/parity.py`: the ideographs of Unicode 15.1 before an apostrophe, pairs of rank 2^18 and above, marks and numbers, what follows an apostrophe. And 1,500 random texts each for LFM3 and both MiniCPM5 against llama.cpp's tokenizer (a scratch script) | Match: the texts in each model's `make test`, and none of the 1,500 differs (`tests/logs/2026-12-22-host-tokenizer-classes.log`) |
 | The new LFM3 and MiniCPM5 files, and LFM3's image with a rank of 19 bits, on the 16 GB board (21 Dec 2026) | Five prompts and a conversation, the tokens against llama.cpp's, through the loader from the stick, before and after in turn, twice round | Match, every token, in all fourteen runs (`tests/logs/2026-12-21-pi5-16gb-lfm3-ta1-cl_o.log` to `-ta6-cl_x.log`, `-cpm5-1b-tb1-c1_o.log` to `-tb4-c1_n.log`, `-cpm5-2b-tc1-c2_o.log` to `-tc4-c2_n.log`); the rates in the log's entry |
+| **Qwen3.5-0.8B, -2B and -4B on the Pi 5 with 16 GB** (`make BOARD=rpi5 MODEL=q35-0.8b DISK=usb`, `tests/hw.py` with `REFS=q35-0.8b`, and the 2B's and the 4B's, 22 Dec 2026; D28) | Seven prompts and the six conversations, each image built to read its file's name on the stick and the tree's in every other byte, sent through the loader, the model read from the stick; 4 cores at 2.9 GHz, the display's state not looked at. The prompt of 711 tokens typed at the console | Match, all thirteen for each model (`tests/logs/2026-12-22-pi5-16gb-q35-0.8b-y2-all.log`, `-2b-y2-all.log`, `-4b-y2-all.log`) |
 
 ## Not verified
 
-- The images for Qwen3.5-0.8B, -2B and -4B (D28, 21 Dec 2026) on a board: each has started on the 16 GB board through the loader, from a stick, and given llama.cpp's tokens for the first prompt, the 0.8B for six of its seven (the log's entry). Not the conversations, not the 8 GB board, none started by the boot loader. The speeds there are first ones, and what a board decides is untimed: where the file and its copies lie, the 4B's one copy on the 8 GB board, the weights a batch opens at a time, the cores a decoded token takes. On the computer the 2B's and the 4B's port for programs (`test-serial`) is not run; `make MODEL=q35-4b run` cannot start with QEMU 8.2, which reads no initrd over 2 GiB (`tests/qemu.py` gives it the file in parts).
+- The images for Qwen3.5-0.8B, -2B and -4B (D28, 21 Dec 2026) on a board: each has run on the 16 GB board through the loader, the model read from a stick, and given llama.cpp's tokens for its seven prompts and six conversations (22 Dec 2026). Not the 8 GB board, not from a card, none started by the boot loader, and with no word on the display. The speeds there are of images with nothing tuned, and what a board decides is untimed: where the file and its copies lie, the 4B's one copy on the 8 GB board, the weights a batch opens at a time, the cores a decoded token takes. On the computer the 2B's and the 4B's port for programs (`test-serial`) is not run; `make MODEL=q35-4b run` cannot start with QEMU 8.2, which reads no initrd over 2 GiB (`tests/qemu.py` gives it the file in parts).
 - The image for LFM3-1.7B with the table of the convolutions' places (21 Dec 2026): it has run through the loader on the 16 GB board, the eleven checks. Not on the 8 GB board, whose speeds in "Speed" and in the README are of the image before it; not started by the boot loader on either; and no prompt has been stopped on a board with it: that is held on the computer. What follows here is of the image before it too.
 - The images for MiniCPM5-1B and MiniCPM5-2B (D27, 21 Dec 2026) started by the boot loader on the 16 GB board: there they have run through the loader only. Started by the boot loader they have run on the 8 GB board only, from a card and from a stick (21 Dec 2026): not from an SSD. Those starts were of the images before the three changes of 21 Dec 2026 (the two-row 6-bit kernel, the one quantising job and the 1B's step, attention's `madn`); the images since have run on either board through the loader only. `DISK=nvme` and `DISPLAY=0` builds of them, and the port for programs on a board's pins (its suite passes on the computer).
 - The image for LFM3-1.7B since attention's `madn` (21 Dec 2026) started by the boot loader on either board: it has run through the loader on both, the eleven checks on each; what follows here is of the image before it.
@@ -4501,4 +4514,21 @@ Suites, on the computer (`tests/logs/2026-12-22-host-tokenizer-classes.log`): `m
 The first round reads the same (`ta1` to `ta3`, `tb1`, `tb2`, `tc1`, `tc2`). No direction: where a figure is lower it is by less than two runs of one image differ. MiniCPM5's images are the bytes they were. Logs: `tests/logs/2026-12-21-pi5-16gb-lfm3-ta1-cl_o.log` to `-ta6-cl_x.log`, `-cpm5-1b-tb1-c1_o.log` to `-tb4-c1_n.log`, `-cpm5-2b-tc1-c2_o.log` to `-tc4-c2_n.log`.
 
 *Not done.* The 8 GB board: not timed with the new files or LFM3's new image. A start by the boot loader. A card or stick written before this has the old file: the image reads it as before, and those ideographs and LFM3's late merges give other tokens than llama.cpp's until its file is replaced.
+
+**Qwen3.5 on the 16 GB board: every prompt and conversation (22 Dec 2026).** Tim Ellis, of the stick: "in and on".
+
+*How.* As the first starts: the stick LLMUSB in a blue socket of the 16 GB board, the card left in, the stick's start file the loader, each image the tree's `DISK=usb` one with its file's name on the stick in the place of `model` (37,640 bytes, crc32 `239bbbc9`, `ab54aff4` and `b513c5da`; five bytes from the tree's). `tests/hw.py` with each model's recordings, 4 cores at 2.9 GHz, the display's state not looked at.
+
+*What came.* Thirteen checks for each model, seven prompts and six conversations, every token llama.cpp's (`tests/logs/2026-12-22-pi5-16gb-q35-0.8b-y2-all.log`, `-2b-y2-all.log`, `-4b-y2-all.log`). The prompt of 711 tokens, which the shim cannot pass, was typed at the console by `tests/hw.py` and gives llama.cpp's tokens with each. The prompts' rates are in "Speed". Decode over a whole conversation, tok/s:
+
+| Conversation | 0.8B | 2B | 4B |
+| --- | --- | --- | --- |
+| edit, 4 turns | 19.45 | 10.24 | 4.38 |
+| email, 4 turns | 21.41 | 11.11 | 4.76 |
+| maths, 4 turns | 18.59 | 10.13 | 4.25 |
+| maths-think, 4 turns | 18.93 | 10.09 | 4.31 |
+| trip-full, 1 turn | 19.48 | 10.31 | 4.66 |
+| hash-full, 1 turn | 19.92 | 10.11 | 4.52 |
+
+*Not done.* Nothing is tuned on a board: these are the rates of the images as the computer left them. The 8 GB board, a card, a start by the boot loader.
 
