@@ -56,9 +56,14 @@
 // tok/s, 11.40 with them; docs/RPI5.md, 21 Dec 2026). On the 16 GB board the
 // 1B's lie 2.5 GiB apart (a prompt at 186.4 tok/s, 185.2 with LFM3's gap,
 // the reply the same) and the 2B's as LFM3's, the best of those timed.
-// Qwen3-4B's file (D30; the 16 GB board alone) is 2.3 GiB: from 1 GiB it
-// ends before 4, and its copies begin at 4, 7 and 10 GiB, no two streams
-// within 2 GiB of each other. Neither number has been timed.
+// Qwen3-4B's file (D30) is 2.3 GiB: from 1 GiB it ends before 4, and on the
+// 16 GB board its copies begin at 4, 7 and 10 GiB, no two streams within
+// 2 GiB of each other. On the 8 GB board (RAM8) it lies as Qwen3.5-4B's
+// below: the file in the second range of RAM, one copy 3 GiB after it at the
+// start of the range from 4 GiB, which core 1 reads, and no byte's two
+// places within one of that board's lines of 1 GiB; a second copy has no
+// room (two are 4.67 GiB of that range's 4). The 16 GB board's two numbers
+// have not been timed; the 8 GB layout is the one there is.
 // Qwen3.5-0.8B's and -2B's copies lie as MiniCPM5-1B's and -2B's, not yet
 // timed. The 4B's file is 2.56 GiB: it is put at 1 GiB on both boards, which
 // leaves it the second range of RAM whole, and its copies lie 3 GiB apart,
@@ -71,6 +76,12 @@
         .equ    GAP_2B, 1
         .endif
         .ifdef  Q35_4B
+        .equ    ONE_COPY, 1                     // (with RAM8: one copy, at 4 GiB)
+        .endif
+        .ifdef  Q3_4B
+        .equ    ONE_COPY, 1
+        .endif
+        .ifdef  ONE_COPY
         .ifdef  RAM8
         .equ    COPIES, 1
         .else
@@ -81,7 +92,7 @@
         .endif
         .ifdef  BOARD_RPI5
         .ifdef  RAM8
-        .ifdef  Q35_4B
+        .ifdef  ONE_COPY
         .equ    COPY_GAP, 0xc0000000
         .else
         .ifdef  GAP_2B

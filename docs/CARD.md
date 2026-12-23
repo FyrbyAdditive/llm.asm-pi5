@@ -107,7 +107,7 @@ Each row replaces the `make BOARD=rpi5` of step 1 and the `make ... card` of ste
 | LFM3-1.7B, on an 8 GB Pi; the same card and space | `make BOARD=rpi5 MODEL=lfm3 RAM=8` and `make MODEL=lfm3 model` | `make BOARD=rpi5 MODEL=lfm3 RAM=8 card CARD=/media/you/CARD` |
 | MiniCPM5-1B, on an 8 GB Pi; a card of 1 GB or more and 2 GB free | `make BOARD=rpi5 MODEL=cpm5-1b RAM=8` and `make MODEL=cpm5-1b model` | `make BOARD=rpi5 MODEL=cpm5-1b RAM=8 card CARD=/media/you/CARD` |
 | MiniCPM5-2B, on an 8 GB Pi; a card of 2 GB or more and 4 GB free | `make BOARD=rpi5 MODEL=cpm5-2b RAM=8` and `make MODEL=cpm5-2b model` | `make BOARD=rpi5 MODEL=cpm5-2b RAM=8 card CARD=/media/you/CARD` |
-| Qwen3-4B, on a 16 GB Pi only; a card of 4 GB or more and 6 GB free | `make BOARD=rpi5 MODEL=4b` and `make MODEL=4b model` | `make BOARD=rpi5 MODEL=4b card CARD=/media/you/CARD` |
+| Qwen3-4B, on a 16 GB Pi; a card of 4 GB or more and 6 GB free | `make BOARD=rpi5 MODEL=4b` and `make MODEL=4b model` | `make BOARD=rpi5 MODEL=4b card CARD=/media/you/CARD` |
 
 `DISK=`, `DISPLAY=0` and `MODEL=` go together in one command; `RAM=8` goes with `MODEL=1.7b`, `MODEL=lfm3`, `MODEL=cpm5-1b` or `MODEL=cpm5-2b`. The SSD is filled in a USB enclosure on the computer.
 
@@ -115,7 +115,7 @@ With LFM3 the banner reads `LFM3 on bare metal` and `model : 1073 MiB, 24 layers
 
 With MiniCPM5 the banner reads `MiniCPM5 on bare metal` and `model : 665 MiB, 24 layers` (the 2B: `1498 MiB, 42 layers`), and the prompt comes about 14 seconds after a restart (the 2B: 23). Both have been started from a card and from a stick on the 8 GB Pi, not from an SSD. For a 16 GB Pi leave `RAM=8` out; that image has been timed there and not yet started from a card. A MiniCPM5 card's `README.txt` is that model's own.
 
-With Qwen3-4B the banner reads `Qwen3 on bare metal` and `model : 2389 MiB, 36 layers`. It has no `RAM=8` build, and it has not yet been started on a Pi.
+With Qwen3-4B the banner reads `Qwen3 on bare metal` and `model : 2389 MiB, 36 layers`. It has not yet been started from a card: both its builds, this one and `RAM=8` for an 8 GB Pi, have run through the development loader only.
 
 ## If it does not work
 

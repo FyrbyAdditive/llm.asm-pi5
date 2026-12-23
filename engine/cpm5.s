@@ -17,7 +17,7 @@
 // Imports: arena_alloc, par_matmul4, par_gu, par_attn, par_rows, par_silu;
 // from the engine rmsnorm (lfm3x.s), emb_row4, rope_pairs (cpm5mm.s),
 // vec_add. Qwen3-4B: emb_row6 (cpm5mm.s) and rope_apply (lfm3x.s) for those
-// two.
+// two, and with RAM8 g_arena, for where the arena is.
 //
 // The output layer is every row for every token. The other images find a
 // greedy pick's largest logit in two stages (engine/head2.s), a coarse copy
@@ -53,6 +53,14 @@
 // rotation turns a head's two halves against each other, as LFM3's does; a
 // kv head has four query heads; and the embedding is the output layer, whose
 // 6-bit row is made floats for a token.
+// Its image for the Pi 5 with 8 GB (RAM8; D30) takes Qwen3.5's rule for where
+// a pass's buffers lie (engine/q35.s, which see): SPLIT of the BATCH rows
+// below a line of RAM's addresses, every 1 GiB on that board, and the others
+// above it. Qwen3.5-4B, on these kernels and with its file and one copy laid
+// as this model's, reads a prompt 3.7% faster for it on that board and
+// decodes 1.5% faster (docs/RPI5.md, 23 Dec 2026); this model there, 3.7% of
+// a prompt and a reply level (the same day). It is not in the 16 GB board's
+// image, whose constants are to be timed there.
 //
 // llama.cpp is given a prompt in one call, and how it sums a token's
 // attention and a 6-bit row goes by the call's size and the token's place in
@@ -69,6 +77,13 @@
         .arch   armv8.2-a+dotprod
         .include "macros.inc"
         .include "engine/constants.inc"
+
+        .ifdef  Q3_4B
+        .ifdef  RAM8
+        .equ    SPLIT, 20
+        .equ    LINE, 0x3fffffff
+        .endif
+        .endif
 
         .text
 
@@ -189,7 +204,26 @@ fn model_init
         add     x0, x0, x19, lsl #2
         str     x0, [x22], #8
         str     x23, [x20, #CTX_ROW]            // then BATCH rows, and the nine
-        mov     x9, #BATCH                      // point into the first
+        .ifdef  SPLIT                           // point into the first. (Qwen3-4B
+        adrl    x9, g_arena                     // with RAM8: SPLIT of the rows lie
+        ldp     x10, x11, [x9]                  // below a line of RAM's addresses
+        mov     x12, #SPLIT                     // and the rest above it, where the
+        mul     x14, x12, x23                   // arena has a line with 512 MiB
+        add     x12, x10, x14                   // after it: engine/q35.s's rule)
+        mov     x13, #LINE
+        add     x12, x12, x13
+        bic     x12, x12, x13
+        mov     x13, #0x20000000
+        add     x13, x12, x13
+        cmp     x13, x11
+        b.hi    20f
+        sub     x12, x12, x14
+        sub     x0, x12, x10                    // (whole pages: the buffers' place
+        and     x0, x0, #~4095                  // in a page stays)
+        bl      arena_alloc
+20:
+        .endif
+        mov     x9, #BATCH
         mul     x0, x23, x9
         bl      arena_alloc
         add     x9, x20, #CTX_X

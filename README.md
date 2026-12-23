@@ -35,12 +35,15 @@ These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsin
 | 8 | [MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B-GGUF), Q4_K_M | 29,500 bytes, built with `RAM=8` | 72.45 | 11.41 |
 | 8 | [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), Q8_0 | the same image | 166.74 | 27.83 |
 | 8 | [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), Q4_K | 27,960 bytes, built with `RAM=8` | 55.54 | 14.93 |
+| 8 | [Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF), Q4_K_M ¹ | 29,244 bytes, built with `RAM=8` | 38.02 | 5.61 |
 | 8 | [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q4_K_M | 36,248 bytes, built with `RAM=8` | 181.35 | 21.91 |
 | 8 | [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q4_K_M | 38,280 bytes, built with `RAM=8` | 173.47 | 29.72 |
 | 8 | [Qwen3.5-2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF), Q4_K_M | 36,248 bytes, built with `RAM=8` | 86.23 | 10.38 |
 | 8 | [Qwen3.5-2B with MTP](https://huggingface.co/unsloth/Qwen3.5-2B-MTP-GGUF), Q4_K_M | 38,280 bytes, built with `RAM=8` | 81.99 | 12.35 |
 | 8 | [Qwen3.5-4B](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF), Q4_K_M | 36,248 bytes, built with `RAM=8` | 34.86 | 4.50 |
 | 8 | [Qwen3.5-4B with MTP](https://huggingface.co/unsloth/Qwen3.5-4B-MTP-GGUF), Q4_K_M | 38,280 bytes, built with `RAM=8` | 33.60 | 6.27 |
+
+¹ The 8 GB board's supply (a Pi5-5V5APD with its jumper attached, on a 60 W PSU of its own, as the 16 GB board has) sagged once under Qwen3-4B: the firmware reported an under-voltage after one of four runs of a 711-token prompt (36.66 tok/s that time, 36.78 with the flag clear). The row's own prompt showed none in the four runs where the flag was read.
 
 Note that running a build built for a different board will lead to a performance loss at best, e.g. the 16 GB board's 1.7B image on the 8 GB board is 9.14 tok/s. At worst various 16 GB builds will just not run on the 8 GB model, so be sure to build the right one.
 
@@ -62,7 +65,7 @@ Before you rely on it:
 - **MiniCPM5-1B and MiniCPM5-2B** on the 16 GB board have only been timed through the development loader, not yet started from a card.
 - **Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B** (`MODEL=q35-0.8b`, `q35-2b`, `q35-4b`) have only been run through the development loader, with the model on a USB stick (16 GB) or a card (8 GB): not yet started from a card.
 - **Qwen3.5 with MTP** (`MODEL=q35-0.8b-mtp`, `q35-2b-mtp`, `q35-4b-mtp`) is a separate model file with a head that guesses the next tokens. Replies are written faster, most of all thinking and code (the 2B's thinking prompt at 18.14 tok/s against 10.93), and a prompt is read slower. It is not the plain file made faster: its replies differ. In some languages it is slower than the plain image, Polish on the 0.8B and the 2B for one. The figures by language are under [Speed](docs/RPI5.md#speed).
-- **[Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF), Q4_K_M** (`MODEL=4b`, the 16 GB board only) has only been run on the 16 GB board through the development loader, with the model file on a USB stick, and nothing in it is tuned yet.
+- **[Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF), Q4_K_M** (`MODEL=4b`) has only been run through the development loader, with the model file on a USB stick (16 GB) or a card (8 GB), and nothing in it is tuned yet.
 
 ## Start here
 

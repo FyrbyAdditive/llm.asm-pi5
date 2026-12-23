@@ -14,8 +14,8 @@
 #                   recording, tests/expected/cpm5-1b and cpm5-2b.
 #   MODEL=4b        the same for Qwen3-4B (docs/DESIGN.md, D30), on MiniCPM5's
 #                   engine: llama.cpp on the Qwen team's Q4_K_M file is its
-#                   oracle, tests/expected/4b its recording. The 16 GB Pi 5 alone.
-#   RAM=8           with BOARD=rpi5 and a MODEL but the 0.6b and the 4b: the image for the Pi 5 with 8 GB
+#                   oracle, tests/expected/4b its recording.
+#   RAM=8           with BOARD=rpi5 and a MODEL but the 0.6b: the image for the Pi 5 with 8 GB
 #                   (docs/DESIGN.md, D20). Without it, the one for 16 GB.
 #   make run        chat with it in QEMU; ARGS='prompt="..." max_tokens=64' for bootargs
 #   make test-qemu  boot it in QEMU and compare with the oracle
@@ -242,14 +242,16 @@ BOARD    ?= virt
 EXACT    ?= 0
 DISPLAY  ?= 1
 DISK     ?= sd
-# RAM=8: the 1.7B's, LFM3's, MiniCPM5's or Qwen3.5's image for the Pi 5 with
-# 8 GB, where the model and its copies lie closer (board.inc's RAM8) and
-# LFM3's kernel asks for a reply's rows further ahead (engine/lfm3mm.s).
-# Nothing else has a second layout: Qwen3-4B's file and its three copies are
-# 9.3 GiB, and its image is the 16 GB board's alone (D30).
+# RAM=8: the 1.7B's, LFM3's, MiniCPM5's, Qwen3-4B's or Qwen3.5's image for
+# the Pi 5 with 8 GB, where the model and its copies lie closer (board.inc's
+# RAM8) and LFM3's kernel asks for a reply's rows further ahead
+# (engine/lfm3mm.s). Qwen3-4B's file and its three copies are 9.3 GiB: its
+# image for that board has one copy, as Qwen3.5-4B's has, and a pass's
+# buffers about a line of RAM's addresses (engine/cpm5.s; D30).
+# Nothing else has a second layout.
 ifneq ($(RAM),)
-ifeq ($(filter 8/rpi5/1.7b 8/rpi5/lfm3 $(MC:%=8/rpi5/%) $(Q35:%=8/rpi5/%),$(RAM)/$(BOARD)/$(MODEL)),)
-$(error RAM=8 goes with BOARD=rpi5 and MODEL=1.7b, lfm3, cpm5-1b, cpm5-2b, q35-0.8b, q35-2b, q35-4b, q35-0.8b-mtp, q35-2b-mtp or q35-4b-mtp, and there is no other RAM=)
+ifeq ($(filter 8/rpi5/1.7b 8/rpi5/lfm3 $(CPM:%=8/rpi5/%),$(RAM)/$(BOARD)/$(MODEL)),)
+$(error RAM=8 goes with BOARD=rpi5 and MODEL=1.7b, lfm3, cpm5-1b, cpm5-2b, 4b, q35-0.8b, q35-2b, q35-4b, q35-0.8b-mtp, q35-2b-mtp or q35-4b-mtp, and there is no other RAM=)
 endif
 endif
 SCREEN   := $(if $(filter rpi5,$(BOARD)),$(if $(filter 0,$(DISPLAY)),,fbcon))
