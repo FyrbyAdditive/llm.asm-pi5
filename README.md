@@ -23,6 +23,7 @@ These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsin
 | 16 GB | [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF), Q4_0 | 31,960 bytes | 111.99 | 16.58 |
 | 16 GB | [MiniCPM5-1B](https://huggingface.co/openbmb/MiniCPM5-1B-GGUF), Q4_K_M | 29,500 bytes | 197.73 | 28.97 |
 | 16 GB | [MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B-GGUF), Q4_K_M | 29,500 bytes | 72.13 | 11.41 |
+| 16 GB | [Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF), Q4_K_M | 29,164 bytes | 36.73 | 6.02 |
 | 8 GB | [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), Q8_0 | the same image | 166.74 | 27.83 |
 | 8 GB | [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), Q4_K | 27,960 bytes, built with `RAM=8` | 55.54 | 14.93 |
 | 8 GB | [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF), Q4_0 | 31,960 bytes, built with `RAM=8` | 111.66 | 16.42 |
@@ -47,7 +48,7 @@ Before you rely on it:
 - **It needs a proper Pi 5 compatible power supply.**
 - **LFM3-1.7B, MiniCPM5 and the 8 GB build of Qwen3-1.7B** not started from an SSD but probably work.
 - **MiniCPM5-1B and MiniCPM5-2B** on the 16 GB board have only been timed through the development loader, not yet started from a card.
-- **[Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF), Q4_K_M** (`MODEL=4b`, the 16 GB board only) gives the reference engine's tokens on the computer and has not yet run on a Pi, so it has no row above.
+- **[Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF), Q4_K_M** (`MODEL=4b`, the 16 GB board only) has only been run on the 16 GB board through the development loader, with the model file on a USB stick, and nothing in it is tuned yet.
 
 ## Start here
 

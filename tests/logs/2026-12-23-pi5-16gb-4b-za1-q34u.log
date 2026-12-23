@@ -1,0 +1,28 @@
+
+[hw.py: build/rpi5-4b-usb/image.img, crc32 547726f8, 2026-12-23 00:24:10]
+
+loader: send
+
+[hw.py: sent 31349 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 3754 MiB
+  model : 2389 MiB, 36 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+Certainly! Here's an explanation of the differences between **L1**, **L2**, and **L3** CPU caches, and why **cache locality** is important in computer architecture.
+
+---
+
+## **1. What are CPU Caches?**
+
+CPU caches are small, fast memory units that are located on the CPU
+GEN_TOKENS:95456,0,5692,594,458,16148,315,279,11799,1948,3070,43,16,97219,3070,43,17,97219,323,3070,43,18,334,13940,53588,11,323,3170,3070,9360,68087,334,374,2989,304,6366,17646,382,44364,565,3070,16,13,3555,525,13940,356,14242,30,56177,31615,53588,525,2613,11,4937,4938,8153,429,525,7407,389,279,13940
+[prefill] 34 tok in 925.42 ms (36.74 tok/s)
+[decode]  64 tok in 10465.89 ms (6.02 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
