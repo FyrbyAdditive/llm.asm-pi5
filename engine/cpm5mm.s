@@ -3,9 +3,11 @@
 // quantised activation vectors; its embedding's rows; its rotation. Only in
 // the images for MiniCPM5-1B and MiniCPM5-2B (MODEL=cpm5-1b, cpm5-2b;
 // docs/DESIGN.md, D27), where engine/lfm3mm.s is in LFM3's, with that file's
-// exports and two more. And in Qwen3-4B's (MODEL=4b; D30), whose file has the
-// same two kinds of row: there the embedding is the output layer's 6-bit
-// rows (emb_row6 for emb_row4), and the rotation is engine/lfm3x.s's.
+// exports and two more; and in Qwen3.5's (assembled with Q35; D28), which
+// have Q5_K rows besides and take a token's embedding from a 6-bit row. And
+// in Qwen3-4B's (MODEL=4b; D30), whose file has MiniCPM5's two kinds of row:
+// its embedding is the output layer's 6-bit rows too (an emb_row6 of its own
+// for emb_row4), and its rotation is engine/lfm3x.s's.
 //
 // A 4-bit row is K/2 bytes of codes and then 16 bytes for each 256 weights:
 // twelve of 6-bit scales sc and minima m, one of each for a sub-block of 32
@@ -28,6 +30,16 @@
 // first four are packed together and then the last four. A 256's scales lie
 // for each of its halves the four even sixteens' and then the four odd ones'.
 // The output layer is 6-bit rows as any other's.
+//
+// A 5-bit row (Qwen3.5's, .asmbin v9, tools/q35_export.py) is 176 bytes for
+// each 256 weights: 128 of the codes' low four bits, as a 4-bit row's 128
+// lie; 32 of their top bits, each the other way up, the four bytes at 4i for
+// the sixteen bytes of low bits at 16i: byte 4i + l has at bit t weight
+// 8i + t of sub-block l and at bit 4 + t weight 8i + 4 + t; and the 4-bit
+// row's 16 bytes. Rows are K/2 + K/8 + K/16 bytes apart. A sixteen of codes
+// comes out as code - 16, a signed byte: the low half and, where the top bit
+// lies the other way up, sixteen less; the sum is then short by 16 times the
+// sub-block's sum of values, which the vector has, and that is added.
 //
 // The activation vector is quantised here (quant_x) into g_xt, a scale for
 // each 256 values. One on its own, which a decoded token is and the last of a
@@ -53,11 +65,16 @@
 //   void  emb_row4(const void *row, float *out, u64 K)
 //                              a row of the embedding, the vendor's Q4_K
 //                              blocks, as floats
-//   void  emb_row6(the same)   Qwen3-4B's: a 6-bit row as floats
 //   void  rope_pairs(float *vec, const float *cos, const float *sin, u64 heads)
 //                              each head's 64 pairs turned by the position's
 //                              angles
 //   g_xt, g_xs, g_xd           as said
+// and with Q35, in the place of the last two routines:
+//   void  matmul5_range(the same as matmul4_range)    for 5-bit rows
+//   void  emb_row6(const void *row, float *out, u64 K)
+//                              a 6-bit row as floats: the embedding is the
+//                              output layer
+// (Qwen3-4B's image has an emb_row6 in their place and no 5-bit rows.)
 // K is a multiple of 256, K <= MAX_K.
 //
 // Numerics: llama.cpp's on a CPU for these rows (D27). The vector as its
@@ -81,11 +98,13 @@
 // the call (g_ctx's CTX_TURN_I and CTX_TURN_N, engine/cpm5.s), and the pass
 // has its vectors of the first kind in fours from its first. The 4-bit sums
 // are exact in a float, so however they are taken the bits are llama.cpp's;
-// the 6-bit sum I is exact as an integer.
+// the 6-bit sum I is exact as an integer. A 5-bit row's sums are a 4-bit
+// row's with codes to 31 (ggml_gemv_q5_K_8x4_q8_K), and as exact.
 //
 // Origin: rewritten from llama.cpp (MIT) ggml/src/ggml-cpu/arch/arm/repack.cpp
 // (ggml_gemv_q4_K_8x4_q8_K, ggml_gemm_q4_K_8x4_q8_K, ggml_gemv_q6_K_8x4_q8_K,
-// ggml_gemm_q6_K_8x4_q8_K), ggml/src/ggml-cpu/repack.cpp
+// ggml_gemm_q6_K_8x4_q8_K, and for Qwen3.5 ggml_gemv_q5_K_8x4_q8_K and
+// ggml_gemm_q5_K_8x4_q8_K), ggml/src/ggml-cpu/repack.cpp
 // (ggml_quantize_mat_q8_K_4x4), ggml/src/ggml-quants.c (dequantize_row_q4_K,
 // quantize_row_q8_K_ref) and ggml/src/ggml-cpu/ops.cpp (the rotation of
 // adjacent pairs), whose sums these are, taken this tree's way. The frame is
@@ -100,9 +119,10 @@
 
 // CHUNK4: weights opened at a time for a batch, an even number of rows; no
 // less than twice MAX_K. Two rows at a time for SMALL4 vectors or fewer.
-// CHUNK6: 6-bit weights opened at a time, a byte each. FL4: a 256's floats in
-// an opened chunk. SCR4: the chunk, no less than CHUNK4 + CHUNK4 / 256 * FL4,
-// in whole 4 KiB. PF4, PF6: how far ahead a row's bytes are asked for.
+// CHUNK6: 6-bit weights opened at a time, a byte each, no less than twice the
+// model's widest row. FL4: a 256's floats in an opened chunk. SCR4: the
+// chunk, no less than CHUNK4 + CHUNK4 / 256 * FL4, in whole 4 KiB, and SCR6
+// likewise. PF4, PF6: how far ahead a row's bytes are asked for.
 // The 2B's chunk is its own: a prompt at 69.75 tok/s with 16384, 68.45 with
 // the 1B's, whose own prompt is 186.2 with 24576 and 182.5 with 16384
 // (docs/RPI5.md, 21 Dec 2026). Qwen3-4B's rows are up to 9,728 wide, so
@@ -111,7 +131,11 @@
         .ifdef  Q3_4B
         .equ    MAX_K, 9728
         .else
+        .ifdef  Q35
+        .equ    MAX_K, 9216                     // (Qwen3.5-4B's feed-forward)
+        .else
         .equ    MAX_K, 8192
+        .endif
         .endif
         .ifdef  CPM5_2B
         .equ    CHUNK4, 16384
@@ -125,14 +149,29 @@
         .equ    CHUNK6, 24576
         .equ    SCR6, 32768
         .else
+        .ifdef  Q35_4B
+        .equ    CHUNK6, 20480                   // (two of its feed-forward's rows)
+        .equ    SCR6, 28672
+        .else
+        .ifdef  Q35_MTP
+        .equ    CHUNK6, 12288                   // (with the head: two of the 2B's)
+        .equ    SCR6, 16384
+        .else
         .equ    CHUNK6, 16384
         .equ    SCR6, 24576
         .endif
+        .endif
+        .endif
         .equ    FL6, 80
         .equ    XS_ROW, BATCH * 4
-        .equ    XS_SIZE, (MAX_K / 32 * XS_ROW + 4095) & ~4095   // g_xs, in whole 4 KiB: g_xd is found from it
+        .ifdef  Q3_4B                           // g_xs: Qwen3-4B's in whole 4 KiB, so that
+        .equ    XS_SIZE, (MAX_K / 32 * XS_ROW + 4095) & ~4095   // one add finds g_xd from it
+        .else
+        .equ    XS_SIZE, MAX_K / 32 * XS_ROW
+        .endif
         .equ    FL4, 80
         .equ    PF4, 3072
+        .equ    EACH4, 16384                    // weights at a time for a decoded token and one guess
         .equ    PF6, 3072
 
 // A batch, on the chunk open4 left on the stack: a row's codes a byte each, K
@@ -266,6 +305,14 @@
 fn quant_x
         adrl    x15, g_xt
         add     x9, x4, x4, lsr #3
+        .ifdef  Q35_MTP
+        cmp     x5, #2                          // (and both rows of a decoded token
+        b.ne    60f                             // with one guess: matmul4_range)
+        adrl    x10, g_ctx
+        ldr     x10, [x10, #CTX_S]
+        tbnz    x10, #8, 6f
+60:
+        .endif
         sub     x10, x5, #1                     // on its own: the last of a count
         cmp     x1, x10                         // that is one more than fours
         and     x10, x5, #3
@@ -383,7 +430,9 @@ fn quant_x
 // x25 n, x26 stride, x27 vector, x28 rows in a chunk, x29 the bytes of the
 // next chunk a call asks for at each row, x8 where that has got to.
 // ----------------------------------------------------------------------------
-fn matmul4_range
+// range4 open, rows, five: matmul4_range's body, with the routine that opens
+// a chunk and the one for a vector alone; five: 5-bit rows, K/8 bytes longer.
+.macro  range4 open, rows, five
         stp     x29, x30, [sp, #-160]!
         stp     x19, x20, [sp, #16]
         stp     x21, x22, [sp, #32]
@@ -405,6 +454,14 @@ fn matmul4_range
         b.hs    5f
         cmp     x25, #1
         b.eq    6f
+        .ifdef  Q35_MTP
+        cmp     x25, #2                         // a decoded token and one guess:
+        b.ne    76f                             // each as one alone (below)
+        adrl    x9, g_ctx
+        ldr     x9, [x9, #CTX_S]
+        tbnz    x9, #8, 77f
+76:
+        .endif
         mov     x9, #CHUNK4
         udiv    x28, x9, x21                    // rows in a chunk, and two for a
         cmp     x25, #SMALL4                    // few vectors
@@ -413,6 +470,9 @@ fn matmul4_range
         and     x28, x28, #~1                   // (rows4x4 takes them in twos)
         lsr     x9, x21, #1
         add     x9, x9, x21, lsr #4
+        .if     \five
+        add     x9, x9, x21, lsr #3
+        .endif
         add     x10, x25, #3                    // the calls a chunk gets, one for
         lsr     x10, x10, #2                    // each four begun; a call's share at
         udiv    x29, x9, x10                    // each row, and one more so that
@@ -423,10 +483,13 @@ fn matmul4_range
         csel    x24, x24, x23, lo
         lsr     x9, x21, #1
         add     x9, x9, x21, lsr #4
+        .if     \five
+        add     x9, x9, x21, lsr #3
+        .endif
         madd    x0, x22, x9, x19
         sub     x1, x24, x22
         mov     x2, x21
-        bl      open4
+        bl      \open
         mov     x8, x0                          // the next chunk's first row
         mov     x27, #0
 3:      madd    x1, x27, x26, x20
@@ -466,8 +529,43 @@ fn matmul4_range
         mov     x2, x21
         mov     x3, x22
         mov     x4, x23
-        bl      rows4
+        .ifdef  Q35_MTP
+        mov     x7, #0
+        .endif
+        bl      \rows
         b       5b
+        .ifdef  Q35_MTP
+77:     mov     x9, #EACH4                      // a decoded token and its one guess
+        udiv    x28, x9, x21                    // (Qwen3.5 with the head, D29): EACH4
+78:     add     x24, x22, x28                   // weights' rows at a time, each of
+        cmp     x24, x23                        // the two through them as one alone
+        csel    x24, x24, x23, lo               // goes, while they are in the core's
+        mov     x27, #0                         // cache
+79:     mov     x0, x19
+        madd    x1, x27, x26, x20
+        mov     x2, x21
+        mov     x3, x22
+        mov     x4, x24
+        mov     x7, x27
+        bl      \rows
+        add     x27, x27, #1
+        cmp     x27, x25
+        b.lo    79b
+        mov     x22, x24
+        cmp     x22, x23
+        b.lo    78b
+        b       5b
+        .endif
+.endm
+
+fn matmul4_range
+        range4  open4, rows4, 0
+
+        .ifdef  Q35
+// matmul5_range: the same for 5-bit rows (Qwen3.5's; the header).
+fn matmul5_range
+        range4  open5, rows5, 1
+        .endif
 
 // rows4: out x1 [r] = row r of W x0 . vector 0, for x3 <= r < x4; K x2. The
 // row as it lies: a sixteen's low halves are four weights of each of four
@@ -498,6 +596,10 @@ fn matmul4_range
         dot4    \acc, 23, 3, \x+96
 .endm
 rows4:  adrl    x8, g_xt
+        .ifdef  Q35_MTP
+        add     x9, x2, x2, lsr #3
+        madd    x8, x7, x9, x8                  // vector x7's values
+        .endif
         sub     x6, x4, x3                      // rows to do
         add     x1, x1, x3, lsl #2
         lsr     x10, x2, #1
@@ -602,6 +704,160 @@ open4:  mov     x10, sp
         b.ne    1b
         ret
 
+        .ifdef  Q35
+// rows5: rows4 for 5-bit rows, 176 bytes a 256: 128 of the codes' low four
+// bits, as a 4-bit row's; 32 of their top bits, the other way up, four bytes
+// for each sixteen of the low bits; and the sixteen of scales. A byte of top
+// bits goes to its four places (tbl), its bits to all or none of each
+// (cmtst), and those into the high half of the code's byte (sli): the code
+// less 16, signed. So a sub-block's sum is 16 times its values' short, which
+// the vector's sums of sub-blocks give back.
+// Uses x3-x6, x8-x14, v0, v2-v7, v16-v31.
+.macro  reg5 acc, c, h, p, x
+        ldr     s16, [x12, #\p]
+        tbl     v16.16b, {v16.16b}, v29.16b
+        cmtst   v17.16b, v16.16b, v30.16b
+        cmtst   v16.16b, v16.16b, v31.16b
+        ushr    v\h\().16b, v\c\().16b, #4
+        sli     v\c\().16b, v17.16b, #4
+        sli     v\h\().16b, v16.16b, #4
+        dot4    \acc, \c, \h, \x
+.endm
+.macro  half5 acc, w, p, x
+        ldp     q6, q7, [x12, #\w]
+        ldp     q2, q3, [x12, #\w + 32]
+        reg5    \acc, 6, 20, \p, \x
+        reg5    \acc, 7, 21, \p + 4, \x + 32
+        reg5    \acc, 2, 22, \p + 8, \x + 64
+        reg5    \acc, 3, 23, \p + 12, \x + 96
+.endm
+rows5:  adrl    x8, g_xt
+        .ifdef  Q35_MTP
+        add     x9, x2, x2, lsr #3
+        madd    x8, x7, x9, x8                  // vector x7's values
+        .endif
+        sub     x6, x4, x3                      // rows to do
+        add     x1, x1, x3, lsl #2
+        lsr     x10, x2, #4
+        mov     x11, #11
+        mul     x11, x10, x11                   // bytes between rows
+        madd    x12, x3, x11, x0                // the first row
+        movi    v25.16b, #0x0f
+        movi    v26.16b, #0x3f
+        adr     x9, k_five
+        ldp     q29, q30, [x9]
+        ldr     q31, [x9, #32]
+1:      add     x14, x12, x11                   // the row's end
+        mov     x13, x8
+        movi    v0.2d, #0
+2:      prfm    pldl2keep, [x12, #PF4]
+        prfm    pldl2keep, [x12, #PF4 + 64]
+        prfm    pldl2keep, [x12, #PF4 + 128]
+        movi    v27.2d, #0
+        movi    v28.2d, #0
+        half5   27, 0, 128, 0
+        half5   28, 64, 144, 128
+        ldr     q17, [x13, #256]                // the sub-blocks' sums, 4-7 first
+        sshll2  v2.4s, v17.8h, #4
+        sshll   v3.4s, v17.4h, #4
+        add     v27.4s, v27.4s, v2.4s
+        add     v28.4s, v28.4s, v3.4s
+        ldr     q16, [x12, #160]
+        scales4 16
+        uxtl    v2.4s, v22.4h                   // sc 0-3
+        uxtl    v3.4s, v23.4h                   // sc 4-7
+        mul     v27.4s, v27.4s, v2.4s
+        mul     v28.4s, v28.4s, v3.4s
+        addp    v27.4s, v27.4s, v28.4s          // the four pairs
+        scvtf   v27.4s, v27.4s
+        ldr     h4, [x12, #172]
+        ldr     h5, [x12, #174]
+        ldr     s18, [x13, #272]                // the vector's scale
+        fcvt    s4, h4
+        fcvt    s5, h5
+        fmul    s4, s4, s18                     // S
+        fmul    s5, s5, s18
+        fmla    s0, s4, v27.s[0]
+        fmla    s0, s4, v27.s[1]
+        fmla    s0, s4, v27.s[2]
+        fmla    s0, s4, v27.s[3]
+        ldr     q17, [x13, #256]
+        smull2  v19.4s, v22.8h, v17.8h          // m 0-3 by theirs
+        smlal   v19.4s, v24.4h, v17.4h          // m 4-7 by theirs
+        addv    s19, v19.4s
+        scvtf   s19, s19
+        fmul    s19, s19, s5
+        fsub    s0, s0, s19
+        add     x12, x12, #176
+        add     x13, x13, #288
+        cmp     x12, x14
+        b.lo    2b
+        str     s0, [x1], #4
+        subs    x6, x6, #1
+        b.ne    1b
+        ret
+
+// open5: open4 for 5-bit rows: the chunk it leaves is open4's, the codes 0 to
+// 31 (the code less 16 as rows5 has it, and 16).
+// Uses x0, x1, x10, x11, x14, v2-v4, v6, v7, v16-v31.
+.macro  o5 c, h, p
+        ldr     s16, [x0, #\p]
+        tbl     v16.16b, {v16.16b}, v29.16b
+        cmtst   v17.16b, v16.16b, v30.16b
+        cmtst   v16.16b, v16.16b, v31.16b
+        ushr    v\h\().16b, v\c\().16b, #4
+        sli     v\c\().16b, v17.16b, #4
+        sli     v\h\().16b, v16.16b, #4
+        add     v\c\().16b, v\c\().16b, v28.16b
+        add     v\h\().16b, v\h\().16b, v28.16b
+.endm
+.macro  oh5 w, p
+        ldp     q6, q7, [x0, #\w]
+        ldp     q20, q21, [x0, #\w + 32]
+        o5      6, 2, \p
+        o5      7, 3, \p + 4
+        o5      20, 22, \p + 8
+        o5      21, 23, \p + 12
+        stp     q6, q2, [x10, #2 * \w]
+        stp     q7, q3, [x10, #2 * \w + 32]
+        stp     q20, q22, [x10, #2 * \w + 64]
+        stp     q21, q23, [x10, #2 * \w + 96]
+.endm
+open5:  mov     x10, sp
+        add     x11, x10, #CHUNK4
+        movi    v25.16b, #0x0f
+        movi    v26.16b, #0x3f
+        movi    v28.16b, #16
+        adr     x14, k_five
+        ldp     q29, q30, [x14]
+        ldr     q31, [x14, #32]
+        lsr     x14, x2, #8
+        mul     x1, x1, x14                     // 256s to open
+1:      oh5     0, 128
+        oh5     64, 144
+        add     x10, x10, #256
+        ldr     q4, [x0, #160]
+        scales4 4
+        uxtl    v2.4s, v22.4h
+        uxtl2   v3.4s, v22.8h
+        uxtl    v6.4s, v23.4h
+        uxtl    v7.4s, v24.4h
+        fcvtl2  v16.4s, v4.8h                   // d and dmin, its last two
+        ucvtf   v2.4s, v2.4s
+        ucvtf   v3.4s, v3.4s
+        ucvtf   v6.4s, v6.4s
+        ucvtf   v7.4s, v7.4s
+        ext     v16.16b, v16.16b, v16.16b, #8
+        stp     q2, q6, [x11]
+        stp     q3, q7, [x11, #32]
+        str     q16, [x11, #64]
+        add     x11, x11, #FL4
+        add     x0, x0, #176
+        subs    x1, x1, #1
+        b.ne    1b
+        ret
+        .endif
+
 // rows4x4: as said above. x3 and x11 the rows' codes, x15 and x12 their
 // floats, x10 the values, x16 the vectors' sums of sub-blocks, x17 their
 // scales. After a 256's eight sub-blocks its minima: the sum over them of m
@@ -635,6 +891,9 @@ rows4x4:
         add     x14, x3, x2
         mov     x16, x7
         add     x17, x7, #XS_SIZE >> 12, lsl #12                    // g_xd
+        .if     XS_SIZE & 0xfff
+        add     x17, x17, #XS_SIZE & 0xfff
+        .endif
         movi    v0.2d, #0
         movi    v1.2d, #0
         .balign 64
@@ -785,6 +1044,13 @@ fn matmul6_range
         cmp     x25, #1
         b.eq    6f
         adrl    x9, g_ctx
+        .ifdef  Q35_MTP
+        cmp     x25, #2                         // a decoded token and one guess, as
+        b.ne    76f                             // matmul4_range's
+        ldr     x10, [x9, #CTX_S]
+        tbnz    x10, #8, 77f
+76:
+        .endif
         ldp     x10, x11, [x9, #CTX_TURN_I]
         and     x29, x11, #~3                   // the call's fours, and this pass's
         subs    x29, x29, x10                   // of them
@@ -847,6 +1113,28 @@ fn matmul6_range
         mov     x7, #0
         bl      rows6
         b       5b
+        .ifdef  Q35_MTP
+77:     mov     x9, #EACH4
+        udiv    x28, x9, x21
+78:     add     x24, x22, x28
+        cmp     x24, x23
+        csel    x24, x24, x23, lo
+        mov     x27, #0
+79:     mov     x0, x19
+        madd    x1, x27, x26, x20
+        mov     x2, x21
+        mov     x3, x22
+        mov     x4, x24
+        mov     x7, x27
+        bl      rows6
+        add     x27, x27, #1
+        cmp     x27, x25
+        b.lo    79b
+        mov     x22, x24
+        cmp     x22, x23
+        b.lo    78b
+        b       5b
+        .endif
 
 // row6: x12 = row x3 of the K x2 wide 6-bit rows at x0, x6 = x4 - x3, and
 // x1 at out[x3]. Leaves in x9 the bytes between rows.
@@ -1176,6 +1464,80 @@ fn emb_row6
         ret
 
         .else
+        .ifdef  Q35
+// ----------------------------------------------------------------------------
+// void emb_row6(const void *row, float *out, u64 K)
+// A 6-bit row as floats, as llama.cpp's dequantize_row_q6_K has a weight:
+// (d x sc) x (q - 32), each product rounded. Qwen3.5's embedding is its
+// output layer, whose rows these are. (Qwen3-4B's image has the routine
+// above, written on its branch before this one was known to it: the same
+// floats in fewer bytes, and not yet tried in these images.)
+// ----------------------------------------------------------------------------
+// e6 r, m: sixteen m of the half from v\r, by its sub-blocks' scales v26-v29.
+.macro  e6 r, m
+        sxtl    v20.8h, v\r\().8b
+        sxtl2   v21.8h, v\r\().16b
+        sxtl    v22.4s, v20.4h
+        sxtl2   v23.4s, v20.8h
+        sxtl    v20.4s, v21.4h
+        sxtl2   v21.4s, v21.8h
+        scvtf   v22.4s, v22.4s, #2              // (four times the value)
+        scvtf   v23.4s, v23.4s, #2
+        scvtf   v20.4s, v20.4s, #2
+        scvtf   v21.4s, v21.4s, #2
+        fmul    v22.4s, v22.4s, v26.4s
+        fmul    v23.4s, v23.4s, v27.4s
+        fmul    v20.4s, v20.4s, v28.4s
+        fmul    v21.4s, v21.4s, v29.4s
+        str     q22, [x1, #16 * (\m)]
+        str     q23, [x1, #16 * (\m) + 128]
+        str     q20, [x1, #16 * (\m) + 256]
+        str     q21, [x1, #16 * (\m) + 384]
+.endm
+// e6x4 m: the four sixteens from m, packed at x0, by the four scales at x12.
+.macro  e6x4 m
+        ld1r    {v26.4s}, [x12], #4
+        ld1r    {v27.4s}, [x12], #4
+        ld1r    {v28.4s}, [x12], #4
+        ld1r    {v29.4s}, [x12], #4
+        six6    x0, 0
+        add     x0, x0, #48
+        e6      17, \m
+        e6      18, \m + 1
+        e6      19, \m + 2
+        e6      16, \m + 3
+.endm
+fn emb_row6
+        sub     sp, sp, #32
+        add     x9, x0, x2, lsr #1
+        add     x9, x9, x2, lsr #2              // the row's scales
+        add     x10, x9, x2, lsr #4             // and its d
+        movi    v24.16b, #0xfc
+        movi    v25.16b, #0x0f
+        lsr     x2, x2, #7
+1:      ldr     h0, [x10]
+        fcvt    s0, h0
+        ldr     d1, [x9], #8                    // a half's even sixteens' scales, its odd ones'
+        sxtl    v1.8h, v1.8b
+        sxtl    v2.4s, v1.4h
+        sxtl2   v3.4s, v1.8h
+        scvtf   v2.4s, v2.4s
+        scvtf   v3.4s, v3.4s
+        fmul    v2.4s, v2.4s, v0.s[0]           // d sc
+        fmul    v3.4s, v3.4s, v0.s[0]
+        stp     q2, q3, [sp]
+        mov     x12, sp
+        e6x4    0
+        e6x4    4
+        add     x1, x1, #512
+        sub     x2, x2, #1
+        tst     x2, #1                          // the 256's second half: the same d
+        cinc    x10, x10, eq
+        cinc    x10, x10, eq
+        cbnz    x2, 1b
+        add     sp, sp, #32
+        ret
+        .else
 // ----------------------------------------------------------------------------
 // void emb_row4(const void *row, float *out, u64 K)
 // llama.cpp's dequantize_row_q4_K: a weight is (d x sc) x code - (dmin x m).
@@ -1282,12 +1644,24 @@ fn rope_pairs
         b       1b
 4:      ret
         .endif
+        .endif
 
         .balign 16
 k_magic:
         .rept   4
+        .ifdef  Q35
+        .long   0x4b020000                      // 2^23 + 2^17: a 5-bit row's sum is below 2^17
+        .else
         .long   0x4b010000                      // 2^23 + 2^16, as a float and as its bits
+        .endif
         .endr
+        .ifdef  Q35
+// tbl's order for four bytes of top bits, each to its four weights; and the
+// bits of a byte's low four weights and of its high four.
+k_five: .byte   0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3
+        .byte   1, 2, 4, 8, 1, 2, 4, 8, 1, 2, 4, 8, 1, 2, 4, 8
+        .byte   16, 32, 64, 128, 16, 32, 64, 128, 16, 32, 64, 128, 16, 32, 64, 128
+        .endif
 
         .bss
         .balign 131072

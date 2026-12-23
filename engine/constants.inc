@@ -4,11 +4,23 @@
 
 // Qwen3-4B's image (D30) is assembled with Q3_4B beside MiniCPM5's symbols:
 // that engine and its rows, and Qwen3's tokens and turn, which has no first
-// token (TOK_BOS). MC5: MiniCPM5 itself.
+// token (TOK_BOS). MC5: MiniCPM5's symbols without it, which is MiniCPM5
+// itself and Qwen3.5 (D28), whose images have those symbols too.
         .ifdef  CPM5
         .ifndef Q3_4B
         .equ    MC5, 1
         .endif
+        .endif
+// Q3TOK: Qwen3's pieces as llama.cpp has them (engine/tokenizer.s), and EMB6:
+// a token's embedding is its 6-bit row of the output layer (emb_row6,
+// engine/cpm5mm.s, where each has its own). Both are Qwen3-4B's and Qwen3.5's.
+        .ifdef  Q3_4B
+        .equ    Q3TOK, 1
+        .equ    EMB6, 1
+        .endif
+        .ifdef  Q35
+        .equ    Q3TOK, 1
+        .equ    EMB6, 1
         .endif
 
 // --- .asmbin header (128 bytes) ---
@@ -18,12 +30,25 @@
         .equ    ASMBIN_VERSION, 11              // the embedding the output layer and a
         .equ    ASMBIN_FLAGS, 1231              // head's two norms (1024), tools/qwen3_export.py)
         .else
+        .ifdef  Q35                             // (or for Qwen3.5, D28: its recurrent
+        .ifdef  Q35_MTP                         // layers besides, 5-bit and 8-bit rows
+        .equ    ASMBIN_VERSION, 10              // (256), tools/q35_export.py; or with
+        .equ    ASMBIN_FLAGS, 975               // the head, D29: rows of floats, and
+        .equ    HDR_OFF_HEAD, 120               // a u32, the head's place in 64s (512))
+        .else
+        .equ    ASMBIN_VERSION, 9
+        .equ    ASMBIN_FLAGS, 463
+        .endif
+        .equ    HDR_SSM, 112                    // two u32: those layers' value heads and
+                                                // key heads
+        .else
         .ifdef  CPM5                            // (or for MiniCPM5, D27: llama.cpp's
         .equ    ASMBIN_VERSION, 8               // arithmetic as well, the vendor's Q4_K
         .equ    ASMBIN_FLAGS, 207               // and Q6_K rows, tools/cpm5_export.py)
         .else
         .equ    ASMBIN_VERSION, 7               // its own layers, 4-bit rows with a scale
         .equ    ASMBIN_FLAGS, 79                // per 32 (64), tools/lfm3_export.py
+        .endif
         .endif
         .endif
         .equ    HDR_OFF_ROT, 88                 // u64: the rotations, HDR_MAX_SEQ positions of
@@ -88,6 +113,17 @@
         .equ    HT_MASK, 0x7ffff
         .equ    HT_MULT, 0x9e3779b97f4a7c15
 
+        .ifdef  Q35
+// --- Qwen3.5: chat template tokens ---
+        .equ    TOK_IM_START, 248045
+        .equ    TOK_IM_END, 248046
+        .equ    TOK_THINK_START, 248068
+        .equ    TOK_THINK_END, 248069
+        .equ    TOK_USER, 846
+        .equ    TOK_ASSISTANT, 74455
+        .equ    TOK_NL, 198
+        .equ    TOK_NL2, 271
+        .else
         .ifdef  MC5
 // --- MiniCPM5: chat template tokens ---
         .equ    TOK_BOS, 0
@@ -128,6 +164,7 @@
         .equ    TOK_ASSISTANT, 77091
         .equ    TOK_NL, 198
         .equ    TOK_NL2, 271
+        .endif
         .endif
 
         .equ    MAX_TOKENS, 8192                // prompt and reply buffers
@@ -190,7 +227,53 @@
         .equ    CTX_WIN, 368                    // the positions the layer in hand attends to
         .equ    CTX_TURN_I, 376                 // the pass in hand: its first token's place in its
         .equ    CTX_TURN_N, 384                 // turn, and the turn's tokens; 0: each token alone
+        .ifdef  Q35                             // Qwen3.5's recurrent layers (engine/q35.s):
+        .equ    CTX_SSM_H, 392                  // their value heads, and key heads
+        .equ    CTX_SSM_KH, 400
+        .equ    CTX_CHAN, 408                   // the convolution's channels, 128 (2 KH + H)
+        .equ    CTX_VDIM, 416                   // the values' width, 128 H
+        .equ    CTX_RLN, 424                    // how many of the layers they are
+        .equ    CTX_STATE, 432                  // [2][layer][value head][128][128]
+        .equ    CTX_SRING, 440                  // [layer][8][channels]: the convolution's inputs
+        .equ    CTX_CSAVE, 448                  // [layer][3][channels]: those before the turn
+        .equ    CTX_S, 456                      // bit 0: the state's buffer where the turn began;
+                                                // bit 8: the last pass was a decoded token's
+        .equ    CTX_S_POS0, 464                 // the last pass: its first position,
+        .equ    CTX_S_N, 472                    // and its rows
+        .equ    CTX_S_TPOS, 480                 // the turn's first position
+        .ifdef  Q35_MTP                         // the head (D29):
+        .equ    CTX_HEAD, 488                   // its part of the file
+        .equ    CTX_HP, 496                     // [2][dim]: the stream after the final norm at the
+                                                // position before the next token's, and the same
+                                                // where the turn began
+        .equ    CTX_LOG0, 504                   // the logits of a decoded token's pass's first row:
+                                                // [GUESSES + 1] of ([dim] a row's stream, [vocab])
+        .equ    CTX_GLIST, 512                  // u32 [vocab - GUESS_ROWS]: the rows past the first
+        .equ    CTX_GN, 520                     // GUESS_ROWS that a guess is read from too, how many,
+        .equ    CTX_GMASK, 528                  // and the scripts they are of, a bit each
+        .equ    CTX_SV, 536                     // [layer][KEEP - 1]: what a state takes of a guess
+        .equ    CTX_SSCR, 544                   // [value head]: a core's own state for its guesses
+        .equ    CTX_SIZE, 560
+        .equ    GUESSES, 3                      // tokens the head guesses after a decoded one, at
+        .equ    KEEP, GUESSES + 1               // most; a pass's rows are the token and its guesses,
+                                                // and so many rows' states are kept
+        .equ    GUESS_ROWS, 32000               // a guess is the largest of the output layer's first
+                                                // rows, so many
+        .else
+        .equ    CTX_SV, 488
+        .equ    CTX_SSCR, 496
+        .equ    CTX_SIZE, 512
+        .equ    KEEP, 3                         // a pass's rows at most: a token and two guesses
+        .endif
+        .else
+        .ifdef  CPM5
         .equ    CTX_SIZE, 392
+        .else                                   // LFM3's convolutions (engine/lfm3.s):
+        .equ    CTX_RMAP, 392                   // a byte each: the places of the TAPS - 1 positions
+        .equ    CTX_TPOS, 416                   // before the turn, then of the turn's RING; and
+        .equ    CTX_SIZE, 424                   // the turn's first position
+        .endif
+        .endif
         .else
         .equ    CTX_SIZE, 328
         .endif

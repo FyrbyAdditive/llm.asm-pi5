@@ -1,0 +1,251 @@
+
+[hw.py: /tmp/claude-1000/s/352080694220/scratchpad/night/qu2b/build/rpi5-q35-2b-usb/image.img, crc32 ab54aff4, 2026-12-22 12:01:17]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 38001 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3.5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5816 MiB
+  model : 1223 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:248045,846,198,814,20139,279,6463,1881,436,16,11,436,17,11,321,436,18,13540,51790,321,3069,6297,65789,12482,13,248046,198,248045,74455,198,248068,271,248069,271
+### The Hierarchy of CPU Caches
+
+Modern CPUs rely on **caches** to bridge the gap between the extremely fast speed of the CPU cores and the slower speed of main system memory (RAM). Because RAM is significantly slower than the CPU, the CPU cannot process instructions fast enough to keep up with the data it
+GEN_TOKENS:13962,561,462,32759,314,13540,351,13834,271,46838,63266,16681,383,2972,66,13834,332,310,13759,279,12558,1881,279,8744,4778,4478,314,279,13540,34523,321,279,27467,4478,314,1822,1785,4779,318,32784,553,8938,21360,369,11602,27467,1056,279,13540,11,279,13540,4021,1817,10895,4778,3213,310,2426,685,440,279,795,424
+[prefill] 34 tok in 454.89 ms (74.74 tok/s)
+[decode]  64 tok in 6252.77 ms (10.08 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 37966 bytes, bootargs: prompt="Explain how a CPU cache works in 3 concise sentences." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3.5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5816 MiB
+  model : 1223 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:248045,846,198,814,20139,1204,264,13540,6297,4138,303,220,18,61446,22157,13,248046,198,248045,74455,198,248068,271,248069,271
+A CPU cache is a small, high-speed memory component that stores frequently accessed data and instructions to speed up processing. When the processor needs information, it first checks the cache before accessing the slower main system memory. If the data is found in the cache, it is retrieved instantly; otherwise, the system fetches the data
+GEN_TOKENS:32,13540,6297,369,264,2526,11,1496,28632,4779,3566,421,10220,13418,23975,795,321,10895,310,4478,685,8427,13,3095,279,17128,3749,1928,11,424,1118,11988,279,6297,1518,30745,279,27467,1822,1785,4779,13,1368,279,795,369,1669,303,279,6297,11,424,369,29413,21146,26,5752,11,279,1785,7560,287,279,795
+[prefill] 25 tok in 366.12 ms (68.28 tok/s)
+[decode]  64 tok in 6251.95 ms (10.08 tok/s, cores=4) ctx=91/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 38038 bytes, bootargs: prompt="Объясни в двух предложениях, как работает стек вызовов в процессоре." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3.5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5816 MiB
+  model : 1223 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:248045,846,198,70749,32482,151665,21918,5624,171297,179298,10161,11,150914,173333,153904,93328,148275,148275,5624,152653,150194,13,248046,198,248045,74455,198,248068,271,248069,271
+Стек вызовов — это последовательная очередь команд, которые выполняются в порядке их поступления в процессор. Каждый новый запрос добавляется в конец стека, а выполнение предыдущих команд завершается только после того, как все команды в стеке будут обработаны.
+GEN_TOKENS:18727,159723,93328,148275,148275,1892,65589,149715,168906,42308,174131,152959,11,170042,152987,149124,5624,174461,169998,226023,5624,152653,8789,13,180939,173436,168213,151280,191535,5624,200689,170530,12751,11,19774,201377,179837,6733,40794,64392,152959,156010,156445,170000,169965,170146,11,150914,42537,180837,5624,170530,50800,170774,154650,150165,13
+[prefill] 31 tok in 420.05 ms (73.80 tok/s)
+[decode]  57 tok in 5609.40 ms (9.98 tok/s, cores=4) ctx=90/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 38010 bytes, bootargs: prompt="If Alice has 3 apples and Bob gives her 4 more, then she eats 2, how many apples does Alice have?" max_tokens=96 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3.5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5816 MiB
+  model : 1223 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:248045,846,198,2592,28445,682,220,18,39332,321,13853,6486,1024,220,19,777,11,1179,1292,48005,220,17,11,1204,1599,39332,1503,28445,599,30,248046,198,248045,74455,198,248068,271,248069,271
+To find out how many apples Alice has, let's break down the steps logically:
+
+1.  **Start with the initial amount**: Alice begins with **3** apples.
+2.  **Add the apples given by Bob**: Bob gives her **4** more apples.
+    $$3 + 4 = 7$$
+    So, after receiving the apples, she has 7 apples.
+3.  **Subtract the apples eaten**: She then
+GEN_TOKENS:1206,1423,680,1204,1599,39332,28445,682,11,1042,579,1387,1441,279,7123,70561,25,271,16,13,220,2972,3367,440,279,2763,3202,92217,28445,11690,440,2972,18,332,39332,13,198,17,13,220,2972,2143,279,39332,2574,539,13853,92217,13853,6486,1024,2972,19,332,777,39332,13,198,262,25273,18,478,220,19,283,220,22,13682,198,262,1987,11,1238,11955,279,39332,11,1292,682,220,22,39332,13,198,18,13,220,2972,3036,2076,279,39332,33416,92217,2838,1179
+[prefill] 39 tok in 497.19 ms (78.44 tok/s)
+[decode]  96 tok in 9635.43 ms (9.86 tok/s, cores=4) ctx=137/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 37930 bytes, bootargs: prompt="What is 17 * 23?" max_tokens=192 think=1 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3.5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5816 MiB
+  model : 1223 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:248045,846,198,3710,369,220,16,22,348,220,17,18,30,248046,198,248045,74455,198,248068,198
+Thinking Process:
+
+1.  **Analyze the Request:** The user is asking for the product of two numbers: 17 and 23.
+
+2.  **Identify the Operation:** Multiplication (17 * 23).
+
+3.  **Perform the Calculation:**
+    *   Method 1: Standard multiplication.
+        *   17 * 20 = 340
+        *   17 * 3 = 51
+        *   340 + 51 = 391
+    *   Method 2: Breakdown.
+        *   17 * 23 = 17 * (20 + 3) = 340 + 51 = 391.
+    *   Method 3: Mental math approximation (not needed for exactness).
+    *   Method 
+GEN_TOKENS:90700,8340,25,271,16,13,220,2972,2014,53983,279,5952,64700,561,1156,369,9859,364,279,1918,314,1330,4947,25,220,16,22,321,220,17,18,13,271,17,13,220,2972,27382,1386,279,16239,64700,56727,1633,318,16,22,348,220,17,18,553,271,18,13,220,2972,45382,279,71690,64700,198,262,348,256,6519,220,16,25,11429,44896,13,198,285,348,256,220,16,22,348,220,17,15,283,220,18,19,15,198,285,348,256,220,16,22,348,220,18,283,220,20,16,198,285,348,256,220,18,19,15,478,220,20,16,283,220,18,24,16,198,262,348,256,6519,220,17,25,15164,2829,13,198,285,348,256,220,16,22,348,220,17,18,283,220,16,22,348,318,17,15,478,220,18,8,283,220,18,19,15,478,220,20,16,283,220,18,24,16,13,198,262,348,256,6519,220,18,25,36545,6673,54315,318,1856,4221,364,4581,2022,553,198,262,348,256,6519,220
+[prefill] 20 tok in 314.37 ms (63.62 tok/s)
+[decode]  192 tok in 19371.04 ms (9.86 tok/s, cores=4) ctx=214/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 37904 bytes, bootargs: max_tokens=300 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3.5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5816 MiB
+  model : 1223 MiB, 24 layers, ctx=2048
+==============================================================
+
+asm-llm> A train leaves at 9:15 and arrives at 11:40. How long is the journey?
+PROMPT_TOKENS:248045,846,198,32,5257,10583,506,220,24,25,16,20,321,28712,506,220,16,16,25,19,15,13,2500,1248,369,279,11285,30,248046,198,248045,74455,198,248068,271,248069,271
+To find the duration of the journey, we need to calculate the difference between the arrival time and the departure time.
+
+**Step 1: Convert times to a 24-hour format (optional but helpful for calculation)**
+*   Departure: 9:15
+*   Arrival: 11:40
+
+**Step 2: Calculate the difference in hours and minutes**
+*   **Hours:** From 9:15 to 11:15 is exactly 2 hours.
+*   **Remaining minutes:** From 11:15 to 11:40 is 25 minutes.
+
+Alternatively, you can subtract the minutes directly:
+$$11:40 - 9:15 = 2 \text{ hours and } 25 \text{ minutes}$$
+
+**Conclusion:**
+The journey lasts for **2 hours and 25 minutes**.
+GEN_TOKENS:1206,1423,279,7836,314,279,11285,11,567,1144,310,10724,279,6463,1881,279,18085,854,321,279,24125,854,13,271,332,8046,220,16,25,6943,2942,310,264,220,17,19,20580,3443,318,12439,694,10631,364,21261,31230,198,9,256,38437,538,25,220,24,25,16,20,198,9,256,88923,25,220,16,16,25,19,15,271,332,8046,220,17,25,19892,279,6463,303,3979,321,4276,332,198,9,256,2972,22511,64700,5369,220,24,25,16,20,310,220,16,16,25,16,20,369,6681,220,17,3979,13,198,9,256,2972,52904,4276,64700,5369,220,16,16,25,16,20,310,220,16,16,25,19,15,369,220,17,20,4276,13,271,88842,11,488,628,31192,279,4276,5774,25,198,13682,16,16,25,19,15,471,220,24,25,16,20,283,220,17,1088,1272,90,3979,321,333,220,17,20,1088,1272,90,4276,92,13682,271,332,41998,64700,198,760,11285,38346,364,2972,17,3979,321,220,17,20,4276,159034
+[prefill] 37 tok in 478.30 ms (77.36 tok/s)
+[decode]  192 tok in 19371.40 ms (9.86 tok/s, cores=4) ctx=231/2048
+
+asm-llm> If it travels 180 km in that time, what is its average speed?
+PROMPT_TOKENS:248045,846,198,2592,424,33060,220,16,23,15,12754,303,421,854,11,1092,369,1141,5289,4478,30,248046,198,248045,74455,198,248068,271,248069,271
+To find the average speed, we use the formula:
+
+$$ \text{Speed} = \frac{\text{Distance}}{\text{Time}} $$
+
+**Step 1: Identify the given values**
+*   **Distance:** $180 \text{ km}$
+*   **Time:** $2 \text{ hours and } 25 \text{ minutes}$
+
+**Step 2: Convert the time into hours**
+Since speed is typically measured in kilometers per hour (km/h), we must convert the minutes into hours.
+*   There are 60 minutes in 1 hour.
+*   $25 \text{ minutes} = \frac{25}{60} \text{ hours} = \frac{5}{12} \text{ hours}$.
+
+Now, add this to the 2 hours:
+$$ \text{Total Time} = 2 + \frac{5}{12} = \frac{24}{12} + \frac{5}{12} = \frac{29}{12} \text{ hours} $$
+
+**Step 3: Calculate the speed**
+Substitute the values into the speed formula:
+
+$$ \text{Speed} = \frac{180}{\frac{29}{12}} $$
+
+To divide by a fraction, multiply by its reciprocal:
+
+$$ \text{Speed} =
+GEN_TOKENS:1206,1423,279,5289,4478,11,567,958,279,14377,25,271,13682,1088,1272,90,10733,92,283,1088,35790,34521,1272,90,14349,3307,34521,1272,90,1409,3307,25273,271,332,8046,220,16,25,62366,279,2574,2663,332,198,9,256,2972,14349,64700,393,16,23,15,1088,1272,90,12754,30675,198,9,256,2972,1409,64700,393,17,1088,1272,90,3979,321,333,220,17,20,1088,1272,90,4276,30675,271,332,8046,220,17,25,6943,279,854,1083,3979,332,198,12189,4478,369,10813,16384,303,39229,791,6258,318,15545,7294,681,567,1902,5335,279,4276,1083,3979,13,198,9,256,2532,513,220,21,15,4276,303,220,16,6258,13,198,9,256,393,17,20,1088,1272,90,4276,92,283,1088,35790,90,17,20,14728,21,15,92,1088,1272,90,3979,92,283,1088,35790,90,20,14728,16,17,92,1088,1272,90,3979,92,12576,271,6820,11,884,411,310,279,220,17,3979,25,198,13682,1088,1272,90,7354,3984,92,283,220,17,478,1088,35790,90,20,14728,16,17,92,283,1088,35790,90,17,19,14728,16,17,92,478,1088,35790,90,20,14728,16,17,92,283,1088,35790,90,17,24,14728,16,17,92,1088,1272,90,3979,92,25273,271,332,8046,220,18,25,19892,279,4478,332,198,3036,7417,279,2663,1083,279,4478,14377,25,271,13682,1088,1272,90,10733,92,283,1088,35790,90,16,23,15,14728,59,35790,90,17,24,14728,16,17,3307,25273,271,1206,21078,539,264,18830,11,29283,539,1141,83223,25,271,13682,1088,1272,90,10733,92,283
+[prefill] 30 tok in 421.11 ms (71.24 tok/s)
+[decode]  300 tok in 29343.16 ms (10.19 tok/s, cores=4) ctx=563/2048
+
+asm-llm> At that speed, how long would 300 km take?
+PROMPT_TOKENS:248045,846,198,1597,421,4478,11,1204,1248,1000,220,18,15,15,12754,1831,30,248046,198,248045,74455,198,248068,271,248069,271
+To find the time it takes to travel 300 km at the calculated speed, we use the formula:
+
+$$ \text{Time} = \frac{\text{Distance}}{\text{Speed}} $$
+
+**Step 1: Identify the values**
+*   **Distance:** $300 \text{ km}$
+*   **Speed:** $\frac{180}{\frac{29}{12}} \text{ km/h}$ (which simplifies to $\frac{180 \times 12}{29} \text{ km/h}$)
+
+**Step 2: Calculate the time**
+$$ \text{Time} = \frac{300}{\frac{180 \times 12}{29}} $$
+
+First, simplify the fraction by canceling the common factor of 60 in the numerator (300) and the denominator (180):
+$$ \text{Time} = \frac{300 \times 29}{180 \times 12} $$
+
+Cancel the 60s again:
+$$ \text{Time} = \frac{5 \times 29}{3 \times 12} $$
+$$ \text{Time} = \frac{145}{36} \text{ hours} $$
+
+**Step 3: Convert the result into hours and minutes**
+GEN_TOKENS:1206,1423,279,854,424,4829,310,5640,220,18,15,15,12754,506,279,16100,4478,11,567,958,279,14377,25,271,13682,1088,1272,90,1409,92,283,1088,35790,34521,1272,90,14349,3307,34521,1272,90,10733,3307,25273,271,332,8046,220,16,25,62366,279,2663,332,198,9,256,2972,14349,64700,393,18,15,15,1088,1272,90,12754,30675,198,9,256,2972,10733,64700,56014,35790,90,16,23,15,14728,59,35790,90,17,24,14728,16,17,3307,1088,1272,90,12754,7294,30675,318,7949,15036,9319,310,56014,35790,90,16,23,15,1088,14695,220,16,17,14728,17,24,92,1088,1272,90,12754,7294,30675,8,271,332,8046,220,17,25,19892,279,854,332,198,13682,1088,1272,90,1409,92,283,1088,35790,90,18,15,15,14728,59,35790,90,16,23,15,1088,14695,220,16,17,14728,17,24,3307,25273,271,5170,11,38406,279,18830,539,8848,286,279,4047,7911,314,220,21,15,303,279,61387,318,18,15,15,8,321,279,45345,318,16,23,15,1590,198,13682,1088,1272,90,1409,92,283,1088,35790,90,18,15,15,1088,14695,220,17,24,14728,16,23,15,1088,14695,220,16,17,92,25273,271,8994,279,220,21,15,82,1495,25,198,13682,1088,1272,90,1409,92,283,1088,35790,90,20,1088,14695,220,17,24,14728,18,1088,14695,220,16,17,92,25273,198,13682,1088,1272,90,1409,92,283,1088,35790,90,16,19,20,14728,18,21,92,1088,1272,90,3979,92,25273,271,332,8046,220,18,25,6943,279,1067,1083,3979,321,4276,332
+[prefill] 26 tok in 389.39 ms (66.77 tok/s)
+[decode]  300 tok in 28785.48 ms (10.39 tok/s, cores=4) ctx=891/2048
+
+asm-llm> Check your three answers and list them.
+PROMPT_TOKENS:248045,846,198,3840,678,2250,10926,321,1103,1070,13,248046,198,248045,74455,198,248068,271,248069,271
+Here are the three calculated answers listed for clarity:
+
+1.  **Duration of the original journey:** 2 hours and 25 minutes
+2.  **Average speed of the train:** $\frac{180}{\frac{29}{12}}$ km/h (or approximately **62.07 km/h**)
+3.  **Time to travel 300 km:** $\frac{145}{36}$ hours (or approximately **4 hours and 1 minute**)
+GEN_TOKENS:8160,513,279,2250,16100,10926,9711,364,30246,25,271,16,13,220,2972,12574,314,279,3889,11285,64700,220,17,3979,321,220,17,20,4276,198,17,13,220,2972,25451,4478,314,279,5257,64700,56014,35790,90,16,23,15,14728,59,35790,90,17,24,14728,16,17,3307,3,12754,7294,318,269,12805,2972,21,17,13,15,22,12754,7294,40557,198,18,13,220,2972,1409,310,5640,220,18,15,15,12754,64700,56014,35790,90,16,19,20,14728,18,21,30675,3979,318,269,12805,2972,19,3979,321,220,16,9104,40557
+[prefill] 20 tok in 324.40 ms (61.65 tok/s)
+[decode]  107 tok in 11205.84 ms (9.46 tok/s, cores=4) ctx=1020/2048
+
+asm-llm> 

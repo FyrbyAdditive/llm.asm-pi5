@@ -1,0 +1,26 @@
+
+[hw.py: /tmp/claude-1000/s/352080694220/scratchpad/night/qu08/build/rpi5-q35-0.8b-usb/image.img, crc32 239bbbc9, 2026-12-21 21:09:14]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 38001 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+fatal: no model (model.asmbin on the card)
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+==============================================================
+  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5990 MiB
+  model : 665 MiB, 24 layers, ctx=2048
+==============================================================
+
+asm-llm> 

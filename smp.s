@@ -26,6 +26,10 @@
 //                  one of LFM3's forward pass's steps for a batch's rows
 //                  (assembled with LFM3): each core its share of the rows,
 //                  through engine/lfm3.s's each_range
+//   void par_gdn(const u64 *regs, u64 heads)
+//                  a recurrent layer's state for a pass (assembled with Q35):
+//                  each core its share of the value heads, through
+//                  engine/q35.s's gdn_range
 //   void par_head2(const float *x, float *out)
 //                  the output layer for a greedy pick (engine/head2.s): out's
 //                  largest is the logits' largest, in the same place
@@ -46,7 +50,7 @@
 //                                    layer's coarse copy, of which thread t's
 //                                    share is t g_gap bytes on; 0: the arena's
 //
-// Imports: quant_x, matmul_range (with Q4K: matmul4_range; with CPM5: matmul6_range too), matmul_list, attn_range (with LFM3: each_range), silu_mul, head2_prep,
+// Imports: quant_x, matmul_range (with Q4K: matmul4_range; with CPM5: matmul6_range too; with Q35: matmul5_range and gdn_range), matmul_list, attn_range (with LFM3: each_range), silu_mul, head2_prep,
 // head2_range, head2_scan, head2_rows and g_h2 (engine), cpu_off (the
 // caller's way to end a core: PSCI CPU_OFF in the image); for bring-up psci, timer_ns,
 // secondary_entry and g_cpus.
@@ -90,7 +94,8 @@
         .equ    POOL_M, 32                      // rows; kv heads, fours of values, blocks
         .equ    POOL_K, 40                      // row length; 0 attention, 1 silu, 2 quantising; the
                                                 // output layer's 3 first pass, 4 listed rows, 5 copy;
-                                                // 6 a batch's rows through a step (LFM3)
+                                                // 6 a batch's rows through a step (LFM3); 8 a
+                                                // recurrent layer's value heads (Qwen3.5)
         .equ    POOL_N, 48                      // vectors
         .equ    POOL_STRIDE, 56                 // bytes from one vector's out to the next's
 
@@ -276,6 +281,41 @@ fn par_rows
         mov     x3, #6
         b       run
 
+        .ifdef  Q35
+// ----------------------------------------------------------------------------
+// void par_gdn(const u64 *regs, u64 heads)
+// A recurrent layer's state for a pass (assembled with Q35): each core its
+// share of the value heads, through engine/q35.s's gdn_range.
+// ----------------------------------------------------------------------------
+fn par_gdn
+        mov     x2, x1
+        mov     x3, #8
+        b       run
+        .ifdef  Q35_MTP
+// ----------------------------------------------------------------------------
+// void par_eh(const u64 *regs, u64 rows)
+// The head's first matrix on a pass's rows (the images for a file with the
+// head, D29): each core its share of the matrix's rows, through
+// engine/q35.s's eh_range.
+// ----------------------------------------------------------------------------
+fn par_eh
+        mov     x2, x1
+        mov     x3, #10
+        b       run
+
+// ----------------------------------------------------------------------------
+// void par_gl(-, u64 rows)
+// A guess's listed rows of the output layer (the images for a file with the
+// head, D29): each core its share of the list, through engine/q35.s's
+// gl_range.
+// ----------------------------------------------------------------------------
+fn par_gl
+        mov     x2, x1
+        mov     x3, #12
+        b       run
+        .endif
+        .endif
+
         .ifndef CPM5                            // (MiniCPM5's is 6-bit rows as a layer's)
 // ----------------------------------------------------------------------------
 // void par_out(const void *E, float *out, u64 N)
@@ -340,7 +380,7 @@ fn par_silu
 // ----------------------------------------------------------------------------
 // void par_attn(u64 kv_base, u64 pos, u64 n_kv_heads, u64 n)
 // n: the tokens of this forward pass. The attention of one token, or of a
-// decoded token and its two guesses, is the calling core's alone: its time is
+// decoded token and its guesses, is the calling core's alone: its time is
 // the keys and values coming from memory, which all lie in one 2 GiB, where
 // four cores reading get half of what one does (docs/DESIGN.md, D11). In a
 // prompt's batch it is arithmetic, for the pool. LFM3's is the pool's at any
@@ -539,6 +579,16 @@ share:  adrl    x9, g_pool
         .ifdef  LFM3
         cmp     x12, #6
         b.eq    each_range                      // (registers, routine, -, first, last)
+        .ifdef  Q35
+        cmp     x12, #8
+        b.eq    gdn_range                       // (registers, -, -, first, last)
+        .ifdef  Q35_MTP
+        cmp     x12, #10
+        b.eq    eh_range                        // (registers, -, -, first, last)
+        cmp     x12, #12
+        b.eq    gl_range                        // (-, -, -, first, last; x15)
+        .endif
+        .endif
         .ifndef CPM5
         cmp     x12, #7
         b.ne    5f
@@ -564,10 +614,19 @@ share:  adrl    x9, g_pool
         tbnz    x2, #1, gu_range
         .endif
         .ifdef  CPM5
+        .ifdef  Q35
+        tst     x2, #4                          // (Qwen3.5: bit 4 for 5-bit rows too)
+        and     x13, x2, #16
+        and     x2, x2, #~31
+        b.ne    matmul6_range
+        cbnz    x13, matmul5_range
+        b       matmul4_range
+        .else
         tst     x2, #4                          // (MiniCPM5: bit 2 for 6-bit rows, bit 3
         and     x2, x2, #~15                    // for vectors that lay quantised)
         b.ne    matmul6_range
         b       matmul4_range
+        .endif
         .else
         and     x2, x2, #~1                     // an odd K: Q4_K rows
         b       matmul4_range

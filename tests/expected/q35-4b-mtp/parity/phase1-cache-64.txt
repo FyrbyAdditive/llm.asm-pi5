@@ -1,0 +1,3 @@
+To understand how modern CPUs manage speed, we must look at the hierarchy of memory and the concept of **cache locality**. The CPU is incredibly fast, but main memory (RAM) is relatively slow. To bridge this gap, CPUs use a multi-level caching system.
+
+Here is a detailed breakdown of L1, L

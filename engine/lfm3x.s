@@ -13,7 +13,8 @@
 //   void  attn_range(u64 kv_base, u64 pos, u64 g0, u64 g1, u64 n)
 //                  attention for kv heads g0 <= g < g1 of the layer in hand,
 //                  for the n tokens of a pass. Called through par_attn, on
-//                  any core.
+//                  any core. (Qwen3.5's, assembled with Q35: a head is 256,
+//                  and g counts every token's kv heads, token after token.)
 //
 // What is repeated, and from where (llama.cpp 3ea58b1, ggml/src/ggml-cpu):
 //   rmsnorm        the squares as floats, summed one by one as doubles; the
@@ -60,6 +61,9 @@
         .include "engine/constants.inc"
 
         .text
+        .ifdef  Q35                             // (engine/q35x.s uses them)
+        .global ll_expf, ll_vexp_k, ll_vexp
+        .endif
 
 // ----------------------------------------------------------------------------
 // ll_expf: s0 = expf(s0). Clobbers x9-x11, v1-v5.
@@ -277,7 +281,12 @@ fn rope_apply
 // x29 its position, s8 1 / sqrt(head_dim); in a part x12 its maxima and sums,
 // x13 its four sums of values, x14 the cell, x15 the last. The frame:
 // ----------------------------------------------------------------------------
-        .equ    HD, 128                         // head_dim: the exporter's check
+        .ifdef  Q35                             // head_dim: the exporter's check
+        .equ    HDS, 8
+        .else
+        .equ    HDS, 7
+        .endif
+        .equ    HD, 1 << HDS
         .equ    A_M, 0                          // four heads' running maxima
         .equ    A_S, 16                         // and their sums of weights
         .equ    A_VS, 32                        // a cell's four scores, then weights
@@ -290,7 +299,11 @@ fn rope_apply
         .equ    A_C, 112                        // split: the part; tiled: the tile's first cell
         .equ    A_CSZ, 120                      // split: cells in a part
         .equ    A_TILE, 128                     // [64 cells][4 heads]; a part's cells in hand
+        .ifdef  Q35                             // (each where an add reaches it)
+        .equ    A_QT, 4096
+        .else
         .equ    A_QT, A_TILE + 1024             // the four q, [HD][4 heads]
+        .endif
         .equ    A_TMP, A_QT + HD * 16           // a part's four sums of values
         .equ    A_SIZE, A_TMP + HD * 16
         .equ    TILE, 64
@@ -302,7 +315,7 @@ fn rope_apply
 // 19.03 with 2 and 18.95 a cell at a time (the 8 GB board; docs/RPI5.md,
 // 21 Dec 2026). Qwen3-4B's is LFM3's, whose heads to a kv head it has: a
 // first guess, not timed.
-        .ifdef  MC5
+        .ifdef  MC5                             // (Qwen3.5's as MiniCPM5's until timed)
         .equ    RUN, 4
         .else
         .equ    RUN, 16
@@ -329,10 +342,30 @@ fn attn_range
         fsqrt   s8, s8
         fmov    s0, #1.0
         fdiv    s8, s0, s8
+        .ifdef  Q35
+// Qwen3.5 has two kv heads or four, fewer than the cores: g0 and g1 count a
+// token's kv heads, token after token, n kv heads' worth of them, and x24 is
+// the one in hand.
+        mov     x24, x2
+1:      cmp     x24, x23
+        b.hs    9f
+        ldr     x9, [x19, #CTX_N_KV_HEADS]
+        udiv    x25, x24, x9
+        msub    x22, x25, x9, x24
+        ldr     x9, [x19, #CTX_MAX_SEQ]
+        lsl     x9, x9, #HDS + 1
+        madd    x9, x22, x9, x20
+        ldp     x26, x27, [x19, #CTX_K_CACHE]
+        add     x26, x26, x9
+        add     x27, x27, x9
+        bl      token
+        add     x24, x24, #1
+        b       1b
+        .else
 1:      cmp     x22, x23
         b.hs    9f
         ldr     x9, [x19, #CTX_MAX_SEQ]
-        lsl     x9, x9, #8                      // a kv head's bytes: HD halves a cell
+        lsl     x9, x9, #HDS + 1                // a kv head's bytes: HD halves a cell
         .ifdef  MC5                             // (MiniCPM5 has eight query heads to
         lsr     x10, x22, #1                    // a kv head: x22 counts fours of them)
         madd    x9, x10, x9, x20
@@ -349,6 +382,7 @@ fn attn_range
         b.lo    2b
         add     x22, x22, #1
         b       1b
+        .endif
 9:      add     sp, sp, #A_SIZE & 0xfff
         add     sp, sp, #A_SIZE & 0xfff000
         ldr     d8, [sp, #96]
@@ -367,10 +401,10 @@ token:  str     x30, [sp, #A_LR]
         mul     x9, x9, x25
         ldr     x28, [x19, #CTX_Q]
         add     x28, x28, x9
-        add     x28, x28, x22, lsl #11          // four heads of HD floats
+        add     x28, x28, x22, lsl #HDS + 4     // four heads of HD floats
         ldr     x13, [x19, #CTX_ATT_OUT]
         add     x13, x13, x9
-        add     x13, x13, x22, lsl #11
+        add     x13, x13, x22, lsl #HDS + 4
         str     x13, [sp, #A_OUT]
         movi    v0.2d, #0
         mov     x9, #0
@@ -410,7 +444,7 @@ t_end:  add     x12, sp, #A_M                   // each output over its sum of w
         ldr     s1, [x9, x16, lsl #2]
         fmov    s0, #1.0
         fdiv    s0, s0, s1
-        add     x0, x13, x16, lsl #9
+        add     x0, x13, x16, lsl #HDS + 2
         bl      scale1
         add     x16, x16, #1
         cmp     x16, #4
@@ -463,9 +497,9 @@ split:  add     x9, x29, #256
         fmadd   s1, s1, s6, s2
         str     s1, [x12, #A_S]
         ldr     x0, [sp, #A_OUT]
-        add     x0, x0, x16, lsl #9
+        add     x0, x0, x16, lsl #HDS + 2
         add     x1, sp, #A_TMP
-        add     x1, x1, x16, lsl #9
+        add     x1, x1, x16, lsl #HDS + 2
         mov     x9, #HD * 4
 4:      subs    x9, x9, #16
         ldr     q1, [x0, x9]
@@ -491,7 +525,7 @@ part:   str     x30, [sp, #A_LR2]
         mov     x14, x10
         mov     x15, x11
         mov     x4, #0                          // cells in hand
-1:      add     x1, x26, x14, lsl #8
+1:      add     x1, x26, x14, lsl #HDS + 1
         mov     x2, x28
         add     x3, sp, #A_VS
         bl      dota
@@ -518,7 +552,7 @@ part:   str     x30, [sp, #A_LR2]
         bl      ll_expf
         fmov    s1, #1.0
         fmadd   s7, s7, s0, s1
-        add     x0, x13, x16, lsl #9
+        add     x0, x13, x16, lsl #HDS + 2
         bl      scale1
         fmov    s0, #1.0
 4:      str     s7, [x17, x16, lsl #2]
@@ -544,7 +578,7 @@ part:   str     x30, [sp, #A_LR2]
 // flush: part's x4 cells in hand, the last the one before x14, into the sums.
 flush:  mov     x0, x13
         sub     x1, x14, x4
-        add     x1, x27, x1, lsl #8
+        add     x1, x27, x1, lsl #HDS + 1
         add     x2, sp, #A_TILE
         mov     x3, x4
         mov     x4, #0
@@ -555,7 +589,7 @@ flush:  mov     x0, x13
         movi    v\c\().2d, #0
 .endm
 .macro  ch_key c, a, b
-        ldr     d2\c, [x1, #256 * \c]
+        ldr     d2\c, [x1, #HD * 2 * \c]
         fcvtl   v2\c\().4s, v2\c\().4h
 .endm
 .macro  ch_step c, q, i
@@ -591,7 +625,7 @@ flush:  mov     x0, x13
         subs    x9, x9, #1
         b.ne    1b
         chforc  \n, ch_out
-        add     x1, x1, #256 * \n - 256
+        add     x1, x1, #HD * 2 * \n - HD * 2
         add     x3, x3, #16 * \n
 .endm
 
@@ -637,7 +671,7 @@ t_tile: ldr     x14, [sp, #A_C]                 // the tile's cells in view: x14
         ldr     x9, [sp, #A_C]
         sub     x9, x14, x9
         add     x3, x3, x9, lsl #4
-        add     x1, x26, x14, lsl #8
+        add     x1, x26, x14, lsl #HDS + 1
         sub     x16, x15, x14
         add     x16, x16, #1                    // cells to score
 2:      cmp     x16, #8
@@ -673,7 +707,7 @@ t_tile: ldr     x14, [sp, #A_C]                 // the tile's cells in view: x14
         fmul    s1, s1, s0
         str     s1, [x12, #A_S]
         ldr     x0, [sp, #A_OUT]
-        add     x0, x0, x16, lsl #9
+        add     x0, x0, x16, lsl #HDS + 2
         bl      scale1
 7:      add     x16, x16, #1
         cmp     x16, #4
@@ -714,7 +748,7 @@ t_tile: ldr     x14, [sp, #A_C]                 // the tile's cells in view: x14
         fcvtn2  v0.4s, v2.2d
         str     q0, [sp, #A_S]
 10:     ldr     x0, [sp, #A_OUT]                // and the values by them
-        add     x1, x27, x14, lsl #8
+        add     x1, x27, x14, lsl #HDS + 1
         ldr     x9, [sp, #A_C]
         sub     x9, x14, x9
         add     x2, sp, #A_TILE
@@ -786,6 +820,37 @@ t_tile: ldr     x14, [sp, #A_C]                 // the tile's cells in view: x14
         fcvtl2  v31.4s, v30.8h
         fcvtl   v30.4s, v30.4h
 .endm
+        .ifdef  Q35
+// (A head of 256: four 64s, added in order as doubles from nothing.)
+.macro  dsum g, b
+        dhead   \b
+        fmov    d5, \g
+        fadd    d0, d5, d0
+        fmov    \g, d0
+.endm
+dota:   mov     x9, #0
+        mov     x10, #0
+        mov     x11, #0
+        mov     x0, #0
+        .irp    c, 0, 1, 2, 3
+        dkey
+        dsum    x9, 256 * \c
+        dsum    x10, HD * 4 + 256 * \c
+        dsum    x11, HD * 8 + 256 * \c
+        dsum    x0, HD * 12 + 256 * \c
+        .endr
+        fmov    d0, x9
+        fmov    d1, x10
+        fmov    d2, x11
+        fmov    d3, x0
+        fcvt    s0, d0
+        fcvt    s1, d1
+        fcvt    s2, d2
+        fcvt    s3, d3
+        stp     s0, s1, [x3]
+        stp     s2, s3, [x3, #8]
+        ret
+        .else
 dota:   dkey
         dhead   0
         fmov    x9, d0
@@ -817,6 +882,7 @@ dota:   dkey
         fcvt    s0, d0
         str     s0, [x3, #12]
         ret
+        .endif
 
 // madn: the four sums at x0, HD floats each, += each of x3 cells' values
 // (from x1, a cell 256 bytes on) times its four floats (from x2, a cell 16
@@ -836,7 +902,7 @@ madn:   mov     x5, #HD / 8
         mov     x8, x3
 2:      ldr     q16, [x6]
         ldr     q18, [x7], #16
-        add     x6, x6, #256
+        add     x6, x6, #HD * 2
         fcvtl2  v17.4s, v16.8h
         fcvtl   v16.4s, v16.4h
         fmla    v0.4s, v16.4s, v18.s[0]

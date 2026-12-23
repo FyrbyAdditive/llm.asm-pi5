@@ -23,7 +23,6 @@ import struct
 import subprocess
 import sys
 import time
-import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # The oracle's recordings: tests/expected, or for another model the directory
@@ -56,56 +55,62 @@ def expected(name):
     }
 
 
-INITRD_MOST = 0x7ffff000    # what QEMU (8.2) reads of an initrd: one read(), and Linux gives a call no more
-PIECE = 1 << 30
-MODEL_AT = 0x40000000 + (132 << 20)     # QEMU puts an initrd 128 MiB up in RAM, and with none the device tree there
-TREES = {}
+ONE_READ = 0x7ffff000           # what QEMU 8.2 reads of a file: -initrd takes no larger one
 
 
-def with_model(image, model, machine):
-    """QEMU's arguments that put the model in RAM where the image finds it. A
-    file that -initrd can read is the initrd. A longer one (Qwen3-4B's) goes in
-    as pieces of 1 GiB under build/virt-model/, each through a loader device,
-    with a device tree that names where they lie as the initrd: QEMU's own
-    tree for this machine, dumped, with those two properties' values changed.
-    The Makefile's `run` asks for the same."""
+def set_prop(dtb, name, value):
+    """A property's value in a flattened device tree, in place."""
+    off_struct, off_strings = struct.unpack_from(">II", dtb, 8)
+    p = off_struct
+    while True:
+        tok = struct.unpack_from(">I", dtb, p)[0]
+        p += 4
+        if tok == 1:                            # a node: its name
+            p = (dtb.index(b"\0", p) + 4) & ~3
+        elif tok == 3:                          # a property: its length and its name's place
+            n, at = struct.unpack_from(">II", dtb, p)
+            p += 8
+            if dtb[off_strings + at:dtb.index(b"\0", off_strings + at)] == name:
+                struct.pack_into({4: ">I", 8: ">Q"}[n], dtb, p, value)
+                return
+            p = (p + n + 3) & ~3
+        elif tok == 9:
+            raise KeyError(name)
+
+
+def with_model(cmd, model, there):
+    """The QEMU command with the model as the initrd. A file larger than QEMU
+    reads at once (Qwen3.5-4B's) goes in as parts of 1 GiB by the loader
+    device, 16 MiB above where an initrd would lie, which is where the device
+    tree then is; and the device tree is QEMU's own for this command, written
+    out with a small initrd and given back with the model's place in it.
+    The parts are made once, beside the image."""
     size = os.path.getsize(model)
-    if size <= INITRD_MOST:
-        return ["-initrd", model]
-    stem = os.path.join(HERE, "..", "build", "virt-model", os.path.basename(model))
-    os.makedirs(os.path.dirname(stem), exist_ok=True)
-    cmd = []
-    for i in range(-(-size // PIECE)):
-        piece, n = f"{stem}.{i}", min(PIECE, size - i * PIECE)
-        if not (os.path.exists(piece) and os.path.getsize(piece) == n and os.path.getmtime(piece) >= os.path.getmtime(model)):
-            with open(model, "rb") as f, open(piece, "wb") as g:
-                f.seek(i * PIECE)
+    if size <= ONE_READ:
+        return cmd + ["-initrd", model]
+    small, dtb = os.path.join(there, "small.initrd"), os.path.join(there, f"model-{os.getpid()}.dtb")
+    open(small, "wb").write(bytes(4096))
+    dump = [c for i, c in enumerate(cmd) if c not in ("-chardev", "-serial") and cmd[i - 1] not in ("-chardev", "-serial")]
+    dump[dump.index("-M") + 1] += ",dumpdtb=" + dtb
+    subprocess.run(dump + ["-initrd", small], stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+    d = bytearray(open(dtb, "rb").read())
+    off_struct, off_strings = struct.unpack_from(">II", d, 8)
+    at = d.index(b"linux,initrd-start\0", off_strings) - off_strings
+    p = d.index(struct.pack(">II", 8, at), off_struct) + 8
+    start = struct.unpack_from(">Q", d, p)[0] + (16 << 20)
+    set_prop(d, b"linux,initrd-start", start)
+    set_prop(d, b"linux,initrd-end", start + size)
+    open(dtb, "wb").write(d)
+    cmd = cmd + ["-dtb", dtb]
+    for i, off in enumerate(range(0, size, 1 << 30)):
+        part, n = os.path.join(there, f"{os.path.basename(model)}.part{i}"), min(1 << 30, size - off)
+        if not (os.path.exists(part) and os.path.getsize(part) == n
+                and os.path.getmtime(part) >= os.path.getmtime(model)):
+            with open(model, "rb") as f, open(part, "wb") as g:
+                f.seek(off)
                 g.write(f.read(n))
-        cmd += ["-device", f"loader,file={piece},addr={MODEL_AT + i * PIECE:#x},force-raw=on"]
-    key = " ".join(machine)
-    if key not in TREES:
-        TREES[key] = f"{stem}.{zlib.crc32(key.encode()):08x}.dtb"
-        subprocess.run(["qemu-system-aarch64", *machine, "-display", "none", "-kernel", image, "-initrd", image,
-                        "-machine", "dumpdtb=" + TREES[key]], check=True, stderr=subprocess.DEVNULL)
-        b = bytearray(open(TREES[key], "rb").read())
-        o_struct, o_strings = struct.unpack_from(">2I", b, 8)
-        want = {"linux,initrd-start": MODEL_AT, "linux,initrd-end": MODEL_AT + size}
-        p = o_struct
-        while want:
-            token, = struct.unpack_from(">I", b, p)             # 1: a node and its name; 3: a property; 9: the end
-            p += 4
-            if token == 1:
-                p = (b.index(b"\0", p) + 4) & ~3
-            elif token == 3:
-                n, name = struct.unpack_from(">2I", b, p)
-                name = bytes(b[o_strings + name:b.index(b"\0", o_strings + name)]).decode()
-                if name in want:
-                    struct.pack_into(">Q", b, p + 8, want.pop(name))
-                p = (p + 8 + n + 3) & ~3
-            elif token == 9:
-                raise SystemExit("qemu.py: QEMU's device tree has no " + ", ".join(want))
-        open(TREES[key], "wb").write(b)
-    return cmd + ["-dtb", TREES[key]]
+        cmd += ["-device", f"loader,file={part},addr={start + off:#x},force-raw=on"]
+    return cmd
 
 
 def boot(args, machine, accel, cores, bootargs, lines=(), timeout=3600, ram="4G", model=True, until=None):
@@ -113,9 +118,11 @@ def boot(args, machine, accel, cores, bootargs, lines=(), timeout=3600, ram="4G"
     shows its prompt, as a person would. With `until`, stop as soon as the
     console has shown those bytes (for a boot that ends in a halt, not a
     power-off). Returns the console log and seconds."""
-    cmd = ["qemu-system-aarch64", "-M", machine, *accel, "-smp", str(cores), "-m", ram]
-    cmd += with_model(args.image, args.model, cmd[1:]) if model else []
-    cmd += ["-display", "none", "-serial", "stdio", "-monitor", "none", "-kernel", args.image, "-append", bootargs]
+    cmd = ["qemu-system-aarch64", "-M", machine, *accel, "-smp", str(cores), "-m", ram,
+           "-display", "none", "-serial", "stdio", "-monitor", "none",
+           "-kernel", args.image, "-append", bootargs]
+    if model:
+        cmd = with_model(cmd, args.model, os.path.dirname(args.image))
     t = time.time()
     q = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0)
     out, todo, seen = b"", list(lines), 0
@@ -229,9 +236,11 @@ def main():
         if "errors" in checks:
             low = (os.path.getsize(args.model) + (255 << 20)) >> 28 << 8    # MiB that hold the model and little else
             few = ""
-            if low < (os.path.getsize(args.model) >> 20) + 136:             # QEMU puts it 128 MiB up: that, with 8 to
-                low = (os.path.getsize(args.model) >> 20) + 143 & ~7        # 16 MiB over, where a context of 2,048 has
-                few = "ctx=8192"                                            # room and one of 8,192 has not
+            size = os.path.getsize(args.model) >> 20                        # QEMU puts it 128 MiB up: where under 8 MiB
+            if low < size + 136 or low >= size + 224:                       # are over, or 96 and more, which hold a small
+                low = size + 143 & ~7                                       # model's buffers: that, with 8 to 16 MiB over,
+                few = "ctx=8192"                                            # where a context of 2,048 has room and one of
+                                                                            # 8,192 has not
             for what, kw, need in (("no model", {"model": False}, b"fatal: no model"),
                                    (f"{low} MiB of RAM" if few else f"{low / 1024:g} GiB of RAM", {"ram": f"{low}M"},
                                     b"fatal: not enough RAM")):

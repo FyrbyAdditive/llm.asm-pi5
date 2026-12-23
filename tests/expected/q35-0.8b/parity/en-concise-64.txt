@@ -1,0 +1,1 @@
+A CPU cache stores frequently accessed data in a smaller, faster memory than the main system RAM, allowing the processor to retrieve instructions and data much sooner than the slower main memory. This reduced latency minimizes the time the CPU spends waiting for data from the main memory. Finally, the cache is designed to be physically smaller and

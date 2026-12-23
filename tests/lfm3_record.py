@@ -4,9 +4,13 @@ or with REFS=cpm5-1b or REFS=cpm5-2b in the environment MiniCPM5's, the same
 way from the same llama.cpp (docs/DESIGN.md, D27), with prompts of its own
 besides: numbers after runs of spaces, which its two files' tokenizers cut
 differently, and a prompt longer than llama.cpp takes in one piece. With
-REFS=4b Qwen3-4B's (D30), with those prompts too and one of source text; its
-turn has no first token. --prompts records the prompts alone and leaves the
-conversations as they are.
+REFS=q35-0.8b, q35-2b or q35-4b Qwen3.5's (D28), with MiniCPM5's prompts; its
+prompts have no token before the first tag. REFS=q35-2b-mtp and q35-4b-mtp
+are the files with the head (D29), recorded the same way, without a draft.
+With REFS=4b Qwen3-4B's (D30), with MiniCPM5's prompts too and one of source
+text; its turn has no first token either. --prompts records the prompts
+alone and leaves the conversations as they are. With the prompts go four
+texts' ids, for the tokenizer alone (TEXTS).
 
 LFM3's oracle is llama.cpp on the vendor's file (docs/DESIGN.md, D26): one
 commit of it, built by one compiler for the Cortex-A76's instructions, at 4
@@ -26,7 +30,10 @@ The manifests also hold a hash of the oracle's LOGITS line, a number for the
 bits of every logit it gave: after each prompt, after each token that went
 alone and at each pick. --verify gives tests/run.s the same ids the same way
 and compares its line: the five prompts, at each of --threads, and each
-conversation's last turn, which has the turns before it in it.
+conversation's last turn, which has the turns before it in it. The first two
+conversations go a second time with prompts in them that are taken back, one
+of a few tokens before the first turn and one of three batches before the
+last, as generate takes back a prompt that is stopped: the same line.
 
 Usage: lfm3_record.py --llama DIR --gguf FILE --model models/lfm3-1.7b-q4_0.asmbin
        lfm3_record.py --verify --run build/test-lfm3/run --model models/lfm3-1.7b-q4_0.asmbin
@@ -47,26 +54,38 @@ from record_refs import CHATS, PROMPTS, sha256
 
 REFS = os.environ.get("REFS") or "lfm3"
 OUT = os.path.join(HERE, "expected", REFS)
-FIRST = [124894] if REFS == "lfm3" else [] if REFS == "4b" else [0]    # a conversation's first token
 if REFS == "lfm3":
-    IM_START, IM_END, USER, ASSISTANT, NL = 124899, 124900, 5922, 63514, 207
+    BOS, IM_START, IM_END, USER, ASSISTANT, NL = 124894, 124899, 124900, 5922, 63514, 207
     OPEN = ([124901, 124902], [124901])        # what a reply starts after: <think></think>, or thinking <think>
 else:
+    BOS, IM_START, IM_END, USER, ASSISTANT, NL = 0, 130072, 130073, 8448, 130071, 220
+    OPEN = ([8, 130063, 9, 130063], [8, 220])  # <think>, two new lines, </think>, two more; or <think> and one
+    if REFS.startswith("q35"):
+        BOS, IM_START, IM_END, USER, ASSISTANT, NL = None, 248045, 248046, 846, 74455, 198
+        OPEN = ([248068, 271, 248069, 271], [248068, 198])
     if REFS == "4b":
-        IM_START, IM_END, USER, ASSISTANT, NL = 151644, 151645, 872, 77091, 198
+        BOS, IM_START, IM_END, USER, ASSISTANT, NL = None, 151644, 151645, 872, 77091, 198
         OPEN = ([151667, 271, 151668, 271], [])    # <think>, two new lines, </think>, two more; or nothing
         PROMPTS = PROMPTS + [
             ("source-32", "What does this print?\n\n```python\ndef f(x):\n    if x % 2 == 0:\n\t\treturn x // 2   # halve\n"
                           "    return 3 * x + 1\n\n\nprint([f(n) for n in (6, 7, 27)])\n```\n", 32, False),
         ]
-    else:
-        IM_START, IM_END, USER, ASSISTANT, NL = 130072, 130073, 8448, 130071, 220
-        OPEN = ([8, 130063, 9, 130063], [8, 220])  # <think>, two new lines, </think>, two more; or <think> and one
     PROMPTS = PROMPTS + [
         ("numbers-48", "Add  12345 and   678, then list:\n\n  9 dates after 2026-12-20,\t 3.14159 and 1 000 000.", 48, False),
         # more than 512 tokens in the 1,023 bytes the image takes
         ("long-prompt-32", "Add these numbers: " + " + ".join(str(i * 7 % 10) for i in range(230)) + ". What is the total?", 32, False),
     ]
+# The tokenizer alone (tests/parity.py): what the prompts do not reach. The ideographs Unicode 15.1 added,
+# which llama.cpp's table has as letters; pairs of LFM3's 293,320 merges whose rank is 2^18 or more (six
+# full stops, a per cent sign before an empty line, a plus before a greater-than, Hebrew points); marks,
+# numbers and what follows an apostrophe.
+TEXTS = [
+    "Which is older: \U0002ebf0's form, \U0002ee5d\u6f22's or \u5b57\U0002ebf1x?",
+    "Wait...... is 50%\n\nmore, a+>b, '...' or \u05e9\u05b8\u05c1\u05dc\u05d5\u05b9\u05dd?",
+    "e\u0301 a\u0308\u0304b \u0928\u092e\u0938\u094d\u0924\u0947 \u0645\u064e\u0631\u0652\u062d\u064e\u0628\u064b\u0627 "
+    "\u0e44\u0e17\u0e22 1\ufe0f\u20e3 x\u20dd 1234567 12 345  3.14159\t\u0663\u0664 \u00bd \u00b2 \u216b",
+    "I'm sure we'LL say DON'T, K's and '\u017f; it's 9:15, $5.00, #1.",
+]
 CONTEXT = 2048                                  # the oracle's, tests/run.s's and the image's default
 THREADS = 4                                     # the oracle's: D26
 COMMIT = "3ea58b1"                              # ggml-org/llama.cpp
@@ -92,7 +111,7 @@ def call(cmd, n, parts, threads=THREADS):
 def prompt_ids(oracle, text, think):
     r = subprocess.run(oracle + ["1", "0", "0", text], capture_output=True, check=True)
     mid = [int(x) for x in re.search(r"PROMPT_TOKENS:([0-9,]*)", r.stderr.decode()).group(1).split(",") if x]
-    return FIRST + [IM_START, USER, NL] + mid + [IM_END, NL, IM_START, ASSISTANT, NL] + OPEN[bool(think)]
+    return [BOS][:BOS is not None] + [IM_START, USER, NL] + mid + [IM_END, NL, IM_START, ASSISTANT, NL] + OPEN[bool(think)]
 
 
 def talk(oracle, lines, n, think, ctx):
@@ -105,7 +124,7 @@ def talk(oracle, lines, n, think, ctx):
         fed = sum(map(len, parts))
         if fed and fed + len(prompt) + 64 >= ctx:
             parts, fed = [], 0                  # no room: the conversation starts over
-        prompt = (prompt[len(FIRST):] if fed else prompt)[:ctx]
+        prompt = (prompt[1:] if fed and BOS is not None else prompt)[:ctx]
         parts = parts + [prompt]
         fed += len(prompt)
         _, gen, lg, count = call(oracle, n, parts)
@@ -141,6 +160,16 @@ def verify(args):
         failed |= bad
         print(f"  {'FAIL' if bad else 'ok  '}  {c['name']:16s} threads={THREADS}  {c['logits']} sets of logits to position "
               f"{c['positions']}, " + ("not the oracle's" if bad else "every bit the oracle's"), flush=True)
+    for c in [] if args.prompts else m["chats"][:2]:
+        parts = c["last_call"].split("/")
+        first = parts[0].split(",")
+        back = (first * 130)[:130]              # three batches
+        took = ",".join(first[:7]) + "!" + "/".join(parts[:-1]) + ("/" if parts[:-1] else "") + ",".join(back) + "!" + parts[-1]
+        lg = call(cmd, c["max_tokens"], [took])[2]
+        bad = lg != c["logits_sha256"]
+        failed |= bad
+        print(f"  {'FAIL' if bad else 'ok  '}  {c['name']:16s} threads={THREADS}  with two prompts taken back, "
+              + ("not the same logits" if bad else "the same logits"), flush=True)
     sys.exit(1 if failed else 0)
 
 
@@ -188,7 +217,8 @@ def main():
                         "logits": count, "logits_sha256": lg})
         print(f"  {name:16s} prompt_tok={len(ptok):3d} gen_tok={len(gtok):3d} bytes={len(text)}", flush=True)
     with open(os.path.join(there, "MANIFEST.json"), "w") as f:
-        json.dump(dict(base, prompts=entries), f, indent=2, ensure_ascii=False)
+        texts = [{"text": t, "ids": ",".join(map(str, prompt_ids(oracle, t, False)))} for t in TEXTS]
+        json.dump(dict(base, prompts=entries, texts=texts), f, indent=2, ensure_ascii=False)
         f.write("\n")
 
     if args.prompts:

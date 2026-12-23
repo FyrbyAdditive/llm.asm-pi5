@@ -28,9 +28,20 @@
 // each prompt, after each token that went alone, and at each pick of the
 // reply:
 //   LOGITS:7,8,9
+// Assembled with Q35_MTP (the images for a file with the head, D29), the
+// reply is decoded as generate does it there, a token with the head's
+// guesses a pass, and a line more says how many guesses were made and how
+// many were the token that came:
+//   GUESSES:10,7
+// An exclamation mark in the place of a slash ends a prompt that is taken
+// back, as generate (kernel.s) takes back one that is stopped: it goes in, in
+// batches, and the part after it starts at the position it started at. No
+// logits are taken after it, and it is no part in the count of parts.
 //
 // This file supplies what the image gets from its platform: arena_alloc,
-// cpu_off, and thread start. Buffers are filled with 0xff before use, so an
+// cpu_off, and thread start; and g_arena, of which Qwen3.5's model_init
+// reads where the arena is for a line of RAM's addresses (engine/q35.s):
+// here it has no end, so no line. Buffers are filled with 0xff before use, so an
 // engine that read memory it had not written would not get zeros by luck.
 // The threads run smp.s's own worker loop.
 // ============================================================================
@@ -148,6 +159,12 @@ _start: ldr     x9, [sp]
         b.lo    4b
 
 decode: mov     x26, #0                         // tokens generated
+        .ifdef  Q35_MTP
+        mov     x21, #0                         // the last pass's first position, and its last
+        mov     x22, #0                         // guess's; guesses made, and right
+        mov     x24, #0
+        mov     x28, #0
+        .endif
         cbnz    x20, 52f                        // (the ids' last logits are noted)
 5:      bl      note
 52:     ldr     x0, [x19, #CTX_LOGITS]          // decode, greedy
@@ -172,12 +189,47 @@ decode: mov     x26, #0                         // tokens generated
         cmp     x26, x23
         ccmp    x25, x9, #2, lo
         b.hs    6f                              // enough, or the context is full
+        .ifdef  Q35_MTP
+        ldr     x11, [x19, #CTX_HIST]           // as generate (kernel.s) does with the
+        cmp     x25, x22                        // head: the last pass's row, if it guessed
+        b.hi    53f                             // this token here
+        ldr     w12, [x11, x25, lsl #2]
+        cmp     w12, w27
+        b.ne    53f
+        add     x28, x28, #1
+        b       55f
+53:     str     w27, [x11, x25, lsl #2]         // or a pass: the head's rows for what the
+        mov     x0, x25                         // picks agreed to, its guesses, and the
+        mov     x1, #1                          // token with them through the trunk
+        mov     x2, #1
+        cbz     x21, 54f
+        add     x0, x21, #1
+        sub     x1, x25, x21
+        mov     x2, #7
+54:     bl      head_n
+        add     x24, x24, x0
+        add     x1, x0, #1
+        mov     x21, x25
+        add     x22, x25, x0
+        ldr     x11, [x19, #CTX_HIST]
+        add     x0, x11, x25, lsl #2
+        mov     x2, x25
+        mov     x3, #4
+        mov     x4, #0
+        bl      forward_n
+55:     sub     x0, x25, x21
+        cmp     x20, #0                         // every logit, if they are noted
+        mov     x1, #1
+        cinc    x1, x1, eq
+        bl      row_logits
+        .else
         mov     x0, x27
         mov     x1, x25
         cmp     x20, #0                         // every logit, if they are noted
         mov     x2, #1
         cinc    x2, x2, eq
         bl      forward
+        .endif
         add     x25, x25, #1
         b       5b
 6:      mov     x0, #1
@@ -188,6 +240,13 @@ decode: mov     x26, #0                         // tokens generated
         ldr     x1, [x19, #CTX_GEN]
         mov     x2, x26
         bl      csv
+        .ifdef  Q35_MTP
+        adrl    x1, scratch
+        stp     w24, w28, [x1]
+        adr     x0, s_guess
+        mov     x2, #2
+        bl      csv
+        .endif
         cbz     x20, 7f
         adr     x0, s_sums
         adrl    x1, sums
@@ -219,7 +278,8 @@ exit:   mov     x8, #SYS_EXIT_GROUP
         svc     #0
 
 // ids: the prompt is its token ids, in parts: x20 THINK, x22 the end of the
-// part in hand, x26 its number, x21 its first position.
+// part in hand, x26 its number, x21 its first position, x27 the tokens and
+// x28 the parts taken back.
 ids:    mov     x20, x4
         adrl    x19, g_ctx
         ldr     x0, [x28, #32]
@@ -238,7 +298,10 @@ ids:    mov     x20, x4
         add     x24, x24, #1
         cmp     w12, #','
         b.eq    1b
-        str     w24, [x15, x16, lsl #2]         // a part ends here
+        cmp     w12, #'!'
+        cset    w14, eq
+        orr     w14, w24, w14, lsl #31
+        str     w14, [x15, x16, lsl #2]         // a part ends here (bit 31: taken back)
         add     x16, x16, #1
         cbnz    w12, 1b
         adr     x0, s_prompt
@@ -247,12 +310,20 @@ ids:    mov     x20, x4
         bl      csv
         mov     x25, #0
         mov     x26, #0
+        mov     x27, #0
+        mov     x28, #0
 4:      adrl    x15, parts
         ldr     w22, [x15, x26, lsl #2]
+        tst     w22, #0x80000000
+        and     x22, x22, #0x7fffffff
+        sub     x22, x22, x27                   // the position it ends at
+        b.ne    41f                             // one to take back goes as a prompt
         add     x9, x26, x20
+        sub     x9, x9, x28
         tbz     x9, #0, 6f
-        mov     x21, x25                        // a prompt: in batches
+41:     mov     x21, x25                        // a prompt: in batches
 5:      ldr     x9, [x19, #CTX_PROMPT]
+        add     x9, x9, x27, lsl #2
         add     x0, x9, x25, lsl #2
         sub     x1, x22, x25
         mov     x2, x25
@@ -262,9 +333,18 @@ ids:    mov     x20, x4
         add     x25, x25, x0
         cmp     x25, x22
         b.lo    5b
-        bl      note
+        adrl    x15, parts
+        ldr     w9, [x15, x26, lsl #2]
+        tbz     w9, #31, 51f
+        sub     x9, x25, x21                    // taken back: as if never given
+        add     x27, x27, x9
+        add     x28, x28, #1
+        mov     x25, x21
+        b       7f
+51:     bl      note
         b       7f
 6:      ldr     x9, [x19, #CTX_PROMPT]          // a token at a time
+        add     x9, x9, x27, lsl #2
         ldr     w0, [x9, x25, lsl #2]
         mov     x1, x25
         add     x25, x25, #1
@@ -274,7 +354,8 @@ ids:    mov     x20, x4
         cmp     x25, x22
         b.lo    6b
 7:      add     x26, x26, #1
-        cmp     x25, x24
+        add     x9, x25, x27
+        cmp     x9, x24
         b.lo    4b
         b       decode
 
@@ -513,6 +594,9 @@ cpu_off:
 s_prompt:       .asciz  "PROMPT_TOKENS:"
 s_gen:          .asciz  "GEN_TOKENS:"
 s_sums:         .asciz  "LOGITS:"
+        .ifdef  Q35_MTP
+s_guess:        .asciz  "GUESSES:"
+        .endif
 s_nl:           .asciz  "\n"
 s_same:         .asciz  "SAME\n"
 s_differ:       .asciz  "DIFFERENT\n"
@@ -520,6 +604,8 @@ s_differ:       .asciz  "DIFFERENT\n"
 
         .bss
         .balign 16
+        .global g_arena
+g_arena:        .space  16                      // next free byte, end (runtime.s): none
                 .space  12
                 .space  4                       // how many
 sums:           .space  (MAX_TOKENS + 1) * 4

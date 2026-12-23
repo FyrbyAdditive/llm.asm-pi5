@@ -13,7 +13,8 @@
 # IMAGE       what to boot in place of build/rpi5/image.img: the M5 probe,
 #             build/rpi5/probe.img
 # SHEET       the card's README.txt in place of sdcard/README.txt: LFM3's,
-#             sdcard/README-lfm3.txt, or MiniCPM5's, sdcard/README-minicpm5.txt
+#             sdcard/README-lfm3.txt, MiniCPM5's, sdcard/README-minicpm5.txt,
+#             or Qwen3.5's, sdcard/README-qwen35.txt
 # TERMS       the model's own licence, which goes on as MODEL-LICENSE.txt:
 #             LFM3's, as `make MODEL=lfm3 model` fetched it
 set -eu

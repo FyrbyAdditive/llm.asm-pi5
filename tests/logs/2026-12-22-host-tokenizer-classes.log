@@ -1,0 +1,53 @@
+The tokenizer's classes and LFM3's merge ranks: the checks on the computer, 21 and 22 Dec 2026.
+Each line is a make target or a script's last line; ok and fail count its checks.
+
+Against llama.cpp's tokenizer on random texts (a scratch script), the new files:
+TOKFUZZ lfm3-1.7b-q4_0.asmbin: 600 texts, 0 differ
+TOKFUZZ lfm3-1.7b-q4_0.asmbin: 1500 texts, 0 differ
+TOKFUZZ minicpm5-1b-q4_k_m.asmbin: 1500 texts, 0 differ
+TOKFUZZ minicpm5-2b-q4_k_m.asmbin: 1500 texts, 0 differ
+
+The six llama.cpp models recorded again (tests/lfm3_record.py --build build-a76), files that differ
+from the committed recording (MANIFEST.json alone), then tests/parity.py on the new file and the old:
+lfm3 record exit 0 1 files differ
+lfm3 new file: ok=9 fail=0
+lfm3 old file: ok=8 fail=1   FAIL  text 1           39 prompt token;
+cpm5-1b record exit 0 1 files differ
+cpm5-1b new file: ok=11 fail=0
+cpm5-1b old file: ok=10 fail=1   FAIL  text 1           41 prompt token;
+cpm5-2b record exit 0 1 files differ
+cpm5-2b new file: ok=11 fail=0
+cpm5-2b old file: ok=10 fail=1   FAIL  text 1           41 prompt token;
+q35-0.8b record exit 0 1 files differ
+q35-0.8b new file: ok=11 fail=0
+q35-2b record exit 0 1 files differ
+q35-2b new file: ok=11 fail=0
+q35-4b record exit 0 1 files differ
+q35-4b new file: ok=11 fail=0
+
+The suites before the four texts were in the recordings (test, test-qemu, test-a76, test-serial):
+test-lfm3 ok=282 fail=0 EXIT 0
+qemu-lfm3 ok=20 fail=0 EXIT 0
+test-cpm5-1b ok=302 fail=0 EXIT 0
+qemu-cpm5-1b ok=24 fail=0 EXIT 0
+test-cpm5-2b ok=302 fail=0 EXIT 0
+qemu-cpm5-2b ok=24 fail=0 EXIT 0
+a76-lfm3 ok=10 fail=0 EXIT 0
+serial-cpm5-1b ok=11 fail=0 EXIT 0
+
+The suites with the four texts (test for every model, test-serial for LFM3, test-a76 for the six):
+test-lfm3 ok=286 fail=0 EXIT 0
+test-cpm5-1b ok=306 fail=0 EXIT 0
+test-cpm5-2b ok=306 fail=0 EXIT 0
+test-q35-0.8b ok=316 fail=0 EXIT 0
+test-q35-2b ok=316 fail=0 EXIT 0
+test-q35-4b ok=316 fail=0 EXIT 0
+test-0.6b ok=304 fail=0 EXIT 0
+test-1.7b ok=308 fail=0 EXIT 0
+serial-lfm3 ok=11 fail=0 EXIT 0
+a76-lfm3 ok=14 fail=0 EXIT 0
+a76-cpm5-1b ok=18 fail=0 EXIT 0
+a76-cpm5-2b ok=18 fail=0 EXIT 0
+a76-q35-0.8b ok=18 fail=0 EXIT 0
+a76-q35-2b ok=18 fail=0 EXIT 0
+a76-q35-4b ok=18 fail=0 EXIT 0

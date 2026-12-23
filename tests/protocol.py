@@ -59,11 +59,11 @@ class Machine:
         self.dir = tempfile.mkdtemp(prefix="llm-")
         path = os.path.join(self.dir, "s")
         accel = qemu.TCG if args.a76 else qemu.KVM
-        machine = ["-M", "virt", *accel, "-smp", "4", "-m", "4G"]
-        self.q = subprocess.Popen(
-            ["qemu-system-aarch64", *machine, "-display", "none", "-monitor", "none",
+        self.q = subprocess.Popen(qemu.with_model(
+            ["qemu-system-aarch64", "-M", "virt", *accel, "-smp", "4", "-m", "4G",
+             "-display", "none", "-monitor", "none",
              "-chardev", f"socket,id=llm,path={path},server=on,wait=on", "-serial", "chardev:llm",
-             "-kernel", args.image, *qemu.with_model(args.image, args.model, machine), "-append", bootargs],
+             "-kernel", args.image, "-append", bootargs], args.model, os.path.dirname(args.image)),
             stdin=subprocess.DEVNULL)
         for _ in range(100):
             if os.path.exists(path):
@@ -167,9 +167,14 @@ def check_cancel(llm, args):
     need(3 <= r.gen_tokens < 60, f"decode: {r.gen_tokens} tokens after a cancel at 3")
     need(r.position == r.prompt_tokens + r.gen_tokens + 2, f"decode: position {r.position}")
     in_decode = r.gen_tokens
+    text = ("the quick brown fox jumps over the lazy dog. " * 45)[:L.TEXT_MAX].encode()
+    whole = 0.5
+    if not args.a76:                    # how long this prompt takes: a small model's is in before half a second
+        t = time.time()
+        llm.generate(text.decode(), max_tokens=1, reset=True)
+        whole = time.time() - t
     before = llm.generate("Hello.", max_tokens=4, reset=True)
 
-    text = ("the quick brown fox jumps over the lazy dog. " * 45)[:L.TEXT_MAX].encode()
     llm.write(L.encode_frame(L.GENERATE, generate_body(text, flags=0)) + L.encode_frame(L.CANCEL))
     r = llm.collect()
     need(r.reason == 2 and r.gen_tokens == 0 and r.text == b"", f"prefill: reason {r.reason}, {r.gen_tokens} tokens")
@@ -177,7 +182,7 @@ def check_cancel(llm, args):
     need(r.prompt_tokens < 100, f"prefill: {r.prompt_tokens} tokens went in before the cancel")
     at_once = r.prompt_tokens
     llm.send(L.GENERATE, generate_body(text, flags=0))
-    time.sleep(3.0 if args.a76 else 0.5)    # some of the prompt goes in first
+    time.sleep(3.0 if args.a76 else min(0.5, 0.4 * whole))  # some of the prompt goes in first
     llm.cancel()
     r = llm.collect()
     need(r.reason == 2 and r.gen_tokens == 0 and r.text == b"", f"prefill: reason {r.reason}, {r.gen_tokens} tokens")

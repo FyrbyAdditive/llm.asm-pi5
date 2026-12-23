@@ -277,14 +277,18 @@ def byte_chars():
 WHITE = [0x85, 0xA0, 0x1680, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000] + list(range(9, 14)) + [0x20] + list(range(0x2000, 0x200B))
 
 
-def classes():
+def classes(marks=False):
+    """The class of every code point, as llama.cpp's table has it (Unicode 15.1): the ideographs that
+    added (U+2EBF0 to U+2EE5D) are letters, whatever this Python's Unicode is. With marks (Qwen3.5's),
+    a mark (category M) is a letter too."""
     c = np.zeros(0x110000, np.uint8)
     for cp in range(0x110000):
         cat = unicodedata.category(chr(cp))
-        if cat[0] == "L":
+        if cat[0] == "L" or marks and cat[0] == "M":
             c[cp] = 1
         elif cat[0] == "N":
             c[cp] = 2
+    c[0x2EBF0:0x2EE5E] = 1
     c[WHITE] = 3
     c[[10, 13]] = 4
     pages, index, seen = [], np.zeros(0x1100, np.uint16), {}
@@ -304,7 +308,10 @@ def fnv(b):
     return h
 
 
-def tokenizer(g, vocab):
+def tokenizer(g, vocab, marks=False, whole=True, ranks=1 << 18):
+    """The tokenizer's section; without whole, no table of whole pieces (its offset 0). ranks is how
+    many merges engine/tokenizer.s can tell apart: a rank is 18 bits of a pair's key, and with LFM3's
+    table 19, less the empty one."""
     chars = byte_chars()
     kinds = g.kv["tokenizer.ggml.token_type"]
     tokens = g.kv["tokenizer.ggml.tokens"]
@@ -326,6 +333,7 @@ def tokenizer(g, vocab):
     ht = np.zeros(1 << HT_BITS, np.dtype([("key", "<u8"), ("merged", "<u4"), ("rank", "<u4")]))
     ht["rank"] = 0xFFFFFFFF
     mask = (1 << HT_BITS) - 1
+    assert len(g.kv["tokenizer.ggml.merges"]) <= ranks
     for rank, m in enumerate(g.kv["tokenizer.ggml.merges"]):
         left, right = m.decode().split(" ")
         key = by_text[left] << 32 | by_text[right]
@@ -350,13 +358,13 @@ def tokenizer(g, vocab):
             slot = (slot + 1) & vmask
         vt[slot] = i
 
-    parts = [b2t.tobytes(), offsets.tobytes(), data, ht.tobytes(), classes(), vt.tobytes()]
+    parts = [b2t.tobytes(), offsets.tobytes(), data, ht.tobytes(), classes(marks)] + ([vt.tobytes()] if whole else [])
     head, at = [], 6 * 8
     for i, p in enumerate(parts):
         at = (at + 63) // 64 * 64
         head.append(at)
         at += len(p)
-    out = bytearray(struct.pack("<6Q", *head))
+    out = bytearray(struct.pack("<6Q", *(head + [0] * (6 - len(head)))))
     for o, p in zip(head, parts):
         out += b"\0" * (o - len(out)) + p
     return bytes(out)
@@ -394,7 +402,7 @@ def main():
 
     out.write(b"\0" * 128)
     off_tok = out.tell()
-    out.write(tokenizer(g, vocab))
+    out.write(tokenizer(g, vocab, ranks=(1 << 19) - 1))
     pad()
     off_emb = out.tell()
     for r0 in range(0, vocab, 8000):

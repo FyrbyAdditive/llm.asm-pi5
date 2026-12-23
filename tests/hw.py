@@ -6,8 +6,9 @@ For each prompt: bring the board to its loader (a reset from the image's or
 the probe's prompt), send the image with the prompt as bootargs, and compare
 what the console shows with the oracle's reference, as tests/qemu.py does
 for a boot in QEMU. For each conversation: the image sent without a prompt
-and the lines typed at its console, every turn's tokens compared. Everything
-the board prints goes to the log.
+and the lines typed at its console, every turn's tokens compared. A prompt
+too long for the bootargs is typed too. Everything the board prints goes to
+the log.
 
 Usage: hw.py --port /dev/ttyUSB0 --log tests/logs/NAME.log --image build/rpi5/image.img
              [--shim build/rpi5/shim.img] [--only name[,name]] [--threads N]
@@ -26,6 +27,8 @@ import serial
 from qemu import EXPECTED, PROMPT, differs, expected, quote, turns
 
 ASK = b"loader: send"
+TYPED = 300         # a prompt longer than this is typed at the console: the shim writes the bootargs
+                    # over the firmware's own, and prints "!" and leaves them if they are longer
 
 
 class Board:
@@ -90,7 +93,10 @@ class Board:
             out += seen
             if PROMPT not in seen or line is None:
                 break
-            self.s.write(line.encode() + b"\r")
+            for i in range(0, len(line), 16):       # no faster than the console reads
+                self.s.write(line[i:i + 16].encode())
+                time.sleep(0.004)
+            self.s.write(b"\r")
             seen = self.until(b"GEN_TOKENS:", seconds)
         return out.replace(b"\r", b"")
 
@@ -118,7 +124,11 @@ def main():
             print("  FAIL  the board is not at its loader")
             return 1
         t = time.time()
-        out = board.run(image, shim, bootargs, 900)
+        if len(p["prompt"]) > TYPED:
+            bootargs = bootargs[bootargs.index(" max_tokens=") + 1:]
+            out = board.talk(image, shim, bootargs, [p["prompt"]], 900)
+        else:
+            out = board.run(image, shim, bootargs, 900)
         got = turns(out)
         online = re.search(rb"cores : (\d+) online of (\d+)", out)
         bad = differs(got[0], expected(p["name"])) if len(got) == 1 else ["no generation"]

@@ -1,0 +1,25 @@
+Qwen3.5's six models, the suites on the tree at ea51a21 (23 Dec 2026), on the computer: model, suite, exit status, checks passed, checks failed, seconds.
+q35-0.8b-mtp test exit 0 ok 319 fail 0 157 s
+q35-0.8b-mtp test-qemu exit 0 ok 24 fail 0 61 s
+q35-2b-mtp test exit 0 ok 319 fail 0 336 s
+q35-2b-mtp test-qemu exit 0 ok 24 fail 0 146 s
+q35-0.8b-mtp test-a76 exit 0 ok 19 fail 0 655 s
+q35-0.8b-mtp test-serial exit 0 ok 11 fail 0 134 s
+q35-2b-mtp test-a76 exit 0 ok 19 fail 0 1518 s
+q35-2b-mtp test-serial exit 0 ok 11 fail 0 261 s
+q35-4b-mtp test-a76 exit 0 ok 19 fail 0 3605 s
+q35-4b-mtp test-serial exit 0 ok 11 fail 0 613 s
+q35-0.8b test-a76 exit 0 ok 18 fail 0 647 s
+q35-0.8b test-serial exit 0 ok 11 fail 0 158 s
+q35-0.8b test exit 0 ok 316 fail 0 213 s
+q35-0.8b test-qemu exit 0 ok 24 fail 0 100 s
+q35-2b test exit 0 ok 316 fail 0 456 s
+q35-2b test-qemu exit 0 ok 24 fail 0 204 s
+q35-4b test exit 0 ok 316 fail 0 988 s
+q35-4b test-qemu exit 0 ok 24 fail 0 470 s
+q35-4b-mtp test exit 0 ok 319 fail 0 728 s
+q35-4b-mtp test-qemu exit 0 ok 24 fail 0 313 s
+q35-2b test-a76 exit 0 ok 18 fail 0 1393 s
+q35-2b test-serial exit 0 ok 11 fail 0 254 s
+q35-4b test-a76 exit 0 ok 18 fail 0 3420 s
+q35-4b test-serial exit 0 ok 11 fail 0 568 s

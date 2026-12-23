@@ -57,10 +57,17 @@
 //
 // The cache is [layer][kv head][position][head_dim] half-precision floats,
 // K and V apart, with room for every layer; a convolution's u is
-// [layer][RING][dim] floats, the
-// position's low bits its place, so that a position done again (a guess
-// that was wrong) finds what was there before it: RING is no less than
-// TAPS - 1 and a decoded token's rows.
+// [layer][RING + TAPS - 1][dim] floats. A turn's positions go round RING of
+// those places, so that a position done again (a guess that was wrong) finds
+// what was there before it: RING is no less than TAPS - 1 and a decoded
+// token's rows. A prompt has more positions than that, and one that is
+// stopped leaves the turn as if never begun (generate, kernel.s): so the
+// TAPS - 1 positions before a turn keep their places while the turn has the
+// others. CTX_RMAP is which place is whose, a byte each: the TAPS - 1
+// before the turn, then the turn's RING. CTX_TPOS is the turn's first
+// position; a turn's first pass brings the places of those before it to the
+// table's head, unless it comes at the position the last one came at, which
+// is how a turn begins again. Nothing is copied.
 //
 // Origin: the frame is engine/transformer.s's (model_init's buffers, the
 // rows of a batch, attn_range's walk), which see for its own. The model is
@@ -218,8 +225,15 @@ fn model_init
         ldr     x9, [x20, #CTX_N_LAYERS]
         ldr     x10, [x20, #CTX_DIM]
         mul     x0, x9, x10
-        lsl     x0, x0, #RING_SHIFT + 2
+        mov     x11, #(RING + TAPS - 1) * 4
+        mul     x0, x0, x11
         bl      alloc                           // the convolutions' u
+        add     x11, x20, #CTX_RMAP             // a place each, in any order
+        mov     x12, #0
+1:      strb    w12, [x11, x12]
+        add     x12, x12, #1
+        cmp     x12, #RING + TAPS - 1
+        b.lo    1b
 
         ldr     x9, [x24, #HDR_OFF_ROT]         // each position's rotations: the
         add     x9, x9, x24                     // file's, KIND_FULL's and then
@@ -331,7 +345,28 @@ fn forward_n
         tst     x3, #4                          // and its tokens; a decoded token and
         csel    x9, x9, xzr, eq                 // its guesses are each alone
         stp     x4, x9, [x19, #CTX_TURN_I]
-        add     x9, x1, #BATCH - 1              // the passes left, and an even
+        tst     x3, #12                         // a turn's first pass (no decoded
+        ccmp    x4, #0, #0, eq                  // token's, nor row_logits): the
+        b.ne    5f                              // TAPS - 1 positions before it keep
+        ldr     x9, [x19, #CTX_TPOS]            // their places, and the turn has the
+        str     x20, [x19, #CTX_TPOS]           // RING others. At the position the
+        subs    x10, x20, x9                    // last one began at, it begins again,
+        b.ls    5f                              // as it was; further back, a
+        add     x11, x19, #CTX_RMAP             // conversation begins, with none
+        mov     x12, #0                         // before it
+1:      add     x15, x10, x12                   // position pos - 6 + j, as the last
+        subs    x16, x15, #TAPS - 1             // turn had it: before its first by
+        and     x16, x16, #RING - 1             // up to 5, or the turn's own
+        add     x16, x16, #TAPS - 1
+        csel    x15, x15, x16, mi
+        ldrb    w16, [x11, x15]                 // its place for j's, which a later
+        ldrb    w17, [x11, x12]                 // one's is never
+        strb    w17, [x11, x15]
+        strb    w16, [x11, x12]
+        add     x12, x12, #1
+        cmp     x12, #TAPS - 1
+        b.lo    1b
+5:      add     x9, x1, #BATCH - 1              // the passes left, and an even
         mov     x10, #BATCH                     // share of the tokens for this one:
         udiv    x9, x9, x10                     // a pass of a few tokens costs a
         add     x21, x1, x9                     // read of all the weights
@@ -582,9 +617,18 @@ post:   push2   x29, x30
         pop2    x29, x30
         ret
 
-// ring: x11 = the layer's u for the position in x12. Uses x12.
-ring:   and     x12, x12, #RING - 1
-        add     x12, x12, x22, lsl #RING_SHIFT
+// ring: x11 = the layer's u for the position in x12, which is no more than
+// TAPS - 1 before the turn's first. Uses x12.
+ring:   ldr     x11, [x19, #CTX_TPOS]
+        subs    x11, x12, x11
+        and     x12, x11, #RING - 1
+        add     x12, x12, #TAPS - 1
+        add     x11, x11, #TAPS - 1
+        csel    x12, x11, x12, mi
+        add     x11, x19, #CTX_RMAP
+        ldrb    w12, [x11, x12]
+        mov     x11, #RING + TAPS - 1
+        madd    x12, x22, x11, x12
         mul     x12, x12, x25
         ldr     x11, [x19, #CTX_RING]
         add     x11, x11, x12, lsl #2
@@ -826,7 +870,7 @@ norm_heads:
 // buffers are this core's to move.
 // ----------------------------------------------------------------------------
 fn each_range
-        sub     sp, sp, #112 + 400
+        sub     sp, sp, #112 + ((CTX_SIZE + 15) & ~15)
         stp     x29, x30, [sp]
         stp     x19, x20, [sp, #16]
         stp     x21, x22, [sp, #32]
@@ -864,7 +908,7 @@ fn each_range
         ldp     x21, x22, [sp, #32]
         ldp     x19, x20, [sp, #16]
         ldp     x29, x30, [sp]
-        add     sp, sp, #112 + 400
+        add     sp, sp, #112 + ((CTX_SIZE + 15) & ~15)
         ret
 
         .section .rodata

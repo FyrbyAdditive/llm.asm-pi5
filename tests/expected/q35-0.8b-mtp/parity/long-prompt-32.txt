@@ -1,0 +1,4 @@
+To find the total of the given sequence, let's first analyze the pattern of the numbers.
+
+### Step 1: Analyze the Sequence
+The sequence

@@ -1,0 +1,110 @@
+
+[hw.py: /tmp/claude-1000/s/352080694220/scratchpad/night/fa2b/build/rpi5-q35-2b-mtp-usb/image.img, crc32 eb7793cc, 2026-12-22 18:22:58]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 40257 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3.5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5769 MiB
+  model : 1270 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:248045,846,198,814,20139,279,6463,1881,436,16,11,436,17,11,321,436,18,13540,51790,321,3069,6297,65789,12482,13,248046,198,248045,74455,198,248068,271,248069,271
+### The Hierarchy of CPU Caches
+
+Modern CPUs rely on **cache memory** to speed up data access, bypassing the much slower main memory (RAM). The hierarchy of caches is designed to balance **speed** (latency) with **capacity**. As you move down the hierarchy, access times decrease, but
+GEN_TOKENS:13962,561,462,32759,314,13540,351,13834,271,46838,63266,16681,383,2972,9082,4779,332,310,4478,685,795,2528,11,29715,286,279,1691,27467,1822,4779,318,32784,553,561,27980,314,51790,369,5995,310,7915,2972,19755,332,318,5351,2179,8,440,2972,36151,159034,1577,488,3166,1441,279,27980,11,2528,2942,17921,11,694
+[prefill] 34 tok in 439.84 ms (77.30 tok/s)
+[decode]  64 tok in 5166.72 ms (12.19 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 40222 bytes, bootargs: prompt="Explain how a CPU cache works in 3 concise sentences." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3.5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5769 MiB
+  model : 1270 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:248045,846,198,814,20139,1204,264,13540,6297,4138,303,220,18,61446,22157,13,248046,198,248045,74455,198,248068,271,248069,271
+A CPU cache is a small, high-speed memory area located inside the processor that stores frequently accessed data and instructions. It acts as a buffer between the slow main system memory and the CPU, significantly reducing the time the processor waits for data. By keeping the most critical information in this fast storage, the CPU can execute tasks
+GEN_TOKENS:32,13540,6297,369,264,2526,11,1496,28632,4779,2982,7172,4613,279,17128,421,10220,13418,23975,795,321,10895,13,1049,13653,430,264,4011,1881,279,6103,1822,1785,4779,321,279,13540,11,11602,17191,279,854,279,17128,45369,364,795,13,3113,9976,279,1379,8751,1928,303,411,4778,5638,11,279,13540,628,8754,8806
+[prefill] 25 tok in 344.22 ms (72.63 tok/s)
+[decode]  64 tok in 4893.72 ms (12.87 tok/s, cores=4) ctx=91/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 40294 bytes, bootargs: prompt="Объясни в двух предложениях, как работает стек вызовов в процессоре." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3.5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5769 MiB
+  model : 1270 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:248045,846,198,70749,32482,151665,21918,5624,171297,179298,10161,11,150914,173333,153904,93328,148275,148275,5624,152653,150194,13,248046,198,248045,74455,198,248068,271,248069,271
+Стек вызовов — это последовательная очередь команд, которые выполняются в порядке их поступления в процессор. Когда процессор выполняет одну команду, он автоматически добавляет следующую в конец этого стека, создавая цепочку зависимостей. Если команда завершается, она удаляется из стека, и
+GEN_TOKENS:18727,159723,93328,148275,148275,1892,65589,149715,168906,42308,174131,152959,11,170042,152987,149124,5624,174461,169998,226023,5624,152653,8789,13,171985,152653,8789,213331,176168,200014,11,95330,192481,151280,151730,150454,31953,5624,200689,170199,170530,12751,11,159108,155044,220342,36103,34083,172680,157639,13,68728,186757,156010,156445,11,170388,159151,191535,22346,170530,12751,11,7347
+[prefill] 31 tok in 402.36 ms (77.05 tok/s)
+[decode]  64 tok in 5191.14 ms (12.14 tok/s, cores=4) ctx=97/2048
+
+asm-llm> 
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 40266 bytes, bootargs: prompt="If Alice has 3 apples and Bob gives her 4 more, then she eats 2, how many apples does Alice have?" max_tokens=96 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3.5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5769 MiB
+  model : 1270 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:248045,846,198,2592,28445,682,220,18,39332,321,13853,6486,1024,220,19,777,11,1179,1292,48005,220,17,11,1204,1599,39332,1503,28445,599,30,248046,198,248045,74455,198,248068,271,248069,271
+To find out how many apples Alice has, let's break down the steps logically:
+
+1.  **Start with the initial amount**: Alice begins with **3** apples.
+2.  **Add the new apples**: Bob gives her 4 more.
+    $$3 + 4 = 7$$
+    She now has 7 apples.
+3.  **Subtract the eaten apples**: She eats 2 of them.
+    $$7 -
+GEN_TOKENS:1206,1423,680,1204,1599,39332,28445,682,11,1042,579,1387,1441,279,7123,70561,25,271,16,13,220,2972,3367,440,279,2763,3202,92217,28445,11690,440,2972,18,332,39332,13,198,17,13,220,2972,2143,279,491,39332,92217,13853,6486,1024,220,19,777,13,198,262,25273,18,478,220,19,283,220,22,13682,198,262,2838,1381,682,220,22,39332,13,198,18,13,220,2972,3036,2076,279,33416,39332,92217,2838,48005,220,17,314,1070,13,198,262,25273,22,471
+[prefill] 39 tok in 486.40 ms (80.18 tok/s)
+[decode]  96 tok in 6116.68 ms (15.53 tok/s, cores=4) ctx=137/2048
+
+asm-llm> 
+
+asm-llm> 

@@ -1,0 +1,7 @@
+Let's break down the events step by step:
+
+1.  **Start with Alice's initial amount**: Alice starts with **3** apples.
+2.  **Bob adds to her**: Bob gives her **4** more apples.
+    *   Calculation: $3 + 4 = 7$ apples.
+3.  **Alice eats some**: Alice eats **2** apples.
+    *   Calculation: $7 - 2 = 5

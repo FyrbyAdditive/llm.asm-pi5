@@ -1,0 +1,29 @@
+
+[hw.py: /tmp/claude-1000/s/352080694220/scratchpad/night/qu2b/build/rpi5-q35-2b-usb/image.img, crc32 ab54aff4, 2026-12-21 21:16:31]
+
+
+asm-llm> /reboot
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+loader: send
+
+[hw.py: sent 38001 bytes, bootargs: prompt="Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters." max_tokens=64 think=0 print_tokens=1 threads=4]
+loader: ok
+
+==============================================================
+  llm.asm-pi | Qwen3.5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 5816 MiB
+  model : 1223 MiB, 24 layers, ctx=2048
+==============================================================
+PROMPT_TOKENS:248045,846,198,814,20139,279,6463,1881,436,16,11,436,17,11,321,436,18,13540,51790,321,3069,6297,65789,12482,13,248046,198,248045,74455,198,248068,271,248069,271
+### The Hierarchy of CPU Caches
+
+Modern CPUs rely on **caches** to bridge the gap between the extremely fast speed of the CPU cores and the slower speed of main system memory (RAM). Because RAM is significantly slower than the CPU, the CPU cannot process instructions fast enough to keep up with the data it
+GEN_TOKENS:13962,561,462,32759,314,13540,351,13834,271,46838,63266,16681,383,2972,66,13834,332,310,13759,279,12558,1881,279,8744,4778,4478,314,279,13540,34523,321,279,27467,4478,314,1822,1785,4779,318,32784,553,8938,21360,369,11602,27467,1056,279,13540,11,279,13540,4021,1817,10895,4778,3213,310,2426,685,440,279,795,424
+[prefill] 34 tok in 454.60 ms (74.79 tok/s)
+[decode]  64 tok in 6252.46 ms (10.08 tok/s, cores=4) ctx=100/2048
+
+asm-llm> 

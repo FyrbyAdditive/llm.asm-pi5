@@ -29,11 +29,15 @@
 // before it. Those parts are ours, from the vendor's tokenizer.json read as
 // a description; the other images have no byte of them.
 //
-// Assembled with Q3_4B as well (MODEL=4b; D30) it is Qwen3's as llama.cpp
-// has it, which that image's tokens are held to: LFM3's pieces, but a number
-// is a piece of its own, the long s is no s after an apostrophe, and no
-// piece is looked up whole; tok_chat writes Qwen3's turn, which has no token
-// before it.
+// Assembled with Q35 as well (MODEL=q35-0.8b, q35-2b, q35-4b; D28) it is
+// Qwen3.5's: LFM3's pieces, but a number is a piece of its own, a mark
+// (Unicode's M) is a letter, which the file's table has it as, the long s is
+// no s after an apostrophe, and no piece is looked up whole; tok_chat writes
+// Qwen3's turn, which has no token before it, with Qwen3.5's tokens.
+// Assembled with Q3_4B (MODEL=4b; D30) it is Qwen3's as llama.cpp has it,
+// which that image's tokens are held to: the same pieces but for the marks,
+// and Qwen3's turn with Qwen3's tokens. Q3TOK (engine/constants.inc) is
+// either.
 // ============================================================================
 
         .arch   armv8.2-a+dotprod
@@ -49,7 +53,9 @@
 // is looked up once and kept in g_key beside the tokens, as rank << 13 | the
 // pair's place, so that the lowest of the keys is the lowest rank at the
 // first place it occurs, which is the pair upstream merges. A pair that does
-// not merge keeps the table's empty rank and has its top bit set. A merge
+// not merge keeps the table's empty rank and has its top bit set: a rank is
+// under 2^18. LFM3 has 293,320 merges, so there a rank is the key's 19 bits,
+// and all of them set is the empty rank. A merge
 // moves the tokens and keys after it down one, the keys counting one less,
 // and looks up the two pairs the new token is in.
 // x2 tokens, x3 a pair's place, x10 the table, x11 keys, x12 n, x16 the
@@ -57,6 +63,11 @@
 // ----------------------------------------------------------------------------
         .if     MAX_TOKENS > 1 << 13
         .error  "a pair's place is 13 bits of its key"
+        .endif
+        .ifdef  LFM3
+        .ifndef CPM5
+        .set    RANK19, 1                       // LFM3 alone (tools/lfm3_export.py)
+        .endif
         .endif
         .ifdef  LFM3
 bpe:                                            // one piece's: tok_encode is below
@@ -104,7 +115,12 @@ fn tok_encode
         umin    v4.4s, v4.4s, v5.4s
         uminv   s4, v4.4s
         fmov    w13, s4
-        tbnz    w13, #31, 8f                    // nothing left to merge
+        .ifdef  RANK19
+        cmn     w13, #1 << 13                   // nothing left to merge
+        b.hs    8f
+        .else
+        tbnz    w13, #31, 8f
+        .endif
         and     x3, x13, #0x1fff                // where
         bl      look                            // what
         add     x4, x2, x3, lsl #2
@@ -268,7 +284,7 @@ fn tok_encode
         bl      span
         b       .Lemit
 .Lnumbers:
-        .ifdef  Q3_4B                           // (Qwen3-4B: one number a piece)
+        .ifdef  Q3TOK                           // (Qwen3.5, Qwen3-4B: one number a piece)
         b       .Lemit
         .endif
         mov     w16, #2                         // two more at most
@@ -308,7 +324,7 @@ fn tok_encode
         cmp     x16, x24
         csel    x26, x16, x9, hi
 
-        .ifdef  Q3_4B                           // (Qwen3-4B: every piece is merged)
+        .ifdef  Q3TOK                           // (Qwen3.5, Qwen3-4B: every piece is merged)
 .Lemit: sub     x16, x26, x24
         .else
 .Lemit: mov     w9, #0x9dc5                     // is the piece a token? FNV-1a
@@ -437,7 +453,7 @@ chr:    ldrb    w12, [x9]
 // low: w12 a letter of either case to its small one; the long s is an s.
 // Uses x13.
 low:
-        .ifndef Q3_4B                           // (Qwen3-4B: it is not)
+        .ifndef Q3TOK                           // (Qwen3.5, Qwen3-4B: it is not)
         cmp     w12, #0x17f
         b.ne    1f
         mov     w12, #'s'
@@ -495,7 +511,8 @@ fn tok_chat
 // ----------------------------------------------------------------------------
 // u64 tok_chat(const u8 *text, u64 len, u32 *out, u64 max, u64 think)
 //   <|im_start|>user\n TEXT <|im_end|>\n<|im_start|>assistant\n
-// followed, unless think is set, by an empty <think>\n\n</think>\n\n block.
+// followed, unless think is set, by an empty <think>\n\n</think>\n\n block
+// (Qwen3.5: and by <think>\n if it is).
 // ----------------------------------------------------------------------------
 fn tok_chat
         push2   x29, x30
@@ -513,9 +530,16 @@ fn tok_chat
         add     x0, x0, #3
         add     x10, x19, x0, lsl #2
         adr     x9, k_chat + 12
+        .ifdef  Q35
+        mov     w11, #7
+        cbnz    x20, 1f
+        mov     w11, #9
+        add     x9, x9, #28
+        .else
         mov     w11, #5                         // the five after it
         cbnz    x20, 1f
         mov     w11, #9                         // and the empty think block
+        .endif
 1:      add     x0, x0, x11
 2:      ldr     w12, [x9], #4
         str     w12, [x10], #4
@@ -559,6 +583,10 @@ k_chat:         .word   TOK_BOS, TOK_IM_START, TOK_USER, TOK_NL
         .else
 k_chat:         .word   TOK_IM_START, TOK_USER, TOK_NL
                 .word   TOK_IM_END, TOK_NL, TOK_IM_START, TOK_ASSISTANT, TOK_NL
+        .ifdef  Q35
+                .word   TOK_THINK_START, TOK_NL
+                .word   TOK_IM_END, TOK_NL, TOK_IM_START, TOK_ASSISTANT, TOK_NL
+        .endif
                 .word   TOK_THINK_START, TOK_NL2, TOK_THINK_END, TOK_NL2
         .endif
 

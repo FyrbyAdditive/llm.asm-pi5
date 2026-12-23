@@ -1,0 +1,342 @@
+# LFM3-1.7B with a table of the convolutions' places and nothing copied, on the computer, 21 Dec 2026.
+# The tree's sources in a copy of the tree: engine/lfm3.s 2,804 bytes, the image 32,104.
+=== make MODEL=lfm3 test
+== kernel vectors, native
+  ok    fast_expf_avx2       expf4 (two calls): 3000 cases
+  ok    fast_expf_scalar     expf1: 2534 cases
+  ok    softmax_avx2         softmax: 342 cases
+  ok    vec_add_avx2         vec_add: 300 cases
+  ok    argmax_f32           argmax: 542 cases
+  ok    sample_top_p         sample_top_p: 327 cases
+== kernel vectors, qemu-aarch64 -cpu cortex-a76
+  ok    fast_expf_avx2       expf4 (two calls): 3000 cases
+  ok    fast_expf_scalar     expf1: 2534 cases
+  ok    softmax_avx2         softmax: 342 cases
+  ok    vec_add_avx2         vec_add: 300 cases
+  ok    argmax_f32           argmax: 542 cases
+  ok    sample_top_p         sample_top_p: 327 cases
+== LFM3's routines against NumPy, native and qemu-aarch64 -cpu cortex-a76
+  ok    LFM3's 4-bit rows and their vector: 64 cases, every bit NumPy's
+  ok    LFM3's exponential and gate: 2 cases, every bit NumPy's
+  ok    LFM3's norm, gated product and rotation: 13 cases, every bit NumPy's
+  ok    LFM3's embedding and output layer: 30 cases, every bit NumPy's
+  ok    LFM3's output layer in two stages: 20 cases, the largest where NumPy has it, the same float
+  ok    LFM3's attention: 15 cases, every bit NumPy's
+  ok    LFM3's 4-bit rows and their vector: 64 cases, every bit NumPy's
+  ok    LFM3's exponential and gate: 2 cases, every bit NumPy's
+  ok    LFM3's norm, gated product and rotation: 13 cases, every bit NumPy's
+  ok    LFM3's embedding and output layer: 30 cases, every bit NumPy's
+  ok    LFM3's output layer in two stages: 20 cases, the largest where NumPy has it, the same float
+  ok    LFM3's attention: 15 cases, every bit NumPy's
+== the model's file from card images (fat.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    mbr, one piece               status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    mbr, as a card is sold       status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    gpt, three pieces            status 0, 300000 bytes, 9 reads, 1 starts, 1 stops
+  ok    gpt, its entries elsewhere   status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    directory in pieces          status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    a deleted one before it      status 0, 1000 bytes, 5 reads, 1 starts, 1 stops
+  ok    no file of the name          status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no room for the table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no room for the file         status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no sectors to a cluster      status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no sectors in a table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    a FAT16 volume               status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no partition table           status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    call 1 fails                 status 0, 300000 bytes, 5 reads, 2 starts, 1 stops
+  ok    call 2 fails                 status 0, 300000 bytes, 6 reads, 2 starts, 1 stops
+  ok    call 3 fails                 status 0, 300000 bytes, 7 reads, 2 starts, 1 stops
+  ok    call 4 fails                 status 0, 300000 bytes, 8 reads, 2 starts, 1 stops
+  ok    call 5 fails                 status 0, 300000 bytes, 9 reads, 2 starts, 1 stops
+  ok    call 6 fails                 status 0, 300000 bytes, 10 reads, 2 starts, 1 stops
+  ok    the last read and all after  status 1, 0 bytes, 5 reads, 2 starts, 1 stops
+  ok    every call fails             status 1, 0 bytes, 0 reads, 2 starts, 1 stops
+  ok    every call from the third    status 1, 0 bytes, 2 reads, 2 starts, 1 stops
+  ok    mbr, one piece               status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    mbr, as a card is sold       status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    gpt, three pieces            status 0, 300000 bytes, 9 reads, 1 starts, 1 stops
+  ok    gpt, its entries elsewhere   status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    directory in pieces          status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    a deleted one before it      status 0, 1000 bytes, 5 reads, 1 starts, 1 stops
+  ok    no file of the name          status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no room for the table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no room for the file         status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no sectors to a cluster      status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no sectors in a table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    a FAT16 volume               status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no partition table           status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    call 1 fails                 status 0, 300000 bytes, 5 reads, 2 starts, 1 stops
+  ok    call 2 fails                 status 0, 300000 bytes, 6 reads, 2 starts, 1 stops
+  ok    call 3 fails                 status 0, 300000 bytes, 7 reads, 2 starts, 1 stops
+  ok    call 4 fails                 status 0, 300000 bytes, 8 reads, 2 starts, 1 stops
+  ok    call 5 fails                 status 0, 300000 bytes, 9 reads, 2 starts, 1 stops
+  ok    call 6 fails                 status 0, 300000 bytes, 10 reads, 2 starts, 1 stops
+  ok    the last read and all after  status 1, 0 bytes, 5 reads, 2 starts, 1 stops
+  ok    every call fails             status 1, 0 bytes, 0 reads, 2 starts, 1 stops
+  ok    every call from the third    status 1, 0 bytes, 2 reads, 2 starts, 1 stops
+== the screen's pixels (fbcon.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    640x480, a line                      622592 bytes
+  ok    640x400, no margin                   520192 bytes
+  ok    1280x720, every character            1851392 bytes
+  ok    1280x800, twice the size             2056192 bytes
+  ok    1920x1080, text moving up            4155392 bytes
+  ok    800x600, a pitch with padding        1006592 bytes
+  ok    801x601, odd margins                 970994 bytes
+  ok    a full line, then a newline          622592 bytes
+  ok    a full line and one more             622592 bytes
+  ok    the last cell, no move yet           622592 bytes
+  ok    the last cell and one more           622592 bytes
+  ok    backspace                            622592 bytes
+  ok    UTF-8 and control bytes              622592 bytes
+  ok    noise, 1280x800                      2056192 bytes
+  ok    noise, 720x576                       837632 bytes
+  ok    320x200, no screen                   136192 bytes
+  ok    639x480, no screen                   621632 bytes
+  ok    640x399, no screen                   518912 bytes
+  ok    0x0, no screen                       8192 bytes
+  ok    1920x1080 at 3: 80 x 22              4155392 bytes
+  ok    1920x1080 at 4: 60 x 16, noise       4155392 bytes
+  ok    1920x1080 at 1: 80 x 25, small       4155392 bytes
+  ok    1280x720 at 2: 80 x 22               1851392 bytes
+  ok    2560x1440 at 5: 64 x 18              7380992 bytes
+  ok    801x601 at 7: 14 x 5, odd margins    1008256 bytes
+  ok    640x480 at 8: 10 x 3                 622592 bytes
+  ok    1920x1080 at 99 is at 8: 30 x 8      4155392 bytes
+  ok    640x400 at 6, a full line and the last cell 520192 bytes
+  ok    1920x1080, larger twice, then text   4155392 bytes
+  ok    1920x1080, smaller to 1 and no further 4155392 bytes
+  ok    1280x800, larger to 8 and no further 2056192 bytes
+  ok    640x480 at 3, smaller, larger, smaller 622592 bytes
+  ok    a stray pixel in the margin goes with a size 622592 bytes
+  ok    320x200, no screen, a size asked     136192 bytes
+  ok    640x480, a character paints its cell only 622592 bytes
+  ok    640x480, a move paints the text only 622592 bytes
+  ok    1920x1080, a character paints its cell only 4155392 bytes
+  ok    1920x1080, a move paints the text only 4155392 bytes
+  ok    640x480, a line                      622592 bytes
+  ok    640x400, no margin                   520192 bytes
+  ok    1280x720, every character            1851392 bytes
+  ok    1280x800, twice the size             2056192 bytes
+  ok    1920x1080, text moving up            4155392 bytes
+  ok    800x600, a pitch with padding        1006592 bytes
+  ok    801x601, odd margins                 970994 bytes
+  ok    a full line, then a newline          622592 bytes
+  ok    a full line and one more             622592 bytes
+  ok    the last cell, no move yet           622592 bytes
+  ok    the last cell and one more           622592 bytes
+  ok    backspace                            622592 bytes
+  ok    UTF-8 and control bytes              622592 bytes
+  ok    noise, 1280x800                      2056192 bytes
+  ok    noise, 720x576                       837632 bytes
+  ok    320x200, no screen                   136192 bytes
+  ok    639x480, no screen                   621632 bytes
+  ok    640x399, no screen                   518912 bytes
+  ok    0x0, no screen                       8192 bytes
+  ok    1920x1080 at 3: 80 x 22              4155392 bytes
+  ok    1920x1080 at 4: 60 x 16, noise       4155392 bytes
+  ok    1920x1080 at 1: 80 x 25, small       4155392 bytes
+  ok    1280x720 at 2: 80 x 22               1851392 bytes
+  ok    2560x1440 at 5: 64 x 18              7380992 bytes
+  ok    801x601 at 7: 14 x 5, odd margins    1008256 bytes
+  ok    640x480 at 8: 10 x 3                 622592 bytes
+  ok    1920x1080 at 99 is at 8: 30 x 8      4155392 bytes
+  ok    640x400 at 6, a full line and the last cell 520192 bytes
+  ok    1920x1080, larger twice, then text   4155392 bytes
+  ok    1920x1080, smaller to 1 and no further 4155392 bytes
+  ok    1280x800, larger to 8 and no further 2056192 bytes
+  ok    640x480 at 3, smaller, larger, smaller 622592 bytes
+  ok    a stray pixel in the margin goes with a size 622592 bytes
+  ok    320x200, no screen, a size asked     136192 bytes
+  ok    640x480, a character paints its cell only 622592 bytes
+  ok    640x480, a move paints the text only 622592 bytes
+  ok    1920x1080, a character paints its cell only 4155392 bytes
+  ok    1920x1080, a move paints the text only 4155392 bytes
+== the fan's speed (fan.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    as the firmware leaves it    0 looks
+  ok    no fan                       5 looks
+  ok    a fan                        5 looks
+  ok    it stops and starts          13 looks
+  ok    between two looks            10 looks
+  ok    the curve, a second apart    22 looks
+  ok    the curve, from the top      22 looks
+  ok    once a second                10 looks
+  ok    the first look, at time 0    2 looks
+  ok    a long time on               3 looks
+  ok    at random, 0                 500 looks
+  ok    at random, 1                 500 looks
+  ok    at random, 2                 500 looks
+  ok    at random, 3                 500 looks
+  ok    as the firmware leaves it    0 looks
+  ok    no fan                       5 looks
+  ok    a fan                        5 looks
+  ok    it stops and starts          13 looks
+  ok    between two looks            10 looks
+  ok    the curve, a second apart    22 looks
+  ok    the curve, from the top      22 looks
+  ok    once a second                10 looks
+  ok    the first look, at time 0    2 looks
+  ok    a long time on               3 looks
+  ok    at random, 0                 500 looks
+  ok    at random, 1                 500 looks
+  ok    at random, 2                 500 looks
+  ok    at random, 3                 500 looks
+== the LLM port's frames, with bytes lost (serial.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    nothing                        3 words, 11 bytes sent, 1 frames
+  ok    every frame, idle              8242 words, 226 bytes sent, 16 frames
+  ok    every frame, busy              8242 words, 131 bytes sent, 16 frames
+  ok    every frame, a byte a poll     340 words, 98 bytes sent, 9 frames
+  ok    frames that fail               24054 words, 139 bytes sent, 17 frames
+  ok    one poll, many frames          195 words, 117 bytes sent, 11 frames
+  ok    one busy poll, 16 frames and more 569 words, 1014 bytes sent, 126 frames
+  ok    a generation's poll            566 words, 589 bytes sent, 47 frames
+  ok    bytes lost in a frame          2083 words, 54 bytes sent, 6 frames
+  ok    lost, and its zero with them   2085 words, 62 bytes sent, 7 frames
+  ok    lost, then a zero first        528 words, 38 bytes sent, 4 frames
+  ok    lost before a zero             39 words, 65 bytes sent, 7 frames
+  ok    lost between two frames        45 words, 76 bytes sent, 8 frames
+  ok    lost after too many bytes      3083 words, 46 bytes sent, 5 frames
+  ok    lost at the last byte that fits 2077 words, 38 bytes sent, 4 frames
+  ok    lost, and then nothing         59 words, 38 bytes sent, 4 frames
+  ok    lost, nothing, then a zero first 60 words, 38 bytes sent, 4 frames
+  ok    lost in a generation's poll    178 words, 215 bytes sent, 15 frames
+  ok    lost with nothing collected    29 words, 54 bytes sent, 6 frames
+  ok    lost at every byte             72 words, 203 bytes sent, 25 frames
+  ok    a UART of 32 bytes, 0          227514 words, 2354 bytes sent, 241 frames
+  ok    a UART of 32 bytes, 1          148456 words, 4636 bytes sent, 564 frames
+  ok    a UART of 32 bytes, 2          61615 words, 6428 bytes sent, 797 frames
+  ok    a UART of 32 bytes, 3          59456 words, 6551 bytes sent, 812 frames
+  ok    a UART of 32 bytes, 4          43295 words, 7331 bytes sent, 916 frames
+  ok    a UART of 32 bytes, 5          30580 words, 6986 bytes sent, 870 frames
+  ok    words at random, 0             60000 words, 23187 bytes sent, 2898 frames
+  ok    words at random, 1             60000 words, 31043 bytes sent, 3880 frames
+  ok    words at random, 2             60000 words, 109155 bytes sent, 13644 frames
+  ok    nothing                        3 words, 11 bytes sent, 1 frames
+  ok    every frame, idle              8242 words, 226 bytes sent, 16 frames
+  ok    every frame, busy              8242 words, 131 bytes sent, 16 frames
+  ok    every frame, a byte a poll     340 words, 98 bytes sent, 9 frames
+  ok    frames that fail               24054 words, 139 bytes sent, 17 frames
+  ok    one poll, many frames          195 words, 117 bytes sent, 11 frames
+  ok    one busy poll, 16 frames and more 569 words, 1014 bytes sent, 126 frames
+  ok    a generation's poll            566 words, 589 bytes sent, 47 frames
+  ok    bytes lost in a frame          2083 words, 54 bytes sent, 6 frames
+  ok    lost, and its zero with them   2085 words, 62 bytes sent, 7 frames
+  ok    lost, then a zero first        528 words, 38 bytes sent, 4 frames
+  ok    lost before a zero             39 words, 65 bytes sent, 7 frames
+  ok    lost between two frames        45 words, 76 bytes sent, 8 frames
+  ok    lost after too many bytes      3083 words, 46 bytes sent, 5 frames
+  ok    lost at the last byte that fits 2077 words, 38 bytes sent, 4 frames
+  ok    lost, and then nothing         59 words, 38 bytes sent, 4 frames
+  ok    lost, nothing, then a zero first 60 words, 38 bytes sent, 4 frames
+  ok    lost in a generation's poll    178 words, 215 bytes sent, 15 frames
+  ok    lost with nothing collected    29 words, 54 bytes sent, 6 frames
+  ok    lost at every byte             72 words, 203 bytes sent, 25 frames
+  ok    a UART of 32 bytes, 0          227514 words, 2354 bytes sent, 241 frames
+  ok    a UART of 32 bytes, 1          148456 words, 4636 bytes sent, 564 frames
+  ok    a UART of 32 bytes, 2          61615 words, 6428 bytes sent, 797 frames
+  ok    a UART of 32 bytes, 3          59456 words, 6551 bytes sent, 812 frames
+  ok    a UART of 32 bytes, 4          43295 words, 7331 bytes sent, 916 frames
+  ok    a UART of 32 bytes, 5          30580 words, 6986 bytes sent, 870 frames
+  ok    words at random, 0             60000 words, 23187 bytes sent, 2898 frames
+  ok    words at random, 1             60000 words, 31043 bytes sent, 3880 frames
+  ok    words at random, 2             60000 words, 109155 bytes sent, 13644 frames
+== source checks
+  ok    no svc in engine/ or smp.s
+  ok    x18 unused
+  ok    nothing from the dropped list
+  ok    no absolute relocations
+== parity with llama.cpp's recording: the replies' bytes and tokens
+  ok    phase1-cache-64  threads=1  33 prompt, 64 generated tokens, 225 bytes
+  ok    phase1-cache-64  threads=2  33 prompt, 64 generated tokens, 225 bytes
+  ok    phase1-cache-64  threads=3  33 prompt, 64 generated tokens, 225 bytes
+  ok    phase1-cache-64  threads=4  33 prompt, 64 generated tokens, 225 bytes
+  ok    phase1-cache-64  threads=8  33 prompt, 64 generated tokens, 225 bytes
+  ok    en-concise-64    threads=1  23 prompt, 64 generated tokens, 313 bytes
+  ok    en-concise-64    threads=2  23 prompt, 64 generated tokens, 313 bytes
+  ok    en-concise-64    threads=3  23 prompt, 64 generated tokens, 313 bytes
+  ok    en-concise-64    threads=4  23 prompt, 64 generated tokens, 313 bytes
+  ok    en-concise-64    threads=8  23 prompt, 64 generated tokens, 313 bytes
+  ok    ru-utf8-64       threads=1  33 prompt, 64 generated tokens, 384 bytes
+  ok    ru-utf8-64       threads=2  33 prompt, 64 generated tokens, 384 bytes
+  ok    ru-utf8-64       threads=3  33 prompt, 64 generated tokens, 384 bytes
+  ok    ru-utf8-64       threads=4  33 prompt, 64 generated tokens, 384 bytes
+  ok    ru-utf8-64       threads=8  33 prompt, 64 generated tokens, 384 bytes
+  ok    logic-math-96    threads=1  38 prompt, 60 generated tokens, 179 bytes
+  ok    logic-math-96    threads=2  38 prompt, 60 generated tokens, 179 bytes
+  ok    logic-math-96    threads=3  38 prompt, 60 generated tokens, 179 bytes
+  ok    logic-math-96    threads=4  38 prompt, 60 generated tokens, 179 bytes
+  ok    logic-math-96    threads=8  38 prompt, 60 generated tokens, 179 bytes
+  ok    think-mode-192   threads=1  18 prompt, 192 generated tokens, 526 bytes
+  ok    think-mode-192   threads=2  18 prompt, 192 generated tokens, 526 bytes
+  ok    think-mode-192   threads=3  18 prompt, 192 generated tokens, 526 bytes
+  ok    think-mode-192   threads=4  18 prompt, 192 generated tokens, 526 bytes
+  ok    think-mode-192   threads=8  18 prompt, 192 generated tokens, 526 bytes
+== every logit llama.cpp's recording: the prompts, and the conversations to their last turn
+  ok    phase1-cache-64  threads=1  64 sets of logits, every bit the oracle's
+  ok    phase1-cache-64  threads=3  64 sets of logits, every bit the oracle's
+  ok    phase1-cache-64  threads=4  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=1  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=3  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=4  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=1  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=3  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=4  64 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=1  61 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=3  61 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=4  61 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=1  192 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=3  192 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=4  192 sets of logits, every bit the oracle's
+  ok    edit             threads=4  216 sets of logits to position 332, every bit the oracle's
+  ok    email            threads=4  349 sets of logits to position 431, every bit the oracle's
+  ok    maths            threads=4  1045 sets of logits to position 1140, every bit the oracle's
+  ok    maths-think      threads=4  1609 sets of logits to position 1700, every bit the oracle's
+  ok    trip-full        threads=4  300 sets of logits to position 322, every bit the oracle's
+  ok    hash-full        threads=4  300 sets of logits to position 317, every bit the oracle's
+  ok    edit             threads=4  with two prompts taken back, the same logits
+  ok    email            threads=4  with two prompts taken back, the same logits
+=== make MODEL=lfm3 test-qemu
+  ok    kvm-el1-1  batch    phase1-cache-64     4.3 s  
+  ok    kvm-el1-1  batch    en-concise-64       4.3 s  
+  ok    kvm-el1-1  batch    ru-utf8-64          4.3 s  
+  ok    kvm-el1-1  batch    logic-math-96       4.1 s  
+  ok    kvm-el1-1  batch    think-mode-192      9.1 s  
+  ok    kvm-el1-4  batch    phase1-cache-64     2.8 s  
+  ok    kvm-el1-4  batch    en-concise-64       2.7 s  
+  ok    kvm-el1-4  batch    ru-utf8-64          2.8 s  
+  ok    kvm-el1-4  batch    logic-math-96       2.4 s  
+  ok    kvm-el1-4  batch    think-mode-192      4.7 s  
+  ok    kvm-el1-4  session  3 turns, 4 commands     9.6 s  
+  ok    kvm-el1-4  chat     edit                5.2 s  4 turns, 206 tokens  
+  ok    kvm-el1-4  chat     email               8.4 s  4 turns, 339 tokens  
+  ok    kvm-el1-4  chat     maths              22.0 s  4 turns, 1036 tokens  
+  ok    kvm-el1-4  chat     maths-think        32.5 s  4 turns, 1600 tokens  
+  ok    kvm-el1-4  chat     trip-full           4.3 s  1 turns, 118 tokens  
+  ok    kvm-el1-4  chat     hash-full           4.0 s  1 turns, 111 tokens  
+  ok    kvm-el1-4  errors   no model            0.0 s  
+  ok    kvm-el1-4  errors   1.25 GiB of RAM     1.0 s  
+  ok    kvm-el1-7  batch    en-concise-64       2.9 s  
+=== make MODEL=lfm3 test-serial
+  ok    ready       0.0 s  protocol 1, 4 threads, context 2048
+  ok    parity      9.3 s  5 prompts match the oracle
+  ok    turns       2.7 s  follow-up, reset, default max_tokens, seeded sampling
+  ok    cancel      2.5 s  in decode after 4 tokens; in prefill after 0 and 185 prompt tokens
+  ok    host        2.2 s  BUSY in a reply, a damaged CANCEL in decode (5 tokens) and in prefill (93 prompt tokens, 0 generated), a damaged GENERATE, reset with cancel
+  ok    errors     18.3 s  5 bad frames, 6 bad types, 6 bad bodies, BUSY three times, largest request
+  ok    resync      0.4 s  zeros, garbage, a cut frame, 280 single-bit flips
+  ok    fuzz       14.3 s  400 rounds of bytes, 400 of frames (79 generations)
+  ok    soak      148.1 s  1000 requests in 148 s, no framing error
+  ok    context     7.4 s  BUSY from the console's turn, takeover, CONTEXT_FULL after 3 turns at 55, stop reason 3
+  ok    modes       5.2 s  text: REPL on the port matches the oracle; off: silent
+=== a prompt of k tokens taken back before the last turn of the conversation `edit`
+0 same
+1 same
+5 same
+6 same
+9 same
+10 same
+11 same
+16 same
+17 same
+21 same
+22 same
+48 same
+130 same

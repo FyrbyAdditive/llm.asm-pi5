@@ -1,0 +1,5 @@
+To find the total, let's break down the problem logically.
+
+### Step 1: Identify the repeating pattern
+The sequence of numbers is:
+$
