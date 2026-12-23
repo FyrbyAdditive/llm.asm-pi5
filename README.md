@@ -60,7 +60,7 @@ Before you rely on it:
 - **LFM3-1.7B, MiniCPM5 and the 8 GB build of Qwen3-1.7B** not started from an SSD but probably work.
 - **MiniCPM5-1B and MiniCPM5-2B** on the 16 GB board have only been timed through the development loader, not yet started from a card.
 - **Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B** (`MODEL=q35-0.8b`, `q35-2b`, `q35-4b`) have only been run through the development loader, with the model on a USB stick (16 GB) or a card (8 GB): not yet started from a card.
-- **LFM3 with MTP** (`MODEL=lfm3-mtp`) is LFM3-1.7B with a head of this project's own training that guesses the next tokens. The replies are the plain image's, token for token; only the speed can differ, and it has not been timed on a board yet. The head is not published yet, so its model file cannot be made from the repository alone.
+- **LFM3 with MTP** (`MODEL=lfm3-mtp`) is LFM3-1.7B with a head of this project's own training that guesses the next tokens. The replies are the plain image's, token for token; only the speed differs, and on the 8 GB board, with nothing tuned, it is faster on some prompts and slower on others (the log, 23 Dec 2026). The head is not published yet, so its model file cannot be made from the repository alone.
 - **Qwen3.5 with MTP** (`MODEL=q35-0.8b-mtp`, `q35-2b-mtp`, `q35-4b-mtp`) is a separate model file with a head that guesses the next tokens. Replies are written faster, most of all thinking and code (the 2B's thinking prompt at 18.14 tok/s against 10.93), and a prompt is read slower. It is not the plain file made faster: its replies differ. In some languages it is slower than the plain image, Polish on the 0.8B and the 2B for one. The figures by language are under [Speed](docs/RPI5.md#speed).
 
 ## Start here
