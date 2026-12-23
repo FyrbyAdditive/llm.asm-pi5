@@ -63,12 +63,14 @@
 // CHUNK8: weights taken at a time for a batch, in whole fours of rows, four
 // rows at least. SCR8: a chunk's rows' scales as floats, a sixteen for each
 // 32 weights of four rows: no less than CHUNK8 / 8 and MAX_K / 2. PF8: how
-// far ahead a row's bytes are asked for, for one vector. None of the three
-// has been timed on a board.
+// far ahead a row's bytes are asked for, for one vector. CHUNK8 and PF8 are
+// the best of those timed on the Pi 5 with 8 GB (docs/RPI5.md, 24 Dec 2026;
+// they were 16384 and 3072 as first written); the 16 GB board has timed
+// neither.
         .equ    MAX_K, 3584                     // (its feed-forward)
-        .equ    CHUNK8, 16384
+        .equ    CHUNK8, 8192
         .equ    SCR8, 2048
-        .equ    PF8, 3072
+        .equ    PF8, 3712
 
 // q8blk: quantize_row_q8_0 of the 32 floats at x0, which moves past them:
 // the values v0 and v4, a byte each, and the scale s19 as it comes back from
