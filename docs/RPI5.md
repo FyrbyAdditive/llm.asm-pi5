@@ -4758,3 +4758,28 @@ What is left of the head's cost on a prompt, with the rule: 3% for the 4B, 4% fo
 
 *Not done.* The README's speeds and the table by prompt above are the tree's before this and wait for one timing of the tree's images when the other open items are in. A prompt pass placed by its own length (the long prompt would take 24 rows or more): tried in three forms, each lowered some figure of some image, not in. Whether LFM3's, MiniCPM5's and the 1.7B's buffers lie well was never asked: their images are not touched. The 8 GB board with the tree's own bytes, a card, a start by the boot loader.
 
+**Qwen3.5: a short prompt's pass lies about the line too (23 Dec 2026; D28, D29).** Tim Ellis, of placing a pass by its length: "lets do it as if it gains it gains. if it doesnt we leave it out. it has to be an overall gain. performance but not at a loss of quality."
+
+*What changed* (`engine/q35.s`, `mid`; all six Qwen3.5 images). The entry before puts 20 of a pass's 48 rows of buffers below a line of RAM's addresses. A pass takes its rows from the first, so a prompt of 20 tokens or fewer lay wholly below the line, as every pass did before the rule. Such a pass now takes the rows of which 9 in 16 lie below the line. A longer pass, and a decoded token's with its guesses, lie where they did.
+
+*Tried first and not in.* Every pass centred on the line, and 9 in 16 of every prompt pass's rows below it: each gained the short prompt and the long one, and each lowered some figure twice over, the 0.8B with the head's decode by up to 2% (think-mode-192 at 34.66 tok/s where it is 35.24: `tests/logs/2026-12-23-pi5-16gb-q35-0.8b-mtp-xk1-zg08m.log`, `-xk2-za08m.log`, `-xk3-zb08m.log`) and its prompt of 69 tokens by 0.4% (`tests/logs/2026-12-23-pi5-16gb-q35-0.8b-mtp-xp1-zi08m.log` and `-xp3-zi08m.log` against `-xp2-zd08m.log`: 187.52 and 187.21 tok/s, 186.61 with the form). So only the passes the rule had left on one side are moved.
+
+*On the boards.* think-mode-192, whose prompt is 20 tokens; prompt and decode, tok/s, the commit before and with the change, runs one after another, no display, the throttled word 0x0 in every one. The 16 GB board: the tree's `DISK=usb` image built to read its file's name and to print a line of the board's state, through the loader (`tests/logs/2026-12-23-pi5-16gb-q35-0.8b-mtp-xt1-zi08m.log` to `-q35-4b-xt14-zf4b.log`, `zi` the commit before and `zf` the change; the 4B's before are `-q35-4b-mtp-xp15-zi4bm.log` and `-q35-4b-xp16-zi4b.log`). The 8 GB board: scratch builds of the `RAM=8` image as the entry before describes (`tests/logs/2026-12-23-pi5-8gb-q35-0.8b-va1-f1-08.log` to `-q35-4b-mtp-va16-f3h-4bm.log`, `f1` the commit before and `f3` the change).
+
+| think-mode-192 | 16 GB before | 16 GB with it | 8 GB before | 8 GB with it |
+| --- | --- | --- | --- | --- |
+| 0.8B | 151.15 / 22.56 | 156.19 / 22.55 | 151.51 / 22.77 | 156.49 / 22.78 |
+| 0.8B with the head | 146.43 / 35.22 | 150.24 / 35.25 | 144.90 / 35.45 | 149.58 / 35.42 |
+| 2B | 74.51 / 10.93 | 76.11 / 10.90 | 74.39 / 10.94 | 76.14 / 10.94 |
+| 2B with the head | 71.26 / 17.93 | 72.92 / 17.93 | 71.18 / 17.81 | 73.12 / 17.82 |
+| 4B | 31.38 / 4.88 | 31.61 / 4.88 | 31.20 / 4.65 | 31.44 / 4.66 |
+| 4B with the head | 30.29 / 8.23 | 30.44 / 8.24 | 30.19 / 7.86 | 30.37 / 7.86 |
+
+The other six prompts are the commit before's to within what it reads against itself, 0.2% on either board, and no figure is the lower in both of two pairs. The 0.8B's were run twice on each board; the first run of a session reads high (the plain 0.8B's first prompt on the 8 GB board: 181.30 and then 179.79 with the change, 180.26 and 180.28 in the second pair).
+
+*What holds it.* On the computer, a tree of the commit before with the change: `make test` 316 checks for each plain model and 319 for each with the head, `make test-qemu` 24 for each of the six, none failed. Qwen3's 44 images, LFM3's 14 and MiniCPM5's 28 are byte for byte what they were.
+
+*Size.* 80 bytes on each Qwen3.5 image: 36,248 for a plain one and 38,280 with the head. `engine/q35.s` 3,936 where it was 3,860, and 5,332 where it was 5,256 with the head. It buys 2 to 4% of a prompt of 20 tokens or fewer on the 0.8B and the 2B and under 1% on the 4B: a turn of a conversation after the first is seldom longer.
+
+*Not done.* A long prompt, which would take 24 rows or more below the line: both forms that gave it that lowered something else.
+

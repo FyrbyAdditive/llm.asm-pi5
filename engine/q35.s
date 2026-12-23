@@ -444,6 +444,11 @@ fn forward
         .equ    F_LW, 160                       // the layer's vectors after its two norms
         .equ    F_BA, 168                       // a recurrent layer's 8-bit rows
         .ifdef  Q35_MTP
+        .equ    NOPASS, 16
+        .else
+        .equ    NOPASS, 8
+        .endif
+        .ifdef  Q35_MTP
         .equ    F_SHIFT, 176                    // how far the row buffers are from the first row
         .equ    F_HP0, 184                      // the head: the position whose row takes the
         .equ    F_HPTR, 192                     // stream before it from here, not the row before
@@ -524,6 +529,11 @@ fn forward_n
         ldr     x25, [x19, #CTX_DIM]
         ldr     x26, [x19, #CTX_HEAD_DIM]
         lsl     x26, x26, #2
+        ldr     x0, [x19, #CTX_S_N]             // the rows it takes of the BATCH: the
+        tst     x3, #NOPASS                     // last pass's, if this is none
+        csel    x0, x0, x21, ne
+        bl      mid
+        bl      shift
         .ifdef  Q35_MTP
         tbnz    x3, #4, 60f                     // head_n: the head's rows alone
         .else
@@ -861,7 +871,6 @@ fn forward_n
         mov     x5, x21
         bl      outs
 5:      bl      home
-        ldr     x0, [x29, #F_ROWS]
         .else
 4:      ldr     x9, [x29, #F_WANT]
         tst     x9, #3
@@ -885,8 +894,13 @@ fn forward_n
         sub     x9, x9, #1
         mneg    x0, x0, x9
         bl      shift
-5:      ldr     x0, [x29, #F_ROWS]
+5:
         .endif
+        ldr     x0, [x19, #CTX_S_N]             // and the buffers back at the first
+        bl      mid                             // of the BATCH
+        neg     x0, x0
+        bl      shift
+        ldr     x0, [x29, #F_ROWS]
         ldp     x27, x28, [sp, #80]
         ldp     x25, x26, [sp, #64]
         ldp     x23, x24, [sp, #48]
@@ -1270,6 +1284,22 @@ shift:  add     x9, x19, #CTX_X
         str     x11, [x9], #8
         subs    x10, x10, #1
         b.ne    1b
+        ret
+
+// mid: where a pass of x0 rows lies among the BATCH, as bytes from the first
+// row's buffers to its first's. A prompt's pass of SPLIT rows or fewer would
+// lie wholly below the line (model_init): it takes the rows of which
+// (9 x0 + 28) / 16 lie below it. A decoded token's pass (KEEP rows at most)
+// and a longer one lie from the first row.
+mid:    sub     x9, x0, #KEEP + 1
+        cmp     x9, #SPLIT - KEEP - 1
+        add     x0, x0, x0, lsl #3
+        add     x0, x0, #28
+        mov     x10, #SPLIT
+        sub     x0, x10, x0, lsr #4
+        csel    x0, x0, xzr, ls
+        ldr     x9, [x19, #CTX_ROW]
+        mul     x0, x0, x9
         ret
 
 // r_embed: x = the embedding row of the token at this position: the output
