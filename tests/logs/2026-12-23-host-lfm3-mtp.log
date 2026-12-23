@@ -1,0 +1,138 @@
+LFM3-1.7B with our head for multi-token prediction (D31): the checks on the computer, 23 Dec 2026.
+Each line is a make target; ok and fail count its checks.
+
+MODEL=lfm3-mtp, a guess read from the 16,384 listed rows:
+lfm3-mtp test ok=293 fail=0 EXIT 0
+lfm3-mtp test-qemu ok=20 fail=0 EXIT 0
+lfm3-mtp test-serial ok=11 fail=0 EXIT 0
+lfm3-mtp test-a76 ok=18 fail=0 EXIT 0
+
+MODEL=lfm3-mtp GUESS=all, a guess read from every row:
+lfm3-mtp GUESS=all test ok=293 fail=0 EXIT 0
+lfm3-mtp GUESS=all test-qemu ok=20 fail=0 EXIT 0
+lfm3-mtp GUESS=all test-a76 ok=18 fail=0 EXIT 0
+
+The plain model:
+lfm3 test ok=286 fail=0 EXIT 0
+lfm3 test-qemu ok=20 fail=0 EXIT 0
+lfm3 test-serial ok=11 fail=0 EXIT 0
+lfm3 test-a76 ok=14 fail=0 EXIT 0
+
+The head's lines of make test (tests/parity.py --head at 1, 2, 3, 4 and 8 threads; tests/lfm3_head.py), MODEL=lfm3-mtp:
+  ok    the head's guesses   1590 made, 985 the token that came
+  ok    the file's rows    96 positions native, 96 guesses sent: the guesses and the output layer's vector every bit NumPy's
+  ok    a pass's rows      19 of the positions as rows of a pass, the 77 others' guesses and vectors every bit the same
+  ok    the head as floats 90 guesses sent, 83 its guess, among them all 67 where its lead is 1.0 or more; the vector within 0.589 (allowed 1.0)
+  ok    the file's rows    24 positions under cortex-a76, 21 guesses sent: the guesses and the output layer's vector every bit NumPy's
+  ok    a pass's rows      3 of the positions as rows of a pass, the 21 others' guesses and vectors every bit the same
+  ok    the head as floats 20 guesses sent, 19 its guess, among them all 15 where its lead is 1.0 or more; the vector within 0.473 (allowed 1.0)
+
+The same of make test-a76 (4 threads):
+  ok    the head's guesses   318 made, 197 the token that came
+  ok    the file's rows    96 positions under cortex-a76, 96 guesses sent: the guesses and the output layer's vector every bit NumPy's
+  ok    a pass's rows      19 of the positions as rows of a pass, the 77 others' guesses and vectors every bit the same
+  ok    the head as floats 90 guesses sent, 83 its guess, among them all 67 where its lead is 1.0 or more; the vector within 0.589 (allowed 1.0)
+
+With GUESS=all, make test:
+  ok    the head's guesses   1520 made, 1000 the token that came
+  ok    the file's rows    96 positions native, 103 guesses sent: the guesses and the output layer's vector every bit NumPy's
+  ok    a pass's rows      26 of the positions as rows of a pass, the 70 others' guesses and vectors every bit the same
+  ok    the head as floats 103 guesses sent, 103 its guess, among them all 88 where its lead is 1.0 or more; the vector within 0.589 (allowed 1.0)
+  ok    the file's rows    24 positions under cortex-a76, 29 guesses sent: the guesses and the output layer's vector every bit NumPy's
+  ok    a pass's rows      6 of the positions as rows of a pass, the 18 others' guesses and vectors every bit the same
+  ok    the head as floats 29 guesses sent, 29 its guess, among them all 25 where its lead is 1.0 or more; the vector within 0.473 (allowed 1.0)
+
+and make test-a76:
+  ok    the head's guesses   304 made, 200 the token that came
+  ok    the file's rows    96 positions under cortex-a76, 103 guesses sent: the guesses and the output layer's vector every bit NumPy's
+  ok    a pass's rows      26 of the positions as rows of a pass, the 70 others' guesses and vectors every bit the same
+  ok    the head as floats 103 guesses sent, 103 its guess, among them all 88 where its lead is 1.0 or more; the vector within 0.589 (allowed 1.0)
+
+Every other image, built from the commit before (958c787) and from this tree, crc32 and bytes: 86 the same, none different.
+MODEL, the variables given, crc32, bytes:
+0.6b BOARD=virt: 4dbb09a5 21172
+0.6b BOARD=virt-llm: 0eee3c85 21172
+0.6b BOARD=rpi5: 2fe4c516 25144
+0.6b BOARD=rpi5 DISK=usb: 10263f72 26904
+0.6b BOARD=rpi5 DISK=nvme: 888901b7 26512
+0.6b BOARD=rpi5 DISPLAY=0: dee46da5 23296
+1.7b BOARD=virt: ad6d6cd1 24052
+1.7b BOARD=virt-llm: 8c78ad5f 24052
+1.7b BOARD=rpi5: fde3ece8 27960
+1.7b BOARD=rpi5 DISK=usb: 2e50be5f 29784
+1.7b BOARD=rpi5 DISK=nvme: 7b5c2e0c 29392
+1.7b BOARD=rpi5 DISPLAY=0: 7fb891a4 26112
+1.7b BOARD=rpi5 RAM=8: aef95a78 27960
+1.7b BOARD=rpi5 RAM=8 DISK=usb: f1686f93 29784
+lfm3 BOARD=virt: d17afe00 28196
+lfm3 BOARD=virt-llm: 0dc17330 28196
+lfm3 BOARD=rpi5: 92f4a35f 32104
+lfm3 BOARD=rpi5 DISK=usb: e17e5c5c 33928
+lfm3 BOARD=rpi5 DISK=nvme: 6d5aecdd 33536
+lfm3 BOARD=rpi5 DISPLAY=0: 4ca88f00 30240
+lfm3 BOARD=rpi5 RAM=8: e9e81dc6 32104
+lfm3 BOARD=rpi5 RAM=8 DISK=usb: 648b1c72 33928
+cpm5-1b BOARD=virt: dc83e6cd 25592
+cpm5-1b BOARD=virt-llm: 7608d7b3 25592
+cpm5-1b BOARD=rpi5: 716b1fbd 29500
+cpm5-1b BOARD=rpi5 DISK=usb: c5e3d45a 31324
+cpm5-1b BOARD=rpi5 DISK=nvme: 8b27c18d 30932
+cpm5-1b BOARD=rpi5 DISPLAY=0: 205b284d 27652
+cpm5-1b BOARD=rpi5 RAM=8: a91e046d 29500
+cpm5-1b BOARD=rpi5 RAM=8 DISK=usb: 1c4f1467 31324
+cpm5-2b BOARD=virt: 6b09bf81 25592
+cpm5-2b BOARD=virt-llm: c1828eff 25592
+cpm5-2b BOARD=rpi5: c5dcd176 29500
+cpm5-2b BOARD=rpi5 DISK=usb: bb5add5a 31324
+cpm5-2b BOARD=rpi5 DISK=nvme: a6a6ef8e 30932
+cpm5-2b BOARD=rpi5 DISPLAY=0: e6bfa6fc 27652
+cpm5-2b BOARD=rpi5 RAM=8: 5f576ed5 29500
+cpm5-2b BOARD=rpi5 RAM=8 DISK=usb: 8c3d1f06 31324
+q35-0.8b BOARD=virt: 04c55187 32132
+q35-0.8b BOARD=virt-llm: 479064a7 32132
+q35-0.8b BOARD=rpi5: b55dedd3 36104
+q35-0.8b BOARD=rpi5 DISK=usb: 034021e4 37864
+q35-0.8b BOARD=rpi5 DISK=nvme: 0baefcc5 37472
+q35-0.8b BOARD=rpi5 DISPLAY=0: 0501535e 34256
+q35-0.8b BOARD=rpi5 RAM=8: 5908f703 36104
+q35-0.8b BOARD=rpi5 RAM=8 DISK=usb: f713892d 37864
+q35-2b BOARD=virt: 04c55187 32132
+q35-2b BOARD=virt-llm: 479064a7 32132
+q35-2b BOARD=rpi5: 28ee520d 36104
+q35-2b BOARD=rpi5 DISK=usb: f83f34f9 37864
+q35-2b BOARD=rpi5 DISK=nvme: ddc7d642 37472
+q35-2b BOARD=rpi5 DISPLAY=0: d2e62f95 34256
+q35-2b BOARD=rpi5 RAM=8: 5b016561 36104
+q35-2b BOARD=rpi5 RAM=8 DISK=usb: 68c03ffb 37864
+q35-4b BOARD=virt: ecb1480f 32132
+q35-4b BOARD=virt-llm: afe47d2f 32132
+q35-4b BOARD=rpi5: 95f4a175 36104
+q35-4b BOARD=rpi5 DISK=usb: 49260970 37864
+q35-4b BOARD=rpi5 DISK=nvme: 3311fa71 37472
+q35-4b BOARD=rpi5 DISPLAY=0: 2fb71b8b 34256
+q35-4b BOARD=rpi5 RAM=8: 65bf194e 36104
+q35-4b BOARD=rpi5 RAM=8 DISK=usb: f61ec96f 37864
+q35-0.8b-mtp BOARD=virt: ac73fa29 34164
+q35-0.8b-mtp BOARD=virt-llm: ef26cf09 34164
+q35-0.8b-mtp BOARD=rpi5: 33516375 38136
+q35-0.8b-mtp BOARD=rpi5 DISK=usb: c75e9522 39896
+q35-0.8b-mtp BOARD=rpi5 DISK=nvme: d76412ac 39504
+q35-0.8b-mtp BOARD=rpi5 DISPLAY=0: e6a5773e 36224
+q35-0.8b-mtp BOARD=rpi5 RAM=8: ea9ef8d1 38136
+q35-0.8b-mtp BOARD=rpi5 RAM=8 DISK=usb: abd0a19b 39896
+q35-2b-mtp BOARD=virt: ac73fa29 34164
+q35-2b-mtp BOARD=virt-llm: ef26cf09 34164
+q35-2b-mtp BOARD=rpi5: cd584a49 38136
+q35-2b-mtp BOARD=rpi5 DISK=usb: 396395c2 39896
+q35-2b-mtp BOARD=rpi5 DISK=nvme: e2d0b86a 39504
+q35-2b-mtp BOARD=rpi5 DISPLAY=0: 55dba6f1 36224
+q35-2b-mtp BOARD=rpi5 RAM=8: 3e24413f 38136
+q35-2b-mtp BOARD=rpi5 RAM=8 DISK=usb: d7e22f12 39896
+q35-4b-mtp BOARD=virt: 7061d388 34164
+q35-4b-mtp BOARD=virt-llm: 3334e6a8 34164
+q35-4b-mtp BOARD=rpi5: 45e9eb8d 38136
+q35-4b-mtp BOARD=rpi5 DISK=usb: 4be24fee 39896
+q35-4b-mtp BOARD=rpi5 DISK=nvme: d3be2aa2 39504
+q35-4b-mtp BOARD=rpi5 DISPLAY=0: a5197786 36224
+q35-4b-mtp BOARD=rpi5 RAM=8: f2b6fa9d 38136
+q35-4b-mtp BOARD=rpi5 RAM=8 DISK=usb: 4e5d31b6 39896

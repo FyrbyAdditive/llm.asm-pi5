@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """LFM3-1.7B from the vendor's GGUF (LFM3-1.7B-QAD-Q4_0.gguf) to .asmbin v7,
-the file the MODEL=lfm3 image reads (docs/DESIGN.md, D22 and D26).
+the file the MODEL=lfm3 image reads (docs/DESIGN.md, D22 and D26); or, with
+our head for multi-token prediction after it, to .asmbin v12, which the
+MODEL=lfm3-mtp image reads (D31).
 
-    lfm3_export.py IN.gguf OUT.asmbin
+    lfm3_export.py IN.gguf OUT.asmbin [HEAD.safetensors TOKENS]
 
 No weight is computed again: every layer matrix keeps the vendor's 4-bit
 codes and half-precision scales, laid out for engine/lfm3mm.s, and the
@@ -41,6 +43,26 @@ The file (all little-endian; engine/constants.inc has the offsets):
                             attention over the last 256: for each position
                             head_dim/2 cosines and then as many sines, float32
 
+With the head (version 12, flags 2127, and at byte 120 of the header a u32,
+the head's place in 64s), after the rotations:
+
+  the head                  u32 how many tokens are listed, 60 zero bytes;
+                            their ids, a u32 each, the most picked first;
+                            then on a 64-byte boundary three norms [dim], of
+                            the token's embedding, of the model's state, and
+                            the head's last; eh_proj [dim x 2 dim], 4-bit
+                            rows; and its two blocks, each laid out as a
+                            convolution layer above
+
+The head's file is 32-bit floats (the head's repository, docs/HEAD.md). Its
+eleven matrices are rounded here to the 4-bit rows the layers have, each 32
+weights as llama.cpp's quantize_row_q4_0_ref rounds them: with them the head
+was measured to guess as it does with floats (that repository's
+docs/RESULTS.md). TOKENS is that release's list of the tokens the model
+picked most often in the replies the head was trained on, a line each, the
+most picked first: a guess is the largest of their logits, not of every
+token's (engine/lfm3.s).
+
 An embedding row is the vendor's Q6_K: a weight is d x sc x (q - 32), d the
 scale of its 256, sc of its 16. The row has q - 32 a byte each, in the order
 engine/lfm3out.s takes them, 64 bytes for each four sixteens: byte
@@ -59,6 +81,7 @@ Host tool: Python 3 and numpy, nothing else. The GGUF reader below reads what
 this one file has.
 """
 import hashlib
+import json
 import struct
 import sys
 import unicodedata
@@ -67,6 +90,8 @@ import numpy as np
 
 MAGIC = 0x4C4D5341
 VERSION = 7
+VERSION_HEAD, FLAG_HEAD = 12, 2048
+GUESS_ROWS = 32768              # the tokens of the list that are written
 POSITIONS = 8192                # the rotations' table
 FLAGS = 79
 HT_BITS = 19
@@ -177,6 +202,80 @@ def rows_q4(codes, scales):
     c = codes.reshape(rows, k // 128, 4, 4, 2, 4).transpose(0, 1, 3, 2, 4, 5)   # [four][i][l][half][t]
     packed = (c[:, :, :, :, 0, :] | (c[:, :, :, :, 1, :] ^ 8) << 4).reshape(rows, k // 2)
     return np.concatenate([packed, scales.view(np.uint8).reshape(rows, k // 16)], axis=1)
+
+
+def quant_q4(w):
+    """Float rows [rows, k] to Q4_0's parts, as llama.cpp's quantize_row_q4_0_ref: of each 32 the
+    value largest in size (the first of them) over -8 is the scale, a weight's code is its value over
+    the scale plus 8.5 cut to a whole number, 15 at most, and the scale is kept as a 16-bit float."""
+    rows, k = w.shape
+    b = np.ascontiguousarray(w, np.float32).reshape(rows, k // 32, 32)
+    i = np.abs(b).argmax(axis=2)[:, :, None]
+    d = np.take_along_axis(b, i, axis=2) / np.float32(-8)
+    with np.errstate(divide="ignore"):
+        inv = np.where(d != 0, np.float32(1) / d, np.float32(0)).astype(np.float32)
+    codes = np.minimum((b * inv + np.float32(8.5)).astype(np.int8), 15).astype(np.uint8)
+    return codes.reshape(rows, k), d.astype(np.float16).reshape(rows, k // 32)
+
+
+class Head:
+    """The head's file: safetensors, a u64 length, that many bytes of JSON, then the tensors."""
+
+    def __init__(self, path):
+        self.m = np.memmap(path, dtype=np.uint8, mode="r")
+        n = int(self.m[:8].view("<u8")[0])
+        self.at = 8 + n
+        self.t = json.loads(self.m[8:8 + n].tobytes())
+
+    def f32(self, name, *shape):
+        e = self.t[name]
+        if e["dtype"] != "F32" or tuple(e["shape"]) != shape:
+            sys.exit("%s: %s %r, expected F32 %r" % (name, e["dtype"], e["shape"], shape))
+        a, b = e["data_offsets"]
+        return self.m[self.at + a:self.at + b].view("<f4").reshape(shape)
+
+
+def head_section(h, tokens, dim, hidden, vocab):
+    """The head's part of the file."""
+    out = bytearray(struct.pack("<I", len(tokens)) + b"\0" * 60 + np.asarray(tokens, "<u4").tobytes())
+
+    def pad():
+        out.extend(b"\0" * (-len(out) % 64))
+
+    def q4(name, rows, k):
+        return rows_q4(*quant_q4(h.f32(name, rows, k))).tobytes()
+
+    pad()
+    for n in ("enorm", "hnorm", "shared_head_norm"):
+        out += h.f32("nextn.%s.weight" % n, dim).tobytes()
+    pad()
+    out += q4("nextn.eh_proj.weight", dim, 2 * dim)
+    for p in ("nextn.", "nextn.2."):
+        pad()
+        out += struct.pack("<I", 0) + b"\0" * 60
+        for n in ("attn_norm", "post_attention_norm", "ffn_norm", "post_ffw_norm"):
+            out += h.f32(p + n + ".weight", dim).tobytes()
+        pad()
+        out += q4(p + "shortconv.in_proj.weight", 3 * dim, dim)
+        pad()
+        out += np.ascontiguousarray(h.f32(p + "shortconv.conv.weight", dim, 7).T).tobytes()    # [tap][channel]
+        pad()
+        out += q4(p + "shortconv.out_proj.weight", dim, dim)
+        pad()
+        out += q4(p + "ffn_gate.weight", hidden, dim)
+        out += q4(p + "ffn_up.weight", hidden, dim)
+        pad()
+        out += q4(p + "ffn_down.weight", dim, hidden)
+    pad()
+    return bytes(out)
+
+
+def guess_tokens(path, vocab):
+    """The first GUESS_ROWS ids of the list, each once and a token of the model's."""
+    ids = [int(line) for line in open(path) if line.strip()][:GUESS_ROWS]
+    if len(ids) != GUESS_ROWS or len(set(ids)) != len(ids) or min(ids) < 0 or max(ids) >= vocab:
+        sys.exit("%s: not %d different tokens" % (path, GUESS_ROWS))
+    return ids
 
 
 # --- rotations --------------------------------------------------------------
@@ -372,7 +471,7 @@ def tokenizer(g, vocab, marks=False, whole=True, ranks=1 << 18):
 
 # --- the file ---------------------------------------------------------------
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 5):
         sys.exit(__doc__)
     g = Gguf(sys.argv[1])
     kv = g.kv
@@ -452,15 +551,20 @@ def main():
         sys.exit("the rotations are not the ones llama.cpp's were checked against")
     out.write(rot.tobytes())
     pad()
+    off_head = 0
+    if len(sys.argv) == 5:
+        off_head = out.tell()
+        out.write(head_section(Head(sys.argv[3]), guess_tokens(sys.argv[4], vocab), dim, hidden, vocab))
     size = out.tell()
 
     names = [t.decode() for t in kv["tokenizer.ggml.tokens"]]
     eos = (names.index("<|im_end|>"), names.index("<|endoftext|>"))
     out.seek(0)
-    out.write(struct.pack("<II8I2f4I7QI", MAGIC, VERSION, dim, hidden, layers, heads, n_kv, head_dim, vocab,
-                          POSITIONS, float(kv["lfm3.attention.layer_norm_rms_epsilon"]),
-                          float(kv["lfm3.rope.freq_base"]), eos[0], eos[1], (1 << HT_BITS) - 1, FLAGS,
-                          off_tok, off_emb, off_layers, off_rot, off_norm, size, 0, 0))
+    out.write(struct.pack("<II8I2f4I7QI", MAGIC, VERSION_HEAD if off_head else VERSION, dim, hidden, layers, heads,
+                          n_kv, head_dim, vocab, POSITIONS, float(kv["lfm3.attention.layer_norm_rms_epsilon"]),
+                          float(kv["lfm3.rope.freq_base"]), eos[0], eos[1], (1 << HT_BITS) - 1,
+                          FLAGS | (FLAG_HEAD if off_head else 0),
+                          off_tok, off_emb, off_layers, off_rot, off_norm, size, 0, off_head // 64))
     out.close()
     print("%s: %d bytes" % (sys.argv[2], size))
 

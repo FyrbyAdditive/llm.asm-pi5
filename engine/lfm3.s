@@ -1,7 +1,9 @@
 // ============================================================================
 // engine/lfm3.s -- LFM3 forward pass on an .asmbin v7 model. Only in the
 // image for LFM3-1.7B (MODEL=lfm3; docs/DESIGN.md, D22), in the place of
-// engine/transformer.s, with the same exports.
+// engine/transformer.s, with the same exports; and, assembled with LFM3_MTP,
+// in the image for that model with our head for multi-token prediction
+// (MODEL=lfm3-mtp; D31), on an .asmbin v12 model.
 //
 // Exported (AAPCS64):
 //   u64  model_init(const void *model, u64 bytes, u64 max_seq)
@@ -19,12 +21,16 @@
 //   void each_range(const u64 *regs, void (*routine)(void), u64, u64 r0, u64 r1)
 //                  a batch's rows r0 <= r < r1 through one of forward_n's
 //                  steps. Called through par_rows, on any core.
+//   u64  head_n(u64 pos, u64 n, u64 flags)
+//                  with LFM3_MTP: the head's guesses of the tokens after a
+//                  decoded one, which generate sends through forward_n with
+//                  it (kernel.s)
 //   g_ctx          the context struct (engine/constants.inc)
 //
 // Imports: arena_alloc, par_matmul4, par_gu, par_attn, par_rows, par_silu,
 // par_out, par_head2, par_head2_rows; from the engine rmsnorm, rope_apply,
 // sigm (lfm3x.s), emb_row, out_quant, out_gain (lfm3out.s), head2_size,
-// head2_init, vec_add.
+// head2_init, vec_add; with LFM3_MTP par_list, but with GUESS_ALL.
 //
 // A layer is one of two operators and then a feed-forward block, each added
 // to the stream through a norm of its own:
@@ -69,12 +75,41 @@
 // table's head, unless it comes at the position the last one came at, which
 // is how a turn begins again. Nothing is copied.
 //
+// The head (LFM3_MTP) is in the file after the rotations: a list of tokens,
+// three norms, a matrix eh_proj [dim x 2 dim] of 4-bit rows, and two blocks,
+// each laid out as a convolution layer, so that the layers' loop above runs
+// them as layers N_LAYERS and N_LAYERS + 1, with places of u for two layers
+// more. A row of the head is for a position and its token:
+//   x = eh_proj (rmsnorm(the token's embedding, norm 0) |
+//                rmsnorm(the stream the token was picked from, norm 1))
+//   the two blocks                    out = rmsnorm(x, norm 2)
+// and its guess of the next token is the largest of the output layer's
+// logits of out. The guess after that is a row for the next position and
+// the guess, on out as its stream, GUESSES at most. The first block's
+// convolution reads the u of the reply's rows, back to the reply's first
+// token and no further (CTX_HFLOOR): so every token of a reply has a row,
+// and the ones generate got from a pass with guesses have theirs made before
+// the next guesses, as far as u. The second block's reads the u of the rows
+// made at this position and no other (F_Q). A guess is sent only where its
+// logit leads the second largest by LEAD_FIRST eighths, or LEAD_NEXT for
+// those after a pass's first: a guess that is not the token that came costs
+// a pass its rows and no token. Its logits are read from GUESS_ROWS rows of
+// the output layer, the tokens the file lists first, which are the ones the
+// model picked most often in the replies the head was trained on; with
+// GUESS_ALL from every row, in two stages (engine/head2.s). No guess changes
+// a token: generate keeps one only where the model's own pick is the same.
+//
 // Origin: the frame is engine/transformer.s's (model_init's buffers, the
 // rows of a batch, attn_range's walk), which see for its own. The model is
 // Liquid AI's LFM3-1.7B; its arithmetic is llama.cpp's on the vendor's file,
 // operation for operation (docs/DESIGN.md, D26): the files named above say
 // what was rewritten from where, and here it is a convolution's sum, as GCC
-// compiled llama.cpp's loop for the oracle's build (r_u). See NOTICE.
+// compiled llama.cpp's loop for the oracle's build (r_u). The head is this
+// project's own, trained on LFM3's streams, and so a derivative of that
+// model under its licence: what a row computes is written from the head's
+// repository's description of it (docs/HEAD.md there), and its 4-bit rows
+// are rounded as llama.cpp's quantize_row_q4_0_ref rounds (in
+// tools/lfm3_export.py). See NOTICE.
 // ============================================================================
 
         .arch   armv8.2-a+dotprod
@@ -162,6 +197,20 @@ fn model_init
         ldr     x9, [x19, #HDR_OFF_FINAL_NORM]
         add     x9, x9, x19
         str     x9, [x20, #CTX_FINAL_NORM]
+        .ifdef  LFM3_MTP
+        ldr     w9, [x19, #HDR_OFF_HEAD]        // the head: its list of tokens, and after
+        add     x9, x19, x9, lsl #6             // that its norms and matrices
+        ldr     w10, [x9]
+        mov     x0, #1
+        mov     x11, #GUESS_ROWS
+        cmp     x10, x11
+        b.lo    9f
+        lsl     x10, x10, #2
+        add     x10, x10, #64 + 63
+        and     x10, x10, #~63
+        add     x10, x9, x10
+        str     x10, [x20, #CTX_HEAD]
+        .endif
 
         // Buffers, in the order of the CTX_ slots. x22 walks the slots. First
         // one token's nine, as offsets into its row, x23 the row's size so far.
@@ -223,6 +272,9 @@ fn model_init
         bl      alloc                           // v cache
         add     x22, x20, #CTX_RING
         ldr     x9, [x20, #CTX_N_LAYERS]
+        .ifdef  LFM3_MTP
+        add     x9, x9, #2                      // (and the head's two blocks')
+        .endif
         ldr     x10, [x20, #CTX_DIM]
         mul     x0, x9, x10
         mov     x11, #(RING + TAPS - 1) * 4
@@ -234,6 +286,53 @@ fn model_init
         add     x12, x12, #1
         cmp     x12, #RING + TAPS - 1
         b.lo    1b
+        .ifdef  LFM3_MTP
+        add     x22, x20, #CTX_HP
+        ldr     x0, [x20, #CTX_DIM]
+        lsl     x0, x0, #2
+        bl      alloc                           // the stream the head's next row takes
+        .ifndef GUESS_ALL
+        add     x22, x20, #CTX_GL
+        ldr     x0, [x20, #CTX_VOCAB]
+        lsl     x0, x0, #2
+        bl      alloc                           // a guess's logits
+        mov     x0, #GUESS_ROWS * 4
+        bl      alloc                           // and the rows they are of: the list's
+        ldr     x11, [x20, #CTX_GL]             // first GUESS_ROWS, in the rows' order.
+        ldr     x12, [x20, #CTX_VOCAB]          // No other row's logit is ever written:
+        mov     w13, #0xff800000                // it stays the least there is
+        mov     x14, #0
+1:      str     w13, [x11, x14, lsl #2]
+        add     x14, x14, #1
+        cmp     x14, x12
+        b.lo    1b
+        ldr     w9, [x24, #HDR_OFF_HEAD]
+        add     x15, x24, x9, lsl #6
+        add     x15, x15, #64
+        mov     x14, #0
+        mov     x0, #1
+2:      ldr     w16, [x15, x14, lsl #2]         // marked,
+        cmp     x16, x12
+        b.hs    9f
+        str     wzr, [x11, x16, lsl #2]
+        add     x14, x14, #1
+        cmp     x14, #GUESS_ROWS
+        b.lo    2b
+        ldr     x15, [x20, #CTX_GLIST]          // and listed in order
+        mov     x14, #0
+        mov     x16, #0
+3:      ldr     w17, [x11, x14, lsl #2]
+        cbnz    w17, 4f
+        str     w13, [x11, x14, lsl #2]
+        str     w14, [x15, x16, lsl #2]
+        add     x16, x16, #1
+4:      add     x14, x14, #1
+        cmp     x14, x12
+        b.lo    3b
+        cmp     x16, #GUESS_ROWS                // (each of them once)
+        b.ne    9f
+        .endif
+        .endif
 
         ldr     x9, [x24, #HDR_OFF_ROT]         // each position's rotations: the
         add     x9, x9, x24                     // file's, KIND_FULL's and then
@@ -326,13 +425,43 @@ fn forward
         .equ    F_WANT, 104
         .equ    F_ROWS, 112
         .equ    F_KIND, 120
+        .ifdef  LFM3_MTP                        // the head's rows (head_n):
+        .equ    F_FLOOR, 128                    // the first position a convolution reads
+        .equ    F_G, 136                        // guesses to make at most
+        .equ    F_LEFT, 144                     // rows to come of the tokens the picks agreed to
+        .equ    F_HPTR, 152                     // the stream the row in hand takes
+        .equ    F_Q, 160                        // the position the guesses are made from
+        .equ    F_SIZE, 176
+        .else
+        .equ    F_SIZE, 128
+        .endif
+
+        .ifdef  LFM3_MTP
+// ----------------------------------------------------------------------------
+// u64 head_n(u64 pos, u64 n, u64 flags)
+// The head's rows at positions pos to pos + n - 1, their tokens the
+// history's, and with flags bit 0 its guesses after the last, GUESSES or as
+// many as the context has room for, into the history after it; returns how
+// many. Without bit 0 nothing is done: the head keeps nothing from one reply
+// to the next. Bit 1: this is not the reply's first token. The last row's
+// stream is the one the last logits were of (CTX_HP); the rows before it take
+// the last pass's rows', from its first. (want_logits bits 8 and 9 in
+// forward_n, and bit 4 for the call.)
+// ----------------------------------------------------------------------------
+fn head_n
+        lsl     x3, x2, #8
+        orr     x3, x3, #16
+        mov     x2, x0
+        mov     x4, #0
+        b       forward_n
+        .endif
 
 fn row_logits
         orr     x3, x1, #8
         add     x1, x0, #1
         // falls through: the pass skipped, the tail on that row
 fn forward_n
-        stp     x29, x30, [sp, #-128]!
+        stp     x29, x30, [sp, #-F_SIZE]!
         stp     x19, x20, [sp, #16]
         stp     x21, x22, [sp, #32]
         stp     x23, x24, [sp, #48]
@@ -341,6 +470,10 @@ fn forward_n
         mov     x29, sp
         adrl    x19, g_ctx
         mov     x20, x2
+        .ifdef  LFM3_MTP
+        str     xzr, [x29, #F_FLOOR]            // (a layer of the model's reads every position)
+        tbnz    x3, #4, head
+        .endif
         add     x9, x4, x1                      // the turn: where this pass is in it,
         tst     x3, #4                          // and its tokens; a decoded token and
         csel    x9, x9, xzr, eq                 // its guesses are each alone
@@ -389,6 +522,7 @@ fn forward_n
 1:      ldr     x9, [x19, #CTX_N_LAYERS]
         cmp     x22, x9
         b.hs    4f
+l_layer:
         ldr     w9, [x24]                       // the layer: its kind, its norms,
         str     x9, [x29, #F_KIND]              // its matrices
         add     x23, x24, #64
@@ -409,6 +543,15 @@ fn forward_n
         bl      matmul
         adr     x9, r_u                         // row after row: each takes the
         bl      each1                           // u of the rows before it
+        .ifdef  LFM3_MTP
+        ldr     x9, [x19, #CTX_N_LAYERS]        // (the head's first block, on a row before
+        cmp     x22, x9                         // the last: its u is all that is wanted)
+        b.ne    16f
+        ldr     x9, [x29, #F_LEFT]
+        cmp     x9, #1
+        b.hi    h_next
+16:
+        .endif
         bl      kept
         cbz     x0, 5f
         mov     x9, #TAPS * 4                   // past the taps
@@ -455,7 +598,13 @@ fn forward_n
         add     x22, x22, #1
         b       1b
 
-4:      ldr     x9, [x29, #F_WANT]
+4:
+        .ifdef  LFM3_MTP
+        ldr     x9, [x19, #CTX_N_LAYERS]
+        cmp     x22, x9
+        b.hi    h_blk                           // (that was a block of the head's)
+        .endif
+        ldr     x9, [x29, #F_WANT]
         tst     x9, #3
         b.eq    5f
 40:     bl      last                            // (there already, given a layer)
@@ -465,6 +614,15 @@ fn forward_n
         mov     x3, x25
         ldr     s0, [x19, #CTX_RMS_EPS]
         bl      rmsnorm
+        .ifdef  LFM3_MTP
+        ldr     x9, [x19, #CTX_X]               // kept for the head's next row
+        ldr     x10, [x19, #CTX_HP]
+        mov     x11, x25
+43:     ldp     q0, q1, [x9], #32
+        stp     q0, q1, [x10], #32
+        subs    x11, x11, #8
+        b.ne    43b
+        .endif
         ldr     x0, [x19, #CTX_X]
         mov     x1, x25
         bl      out_quant
@@ -482,14 +640,182 @@ fn forward_n
         sub     x9, x9, #1
         mneg    x0, x0, x9
         bl      shift
-5:      ldr     x0, [x29, #F_ROWS]
+5:
+l_out:  ldr     x0, [x29, #F_ROWS]
         ldp     x27, x28, [sp, #80]
         ldp     x25, x26, [sp, #64]
         ldp     x23, x24, [sp, #48]
         ldp     x21, x22, [sp, #32]
         ldp     x19, x20, [sp, #16]
-        ldp     x29, x30, [sp], #128
+        ldp     x29, x30, [sp], #F_SIZE
         ret
+
+        .ifdef  LFM3_MTP
+// head: head_n's rows. Each is a row of one, in the buffers KEEP rows after
+// the first, which the last pass's rows are not in: x20 its position, F_ROWS
+// the guesses made.
+head:   ldr     x25, [x19, #CTX_DIM]
+        str     xzr, [x29, #F_ROWS]
+        tbz     x3, #8, l_out
+        ldr     x9, [x19, #CTX_MAX_SEQ]         // GUESSES, or as many as the context has
+        add     x10, x20, x1                    // room for
+        subs    x9, x9, x10
+        b.ls    l_out
+        mov     x10, #GUESSES
+        cmp     x9, x10
+        csel    x9, x9, x10, lo
+        str     x9, [x29, #F_G]
+        tbnz    x3, #9, 1f
+        str     x20, [x19, #CTX_HFLOOR]         // the reply's first: no row is before it
+1:      str     x1, [x29, #F_LEFT]
+        ldr     x9, [x19, #CTX_X]
+        str     x9, [x29, #F_HPTR]
+        ldr     x0, [x19, #CTX_ROW]
+        mov     x9, #KEEP
+        mul     x0, x0, x9
+        bl      shift
+        mov     x21, #1
+h_row:  ldr     x9, [x19, #CTX_HFLOOR]          // the first block reads the reply's rows
+        str     x9, [x29, #F_FLOOR]
+        ldr     x9, [x29, #F_LEFT]
+        cmp     x9, #1
+        b.ne    2f
+        ldr     x10, [x19, #CTX_HP]             // the last of the picks' rows: on the
+        str     x10, [x29, #F_HPTR]             // kept stream, and the guesses are made
+        str     x20, [x29, #F_Q]                // from here
+2:      bl      r_hcat
+        ldr     x22, [x19, #CTX_N_LAYERS]
+        b       l_layer
+h_next: sub     x9, x9, #1                      // the next of them: on the stream of the
+        str     x9, [x29, #F_LEFT]              // pass's next row
+        add     x20, x20, #1
+        ldr     x9, [x29, #F_HPTR]
+        ldr     x10, [x19, #CTX_ROW]
+        add     x9, x9, x10
+        str     x9, [x29, #F_HPTR]
+        b       h_row
+h_blk:  add     x9, x9, #1
+        cmp     x22, x9
+        b.hi    h_tail
+        ldr     x9, [x29, #F_Q]                 // the second block reads the rows of this
+        str     x9, [x29, #F_FLOOR]             // position's guesses and no other
+        b       l_layer
+h_tail: str     xzr, [x29, #F_LEFT]
+        ldr     x0, [x19, #CTX_X]               // out = rmsnorm(x, the head's last norm),
+        mov     x1, x0                          // where it lies
+        ldr     x2, [x19, #CTX_HEAD]
+        add     x2, x2, x25, lsl #3
+        mov     x3, x25
+        ldr     s0, [x19, #CTX_RMS_EPS]
+        bl      rmsnorm
+        ldr     x0, [x19, #CTX_X]
+        mov     x1, x25
+        bl      out_quant
+        .ifdef  GUESS_ALL
+        bl      bound                           // every row: the output layer in two
+        adrl    x9, g_h2                        // stages, with the logit of each row
+        str     s1, [x9, #H2_MARGIN]            // that is within the bound of the largest
+        ldr     x27, [x19, #CTX_PROBS]
+        mov     x1, x27
+        bl      par_head2
+        adrl    x9, g_h2
+        str     wzr, [x9, #H2_MARGIN]
+        .else
+        adrl    x9, g_h2                        // the listed rows, through the pool's job
+        ldr     x27, [x9, #24]                  // for a pick's listed rows
+        ldr     x10, [x19, #CTX_GLIST]
+        str     x10, [x9, #24]
+        ldr     x0, [x19, #CTX_GL]
+        mov     x1, #GUESS_ROWS
+        bl      par_list
+        adrl    x9, g_h2
+        str     x27, [x9, #24]
+        ldr     x27, [x19, #CTX_GL]
+        .endif
+        mov     x0, x27
+        ldr     x1, [x19, #CTX_VOCAB]
+        bl      argmax
+        mov     x28, x0                         // the guess, and its lead over the second
+        ldr     w26, [x27, x28, lsl #2]         // largest: under the bound it is not sent,
+        mov     w9, #0xff800000                 // and no more are made
+        str     w9, [x27, x28, lsl #2]
+        mov     x0, x27
+        ldr     x1, [x19, #CTX_VOCAB]
+        bl      argmax
+        ldr     s2, [x27, x0, lsl #2]
+        fmov    s0, w26
+        fsub    s0, s0, s2
+        bl      bound
+        fcmp    s0, s1
+        b.lt    3f
+        add     x20, x20, #1                    // the next position's token
+        ldr     x10, [x19, #CTX_HIST]
+        str     w28, [x10, x20, lsl #2]
+        ldr     x9, [x29, #F_ROWS]
+        add     x9, x9, #1
+        str     x9, [x29, #F_ROWS]
+        ldr     x10, [x29, #F_G]
+        cmp     x9, x10
+        b.hs    3f
+        ldr     x9, [x19, #CTX_X]               // the one after it: a row at the guess's
+        str     x9, [x29, #F_HPTR]              // position, on the head's own stream
+        b       h_row
+3:      ldr     x0, [x19, #CTX_ROW]
+        mov     x9, #KEEP
+        mneg    x0, x0, x9
+        bl      shift
+        b       l_out
+
+// bound: s1 = the lead a guess is sent with: LEAD_FIRST eighths for a pass's
+// first, which costs a pass of more rows than one, and LEAD_NEXT after. Uses
+// x9, x10.
+bound:  ldr     x9, [x29, #F_ROWS]
+        cmp     x9, #0
+        mov     w9, #LEAD_FIRST
+        mov     w10, #LEAD_NEXT
+        csel    w9, w9, w10, eq
+        scvtf   s1, w9, #3
+        ret
+
+// r_hcat: the head's row begins: x = eh_proj (rmsnorm(the embedding of this
+// position's token, enorm) | rmsnorm(the stream at F_HPTR, hnorm)). The
+// cursor is left at the head's first block.
+r_hcat: push2   x29, x30
+        ldr     x9, [x19, #CTX_HIST]
+        ldr     w0, [x9, x20, lsl #2]
+        add     x9, x25, x25, lsr #4
+        add     x9, x9, x25, lsr #7
+        ldr     x10, [x19, #CTX_EMB]
+        madd    x0, x0, x9, x10
+        ldr     x1, [x19, #CTX_Q]
+        mov     x2, x25
+        bl      emb_row
+        ldr     x0, [x19, #CTX_Q]
+        mov     x1, x0
+        ldr     x2, [x19, #CTX_HEAD]
+        mov     x3, x25
+        ldr     s0, [x19, #CTX_RMS_EPS]
+        bl      rmsnorm
+        ldr     x0, [x19, #CTX_Q]
+        add     x0, x0, x25, lsl #2
+        ldr     x1, [x29, #F_HPTR]
+        ldr     x2, [x19, #CTX_HEAD]
+        add     x2, x2, x25, lsl #2
+        mov     x3, x25
+        ldr     s0, [x19, #CTX_RMS_EPS]
+        bl      rmsnorm
+        ldr     x24, [x19, #CTX_HEAD]
+        add     x9, x25, x25, lsl #1
+        add     x24, x24, x9, lsl #2
+        add     x24, x24, #63
+        and     x24, x24, #~63
+        ldr     x1, [x19, #CTX_Q]
+        ldr     x2, [x19, #CTX_X]
+        mov     x3, x25
+        lsl     x4, x25, #1
+        pop2    x29, x30
+        b       matmul
+        .endif
 
 // The helpers below belong to forward_n and use its registers.
 
@@ -664,6 +990,11 @@ r_u:    mov     x17, x30
 2:      add     x12, x20, x15
         subs    x12, x12, #TAPS - 1
         b.lo    4f                              // before the first position
+        .ifdef  LFM3_MTP
+        ldr     x9, [x29, #F_FLOOR]             // (or the first there is a row of the
+        cmp     x12, x9                         // head's for)
+        b.lo    4f
+        .endif
         bl      ring
         madd    x16, x15, x13, x24
         mov     x12, #0

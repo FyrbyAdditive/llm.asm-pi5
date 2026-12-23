@@ -9,6 +9,11 @@
 #                   llama.cpp on the vendor's file (D26): its tests compare with
 #                   tests/expected/lfm3, llama.cpp's tokens and a hash of its
 #                   logits (tests/lfm3_record.py).
+#   MODEL=lfm3-mtp  LFM3-1.7B with our head for multi-token prediction (D31): the
+#                   same tokens, checked against the same recording, from a
+#                   file of its own with the head's tensors after the model's.
+#                   GUESS=all with it: the image that reads a guess from
+#                   every row of the output layer (engine/lfm3.s).
 #   MODEL=cpm5-1b   the same for MiniCPM5-1B, and MODEL=cpm5-2b for MiniCPM5-2B
 #                   (docs/DESIGN.md, D27): one engine, engine/cpm5.s, and each its
 #                   recording, tests/expected/cpm5-1b and cpm5-2b.
@@ -38,25 +43,35 @@ BUILD   := build
 A76     := qemu-aarch64 -cpu cortex-a76
 
 MODEL   ?= 0.6b
-ifeq ($(filter 0.6b 1.7b lfm3 cpm5-1b cpm5-2b q35-0.8b q35-2b q35-4b q35-0.8b-mtp q35-2b-mtp q35-4b-mtp,$(MODEL)),)
-$(error MODEL is 0.6b, 1.7b, lfm3, cpm5-1b, cpm5-2b, q35-0.8b, q35-2b, q35-4b, q35-0.8b-mtp, q35-2b-mtp or q35-4b-mtp)
+ifeq ($(filter 0.6b 1.7b lfm3 lfm3-mtp cpm5-1b cpm5-2b q35-0.8b q35-2b q35-4b q35-0.8b-mtp q35-2b-mtp q35-4b-mtp,$(MODEL)),)
+$(error MODEL is 0.6b, 1.7b, lfm3, lfm3-mtp, cpm5-1b, cpm5-2b, q35-0.8b, q35-2b, q35-4b, q35-0.8b-mtp, q35-2b-mtp or q35-4b-mtp)
 endif
 # Q35: Qwen3.5. MC: MiniCPM5. CPM: the models on MiniCPM5's kernels
 # (engine/cpm5mm.s), which are both. LFM: the models whose arithmetic is
 # llama.cpp's, those and LFM3, which share what is not their layers' own
 # (engine/lfm3x.s, the tokenizer's pieces, the tests against a recording).
 Q35     := $(filter q35-0.8b q35-2b q35-4b q35-0.8b-mtp q35-2b-mtp q35-4b-mtp,$(MODEL))
-MTP     := $(filter %-mtp,$(MODEL))
+MTP     := $(filter q35-%-mtp,$(MODEL))
+# LMTP: LFM3 with our head (D31). HEADS: either head, which generate
+# (kernel.s) and the test program guess with in the same way.
+LMTP    := $(filter lfm3-mtp,$(MODEL))
+HEADS   := $(MTP)$(LMTP)
 MC      := $(filter cpm5-1b cpm5-2b,$(MODEL))
 CPM     := $(MC)$(Q35)
-LFM     := $(filter lfm3,$(MODEL))$(CPM)
+LFM     := $(if $(filter lfm3 lfm3-mtp,$(MODEL)),lfm3)$(CPM)
 Q4K     := $(filter 1.7b,$(MODEL))$(LFM)
-V       := $(if $(CPM),-$(CPM),$(if $(LFM),-lfm3,$(if $(Q4K),-1.7b)))
+ifneq ($(GUESS),)
+ifneq ($(GUESS)/$(LMTP),all/lfm3-mtp)
+$(error GUESS=all goes with MODEL=lfm3-mtp, and there is no other GUESS=)
+endif
+endif
+V       := $(if $(CPM),-$(CPM),$(if $(LMTP),-lfm3-mtp$(GUESS:%=-%),$(if $(LFM),-lfm3,$(if $(Q4K),-1.7b))))
 QSYM    := $(if $(Q4K),Q4K) $(if $(LFM),LFM3) $(if $(CPM),CPM5) $(if $(filter cpm5-2b,$(MODEL)),CPM5_2B) \
-           $(if $(Q35),Q35) $(if $(filter q35-2b%,$(MODEL)),Q35_2B) $(if $(filter q35-4b%,$(MODEL)),Q35_4B) $(if $(MTP),Q35_MTP)
+           $(if $(Q35),Q35) $(if $(filter q35-2b%,$(MODEL)),Q35_2B) $(if $(filter q35-4b%,$(MODEL)),Q35_4B) $(if $(MTP),Q35_MTP) \
+           $(if $(LMTP),LFM3_MTP) $(if $(HEADS),MTP) $(if $(GUESS),GUESS_ALL)
 K4      := $(if $(CPM),cpm5mm,$(if $(LFM),lfm3mm,$(if $(Q4K),matmul4)))
 ENGINE  := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(Q35),q35x) $(if $(CPM),,head2) tokenizer $(if $(Q35),q35,$(if $(CPM),cpm5,$(if $(LFM),lfm3,transformer)))
-FILE    := models/$(if $(Q35),$(Q35:q35-%=qwen3.5-%)-q4_k_m,$(if $(MC),mini$(MC)-q4_k_m,$(if $(LFM),lfm3-1.7b-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0)))).asmbin
+FILE    := models/$(if $(Q35),$(Q35:q35-%=qwen3.5-%)-q4_k_m,$(if $(MC),mini$(MC)-q4_k_m,$(if $(LFM),lfm3-1.7b$(if $(LMTP),-mtp)-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0)))).asmbin
 export REFS := $(if $(CPM),$(CPM),$(if $(LFM),lfm3,$(if $(Q4K),1.7b)))
 # What the tests compare with, and the check of the 4-bit kernel: the oracle's
 # vectors for Q4_K rows, NumPy for LFM3's. Of the oracle's vectors LFM3's
@@ -103,7 +118,7 @@ $(T)/kt.o: tests/kt.s macros.inc engine/constants.inc
 
 $(T)/run.o: tests/run.s macros.inc engine/constants.inc
 	@mkdir -p $(T)
-	$(AS) $(ASFLAGS) $(if $(MTP),--defsym Q35_MTP=1) $< -o $@
+	$(AS) $(ASFLAGS) $(if $(HEADS),--defsym MTP=1) $(if $(LMTP),--defsym LFM3=1 --defsym LFM3_MTP=1) $< -o $@
 
 KERNELS := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(Q35),q35x) $(if $(CPM),,head2)
 $(T)/kt: $(T)/kt.o $(KERNELS:%=$(T)/%.o)
@@ -196,9 +211,14 @@ endif
 	@sh tests/checks.sh $(E)
 ifneq ($(LFM),)
 	@echo "== parity with $(ORACLE): the replies' bytes and tokens"
-	@python3 tests/parity.py --run $(T)/run --model $(FILE) --threads 1,2,3,4,8
+	@python3 tests/parity.py --run $(T)/run --model $(FILE) --threads 1,2,3,4,8 $(if $(LMTP),--head)
 	@echo "== every logit $(ORACLE): the prompts, and the conversations to their last turn"
 	@python3 tests/lfm3_record.py --verify --run $(T)/run --model $(FILE)
+ifneq ($(LMTP),)
+	@echo "== the head against NumPy on recorded states, native and $(A76)"
+	@python3 tests/lfm3_head.py --run $(T)/run --model $(FILE) $(if $(GUESS),--all)
+	@python3 tests/lfm3_head.py --run $(T)/run --model $(FILE) $(if $(GUESS),--all) --states 12 --prefix "$(A76)"
+endif
 else
 	@echo "== parity with $(ORACLE), verification build (EXACT=1)"
 	@python3 tests/parity.py --run $(T)/run-exact --model $(FILE) --threads 1,4
@@ -213,8 +233,11 @@ endif
 # five minutes, so not part of `make test`.
 ifneq ($(LFM),)
 test-a76: $(T)/run
-	python3 tests/parity.py --run $(T)/run --model $(FILE) --threads 4 --prefix "$(A76)"
+	python3 tests/parity.py --run $(T)/run --model $(FILE) --threads 4 --prefix "$(A76)" $(if $(LMTP),--head)
 	python3 tests/lfm3_record.py --verify --prompts --threads 4 --run $(T)/run --model $(FILE) --prefix "$(A76)"
+ifneq ($(LMTP),)
+	python3 tests/lfm3_head.py --run $(T)/run --model $(FILE) $(if $(GUESS),--all) --prefix "$(A76)"
+endif
 else
 test-a76: $(T)/run $(T)/run-exact
 	python3 tests/parity.py --run $(T)/run --model $(FILE) --threads 4 --prefix "$(A76)"
@@ -241,8 +264,8 @@ DISK     ?= sd
 # LFM3's kernel asks for a reply's rows further ahead (engine/lfm3mm.s).
 # Nothing else has a second layout.
 ifneq ($(RAM),)
-ifeq ($(filter 8/rpi5/1.7b 8/rpi5/lfm3 $(CPM:%=8/rpi5/%),$(RAM)/$(BOARD)/$(MODEL)),)
-$(error RAM=8 goes with BOARD=rpi5 and MODEL=1.7b, lfm3, cpm5-1b, cpm5-2b, q35-0.8b, q35-2b, q35-4b, q35-0.8b-mtp, q35-2b-mtp or q35-4b-mtp, and there is no other RAM=)
+ifeq ($(filter 8/rpi5/1.7b 8/rpi5/lfm3 8/rpi5/lfm3-mtp $(CPM:%=8/rpi5/%),$(RAM)/$(BOARD)/$(MODEL)),)
+$(error RAM=8 goes with BOARD=rpi5 and MODEL=1.7b, lfm3, lfm3-mtp, cpm5-1b, cpm5-2b, q35-0.8b, q35-2b, q35-4b, q35-0.8b-mtp, q35-2b-mtp or q35-4b-mtp, and there is no other RAM=)
 endif
 endif
 SCREEN   := $(if $(filter rpi5,$(BOARD)),$(if $(filter 0,$(DISPLAY)),,fbcon))
@@ -443,7 +466,13 @@ model:
 	python3 tools/cpm5_export.py $(CPM_GGUF) $(FILE)
 	@echo "$(FILE_SHA)  $(FILE)" | sha256sum -c -
 else ifneq ($(LFM),)
-FILE_SHA := d536699c0803c136514478fd989f6d8b62806ba4d8c9bf21b246c752e6583771
+# With MODEL=lfm3-mtp the file has our head after the model (D31). The head
+# is not fetched: HEAD_DIR names a directory with its release's
+# head.safetensors and tokens.txt, which are checked against the sums here.
+HEAD_DIR := models/lfm3-mtp-head
+HEAD_SHA := 14401f7e4c6c0320041e388d0276ee612a0e78636fd899a77526a0b4cf7ef159
+HEAD_TOKENS_SHA := cff08e3259fc7bc4872bac74b5562ce566a60b1fc3ddd92da87fc6c5023445a2
+FILE_SHA := $(if $(LMTP),792c8d5fcce99180fbe19159e6394fab05cfd4500d04283f705a04ffa6b0302d,d536699c0803c136514478fd989f6d8b62806ba4d8c9bf21b246c752e6583771)
 model:
 	@mkdir -p $(dir $(LFM_GGUF))
 	@test -s $(LFM_GGUF) || { echo "fetching $(notdir $(LFM_GGUF))"; curl -L --fail -C - -o $(LFM_GGUF).part $(LFM_URL)/$(notdir $(LFM_GGUF)) \
@@ -452,7 +481,12 @@ model:
 	@test -s $(LFM_TERMS) || { echo "fetching its licence"; curl -L --fail -o $(LFM_TERMS).part $(LFM_URL)/LICENSE \
 	  && mv $(LFM_TERMS).part $(LFM_TERMS); }
 	@echo "$(LFM_TERMS_SHA)  $(LFM_TERMS)" | sha256sum -c -
-	python3 tools/lfm3_export.py $(LFM_GGUF) $(FILE)
+ifneq ($(LMTP),)
+	@test -s $(HEAD_DIR)/head.safetensors && test -s $(HEAD_DIR)/tokens.txt || { echo "no head in $(HEAD_DIR): make MODEL=lfm3-mtp model HEAD_DIR=the head's release"; exit 1; }
+	@echo "$(HEAD_SHA)  $(HEAD_DIR)/head.safetensors" | sha256sum -c -
+	@echo "$(HEAD_TOKENS_SHA)  $(HEAD_DIR)/tokens.txt" | sha256sum -c -
+endif
+	python3 tools/lfm3_export.py $(LFM_GGUF) $(FILE) $(if $(LMTP),$(HEAD_DIR)/head.safetensors $(HEAD_DIR)/tokens.txt)
 	@echo "$(FILE_SHA)  $(FILE)" | sha256sum -c -
 else
 model:

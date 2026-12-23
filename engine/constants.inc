@@ -21,8 +21,14 @@
         .equ    ASMBIN_VERSION, 8               // arithmetic as well, the vendor's Q4_K
         .equ    ASMBIN_FLAGS, 207               // and Q6_K rows, tools/cpm5_export.py)
         .else
+        .ifdef  LFM3_MTP                        // (or with our head after it, D31: a head
+        .equ    ASMBIN_VERSION, 12              // of our own (2048), and a u32, its place
+        .equ    ASMBIN_FLAGS, 2127              // in 64s)
+        .equ    HDR_OFF_HEAD, 120
+        .else
         .equ    ASMBIN_VERSION, 7               // its own layers, 4-bit rows with a scale
         .equ    ASMBIN_FLAGS, 79                // per 32 (64), tools/lfm3_export.py
+        .endif
         .endif
         .endif
         .equ    HDR_OFF_ROT, 88                 // u64: the rotations, HDR_MAX_SEQ positions of
@@ -242,7 +248,27 @@
         .else                                   // LFM3's convolutions (engine/lfm3.s):
         .equ    CTX_RMAP, 392                   // a byte each: the places of the TAPS - 1 positions
         .equ    CTX_TPOS, 416                   // before the turn, then of the turn's RING; and
+        .ifdef  LFM3_MTP                        // the turn's first position
+        .equ    CTX_HEAD, 424                   // our head (D31): its part of the file
+        .equ    CTX_HP, 432                     // [dim]: the stream after the final norm that the
+                                                // last logits were of
+        .equ    CTX_HFLOOR, 440                 // the position of the reply's first token: the head
+                                                // has no row before it
+        .equ    CTX_GL, 448                     // [vocab]: a guess's logits, and
+        .equ    CTX_GLIST, 456                  // u32 [GUESS_ROWS]: the rows they are read from
+        .equ    CTX_SIZE, 464
+        .equ    GUESSES, 3                      // tokens the head guesses after a decoded one, at
+        .equ    KEEP, GUESSES + 1               // most; a pass's rows are the token and its guesses
+        .equ    GUESS_ROWS, 16384               // a guess is the largest of so many rows of the
+                                                // output layer: the file's list's first
+        .equ    LEAD_FIRST, 10                  // a guess is sent where its logit leads the second
+        .equ    LEAD_NEXT, 4                    // largest by so many eighths: a pass's first, and
+                                                // those after it
+        .equ    H2_MARGIN, 96                   // in g_h2 (engine/head2.s), with GUESS_ALL: f32,
+                                                // how far under the largest a row's logit is wanted
+        .else
         .equ    CTX_SIZE, 424                   // the turn's first position
+        .endif
         .endif
         .endif
         .else

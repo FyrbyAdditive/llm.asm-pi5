@@ -35,6 +35,9 @@
 //                  largest is the logits' largest, in the same place
 //   void par_head2_rows(void)
 //                  the output layer's coarse copy, after head2_init
+//   void par_list(float *out, u64 rows)
+//                  the output layer's listed rows for a guess of LFM3's head
+//                  (assembled with LFM3_MTP, but with GUESS_ALL)
 //   void smp_worker(u64 thread)      a core's loop; does not return
 //   void smp_stop(void)              every worker leaves through cpu_off
 //
@@ -352,6 +355,20 @@ fn par_head2
         ldp     x19, x20, [sp, #16]
         ldp     x29, x30, [sp], #32
         b       run
+
+        .ifdef  LFM3_MTP
+        .ifndef GUESS_ALL
+// ----------------------------------------------------------------------------
+// void par_list(float *out, u64 rows)
+// The rows of the output layer that g_h2 has listed, so many, each core its
+// share from its own copy: a guess of LFM3's head (engine/lfm3.s; D31).
+// ----------------------------------------------------------------------------
+fn par_list
+        mov     x2, x1
+        mov     x3, #4
+        b       run
+        .endif
+        .endif
 
 // ----------------------------------------------------------------------------
 // void par_head2_rows(void)

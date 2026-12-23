@@ -2,7 +2,8 @@ llm.asm-pi
 ==========
 
 A bare-metal image for the Raspberry Pi 5, written in A64 assembly, that
-runs Qwen3-0.6B, or as a second image Qwen3-1.7B, or as a third LFM3-1.7B,
+runs Qwen3-0.6B, or as a second image Qwen3-1.7B, or as a third LFM3-1.7B
+(and as one more, that model with a head of this project's own training),
 or as two more MiniCPM5-1B and MiniCPM5-2B, or as three more Qwen3.5-0.8B,
 Qwen3.5-2B and Qwen3.5-4B.
 Copyright (c) 2026 Timothy Ellis, Fyrby Additive Manufacturing &
@@ -137,6 +138,21 @@ tests/lfm3_oracle.c (test-time only)
 tests/lfm3_record.py, tests/lfm3_kernel.py (test-time only)
     Ours.
 
+engine/lfm3.s assembled with LFM3_MTP, and the head's part of
+tools/lfm3_export.py
+    Ours. The head for multi-token prediction they run and lay out is this
+    project's own; what a row of it computes is written from its own
+    repository's description (lfm3-mtp-head, docs/HEAD.md). Its matrices are
+    rounded to 4-bit rows as llama.cpp rounds them (as above:
+    ggml/src/ggml-quants.c, quantize_row_q4_0_ref), rewritten in the
+    exporter.
+
+tests/lfm3_head.py (test-time only)
+    Ours. The states and the expected guesses in tests/expected/lfm3-mtp
+    are from the head's repository's reference in NumPy
+    (scripts/head_ref.py there, written from docs/HEAD.md), on streams that
+    llama.cpp's build of LFM3-1.7B gave.
+
 LFM3-1.7B is Liquid AI's, under the LFM Open License v1.0
 (huggingface.co/LiquidAI/LFM3-1.7B, the file LICENSE there). No file of the
 model is in this repository: `make MODEL=lfm3 model` fetches the vendor's own
@@ -150,6 +166,41 @@ company whose yearly revenue, counted together with the companies that
 control it or that it controls, is ten million US dollars or more. A card
 made with MODEL=lfm3 carries the licence as MODEL-LICENSE.txt and a sheet
 that says what was changed.
+
+The head for multi-token prediction that the MODEL=lfm3-mtp image runs was
+made by Timothy Ellis, Fyrby Additive Manufacturing & Engineering, in
+December 2026. As this project reads the licence it is a Derivative Work of
+LFM3-1.7B, and it is offered under the LFM Open License v1.0 and on no
+other terms. It is not a file of Liquid AI's. Twenty-one of its twenty-four
+tensors began as copies of tensors of the vendor's file
+(LFM3-1.7B-QAD-Q4_0.gguf at revision cd0c74c of
+huggingface.co/LiquidAI/LFM3-1.7B-GGUF): the two blocks from the last
+layer's ten (blk.23), the last norm from output_norm. They were then
+changed by training, 9,574 steps on the model's hidden states and greedy
+outputs, after which every value differs from the one it began as, but for
+taps 0 to 3 of the second block's convolution (8,192 values), which the
+head never reads and which are still the vendor's. The other three began
+as ones, an identity and small random numbers. The model's token embedding
+is the head's output layer: the head does nothing without the model.
+What it was trained on: the model's own streams and picks on prompts from
+CohereLabs/aya_dataset, OpenAssistant/oasst1, allenai/WildChat-1M,
+google-research-datasets/tydiqa, openai/gsm8k,
+google-research-datasets/mbpp and openai/openai_humaneval.
+The head is not in this repository and is not published yet:
+`make MODEL=lfm3-mtp model` takes its release's head.safetensors and
+tokens.txt and writes the model's file out with the head after it, its
+matrices rounded to 4 bits: a changed copy of the vendor's work with a
+changed copy of the head. Commercial use, as the licence states it
+(sections 1 and 5):
+    "Threshold" shall mean annual revenue of 10 million United States
+    dollars ($10,000,000) or more.
+    5(a) The rights granted under this License for Commercial Use are
+         conditioned upon You or Your Legal Entity not exceeding the
+         Threshold.
+    5(b) Any Commercial Use of the Work or a Derivative Work by a Legal
+         Entity that exceeds the Threshold is not licensed under this
+         Agreement.
+This is for information and does not change the licence.
 
 
 **MiniCPM5-1B and MiniCPM5-2B**
