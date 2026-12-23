@@ -186,7 +186,8 @@ What it was trained on: the model's own streams and picks on prompts from
 CohereLabs/aya_dataset, OpenAssistant/oasst1, allenai/WildChat-1M,
 google-research-datasets/tydiqa, openai/gsm8k,
 google-research-datasets/mbpp and openai/openai_humaneval.
-The head is not in this repository and is not published yet:
+The head is not in this repository. It is published, since 23 Dec 2026,
+at https://huggingface.co/FyrbyAdditive/LFM3-1.7B-MTP-head:
 `make MODEL=lfm3-mtp model` takes its release's head.safetensors and
 tokens.txt and writes the model's file out with the head after it, its
 matrices rounded to 4 bits: a changed copy of the vendor's work with a
