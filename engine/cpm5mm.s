@@ -139,8 +139,13 @@
         .equ    CHUNK6, 20480                   // (two of its feed-forward's rows)
         .equ    SCR6, 28672
         .else
+        .ifdef  Q35_MTP
+        .equ    CHUNK6, 12288                   // (with the head: two of the 2B's)
+        .equ    SCR6, 16384
+        .else
         .equ    CHUNK6, 16384
         .equ    SCR6, 24576
+        .endif
         .endif
         .equ    FL6, 80
         .equ    XS_ROW, BATCH * 4

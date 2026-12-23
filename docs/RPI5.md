@@ -352,49 +352,68 @@ On the 16 GB board, the tree's images of 29,500 bytes the same way, no display (
 | think-mode-192 | 19 | 178.10 | 28.31 | 66.33 | 11.56 |
 | numbers-48 | 54, the 2B 50 | 201.46 | 27.57 | 71.61 | 11.24 |
 
-Qwen3.5-0.8B, -2B and -4B (`MODEL=q35-0.8b`, `q35-2b`, `q35-4b`; D28) and each with the head for multi-token prediction (`MODEL=q35-0.8b-mtp`, `q35-2b-mtp`, `q35-4b-mtp`; D29), on the 16 GB board (22 Dec 2026): each the tree's `DISK=usb` image built to read its file's name, sent through the loader, the model read from a stick, no display connected (`tests/logs/2026-12-22-pi5-16gb-q35-0.8b-ua1-qn08-all.log`, `-q35-0.8b-mtp-ua2-fa08-all.log`, `-q35-2b-ua3-qn2b-all.log`, `-q35-2b-mtp-ua4-fa2b-all.log`, `-q35-4b-ua5-qn4b-all.log`, `-q35-4b-mtp-ua6-fa4b-all.log`); every token is llama.cpp's for its file. A file with the head is another file than the plain one and writes other replies, so the columns compare tokens a second. The prompts are the same five in this model's tokens, the one with numbers, and one of 711 tokens typed at the console. Prompt and decode, tok/s:
+Qwen3.5-0.8B, -2B and -4B (`MODEL=q35-0.8b`, `q35-2b`, `q35-4b`; D28) and each with the head for multi-token prediction (`MODEL=q35-0.8b-mtp`, `q35-2b-mtp`, `q35-4b-mtp`; D29), on the 16 GB board (23 Dec 2026): each the tree's `DISK=usb` image built to read its file's name, sent through the loader, the model read from a stick, no display connected, the firmware's throttled word 0x0 before the set and after it (`tests/logs/2026-12-23-pi5-16gb-q35-0.8b-ya3-rd08.log`, `-q35-0.8b-mtp-ya4-rd08m.log`, `-q35-2b-ya5-rd2b.log`, `-q35-2b-mtp-ya6-rd2bm.log`, `-q35-4b-ya7-rd4b.log`, `-q35-4b-mtp-ya8-rd4bm.log`); every token is llama.cpp's for its file. A file with the head is another file than the plain one and writes other replies, so the columns compare tokens a second. The prompts are the same five in this model's tokens, the one with numbers, and one of 711 tokens typed at the console. Prompt and decode, tok/s:
 
 | Prompt | Tokens in | 0.8B | 0.8B with the head | 2B | 2B with the head | 4B | 4B with the head |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| phase1-cache-64 | 34 | 178.73 / 21.61 | 154.78 / 28.31 | 81.14 / 10.26 | 77.43 / 12.20 | 33.41 / 4.69 | 32.31 / 6.47 |
-| en-concise-64, which is `/bench` | 25 | 163.47 / 20.22 | 144.51 / 25.41 | 75.88 / 10.26 | 72.77 / 12.87 | 31.66 / 4.53 | 30.56 / 6.48 |
-| ru-utf8-64 | 31 | 176.90 / 20.20 | 152.60 / 21.98 | 80.76 / 10.18 | 76.82 / 12.11 | 33.33 / 4.63 | 32.21 / 5.43 |
-| logic-math-96 | 39 | 187.57 / 21.28 | 160.22 / 29.20 | 84.14 / 10.34 | 80.18 / 15.54 | 34.76 / 4.53 | 33.56 / 7.97 |
-| think-mode-192 | 20 | 150.65 / 22.56 | 136.19 / 33.88 | 71.82 / 10.81 | 69.22 / 17.66 | 30.36 / 4.83 | 29.36 / 8.09 |
-| numbers-48 | 69 | 196.81 / 23.23 | 167.67 / 34.07 | 87.63 / 10.71 | 82.83 / 17.69 | 35.63 / 4.79 | 34.32 / 8.94 |
-| long-prompt-32 | 711 | 208.85 / 19.58 | 176.77 / 28.05 | 93.90 / 10.19 | 87.79 / 11.70 | 33.89 / 4.39 | 33.56 / 6.43 |
+| phase1-cache-64 | 34 | 179.80 / 21.65 | 171.93 / 29.33 | 85.65 / 10.34 | 81.79 / 12.47 | 34.62 / 4.74 | 33.49 / 6.57 |
+| en-concise-64, which is `/bench` | 25 | 164.31 / 20.23 | 158.42 / 26.12 | 79.54 / 10.34 | 76.27 / 13.15 | 32.82 / 4.58 | 31.62 / 6.57 |
+| ru-utf8-64 | 31 | 177.54 / 20.21 | 170.71 / 22.70 | 85.19 / 10.27 | 81.65 / 12.36 | 34.62 / 4.67 | 33.44 / 5.50 |
+| logic-math-96 | 39 | 187.48 / 21.30 | 179.61 / 30.67 | 89.09 / 10.45 | 85.00 / 15.91 | 36.05 / 4.58 | 34.90 / 8.11 |
+| think-mode-192 | 20 | 155.62 / 22.56 | 151.71 / 35.68 | 76.09 / 10.93 | 73.26 / 18.14 | 31.58 / 4.88 | 30.47 / 8.22 |
+| numbers-48 | 69 | 197.34 / 23.24 | 189.16 / 35.62 | 92.98 / 10.82 | 88.25 / 18.22 | 37.07 / 4.84 | 35.66 / 9.09 |
+| long-prompt-32 | 711 | 209.01 / 19.55 | 197.81 / 29.07 | 99.37 / 10.27 | 93.28 / 11.88 | 38.76 / 4.44 | 37.16 / 6.53 |
 
 The six conversations, decode over all turns, tok/s:
 
 | Conversation | 0.8B | 0.8B with the head | 2B | 2B with the head | 4B | 4B with the head |
 | --- | --- | --- | --- | --- | --- | --- |
-| edit, 4 turns | 22.99 | 29.49 | 11.18 | 15.46 | 4.84 | 7.05 |
-| email, 4 turns | 25.36 | 31.44 | 12.10 | 16.87 | 5.29 | 7.31 |
-| maths, 4 turns | 23.03 | 33.06 | 11.25 | 17.35 | 4.87 | 8.15 |
-| maths-think, 4 turns | 23.97 | 32.60 | 11.38 | 17.73 | 5.00 | 8.13 |
-| trip-full, 1 turn | 20.65 | 27.67 | 10.48 | 13.10 | 4.70 | 6.64 |
-| hash-full, 1 turn | 20.48 | 27.86 | 10.32 | 13.74 | 4.58 | 6.89 |
+| edit, 4 turns | 22.98 | 30.94 | 11.30 | 15.85 | 4.90 | 7.15 |
+| email, 4 turns | 25.39 | 32.95 | 12.24 | 17.28 | 5.35 | 7.42 |
+| maths, 4 turns | 23.01 | 34.76 | 11.38 | 17.83 | 4.94 | 8.29 |
+| maths-think, 4 turns | 23.97 | 34.20 | 11.53 | 18.20 | 5.06 | 8.25 |
+| trip-full, 1 turn | 20.65 | 28.78 | 10.57 | 13.36 | 4.74 | 6.74 |
+| hash-full, 1 turn | 20.47 | 28.84 | 10.41 | 14.07 | 4.63 | 7.00 |
 
-A sentence in each of fourteen languages with a reply of 96 tokens, decode, tok/s (the log's entry of 22 Dec 2026 has the runs; these prompts are not in the tree's tests). The head guesses worse in some languages than in others, and where it guesses badly a reply is slower than the plain image's:
+A sentence in each of fourteen languages with a reply of 96 tokens, decode, tok/s, the same six images on the same day, every token llama.cpp's and the throttled word 0x0 before the set and after it (`tests/logs/2026-12-23-pi5-16gb-q35-0.8b-yb1-rd08.log`, `-q35-0.8b-mtp-yb2-rd08m.log`, `-q35-2b-yb3-rd2b.log`, `-q35-2b-mtp-yb4-rd2bm.log`, `-q35-4b-yb5-rd4b.log`, `-q35-4b-mtp-yb6-rd4bm.log`; these prompts are not in the tree's tests). The head guesses worse in some languages than in others, and where it guesses badly a reply is slower than the plain image's:
 
 | Prompt's language | 0.8B | 0.8B with the head | 2B | 2B with the head | 4B | 4B with the head |
 | --- | --- | --- | --- | --- | --- | --- |
-| Swedish | 20.52 | 21.16 | 10.47 | 10.75 | 4.61 | 5.38 |
-| German | 20.32 | 20.31 | 10.48 | 10.06 | 4.63 | 5.23 |
-| French | 20.52 | 26.97 | 10.42 | 11.75 | 4.49 | 5.84 |
-| Spanish | 20.73 | 21.74 | 10.36 | 11.05 | 4.59 | 5.35 |
-| Polish | 21.72 | 19.56 | 10.54 | 9.98 | 4.63 | 5.00 |
-| Russian | 20.53 | 19.88 | 10.40 | 11.73 | 4.57 | 6.14 |
-| Chinese | 20.28 | 20.36 | 10.47 | 11.72 | 4.57 | 6.27 |
-| Japanese | 21.16 | 22.15 | 10.43 | 10.64 | 4.57 | 5.17 |
-| Korean | 20.77 | 22.53 | 10.61 | 12.88 | 4.61 | 5.48 |
-| Arabic | 20.89 | 23.22 | 10.66 | 12.92 | 4.61 | 6.44 |
-| Hindi | 22.36 | 24.00 | 10.69 | 12.19 | 4.63 | 6.07 |
-| Turkish | 20.58 | 20.50 | 10.31 | 10.76 | 4.51 | 5.27 |
-| English | 20.41 | 23.23 | 10.40 | 12.14 | 4.55 | 6.14 |
-| English, code | 20.50 | 27.11 | 10.35 | 18.08 | 4.57 | 7.97 |
+| Swedish | 20.52 | 21.81 | 10.56 | 10.94 | 4.66 | 5.45 |
+| German | 20.32 | 20.85 | 10.56 | 10.22 | 4.68 | 5.29 |
+| French | 20.54 | 27.98 | 10.51 | 11.97 | 4.54 | 5.92 |
+| Spanish | 20.74 | 22.41 | 10.45 | 11.25 | 4.64 | 5.43 |
+| Polish | 21.77 | 20.05 | 10.63 | 10.18 | 4.68 | 5.07 |
+| Russian | 20.50 | 20.56 | 10.49 | 11.91 | 4.62 | 6.23 |
+| Chinese | 20.29 | 20.94 | 10.56 | 11.95 | 4.62 | 6.35 |
+| Japanese | 21.16 | 22.75 | 10.52 | 10.80 | 4.62 | 5.23 |
+| Korean | 20.74 | 23.15 | 10.71 | 13.14 | 4.66 | 5.55 |
+| Arabic | 20.89 | 23.91 | 10.76 | 13.13 | 4.66 | 6.53 |
+| Hindi | 22.37 | 24.76 | 10.79 | 12.39 | 4.68 | 6.15 |
+| Turkish | 20.55 | 21.22 | 10.40 | 10.96 | 4.56 | 5.34 |
+| English | 20.41 | 24.09 | 10.49 | 12.36 | 4.60 | 6.23 |
+| English, code | 20.56 | 28.26 | 10.46 | 18.58 | 4.62 | 8.13 |
 
-The constants a board decides are not tuned for these six, and none has run on the 8 GB board or from a card.
+The same six on the 8 GB board (23 Dec 2026): each the tree's `RAM=8` image for a card built to read its file's name on the bench's card, started by a power cycle, sent over the header's pins to a loader on the card, the prompts over the port for programs, no display connected (`tests/logs/2026-12-23-pi5-8gb-q35-0.8b-vf1-tree.log`, `-q35-0.8b-mtp-vf2-tree.log`, `-q35-2b-vf3-tree.log`, `-q35-2b-mtp-vf4-tree.log`, `-q35-4b-vf5-tree.log`, `-q35-4b-mtp-vf6-tree.log`); every token is llama.cpp's for its file. Prompt and decode, tok/s:
+
+| Prompt, 8 GB | Tokens in | 0.8B | 0.8B with the head | 2B | 2B with the head | 4B | 4B with the head |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| phase1-cache-64 | 34 | 181.35 / 21.91 | 173.47 / 29.72 | 86.23 / 10.38 | 81.99 / 12.35 | 34.86 / 4.50 | 33.60 / 6.27 |
+| en-concise-64, which is `/bench` | 25 | 164.98 / 20.45 | 158.18 / 26.43 | 79.85 / 10.38 | 76.06 / 13.06 | 32.84 / 4.35 | 31.53 / 6.27 |
+| ru-utf8-64 | 31 | 178.08 / 20.41 | 170.58 / 22.80 | 85.64 / 10.30 | 81.47 / 12.27 | 34.64 / 4.43 | 33.38 / 5.08 |
+| logic-math-96 | 39 | 188.02 / 21.51 | 179.65 / 30.88 | 90.17 / 10.48 | 85.58 / 15.80 | 36.16 / 4.37 | 34.82 / 7.79 |
+| think-mode-192 | 20 | 156.29 / 22.77 | 151.15 / 35.93 | 76.43 / 10.93 | 73.26 / 18.01 | 31.44 / 4.66 | 30.40 / 7.86 |
+| numbers-48 | 69 | 197.57 / 23.47 | 188.08 / 35.85 | 93.46 / 10.84 | 88.38 / 18.11 | 37.17 / 4.61 | 35.61 / 8.78 |
+| long-prompt-32 | 711 | 210.04 / 19.75 | 198.57 / 29.29 | 100.17 / 10.31 | 93.99 / 11.83 | 38.95 / 4.22 | 37.22 / 6.28 |
+
+| Conversation, 8 GB, decode | 0.8B | 0.8B with the head | 2B | 2B with the head | 4B | 4B with the head |
+| --- | --- | --- | --- | --- | --- | --- |
+| edit, 4 turns | 23.04 | 30.89 | 11.25 | 15.63 | 4.65 | 6.79 |
+| email, 4 turns | 25.39 | 32.78 | 12.15 | 17.03 | 5.06 | 7.03 |
+| maths, 4 turns | 23.11 | 34.81 | 11.33 | 17.62 | 4.71 | 7.92 |
+| maths-think, 4 turns | 24.13 | 34.32 | 11.49 | 18.01 | 4.84 | 7.92 |
+
+None of the six has started from a card or through the boot loader on either board.
 
 The figures quoted elsewhere are the first row's. No other engine has been timed on either board: a like-for-like run of llama.cpp under Linux, as the Radxa fork has, is not done.
 
@@ -538,9 +557,9 @@ With llama.cpp's arithmetic (D26) that image is 2,576 bytes more again, 32,200: 
 
 The images for MiniCPM5 (D27, 21 Dec 2026) are 29,500 bytes for the 1B and for the 2B, as a card's and with `RAM=8` alike: 2,604 less than LFM3's. Per file, where LFM3's column differs: `smp.s` 1,300, `kernel.s` 3,674, `engine/cpm5mm.s` 5,792 where `engine/lfm3mm.s` is 3,312, `engine/lfm3x.s` 4,592, `engine/tokenizer.s` 1,564 (the 2B's 1,572), `engine/cpm5.s` 1,984 where `engine/lfm3.s` is 2,804, and no `engine/head2.s` (2,968) or `engine/lfm3out.s` (1,092). The kernel's 2,480 more buy the second kind of row, the vendor's 6-bit ones, in each of its three forms, the minima a Q4_K row has, and the embedding's rows and the rotation, which LFM3 has in other files. The 2B's tokenizer is 8 more, its cut before a number, which the sections' alignment takes up. (They were 29,868 and 29,884 until the last entry of 21 Dec 2026.)
 
-The images for Qwen3.5 (D28, 21 Dec 2026) are 35,880 bytes for the 0.8B, the 2B and the 4B, as a card's and with `RAM=8` alike: 6,380 more than MiniCPM5's. Per file, where MiniCPM5's differs: `smp.s` 1,328, `kernel.s` 3,612, `engine/cpm5mm.s` 7,472 where MiniCPM5's is 5,792, `engine/lfm3x.s` 6,292 where it is 4,592, `engine/tokenizer.s` 1,400, `engine/q35.s` 3,568 where `engine/cpm5.s` is 1,984, and `engine/q35x.s` 1,580. They buy a second kind of layer with its states (the 1,584 and the 1,580), the 5-bit rows in each of the kernel's three forms (1,680), and attention over heads of 256 with a gate (1,700: the sums of a head written out for that length, which is to be looked at again when a board times it). The other forms: 34,032 with `DISPLAY=0`, 37,640 for `DISK=usb` and 37,248 for `DISK=nvme` (35,792 and 35,400 without the screen), 31,908 for `BOARD=virt`. Since the two states (22 Dec 2026) each is 224 more, `engine/q35.s` 3,792: 36,104 as a card's, 37,864 for `DISK=usb`, 37,472 for `DISK=nvme`.
+The images for Qwen3.5 (D28, 21 Dec 2026) are 35,880 bytes for the 0.8B, the 2B and the 4B, as a card's and with `RAM=8` alike: 6,380 more than MiniCPM5's. Per file, where MiniCPM5's differs: `smp.s` 1,328, `kernel.s` 3,612, `engine/cpm5mm.s` 7,472 where MiniCPM5's is 5,792, `engine/lfm3x.s` 6,292 where it is 4,592, `engine/tokenizer.s` 1,400, `engine/q35.s` 3,568 where `engine/cpm5.s` is 1,984, and `engine/q35x.s` 1,580. They buy a second kind of layer with its states (the 1,584 and the 1,580), the 5-bit rows in each of the kernel's three forms (1,680), and attention over heads of 256 with a gate (1,700: the sums of a head written out for that length, which is to be looked at again when a board times it). The other forms: 34,032 with `DISPLAY=0`, 37,640 for `DISK=usb` and 37,248 for `DISK=nvme` (35,792 and 35,400 without the screen), 31,908 for `BOARD=virt`. Since the two states (22 Dec 2026) each is 224 more, `engine/q35.s` 3,792: 36,104 as a card's, 37,864 for `DISK=usb`, 37,472 for `DISK=nvme`. Since a pass's buffers are laid about the line of RAM's addresses (23 Dec 2026) each is 144 more, `engine/q35.s` 3,936: 36,248 as a card's, 38,008 for `DISK=usb`, 37,616 for `DISK=nvme`, 34,400 with `DISPLAY=0`.
 
-The images for Qwen3.5 with the head (D29, 22 Dec 2026; the branch `q35-mtp`) are 36,984 bytes for the 2B and for the 4B, as a card's and with `RAM=8` alike: 1,104 more than the plain ones'. Per file, where those differ: `engine/q35.s` 4,444 where it is 3,568 (the head's rows, its guesses, every row on through the last layer, a pass's logits in one read), `engine/q35x.s` 1,808 where it is 1,580 (rows of floats, and the head's first matrix on a pass's rows where the plain images have 8-bit rows on one vector), `smp.s` 1,348 (a job more) and `kernel.s` 3,616 (the head's guesses for the conversation's). With `DISK=usb` 38,808, with `DISK=nvme` 38,352, with `DISPLAY=0` 35,136. Since the guesses were tuned (22 Dec 2026) there are three, the 0.8B's with them, of 38,136 bytes, 2,032 more than the plain ones': `engine/q35.s` 5,188, `engine/cpm5mm.s` 7,824 where the plain images' is 7,472, `smp.s` 1,368; 39,896 with `DISK=usb`, 39,504 with `DISK=nvme`. What the bytes buy is in the log's entry of that day: each model writes faster with the head than without, and reads a prompt slower.
+The images for Qwen3.5 with the head (D29, 22 Dec 2026; the branch `q35-mtp`) are 36,984 bytes for the 2B and for the 4B, as a card's and with `RAM=8` alike: 1,104 more than the plain ones'. Per file, where those differ: `engine/q35.s` 4,444 where it is 3,568 (the head's rows, its guesses, every row on through the last layer, a pass's logits in one read), `engine/q35x.s` 1,808 where it is 1,580 (rows of floats, and the head's first matrix on a pass's rows where the plain images have 8-bit rows on one vector), `smp.s` 1,348 (a job more) and `kernel.s` 3,616 (the head's guesses for the conversation's). With `DISK=usb` 38,808, with `DISK=nvme` 38,352, with `DISPLAY=0` 35,136. Since the guesses were tuned (22 Dec 2026) there are three, the 0.8B's with them, of 38,136 bytes, 2,032 more than the plain ones': `engine/q35.s` 5,188, `engine/cpm5mm.s` 7,824 where the plain images' is 7,472, `smp.s` 1,368; 39,896 with `DISK=usb`, 39,504 with `DISK=nvme`. With the 144 of 23 Dec 2026, `engine/q35.s` 5,332: 38,280, 40,040 with `DISK=usb`, 39,648 with `DISK=nvme`, 36,368 with `DISPLAY=0`. What the bytes buy is in the log's entry of that day: each model writes faster with the head than without, and reads a prompt slower.
 
 The design's estimates, made before the code, are in `docs/DESIGN.md`, section 11; they are not limits (rule 2).
 
@@ -592,7 +611,7 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 | **The Qwen3-1.7B image for the Pi 5 with 8 GB started by the boot loader** (`make BOARD=rpi5 MODEL=1.7b RAM=8`, a scratch script at the console, 20 Dec 2026; D20) | The image the eleven checks passed with through the loader (27,960 bytes) as the card's `kernel_2712.img`, no loader between, the model's file on the card, `cmdline.txt` with `max_tokens=300 print_tokens=1`, no display: the banner, `/bench` twice and three conversations typed (edit, email, maths), a `/reboot` before each, the tokens compared | The reference's tokens in every turn (`tests/logs/2026-12-20-pi5-8gb-u1-card-1.7b.log`) |
 | MiniCPM5-1B and MiniCPM5-2B (`make MODEL=cpm5-1b test`, `test-qemu`, and with `MODEL=cpm5-2b`, 21 Dec 2026; D27). On the computer, no board | Against llama.cpp (D26's build) on the vendor's files: seven prompts' bytes and tokens at 1, 2, 3, 4 and 8 threads; every logit of the prompts at 1, 3 and 4 threads and of the six conversations to their last turn; the image under KVM, the prompts as boots, the session, the conversations typed, the two refusals; the model's routines against NumPy, natively and on an emulated Cortex-A76 | Match: 300 and 24 checks for each model |
 | MiniCPM5-1B and MiniCPM5-2B: the port for programs and an emulated Cortex-A76 (`make MODEL=cpm5-1b test-serial`, `test-a76`, and with `MODEL=cpm5-2b`, 21 Dec 2026). On the computer, no board | The port's protocol on the image under KVM with these models' recordings: the seven prompts, follow-up turns, cancel in a prompt and in a reply, bad frames, resync, 800 rounds of fuzz, 1,000 requests in a row, a full context, the text mode and the port off. The seven prompts at 4 threads on `qemu-aarch64 -cpu cortex-a76`: bytes, tokens and every logit against llama.cpp | Match: 11 and 14 checks for each model (`tests/logs/2026-12-21-host-cpm5-serial-a76.log`) |
-| Qwen3.5-0.8B, -2B and -4B (`make MODEL=q35-0.8b test`, `test-qemu`, and with `MODEL=q35-2b`, `q35-4b`, 21 Dec 2026; D28). On the computer, no board | Against llama.cpp (D26's build) on unsloth's Q4_K_M files: seven prompts' bytes and tokens at 1, 2, 3, 4 and 8 threads; every logit of the prompts at 1, 3 and 4 threads and of the six conversations to their last turn; two conversations again with two prompts taken back; the image under KVM, the prompts as boots, the session, the conversations typed, the two refusals (the 4B's file goes into QEMU in parts: 8.2 reads no initrd over 2 GiB); the models' routines against NumPy, natively and on an emulated Cortex-A76; the seven prompts' tokens and logits on an emulated Cortex-A76 (`test-a76`) | Match: 312 and 24 checks for each model (`tests/logs/2026-12-21-host-q35.log`), and 14 for each on the emulated core (`tests/logs/2026-12-21-host-q35-a76.log`) |
+| Qwen3.5-0.8B, -2B and -4B (`make MODEL=q35-0.8b test`, `test-qemu`, and with `MODEL=q35-2b`, `q35-4b`, 21 Dec 2026; D28). On the computer, no board | Against llama.cpp (D26's build) on unsloth's Q4_K_M files: seven prompts' bytes and tokens at 1, 2, 3, 4 and 8 threads; every logit of the prompts at 1, 3 and 4 threads and of the six conversations to their last turn; two conversations again with two prompts taken back; the image under KVM, the prompts as boots, the session, the conversations typed, the two refusals (the 4B's file goes into QEMU in parts: 8.2 reads no initrd over 2 GiB); the models' routines against NumPy, natively and on an emulated Cortex-A76; the seven prompts' tokens and logits on an emulated Cortex-A76 (`test-a76`) | Match: 312 and 24 checks for each model (`tests/logs/2026-12-21-host-q35.log`), and 14 for each on the emulated core (`tests/logs/2026-12-21-host-q35-a76.log`); with the changes of 23 Dec 2026 316 and 24 for each, 18 on the emulated core and 11 on the port for programs (`tests/logs/2026-12-23-host-q35-suites.log`) |
 | Qwen3.5-0.8B: the port for programs (`make MODEL=q35-0.8b test-serial`, 21 Dec 2026). On the computer, no board | The port's protocol on the image under KVM with this model's recordings, as MiniCPM5's row has it | Match: 11 checks (the same log) |
 | LFM3-1.7B with the table of the convolutions' places, for a turn that begins again (`make MODEL=lfm3 test`, `test-qemu`, `test-serial`, 21 Dec 2026). On the computer | D26's checks, and two conversations again with two prompts taken back, one of 7 tokens before the first turn and one of 130 before the last: the same logits as without them | Match: 282, 20 and 11 checks, and a prompt of 0 to 130 tokens taken back before a conversation's last turn leaves its logits (`tests/logs/2026-12-21-host-lfm3-places.log`); before the fix the two new checks failed, and a prompt of 11 tokens or more taken back changed the logits after it (`tests/logs/2026-12-21-host-lfm3-turn-again.log`, which is of the fix's first form) |
 | The same image on the 16 GB board (21 Dec 2026): sent through the loader on its card, built to read the card's `lfm3.asmbin` and the tree's in every other byte, the model read from the card | The eleven checks: five prompts and six conversations, the tokens against llama.cpp's | Match, every token (`tests/logs/2026-12-21-pi5-16gb-lfm3-w6-all.log`); timed against the image before the fix in "Speed" and the log's entry |
@@ -601,15 +620,16 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 | **The MiniCPM5 images started by the boot loader on the Pi 5 with 8 GB** (`RAM=8`, and `RAM=8 DISK=usb`; a scratch script at the console, 21 Dec 2026; D27) | Each image as the card's or the stick's `kernel_2712.img`, no loader between: `/bench` twice, then three conversations of four turns typed after a `/reboot` each | llama.cpp's tokens in every turn, both models, from the card and from the stick; the rates as through the loader (`tests/logs/2026-12-21-pi5-8gb-cpm5-1b-g1-stick.log`, `-1b-g2-card.log`, `-2b-c1-stick.log`, `-2b-c2-card.log`) |
 | LFM3 and MiniCPM5: the tokenizer against llama.cpp's beyond the prompts (22 Dec 2026). On the computer | Four texts' ids recorded from llama.cpp for each of the six llama.cpp models and compared by `tests/parity.py`: the ideographs of Unicode 15.1 before an apostrophe, pairs of rank 2^18 and above, marks and numbers, what follows an apostrophe. And 1,500 random texts each for LFM3 and both MiniCPM5 against llama.cpp's tokenizer (a scratch script) | Match: the texts in each model's `make test`, and none of the 1,500 differs (`tests/logs/2026-12-22-host-tokenizer-classes.log`) |
 | The new LFM3 and MiniCPM5 files, and LFM3's image with a rank of 19 bits, on the 16 GB board (21 Dec 2026) | Five prompts and a conversation, the tokens against llama.cpp's, through the loader from the stick, before and after in turn, twice round | Match, every token, in all fourteen runs (`tests/logs/2026-12-21-pi5-16gb-lfm3-ta1-cl_o.log` to `-ta6-cl_x.log`, `-cpm5-1b-tb1-c1_o.log` to `-tb4-c1_n.log`, `-cpm5-2b-tc1-c2_o.log` to `-tc4-c2_n.log`); the rates in the log's entry |
-| **Qwen3.5-0.8B, -2B and -4B on the Pi 5 with 16 GB** (`make BOARD=rpi5 MODEL=q35-0.8b DISK=usb`, `tests/hw.py` with `REFS=q35-0.8b`, and the 2B's and the 4B's, 22 Dec 2026; D28) | Seven prompts and the six conversations, each image built to read its file's name on the stick and the tree's in every other byte, sent through the loader, the model read from the stick; 4 cores at 2.9 GHz, no display connected. The prompt of 711 tokens typed at the console. First with four states, then again with two | Match, all thirteen for each model, both times (`tests/logs/2026-12-22-pi5-16gb-q35-0.8b-y2-all.log`, `-2b-y2-all.log`, `-4b-y2-all.log`; with two states `-q35-0.8b-ua1-qn08-all.log`, `-q35-2b-ua3-qn2b-all.log`, `-q35-4b-ua5-qn4b-all.log`) |
-| Qwen3.5-0.8B, -2B and -4B with the head (`make MODEL=q35-2b-mtp test`, `test-qemu`, `test-a76`, `test-serial`, and with `MODEL=q35-0.8b-mtp`, `q35-4b-mtp`, 22 Dec 2026; D29; the branch `q35-mtp`). On the computer, no board | Against llama.cpp (D26's build) on unsloth's MTP files, greedy, without its draft: Qwen3.5's checks, the reply decoded a token with the head's guesses a pass, so every row of every pass is held to llama.cpp's logits; the image under KVM, the prompts as boots, the session, the conversations typed; the seven prompts on an emulated Cortex-A76; the port for programs. Of the head, which has no oracle: that half its guesses over the prompts are the token that came, and its routines against NumPy | Match: 319, 24, 19 and 11 checks for each of the three; 1,490 of the 0.8B's 2,090 guesses, 1,485 of the 2B's 2,095 and 1,620 of the 4B's 2,150 are the token that came (`tests/logs/2026-12-22-host-q35-two-states.log`; the first images' `tests/logs/2026-12-22-host-q35-mtp.log`) |
-| **Qwen3.5-0.8B, -2B and -4B with the head on the Pi 5 with 16 GB** (`make BOARD=rpi5 MODEL=q35-2b-mtp DISK=usb`, `tests/hw.py` with `REFS=q35-2b-mtp`, and the 0.8B's and the 4B's, 22 Dec 2026; D29) | Seven prompts and the six conversations, each image built to read its file's name on the stick and the tree's in every other byte, sent through the loader; 4 cores at 2.9 GHz, no display connected. Before it, the 2B's first image with the head, five prompts and a conversation, twice | Match, all thirteen for each, every token llama.cpp's (`tests/logs/2026-12-22-pi5-16gb-q35-0.8b-mtp-ua2-fa08-all.log`, `-q35-2b-mtp-ua4-fa2b-all.log`, `-q35-4b-mtp-ua6-fa4b-all.log`; the first image `-q35-2b-mtp-ma2-qc2.log`, `-mtp-ma4-qc2.log`); the rates against the plain images' under Speed |
+| **Qwen3.5-0.8B, -2B and -4B on the Pi 5 with 16 GB** (`make BOARD=rpi5 MODEL=q35-0.8b DISK=usb`, `tests/hw.py` with `REFS=q35-0.8b`, and the 2B's and the 4B's, 22 Dec 2026; D28) | Seven prompts and the six conversations, each image built to read its file's name on the stick and the tree's in every other byte, sent through the loader, the model read from the stick; 4 cores at 2.9 GHz, no display connected. The prompt of 711 tokens typed at the console. First with four states, then again with two | Match, all thirteen for each model, both times (`tests/logs/2026-12-22-pi5-16gb-q35-0.8b-y2-all.log`, `-2b-y2-all.log`, `-4b-y2-all.log`; with two states `-q35-0.8b-ua1-qn08-all.log`, `-q35-2b-ua3-qn2b-all.log`, `-q35-4b-ua5-qn4b-all.log`; again with the changes of 23 Dec 2026 `tests/logs/2026-12-23-pi5-16gb-q35-0.8b-ya3-rd08.log`, `-q35-2b-ya5-rd2b.log`, `-q35-4b-ya7-rd4b.log`) |
+| Qwen3.5-0.8B, -2B and -4B with the head (`make MODEL=q35-2b-mtp test`, `test-qemu`, `test-a76`, `test-serial`, and with `MODEL=q35-0.8b-mtp`, `q35-4b-mtp`, 22 Dec 2026; D29; the branch `q35-mtp`). On the computer, no board | Against llama.cpp (D26's build) on unsloth's MTP files, greedy, without its draft: Qwen3.5's checks, the reply decoded a token with the head's guesses a pass, so every row of every pass is held to llama.cpp's logits; the image under KVM, the prompts as boots, the session, the conversations typed; the seven prompts on an emulated Cortex-A76; the port for programs. Of the head, which has no oracle: that half its guesses over the prompts are the token that came, and its routines against NumPy | Match: 319, 24, 19 and 11 checks for each of the three; 1,490 of the 0.8B's 2,090 guesses, 1,485 of the 2B's 2,095 and 1,620 of the 4B's 2,150 are the token that came (`tests/logs/2026-12-22-host-q35-two-states.log`; the first images' `tests/logs/2026-12-22-host-q35-mtp.log`; with the changes of 23 Dec 2026 the same four counts for each, `tests/logs/2026-12-23-host-q35-suites.log`) |
+| **Qwen3.5-0.8B, -2B and -4B with the head on the Pi 5 with 16 GB** (`make BOARD=rpi5 MODEL=q35-2b-mtp DISK=usb`, `tests/hw.py` with `REFS=q35-2b-mtp`, and the 0.8B's and the 4B's, 22 Dec 2026; D29) | Seven prompts and the six conversations, each image built to read its file's name on the stick and the tree's in every other byte, sent through the loader; 4 cores at 2.9 GHz, no display connected. Before it, the 2B's first image with the head, five prompts and a conversation, twice | Match, all thirteen for each, every token llama.cpp's (`tests/logs/2026-12-22-pi5-16gb-q35-0.8b-mtp-ua2-fa08-all.log`, `-q35-2b-mtp-ua4-fa2b-all.log`, `-q35-4b-mtp-ua6-fa4b-all.log`; the first image `-q35-2b-mtp-ma2-qc2.log`, `-mtp-ma4-qc2.log`; again with the changes of 23 Dec 2026 `tests/logs/2026-12-23-pi5-16gb-q35-0.8b-mtp-ya4-rd08m.log`, `-q35-2b-mtp-ya6-rd2bm.log`, `-q35-4b-mtp-ya8-rd4bm.log`); the rates against the plain images' under Speed |
+| **Qwen3.5's six images on the Pi 5 with 8 GB** (`make BOARD=rpi5 MODEL=q35-0.8b RAM=8` and the five others', 23 Dec 2026; D28, D29) | Seven prompts and four conversations (edit, email, maths, maths-think) over the port for programs, each image built to read its file's name on the bench's card and the tree's in every other byte, started by a power cycle and sent over the header's pins to a loader on the card; 4 cores at 2.9 GHz, no display connected | Match, all eleven for each of the six, every token llama.cpp's (`tests/logs/2026-12-23-pi5-8gb-q35-0.8b-vf1-tree.log`, `-q35-0.8b-mtp-vf2-tree.log`, `-q35-2b-vf3-tree.log`, `-q35-2b-mtp-vf4-tree.log`, `-q35-4b-vf5-tree.log`, `-q35-4b-mtp-vf6-tree.log`) |
 
 ## Not verified
 
 - The image for LFM3-1.7B with our head (`MODEL=lfm3-mtp`, D31, 23 Dec 2026; the branch `lfm3-mtp`) on a board: it has run on the computer only. Whether the file with the head and its copies fit where each board's image puts them, the bounds on a guess's lead, how many rows a guess is read from, and every speed.
-- The images for Qwen3.5 with the head (D29, 22 Dec 2026; the branch `q35-mtp`): each of the three has run on the 16 GB board through the loader, seven prompts and six conversations, the model read from a stick. None on the 8 GB board, from a card or started by the boot loader. How many guesses a pass takes and the bounds a guess is sent by were picked on the 16 GB board and are not timed on the other. The head has no oracle: what its guesses should be is held by nothing but how often they are right. Whether a file with the head writes better or worse replies than the plain file is not measured. Why the 0.8B with the head reads a prompt 14% slower than the plain image on the board, where the computer has 0 to 3%, is not found.
-- The images for Qwen3.5-0.8B, -2B and -4B (D28, 21 Dec 2026) on a board: each has run on the 16 GB board through the loader, the model read from a stick, and given llama.cpp's tokens for its seven prompts and six conversations (22 Dec 2026). Not the 8 GB board, not from a card, none started by the boot loader. What a board decides is untimed: where the file and its copies lie, the 4B's one copy on the 8 GB board, the weights a batch opens at a time, the cores a decoded token takes. On the computer the 2B's and the 4B's port for programs (`test-serial`) is not run; `make MODEL=q35-4b run` cannot start with QEMU 8.2, which reads no initrd over 2 GiB (`tests/qemu.py` gives it the file in parts).
+- The images for Qwen3.5 with the head (D29, 22 Dec 2026): each of the three has run on both boards through a loader, the model read from a stick on the 16 GB board and from a card on the 8 GB one (there seven prompts and four conversations with the tree's image; trip-full and hash-full on scratch builds of its code only). None started from a card or by the boot loader. How many guesses a pass takes and the bounds a guess is sent by were picked on the 16 GB board and are not swept on the other. The head has no oracle: what its guesses should be is held by nothing but how often they are right. Whether a file with the head writes better or worse replies than the plain file is not measured. Another rule for the guesses, faster over a sample and slower on some replies, is timed and not in (the log, 23 Dec 2026).
+- The images for Qwen3.5-0.8B, -2B and -4B (D28, 21 Dec 2026) on a board: each has run on both boards through a loader and given llama.cpp's tokens for its seven prompts and its conversations (the 8 GB board, 23 Dec 2026: four of the six conversations with the tree's image). Not from a card, none started by the boot loader. Why one load in three of the plain 0.8B on the 8 GB board decodes 0.6% lower than the others is not found. Timed and not in (the log, 23 Dec 2026): a part of the 4B's file a third time on the 8 GB board, and the 0.8B's 6-bit rows 8,192 at a time with the head. `make MODEL=q35-4b run` cannot start with QEMU 8.2, which reads no initrd over 2 GiB (`tests/qemu.py` gives it the file in parts).
 - The image for LFM3-1.7B with the table of the convolutions' places (21 Dec 2026): it has run through the loader on the 16 GB board, the eleven checks. Not on the 8 GB board, whose speeds in "Speed" and in the README are of the image before it; not started by the boot loader on either; and no prompt has been stopped on a board with it: that is held on the computer. What follows here is of the image before it too.
 - The images for MiniCPM5-1B and MiniCPM5-2B (D27, 21 Dec 2026) started by the boot loader on the 16 GB board: there they have run through the loader only. Started by the boot loader they have run on the 8 GB board only, from a card and from a stick (21 Dec 2026): not from an SSD. Those starts were of the images before the three changes of 21 Dec 2026 (the two-row 6-bit kernel, the one quantising job and the 1B's step, attention's `madn`); the images since have run on either board through the loader only. `DISK=nvme` and `DISPLAY=0` builds of them, and the port for programs on a board's pins (its suite passes on the computer).
 - The image for LFM3-1.7B since attention's `madn` (21 Dec 2026) started by the boot loader on either board: it has run through the loader on both, the eleven checks on each; what follows here is of the image before it.
@@ -4688,6 +4708,216 @@ Fourteen prompts of one sentence, each in its language, 96 tokens of reply; deco
 *The other images.* Qwen3's 44, LFM3's 14 and MiniCPM5's 28 are byte for byte what they were, each built from the commit before and from this one.
 
 *Not done.* The 8 GB board, a card, a start by the boot loader, for any of the six. The constants a board decides (where the file and its copies lie, the chunks, the cores a decoded token takes) are still MiniCPM5's or first guesses. Why the 0.8B with the head reads a prompt 14% slower on the board. German and Polish. Whether a file with the head writes better or worse replies than the plain file: only speed is measured. The fourteen prompts in the tree's own tests.
+
+**Qwen3.5: a pass's buffers lie about a line of RAM's addresses, and a supply that sagged under a long prompt (23 Dec 2026; D28, D29).** Tim Ellis, of what the entry before left open: "all these should really be fixed by now. fix them FIRST before merging". And of each board's supply: "boosted 0.2v, power cycled, go", "16gb boosted 0.2v, power cycled, go".
+
+*What was found.* The entry before could not say why the 0.8B with the head reads a prompt 14% slower on the board than the plain 0.8B. It is where a pass's buffers lie. `model_init` takes the 48 rows (BATCH) of a pass's buffers from the arena after the last copy of the file, so a file of another size puts them elsewhere; and the lines of D11, within which two streams hold each other up, count for the buffers as for the weights: every 2 GiB from an even GiB on the 16 GB board, every 1 GiB on the 8 GB one. The plain 0.8B's rows on the 16 GB board lay with 20.6 of the 48 below the 10 GiB line, by where its file ends; the head's lay all on one side. The plain image built with its rows where the head's lie reads the first prompt at 162.67 tok/s where it reads 179.24 (`tests/logs/2026-12-22-pi5-16gb-q35-0.8b-xe1-xu1.log`), and odd lines and half lines do nothing (`-xh1-yd1.log`, `-xh2-yd2.log`).
+
+The plain 0.8B with a given count of its 48 rows below the line, scratch builds that take the count as a constant; the first prompt (34 tokens) and the long one (711), prompt tok/s, and the long one's decode. The 16 GB board, the 10 GiB line (`-xg1-yb1.log` to `-xg7-yc2.log`; 20.6 is the tree before this, `-xf1-ya0.log`); the 8 GB board, a 1 GiB line (`tests/logs/2026-12-23-pi5-8gb-q35-0.8b-wt1-v8-r4.log` to `-wt11-v8-a6.log`):
+
+| Rows below | 16 GB: 34 tokens | 711 tokens | decode | 8 GB: 34 tokens | 711 tokens | decode |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 163.24 | 188.40 | 19.25 | 164.18 | 189.56 | 19.47 |
+| 4 | | | | 168.60 | 194.18 | 19.81 |
+| 8, 9 on the 16 GB | 173.37 | 199.37 | 19.59 | 172.84 | 198.39 | 19.76 |
+| 12 | | | | 176.82 | 202.93 | 19.73 |
+| 16, 15 on the 16 GB | 178.19 | 204.69 | 19.57 | 179.13 | 207.21 | 19.72 |
+| 20.6 | 179.38 | 208.97 | 19.59 | 180.74 | 210.81 | 19.72 |
+| 24 | 178.59 | 210.56 | 19.54 | 180.15 | 212.30 | 19.71 |
+| 28, 29 on the 16 GB | 176.11 | 210.32 | 19.63 | 178.61 | 212.58 | 19.69 |
+| 34, 37 on the 16 GB | 171.30 | 206.00 | 19.55 | 173.80 | 210.36 | 19.71 |
+| 40 | | | | 173.33 | 205.50 | 19.74 |
+| 47, 48 on the 16 GB | 171.26 | 195.73 | 19.74 | 173.91 | 199.69 | 19.84 |
+
+A prompt of a few rows is best with about 20 below, a long one with 24 to 28; a reply is the same for any count but none.
+
+*The rule* (`engine/q35.s`, all six Qwen3.5 images; `SPLIT` and `LINE`). Before the 48 rows are taken, `model_init` steps the arena on by whole pages, so that 20 of them lie below the next line and 28 above: a line every 2 GiB, every 1 GiB with `RAM=8`. Where the arena has no such line with 512 MiB after it nothing is stepped over, which is the emulator's memory and the tests' (`tests/run.s` gives `g_arena` no end). Whole pages, so a buffer's place in its page is what it was.
+
+*On the boards.* Prompt and decode, tok/s, the tree before and with the rule; no display connected to either board. The 16 GB board: the tree's `DISK=usb` image built to read its file's name, through the loader, the stick LLMUSB in a blue socket; the 0.8B's and the 2B's `-xi1-zc08m.log` to `-xi8-zg2b.log` (22 Dec), the 4B's with a line of the board's state after each reply, the firmware's throttled word 0x0 in every one (`tests/logs/2026-12-23-pi5-16gb-q35-4b-xo1-zs4b.log`, `-xo7-zi4b.log`, `-q35-4b-mtp-xo2-zs4bm.log`, `-xo8-zi4bm.log`).
+
+| 16 GB | phase1-cache-64 | think-mode-192 | long-prompt-32 |
+| --- | --- | --- | --- |
+| 0.8B | 179.24 / 21.65 | 150.70 / 22.56 | 209.10 / 19.58 |
+| with the rule | 179.20 / 21.64 | 150.64 / 22.56 | 208.73 / 19.55 |
+| 0.8B with the head | 154.95 / 28.39 | 136.38 / 33.87 | 177.17 / 27.95 |
+| with the rule | 171.23 / 29.26 | 146.07 / 35.00 | 197.38 / 28.84 |
+| 2B | 81.00 / 10.26 | 71.90 / 10.80 | 93.92 / 10.19 |
+| with the rule | 85.61 / 10.34 | 74.37 / 10.93 | 98.77 / 10.27 |
+| 2B with the head | 77.19 / 12.17 | 69.33 / 17.66 | 87.96 / 11.71 |
+| with the rule | 81.58 / 12.37 | 71.34 / 17.97 | 93.02 / 11.83 |
+| 4B | 33.38 / 4.69 | 30.37 / 4.82 | 37.25 / 4.39 |
+| with the rule | 34.57 / 4.74 | 31.36 / 4.87 | 38.71 / 4.44 |
+| 4B with the head | 32.26 / 6.48 | 29.32 / 8.10 | 35.70 / 6.44 |
+| with the rule | 33.39 / 6.58 | 30.36 / 8.23 | 37.13 / 6.54 |
+
+The plain 0.8B there lay at 20.6 rows already and is what it was. The 4B's other four prompts, before and with the rule: plain en-concise-64 31.66 / 4.53 and 32.75 / 4.58, ru-utf8-64 33.38 / 4.63 and 34.65 / 4.67, logic-math-96 34.77 / 4.53 and 35.98 / 4.58, numbers-48 35.64 / 4.78 and 37.02 / 4.83; with the head 30.52 / 6.48 and 31.62 / 6.58, 32.19 / 5.44 and 33.38 / 5.50, 33.53 / 7.98 and 34.84 / 8.12, 34.25 / 8.95 and 35.54 / 9.13.
+
+The 8 GB board, the first time these models ran on it: scratch builds of the tree's `RAM=8` image for a card, with two frames added to the port for programs (one restarts the board, one returns the temperature, the clock, the firmware's throttled word and the fan's turns), sent over the header's pins to a loader on the card LLMASM; so the tree's code and not its bytes. Every text is llama.cpp's, the throttled word 0x0 after every prompt (`tests/logs/2026-12-22-pi5-8gb-q35-0.8b-ws1-s808.log` to `2026-12-23-pi5-8gb-q35-4b-mtp-ws12-f1h-4bm.log`, the odd numbers the tree before, the even with the rule).
+
+| 8 GB | phase1-cache-64 | think-mode-192 | long-prompt-32 |
+| --- | --- | --- | --- |
+| 0.8B | 161.86 / 21.51 | 139.64 / 22.24 | 186.81 / 19.46 |
+| with the rule | 179.93 / 21.86 | 150.99 / 22.77 | 209.93 / 19.74 |
+| 0.8B with the head | 153.58 / 28.51 | 134.15 / 34.14 | 175.64 / 28.28 |
+| with the rule | 171.41 / 29.41 | 143.92 / 35.46 | 197.50 / 29.04 |
+| 2B | 81.22 / 10.29 | 71.86 / 10.81 | 93.94 / 10.22 |
+| with the rule | 85.89 / 10.38 | 74.37 / 10.94 | 99.58 / 10.31 |
+| 2B with the head | 77.34 / 12.11 | 69.02 / 17.52 | 87.71 / 11.61 |
+| with the rule | 81.67 / 12.27 | 71.21 / 17.81 | 93.61 / 11.77 |
+| 4B | 33.41 / 4.43 | 30.21 / 4.59 | 37.38 / 4.16 |
+| with the rule | 34.66 / 4.50 | 31.25 / 4.66 | 38.86 / 4.22 |
+| 4B with the head | 32.34 / 6.16 | 29.24 / 7.72 | 35.85 / 6.16 |
+| with the rule | 33.49 / 6.27 | 30.20 / 7.86 | 37.22 / 6.28 |
+
+What is left of the head's cost on a prompt, with the rule: 3% for the 4B, 4% for the 0.8B and 5% for the 2B, which is the head's rows at every position of it.
+
+*The supply.* The 4B's long prompt did not repeat on the 16 GB board: 36.04 and 30.54 tok/s from one image, run after run (`tests/logs/2026-12-23-pi5-16gb-q35-4b-xm1-zs4b.log`, `-xm2-zs4b.log`). The image was given a line of the board's state after a reply, from the firmware's mailbox: 57 C, the clock 2.9 GHz as set and as measured, the fan turning, and the throttled word 0x50000, which is an under-voltage and a throttling since the start. The 8 GB board had shown the same the evening before, the 2B's long prompt at 76.93 tok/s with that word (`tests/logs/2026-12-22-pi5-8gb-q35-2b-we3-s82c.log`), and was cured by 0.2 V more at the supply, 93.96 and the word 0x0 (`-wh1-s82c.log`); so was this one: 37.25 twice, the word 0x0 (`-xn1-zs4b.log`, `-xn2-zs4b.log`). A reply is held by memory and hides it, and so does a short prompt: 33.37 / 4.69 before and 33.40 / 4.69 after for the first (`-xm3-zs4b.log`, `-xn3-zs4b.log`). So the 4B's long prompt in the entries and the table before this, 33.89 / 4.39 and with the head 33.56 / 6.43, was read through a sag: it is 37.25 / 4.39 and 35.70 / 6.44 for that tree. The other models' long prompts were not touched: 209.34 / 19.56, 176.66 / 28.04, 94.05 / 10.18 and 87.64 / 11.70 after the raise for the 0.8B, the 0.8B with the head, the 2B and the 2B with it (`-xo5-zs08.log`, `-xo6-zs08m.log`, `-xo3-zs2b.log`, `-xo4-zs2bm.log`), which is what they were. `tests/hw.py` does not read the word; a prompt's figure from either board counts with it read.
+
+*What holds it.* On the computer, a tree of the commit before with the change: `make test` 316 checks for each plain model and 319 for each with the head, `make test-qemu` 24 for each of the six, none failed. Every image built from the commit before and from this one: Qwen3's 44, LFM3's 14 and MiniCPM5's 28 byte for byte what they were.
+
+*Size.* 64 bytes on each Qwen3.5 image: 36,168 for a plain one and 38,200 with the head, as a card's and with `RAM=8`. `engine/q35.s` 3,860 where it was 3,792, and 5,256 where it was 5,188 with the head. It buys 3 to 12% of a prompt on the images whose rows lay on one side of a line, which is every one but the plain 0.8B on the 16 GB board, and 1 to 3% of a reply.
+
+*Not done.* The README's speeds and the table by prompt above are the tree's before this and wait for one timing of the tree's images when the other open items are in. A prompt pass placed by its own length (the long prompt would take 24 rows or more): tried in three forms, each lowered some figure of some image, not in. Whether LFM3's, MiniCPM5's and the 1.7B's buffers lie well was never asked: their images are not touched. The 8 GB board with the tree's own bytes, a card, a start by the boot loader.
+
+**Qwen3.5: a short prompt's pass lies about the line too (23 Dec 2026; D28, D29).** Tim Ellis, of placing a pass by its length: "lets do it as if it gains it gains. if it doesnt we leave it out. it has to be an overall gain. performance but not at a loss of quality."
+
+*What changed* (`engine/q35.s`, `mid`; all six Qwen3.5 images). The entry before puts 20 of a pass's 48 rows of buffers below a line of RAM's addresses. A pass takes its rows from the first, so a prompt of 20 tokens or fewer lay wholly below the line, as every pass did before the rule. Such a pass now takes the rows of which 9 in 16 lie below the line. A longer pass, and a decoded token's with its guesses, lie where they did.
+
+*Tried first and not in.* Every pass centred on the line, and 9 in 16 of every prompt pass's rows below it: each gained the short prompt and the long one, and each lowered some figure twice over, the 0.8B with the head's decode by up to 2% (think-mode-192 at 34.66 tok/s where it is 35.24: `tests/logs/2026-12-23-pi5-16gb-q35-0.8b-mtp-xk1-zg08m.log`, `-xk2-za08m.log`, `-xk3-zb08m.log`) and its prompt of 69 tokens by 0.4% (`tests/logs/2026-12-23-pi5-16gb-q35-0.8b-mtp-xp1-zi08m.log` and `-xp3-zi08m.log` against `-xp2-zd08m.log`: 187.52 and 187.21 tok/s, 186.61 with the form). So only the passes the rule had left on one side are moved.
+
+*On the boards.* think-mode-192, whose prompt is 20 tokens; prompt and decode, tok/s, the commit before and with the change, runs one after another, no display, the throttled word 0x0 in every one. The 16 GB board: the tree's `DISK=usb` image built to read its file's name and to print a line of the board's state, through the loader (`tests/logs/2026-12-23-pi5-16gb-q35-0.8b-mtp-xt1-zi08m.log` to `-q35-4b-xt14-zf4b.log`, `zi` the commit before and `zf` the change; the 4B's before are `-q35-4b-mtp-xp15-zi4bm.log` and `-q35-4b-xp16-zi4b.log`). The 8 GB board: scratch builds of the `RAM=8` image as the entry before describes (`tests/logs/2026-12-23-pi5-8gb-q35-0.8b-va1-f1-08.log` to `-q35-4b-mtp-va16-f3h-4bm.log`, `f1` the commit before and `f3` the change).
+
+| think-mode-192 | 16 GB before | 16 GB with it | 8 GB before | 8 GB with it |
+| --- | --- | --- | --- | --- |
+| 0.8B | 151.15 / 22.56 | 156.19 / 22.55 | 151.51 / 22.77 | 156.49 / 22.78 |
+| 0.8B with the head | 146.43 / 35.22 | 150.24 / 35.25 | 144.90 / 35.45 | 149.58 / 35.42 |
+| 2B | 74.51 / 10.93 | 76.11 / 10.90 | 74.39 / 10.94 | 76.14 / 10.94 |
+| 2B with the head | 71.26 / 17.93 | 72.92 / 17.93 | 71.18 / 17.81 | 73.12 / 17.82 |
+| 4B | 31.38 / 4.88 | 31.61 / 4.88 | 31.20 / 4.65 | 31.44 / 4.66 |
+| 4B with the head | 30.29 / 8.23 | 30.44 / 8.24 | 30.19 / 7.86 | 30.37 / 7.86 |
+
+The other six prompts are the commit before's to within what it reads against itself, 0.2% on either board, and no figure is the lower in both of two pairs. The 0.8B's were run twice on each board; the first run of a session reads high (the plain 0.8B's first prompt on the 8 GB board: 181.30 and then 179.79 with the change, 180.26 and 180.28 in the second pair).
+
+*What holds it.* On the computer, a tree of the commit before with the change: `make test` 316 checks for each plain model and 319 for each with the head, `make test-qemu` 24 for each of the six, none failed. Qwen3's 44 images, LFM3's 14 and MiniCPM5's 28 are byte for byte what they were.
+
+*Size.* 80 bytes on each Qwen3.5 image: 36,248 for a plain one and 38,280 with the head. `engine/q35.s` 3,936 where it was 3,860, and 5,332 where it was 5,256 with the head. It buys 2 to 4% of a prompt of 20 tokens or fewer on the 0.8B and the 2B and under 1% on the 4B: a turn of a conversation after the first is seldom longer.
+
+*Not done.* A long prompt, which would take 24 rows or more below the line: both forms that gave it that lowered something else.
+
+**Qwen3.5 with the head: the 6-bit rows opened 12,288 at a time (23 Dec 2026; D29).** Tim Ellis: "all these should really be fixed by now. fix them FIRST before merging".
+
+*What changed* (`engine/cpm5mm.s`, `CHUNK6` and `SCR6`; the 0.8B's and the 2B's images with the head). The prompt's kernel opens the rows packed six bits to the weight a chunk at a time: 16,384 weights, MiniCPM5's value, taken over untimed. With the head a decoded token's pass has up to four rows and goes through that kernel, so the chunk is in every token of a reply. It is 12,288 in those two images, which is two of the 2B's widest rows, and the scratch 16,384 where it was 24,576. The plain images keep theirs, the 4B's two keep 20,480 (two of its rows), and every one of them is byte for byte.
+
+*On the boards.* Prompt and decode, tok/s, before and with the change, runs one after another on the code of the commit before the short pass's, no display, the throttled word 0x0 in every one. The 16 GB board (`tests/logs/2026-12-23-pi5-16gb-q35-0.8b-mtp-xu1-zi08m.log`, `-xu2-w8c6am.log`, again `-xu4-zi08m.log`, `-xu5-w8c6am.log`; the 2B `-q35-2b-mtp-xu6-zi2bm.log`, `-xu7-w2c6am.log`, again `-xv9-zi2bm.log`, `-xv8-w2c6am.log`) and the 8 GB one (`tests/logs/2026-12-23-pi5-8gb-q35-0.8b-mtp-vb1-f1h-08m.log`, `-vb2-c6h-08m.log`, again `-vb3-f1h-08m.log`, `-vb4-c6h-08m.log`; the 2B `-q35-2b-mtp-vb5-f1h-2bm.log`, `-vb6-c6h-2bm.log`):
+
+| 0.8B with the head | 16 GB before | 16 GB with it | 8 GB before | 8 GB with it |
+| --- | --- | --- | --- | --- |
+| phase1-cache-64 | 171.08 / 29.23 | 171.64 / 29.50 | 171.09 / 29.44 | 172.12 / 29.69 |
+| en-concise-64 | 157.75 / 25.97 | 159.02 / 26.26 | 156.16 / 26.25 | 158.17 / 26.46 |
+| ru-utf8-64 | 168.87 / 22.41 | 170.92 / 22.72 | 168.67 / 22.60 | 170.27 / 22.80 |
+| logic-math-96 | 178.53 / 30.28 | 179.06 / 30.69 | 178.50 / 30.44 | 179.27 / 30.87 |
+| think-mode-192 | 145.93 / 35.02 | 147.01 / 35.66 | 144.76 / 35.45 | 146.04 / 35.94 |
+| numbers-48 | 186.96 / 35.31 | 188.22 / 35.65 | 186.98 / 35.49 | 188.21 / 35.88 |
+| long-prompt-32 | 196.86 / 28.87 | 197.52 / 29.08 | 197.55 / 29.03 | 198.15 / 29.30 |
+
+| 2B with the head | 16 GB before | 16 GB with it | 8 GB before | 8 GB with it |
+| --- | --- | --- | --- | --- |
+| phase1-cache-64 | 81.37 / 12.38 | 81.77 / 12.46 | 81.70 / 12.25 | 81.97 / 12.34 |
+| en-concise-64 | 76.06 / 13.06 | 76.34 / 13.15 | 75.74 / 12.97 | 76.02 / 13.06 |
+| ru-utf8-64 | 81.21 / 12.29 | 81.40 / 12.36 | 81.36 / 12.18 | 81.43 / 12.26 |
+| logic-math-96 | 84.74 / 15.79 | 84.92 / 15.93 | 85.15 / 15.65 | 85.49 / 15.78 |
+| think-mode-192 | 71.36 / 17.97 | 71.72 / 18.16 | 71.22 / 17.81 | 71.42 / 18.00 |
+| numbers-48 | 87.67 / 18.01 | 88.20 / 18.25 | 88.08 / 17.90 | 88.38 / 18.10 |
+| long-prompt-32 | 93.39 / 11.86 | 93.60 / 11.92 | 93.65 / 11.78 | 93.87 / 11.81 |
+
+The repeats say the same: no figure of either image is the lower with the change in any pair, on either board.
+
+*What holds it.* On the computer, this tree: `make test` 319 checks and `make test-qemu` 24 for each of the two, none failed. Every image built from the commit before and from this one: the 28 of the 0.8B and the 2B with the head differ, at the same length; Qwen3's 44, LFM3's 14, MiniCPM5's 28, the plain Qwen3.5 images' 42 and the 4B with the head's 14 are byte for byte.
+
+*Size.* No byte.
+
+*Not done.* 8,192 for the 0.8B, two of its own rows: higher again on the 16 GB board (171.08 / 29.23 to 172.16 / 29.74 on the first prompt, think-mode-192's decode 36.13; `-q35-0.8b-mtp-xu3-w8c6cm.log`), but `tests/q35_kernel.py` gives every model's kernel rows of the 2B's width, which a chunk of 8,192 does not hold, so it waits for a word on narrowing that check to the model's own widths. The 4B at 18,432 does not assemble (an immediate out of range) and is left at 20,480. The two changes of this morning on one board together: with the README's timing.
+
+**Qwen3.5: the tree's images timed on both boards for the README (23 Dec 2026; D28, D29).** Tim Ellis, of what the branch still owed: "all these should really be fixed by now. fix them FIRST before merging", and of timing again after a change of code: "yes". Three changes went in on 23 Dec (the three entries before); the README's rows and the tables under Speed were the tree's of 22 Dec.
+
+*The 16 GB board.* The six images of the commit before, each the tree's `DISK=usb` image built to read its file's name (38,008 bytes, and 40,040 with the head), sent through the loader, the model read from the stick LLMUSB, no display connected: the seven prompts and the six conversations, every token llama.cpp's (`tests/logs/2026-12-23-pi5-16gb-q35-0.8b-ya3-rd08.log`, `-q35-0.8b-mtp-ya4-rd08m.log`, `-q35-2b-ya5-rd2b.log`, `-q35-2b-mtp-ya6-rd2bm.log`, `-q35-4b-ya7-rd4b.log`, `-q35-4b-mtp-ya8-rd4bm.log`). The tree's images do not read the firmware's throttled word, so a scratch build of the 4B that prints the board's state ran the long prompt before the six and after them: 0x0 both times, 38.70 and 38.74 tok/s (`-q35-4b-ya1-zf4b.log`, `-q35-4b-ya9-zf4b.log`). The first prompt, which is the README's row, prompt and decode, tok/s:
+
+| phase1-cache-64, 16 GB | 22 Dec | 23 Dec |
+| --- | --- | --- |
+| 0.8B | 178.73 / 21.61 | 179.80 / 21.65 |
+| 0.8B with the head | 154.78 / 28.31 | 171.93 / 29.33 |
+| 2B | 81.14 / 10.26 | 85.65 / 10.34 |
+| 2B with the head | 77.43 / 12.20 | 81.79 / 12.47 |
+| 4B | 33.41 / 4.69 | 34.62 / 4.74 |
+| 4B with the head | 32.31 / 6.47 | 33.49 / 6.57 |
+
+Every prompt and conversation is under Speed, in place of the figures of 22 Dec; no figure of the thirteen is lower by more than the tree reads against itself, on any of the six. The 0.8B with the head built without the display's code, as the six of 22 Dec were not, reads the same: 171.86 / 29.50 and 171.88 / 29.49 (`-q35-0.8b-mtp-ya10-rd08m.log`, `-ya11-rd08m.log`).
+
+*The fourteen languages*, the same six images after the thirteen, 96 tokens of reply, every token llama.cpp's, the throttled word 0x0 before and after (`-q35-0.8b-yb1-rd08.log`, `-q35-0.8b-mtp-yb2-rd08m.log`, `-q35-2b-yb3-rd2b.log`, `-q35-2b-mtp-yb4-rd2bm.log`, `-q35-4b-yb5-rd4b.log`, `-q35-4b-mtp-yb6-rd4bm.log`; the word `-q35-4b-yb7-zf4b.log`, `-yb8-zf4b.log`); the table is under Speed. Three cells of it have the image with the head slower than the plain one, where the table of 22 Dec had six: Polish on the 0.8B, 20.05 tok/s against 21.77 (19.56 on 22 Dec), and on the 2B German, 10.22 against 10.56, and Polish, 10.18 against 10.63. German, Russian and Turkish on the 0.8B are no longer among them: 20.85 against 20.32, 20.56 against 20.50 and 21.22 against 20.55.
+
+*The 8 GB board, the tree's images.* Tim Ellis, of the README's rows for that board: "ok i can help, do it properly", and on the day: "start the 8gb job. i will have to reset it in passing." The six `RAM=8` images for a card of the commit before, each built to read its file's name on the bench's card and the tree's in every other byte (36,248 bytes, and 38,280 with the head). A tree's image has no frame that restarts the board, so each was started by a power cycle of his: sent over the header's pins to the loader on the card LLMASM, then the seven prompts and four conversations over the port for programs, no display connected; every token llama.cpp's (`tests/logs/2026-12-23-pi5-8gb-q35-0.8b-vf1-tree.log`, `-q35-0.8b-mtp-vf2-tree.log`, `-q35-2b-vf3-tree.log`, `-q35-2b-mtp-vf4-tree.log`, `-q35-4b-vf5-tree.log`, `-q35-4b-mtp-vf6-tree.log`). The first prompt, prompt and decode, tok/s, beside the scratch build of the same code that morning, which has the frames and the board's state (`tests/logs/2026-12-23-pi5-8gb-q35-0.8b-ve8-e5-08.log`, `-q35-0.8b-mtp-ve2-e5h-08m.log`, `-q35-2b-ve3-e5-2b.log`, `-q35-2b-mtp-ve4-e5h-2bm.log`, `-q35-4b-ve5-e5-4b.log`, `-q35-4b-mtp-ve6-e5h-4bm.log`):
+
+| phase1-cache-64, 8 GB | The scratch build | The tree's image |
+| --- | --- | --- |
+| 0.8B | 180.32 / 21.85 | 181.35 / 21.91 |
+| 0.8B with the head | 171.50 / 29.68 | 173.47 / 29.72 |
+| 2B | 86.06 / 10.38 | 86.23 / 10.38 |
+| 2B with the head | 81.88 / 12.35 | 81.99 / 12.35 |
+| 4B | 34.63 / 4.50 | 34.86 / 4.50 |
+| 4B with the head | 33.47 / 6.26 | 33.60 / 6.27 |
+
+Every prompt and the four conversations are under Speed, and the six first rows are the README's. The tree's images do not read the firmware's throttled word; the scratch builds read 0x0 after every reply, and again on the 4B's prompt of 711 tokens at the end of the morning (`-q35-4b-ve15-e5-4b.log`: 38.86 tok/s). The plain 0.8B's load was one in the higher state (think-mode-192's decode 22.77). trip-full and hash-full need a load of their own each, two more power cycles an image, and ran on the scratch builds only: decode 20.69 and 20.50 tok/s on the 0.8B (`-ve1-e5-08.log`), 28.70 and 28.70 with the head, 10.52 and 10.35 on the 2B, 13.20 and 13.80 with the head; trip-full 4.46 on the 4B and 6.35 with the head.
+
+*The 8 GB board, the plain 0.8B from one load to the next.* Timing the short pass's change there, the plain 0.8B read 0.6% lower on decode in some loads, with the change and without it. Nine loads one after another, the tree's code of the commit before (`e5`) and the code before the short pass's change (`f1`), scratch builds of the `RAM=8` image as in the entries before, no display, the throttled word 0x0 after every reply (`tests/logs/2026-12-23-pi5-8gb-q35-0.8b-ve1-e5-08.log`, `-ve7-f1-08.log` to `-ve14-e5-08.log`); think-mode-192's decode, tok/s:
+
+| Load | ve1 | ve7 | ve8 | ve9 | ve10 | ve11 | ve12 | ve13 | ve14 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Code | e5 | f1 | e5 | f1 | e5 | f1 | e5 | f1 | e5 |
+| think-mode-192, decode | 22.63 | 22.77 | 22.77 | 22.76 | 22.76 | 22.63 | 22.78 | 22.64 | 22.77 |
+| phase1-cache-64, decode | 21.83 | 21.86 | 21.85 | 21.85 | 21.86 | 21.79 | 21.86 | 21.80 | 21.86 |
+
+Three loads of nine are in the lower state, one of the five with the change and two of the four without: it is the load, not the code. A load in the lower state is lower on the other prompts' decode too. Where the state comes from is not found, and it was looked for on the plain 0.8B only. A figure of the plain 0.8B on that board is held against a load in the higher state.
+
+*Checks, on the code of the commit before.* On the computer, each of the six models: `make test` (316 checks, and 319 with the head), `make test-qemu` (24), `make test-a76` (18, and 19 with the head) and `make test-serial` (11), none failing (`tests/logs/2026-12-23-host-q35-suites.log`).
+
+*Not done.* The six have not started from a card or through the boot loader on either board. What was timed on the boards and left out of the tree is the entry after.
+
+**Qwen3.5: timed on both boards and not in the tree (23 Dec 2026; D28, D29).** Tim Ellis, of the guess rule: "i dont know if the c3r image is an overall benefit in general usage", and of closing the branch without it and without the 4B's part: "do your recommended points". What follows was built outside the tree, timed, and left out; the diffs are kept outside the tree.
+
+*The head's guesses by another rule.* German and Polish on the 2B and Polish and Russian on the 0.8B are written slower with the head than by the plain image (the entry of 22 Dec). Four changes to how a guess is read and sent, as one image:
+
+1. The rows of the output layer a guess is read from are the first 32,000 and those of the conversation's scripts; the tokens the conversation has itself held join them.
+2. A guess is sent where its logit leads by 1.25, or 0.5 after the first. With a low logit it must lead by more: half the logit's distance under 17 for the first, a quarter of it under 14 after.
+3. A row of the conversation's own that was wrongly a look's largest three times is read no more.
+4. Listed rows that lie scattered are asked for two entries ahead; a run of rows one after another goes through the kernel as it did.
+
+1,008 bytes on each image with the head. A first form asked for bytes 3,072 ahead of every listed row and lost 1.2 to 2.3% on every language but English for it (`tests/logs/2026-12-23-pi5-8gb-q35-2b-mtp-wx1-s82bm.log` against `-wx3-pp-2bm.log`); a form that asked two entries ahead for every row lost Chinese (`-wz2-c2sh-2bm.log` against `-wz3-c3h-2bm.log`: 11.65 and 11.49 tok/s), whose rows are one after another already.
+
+Decode, tok/s, the tree of 22 Dec and the four changes, runs one after another, no display, the throttled word 0x0 after every reply, every token llama.cpp's. The 8 GB board, scratch builds of the `RAM=8` image (`-q35-2b-mtp-vd1-s82bm.log` and `-vd3-c3rh-2bm.log`, `-q35-0.8b-mtp-vd4-s808m.log` and `-vd6-c3rh-08m.log`, `-q35-4b-mtp-vd7-s84bm.log` and `-vd9-c3rh-4bm.log`); the 16 GB board says the same of every line (`tests/logs/2026-12-23-pi5-16gb-q35-0.8b-mtp-xz1-hb08m.log` on, ten runs):
+
+| 8 GB | 0.8B with the head | with the rule | 2B with the head | with the rule | 4B with the head | with the rule |
+| --- | --- | --- | --- | --- | --- | --- |
+| logic-math-96 | 29.30 | 31.92 | 15.40 | 17.81 | 7.64 | 8.21 |
+| German | 20.45 | 20.98 | 10.02 | 11.05 | 4.86 | 5.13 |
+| Polish | 19.72 | 20.60 | 9.93 | 10.77 | 4.67 | 5.05 |
+| Spanish | 21.89 | 24.29 | 10.98 | 11.86 | | |
+| Swedish | 21.30 | 21.99 | 10.72 | 10.81 | 4.99 | 5.15 |
+| Russian | 20.05 | 20.76 | 11.64 | 12.02 | 5.69 | 5.78 |
+| Turkish | 20.62 | 21.82 | 10.72 | 11.13 | 4.89 | 4.78 |
+| Chinese | 20.41 | 20.46 | 11.65 | 11.69 | 5.79 | 5.77 |
+| maths, 4 turns | 32.98 | 35.02 | 17.14 | 18.00 | | |
+| trip-full | 27.60 | 27.77 | 12.93 | 12.81 | 6.24 | 6.06 |
+| hash-full | 27.76 | 27.37 | 13.54 | 13.55 | | |
+
+Of 27 prompts and conversations the 0.8B writes 21 faster by half a percent or more and one slower, the 2B 17 and one; of the 4B's 14, 7 and two. What is slower is a guess or two in one reply held back that would have been right: 177 settings of the rule on the recordings left some line 1 to 3% under at every one. A prompt is read 0.3 to 1% faster with the rule on both boards, which a rule for guesses should not do and which is not explained. So it is a trade and not a change that lowers nothing.
+
+*The rule on English as people type it.* The 27 are few and half of them one sentence in a language. Fifty prompts of users', from Open Assistant's and Aya's (15 and 35; none among the 27), ten with turns after them and ten again with thinking on: 83 replies a model, recorded with llama.cpp. An account on the computer of the guesses and of what a pass costs has the rule 2.2 to 2.3% faster on decode on each model: of the 0.8B's 83 replies 62 faster by half a percent or more and 5 slower, of the 2B's 65 and one, of the 4B's 63 and 5. Eleven single replies of them on the 16 GB board, the account's four losses among them: the tree's rule, the rule, the tree's again, on the code as the rule for the line left it with the board's state printed, each prompt in the boot arguments (a twelfth, of 465 characters, does not fit them), no display, every token llama.cpp's, the throttled word 0x0 at all 198 readings (`tests/logs/2026-12-23-pi5-16gb-q35-0.8b-mtp-yc1-hb08m.log`, `-yc2-hr08m.log`, `-yc3-hb08m.log`; `-q35-2b-mtp-yc4-hb2bm.log`, `-yc5-hr2bm.log`, `-yc6-hb2bm.log`; `-q35-4b-mtp-yc7-hb4bm.log`, `-yc8-hr4bm.log`, `-yc9-hb4bm.log`; the twelfth `-q35-0.8b-mtp-yc0-hb08m.log`). Decode time over the eleven, the tree's rule and the other: 68.34 s and 66.65 s on the 0.8B, 130.58 s and 127.36 s on the 2B, 283.04 s and 275.93 s on the 4B, which is 2.5% faster on each, and the account had each reply to within 1%, most within 0.2%. Its losses are the board's: two replies of the 0.8B 1.8% slower (25.56 to 25.09 tok/s, 27.40 to 26.92) and two of the 4B 2.6 to 2.7% (7.66 to 7.46, 5.83 to 5.68); the 2B has none. The prompts were read faster again, 1.3%, 0.9% and 0.5%. Whether it goes in is Tim Ellis's to say, and not before that gain on a prompt has a cause.
+
+*The 4B's first 768 MiB a third time, on the 8 GB board.* The 4B's file is 2.56 GiB and the 8 GB board has room for one copy, so two of the four cores read one copy and hold each other up. A copy of the file's first 768 MiB for one of them, in the two `RAM=8` images of the 4B only (256 bytes on the plain one, 192 with the head): decode 1.3 to 1.8% faster on every prompt and conversation, the plain 4B's first prompt 4.57 tok/s from 4.50 and with the head 6.36 from 6.26; the plain image's prompts the same, and the head image's lower on all seven prompts in each of three pairs, by 0.1 to 0.3% (33.42 from 33.48), with no cause found (`tests/logs/2026-12-23-pi5-8gb-q35-4b-wy1-f1-4b.log` to `-q35-4b-mtp-wy6-p2h-4bm.log`, `-q35-4b-mtp-vc1-f1h-4bm.log` to `-q35-4b-vc8-p1-4b.log`). Not in: it lowers a figure.
+
+*The 0.8B with the head, its 6-bit rows 8,192 at a time.* The entry before has it: higher than 12,288 on every prompt, and `tests/q35_kernel.py` would have to leave out rows wider than the model has. Not in: a check is not narrowed without a word.
+
+*The constants a board decides*, on the code with the rule for the line, the 0.8B and the 4B, plain and with the head, three prompts each, the commit's own figures before and after each group (`tests/logs/2026-12-23-pi5-16gb-q35-0.8b-xq1-zi08.log` on, twenty runs; `-q35-4b-xr1-zi4b.log` on, twenty; `-xs1` on, eighteen). How far ahead the kernels ask for bytes (2,048 and 4,096 for the 4-bit and the 6-bit rows), the 4-bit rows' chunk (20,480 and 28,672) and the rows a pass with guesses gives each core (12,288 and 20,480): nothing, each within 0.3%. Three cores for a decoded vector where there are four: lower, the 4B's decode 4.53 from 4.74. Two cores and four for a token with its guesses: lower, the 0.8B with the head 28.15 and 27.76 from 29.26. The 6-bit rows' chunk: the entry before. And on 22 Dec, before the rule for the line, the same constants on the 16 GB board with nothing that paid on every prompt (the 2B, `tests/logs/2026-12-22-pi5-16gb-q35-2b-va1-base.log` on, ten runs).
 
 **LFM3 with our own head for multi-token prediction: an image, on a branch (23 Dec 2026; D31).** Tim Ellis: "i think the head of lfm3 is a derivative. we should be able to use normal LFM3 or LFM3 MTP. remember that and add enginer support for LFM3 head in brandh now." The head was trained on the computer in a repository of its own (`lfm3-mtp-head`); this is the image that runs it, `MODEL=lfm3-mtp`, beside the plain one. The branch is `lfm3-mtp`, off `q35-mtp`; the tag `no-lfm3-mtp` is the commit before it. Nothing here ran on a board.
 

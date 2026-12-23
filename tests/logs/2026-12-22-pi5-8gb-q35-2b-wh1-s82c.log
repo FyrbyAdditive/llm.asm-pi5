@@ -1,0 +1,74 @@
+
+loader: send
+
+[hw.py: sent 36522 bytes, bootargs: threads=4]
+loader: ok
+
+[p8b.py: READY (1, 4, 2048) after 15.2 s]
+
+[p8b.py: start: 35.6 C, clock 2900000000 Hz (measured 2900041216), throttled 0x0, fan 3239, firmware 0x6b0fc53f (2026-12-02 07:14:07)]
+
+[p8b.py: phase1-cache-64: prompt 34 tok in 416432704 ns, 64 generated in 6114847055 ns, reason 1]
+### The Hierarchy of CPU Caches
+
+Modern CPUs rely on **caches** to bridge the gap between the extremely fast speed of the CPU cores and the slower speed of main system memory (RAM). Because RAM is significantly slower than the CPU, the CPU cannot process instructions fast enough to keep up with the data it
+
+[p8b.py: after phase1-cache-64: 46.6 C, clock 2900000000 Hz (measured 2900031488), throttled 0x0, fan 3165, firmware 0x6b0fc53f (2026-12-02 07:14:07)]
+
+[p8b.py: en-concise-64: prompt 25 tok in 329257278 ns, 64 generated in 6118214982 ns, reason 1]
+A CPU cache is a small, high-speed memory component that stores frequently accessed data and instructions to speed up processing. When the processor needs information, it first checks the cache before accessing the slower main system memory. If the data is found in the cache, it is retrieved instantly; otherwise, the system fetches the data
+
+[p8b.py: after en-concise-64: 48.3 C, clock 2900000000 Hz (measured 2900038144), throttled 0x0, fan 3119, firmware 0x6b0fc53f (2026-12-02 07:14:07)]
+
+[p8b.py: ru-utf8-64: prompt 31 tok in 385019296 ns, 57 generated in 5480273445 ns, reason 0]
+Стек вызовов — это последовательная очередь команд, которые выполняются в порядке их поступления в процессор. Каждый новый запрос добавляется в конец стека, а выполнение предыдущих команд завершается только после того, как все команды в стеке будут обработаны.
+
+[p8b.py: after ru-utf8-64: 49.9 C, clock 2900000000 Hz (measured 2900024832), throttled 0x0, fan 3082, firmware 0x6b0fc53f (2026-12-02 07:14:07)]
+
+[p8b.py: logic-math-96: prompt 39 tok in 460938759 ns, 96 generated in 9150202722 ns, reason 1]
+To find out how many apples Alice has, let's break down the steps logically:
+
+1.  **Start with the initial amount**: Alice begins with **3** apples.
+2.  **Add the apples given by Bob**: Bob gives her **4** more apples.
+    $$3 + 4 = 7$$
+    So, after receiving the apples, she has 7 apples.
+3.  **Subtract the apples eaten**: She then
+
+[p8b.py: after logic-math-96: 51.6 C, clock 2900000000 Hz (measured 2900024832), throttled 0x0, fan 3846, firmware 0x6b0fc53f (2026-12-02 07:14:07)]
+
+[p8b.py: think-mode-192: prompt 20 tok in 278127481 ns, 192 generated in 17670207796 ns, reason 1]
+Thinking Process:
+
+1.  **Analyze the Request:** The user is asking for the product of two numbers: 17 and 23.
+
+2.  **Identify the Operation:** Multiplication (17 * 23).
+
+3.  **Perform the Calculation:**
+    *   Method 1: Standard multiplication.
+        *   17 * 20 = 340
+        *   17 * 3 = 51
+        *   340 + 51 = 391
+    *   Method 2: Breakdown.
+        *   17 * 23 = 17 * (20 + 3) = 340 + 51 = 391.
+    *   Method 3: Mental math approximation (not needed for exactness).
+    *   Method 
+
+[p8b.py: after think-mode-192: 53.2 C, clock 2900000000 Hz (measured 2900034560), throttled 0x0, fan 4186, firmware 0x6b0fc53f (2026-12-02 07:14:07)]
+
+[p8b.py: numbers-48: prompt 69 tok in 788079463 ns, 48 generated in 4378913704 ns, reason 1]
+Here is the step-by-step calculation and the final list:
+
+1.  **Add the numbers**:
+    $$12345 + 678 = 13023$$
+
+2.  **List
+
+[p8b.py: after numbers-48: 55.4 C, clock 2900000000 Hz (measured 2900044800), throttled 0x0, fan 4646, firmware 0x6b0fc53f (2026-12-02 07:14:07)]
+
+[p8b.py: long-prompt-32: prompt 711 tok in 7566809963 ns, 32 generated in 3032099315 ns, reason 1]
+To find the total, we can break the long sequence of numbers into smaller, manageable chunks to make the addition easier.
+
+**The sequence is:**
+`
+
+[p8b.py: after long-prompt-32: 58.2 C, clock 2900000000 Hz (measured 2900038144), throttled 0x0, fan 5429, firmware 0x6b0fc53f (2026-12-02 07:14:07)]

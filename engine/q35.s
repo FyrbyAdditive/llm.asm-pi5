@@ -124,6 +124,20 @@
         .include "macros.inc"
         .include "engine/constants.inc"
 
+// SPLIT of a pass's BATCH rows of buffers lie below a line of RAM's addresses
+// and the others above it. The lines are the ones within which two streams
+// of weights hold each other up (board.inc): every 2 GiB on the Pi 5 with
+// 16 GB, every 1 GiB on the one with 8 GB. With every row on one side of a
+// line the 0.8B reads a 711-token prompt at 188.4 tok/s and decodes at 19.25,
+// with 20 or 24 of the 48 below it at 208.7 and 210.6 and 19.6; 34 tokens:
+// 163.2, 179.2 and 178.6 (docs/RPI5.md, 23 Dec 2026, on the 16 GB board).
+        .equ    SPLIT, 20
+        .ifdef  RAM8
+        .equ    LINE, 0x3fffffff
+        .else
+        .equ    LINE, 0x7fffffff
+        .endif
+
         .text
 
 // ----------------------------------------------------------------------------
@@ -256,7 +270,23 @@ fn model_init
         add     x0, x0, x19, lsl #2
         str     x0, [x22], #8
         str     x23, [x20, #CTX_ROW]            // then BATCH rows, and the nine
-        mov     x9, #BATCH                      // point into the first
+        adrl    x9, g_arena                     // point into the first. SPLIT of
+        ldp     x10, x11, [x9]                  // the rows lie below a line of
+        mov     x12, #SPLIT                     // RAM's addresses and the rest
+        mul     x14, x12, x23                   // above it, where the arena has a
+        add     x12, x10, x14                   // line with 512 MiB after it
+        mov     x13, #LINE
+        add     x12, x12, x13
+        bic     x12, x12, x13
+        mov     x13, #0x20000000
+        add     x13, x12, x13
+        cmp     x13, x11
+        b.hi    20f
+        sub     x12, x12, x14
+        sub     x0, x12, x10                    // (whole pages: the buffers' place
+        and     x0, x0, #~4095                  // in a page stays)
+        bl      arena_alloc
+20:     mov     x9, #BATCH
         mul     x0, x23, x9
         bl      arena_alloc
         add     x9, x20, #CTX_X
@@ -414,6 +444,11 @@ fn forward
         .equ    F_LW, 160                       // the layer's vectors after its two norms
         .equ    F_BA, 168                       // a recurrent layer's 8-bit rows
         .ifdef  Q35_MTP
+        .equ    NOPASS, 16
+        .else
+        .equ    NOPASS, 8
+        .endif
+        .ifdef  Q35_MTP
         .equ    F_SHIFT, 176                    // how far the row buffers are from the first row
         .equ    F_HP0, 184                      // the head: the position whose row takes the
         .equ    F_HPTR, 192                     // stream before it from here, not the row before
@@ -494,6 +529,11 @@ fn forward_n
         ldr     x25, [x19, #CTX_DIM]
         ldr     x26, [x19, #CTX_HEAD_DIM]
         lsl     x26, x26, #2
+        ldr     x0, [x19, #CTX_S_N]             // the rows it takes of the BATCH: the
+        tst     x3, #NOPASS                     // last pass's, if this is none
+        csel    x0, x0, x21, ne
+        bl      mid
+        bl      shift
         .ifdef  Q35_MTP
         tbnz    x3, #4, 60f                     // head_n: the head's rows alone
         .else
@@ -831,7 +871,6 @@ fn forward_n
         mov     x5, x21
         bl      outs
 5:      bl      home
-        ldr     x0, [x29, #F_ROWS]
         .else
 4:      ldr     x9, [x29, #F_WANT]
         tst     x9, #3
@@ -855,8 +894,13 @@ fn forward_n
         sub     x9, x9, #1
         mneg    x0, x0, x9
         bl      shift
-5:      ldr     x0, [x29, #F_ROWS]
+5:
         .endif
+        ldr     x0, [x19, #CTX_S_N]             // and the buffers back at the first
+        bl      mid                             // of the BATCH
+        neg     x0, x0
+        bl      shift
+        ldr     x0, [x29, #F_ROWS]
         ldp     x27, x28, [sp, #80]
         ldp     x25, x26, [sp, #64]
         ldp     x23, x24, [sp, #48]
@@ -1240,6 +1284,22 @@ shift:  add     x9, x19, #CTX_X
         str     x11, [x9], #8
         subs    x10, x10, #1
         b.ne    1b
+        ret
+
+// mid: where a pass of x0 rows lies among the BATCH, as bytes from the first
+// row's buffers to its first's. A prompt's pass of SPLIT rows or fewer would
+// lie wholly below the line (model_init): it takes the rows of which
+// (9 x0 + 28) / 16 lie below it. A decoded token's pass (KEEP rows at most)
+// and a longer one lie from the first row.
+mid:    sub     x9, x0, #KEEP + 1
+        cmp     x9, #SPLIT - KEEP - 1
+        add     x0, x0, x0, lsl #3
+        add     x0, x0, #28
+        mov     x10, #SPLIT
+        sub     x0, x10, x0, lsr #4
+        csel    x0, x0, xzr, ls
+        ldr     x9, [x19, #CTX_ROW]
+        mul     x0, x0, x9
         ret
 
 // r_embed: x = the embedding row of the token at this position: the output
