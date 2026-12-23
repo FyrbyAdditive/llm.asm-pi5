@@ -4783,3 +4783,37 @@ The other six prompts are the commit before's to within what it reads against it
 
 *Not done.* A long prompt, which would take 24 rows or more below the line: both forms that gave it that lowered something else.
 
+**Qwen3.5 with the head: the 6-bit rows opened 12,288 at a time (23 Dec 2026; D29).** Tim Ellis: "all these should really be fixed by now. fix them FIRST before merging".
+
+*What changed* (`engine/cpm5mm.s`, `CHUNK6` and `SCR6`; the 0.8B's and the 2B's images with the head). The prompt's kernel opens the rows packed six bits to the weight a chunk at a time: 16,384 weights, MiniCPM5's value, taken over untimed. With the head a decoded token's pass has up to four rows and goes through that kernel, so the chunk is in every token of a reply. It is 12,288 in those two images, which is two of the 2B's widest rows, and the scratch 16,384 where it was 24,576. The plain images keep theirs, the 4B's two keep 20,480 (two of its rows), and every one of them is byte for byte.
+
+*On the boards.* Prompt and decode, tok/s, before and with the change, runs one after another on the code of the commit before the short pass's, no display, the throttled word 0x0 in every one. The 16 GB board (`tests/logs/2026-12-23-pi5-16gb-q35-0.8b-mtp-xu1-zi08m.log`, `-xu2-w8c6am.log`, again `-xu4-zi08m.log`, `-xu5-w8c6am.log`; the 2B `-q35-2b-mtp-xu6-zi2bm.log`, `-xu7-w2c6am.log`, again `-xv9-zi2bm.log`, `-xv8-w2c6am.log`) and the 8 GB one (`tests/logs/2026-12-23-pi5-8gb-q35-0.8b-mtp-vb1-f1h-08m.log`, `-vb2-c6h-08m.log`, again `-vb3-f1h-08m.log`, `-vb4-c6h-08m.log`; the 2B `-q35-2b-mtp-vb5-f1h-2bm.log`, `-vb6-c6h-2bm.log`):
+
+| 0.8B with the head | 16 GB before | 16 GB with it | 8 GB before | 8 GB with it |
+| --- | --- | --- | --- | --- |
+| phase1-cache-64 | 171.08 / 29.23 | 171.64 / 29.50 | 171.09 / 29.44 | 172.12 / 29.69 |
+| en-concise-64 | 157.75 / 25.97 | 159.02 / 26.26 | 156.16 / 26.25 | 158.17 / 26.46 |
+| ru-utf8-64 | 168.87 / 22.41 | 170.92 / 22.72 | 168.67 / 22.60 | 170.27 / 22.80 |
+| logic-math-96 | 178.53 / 30.28 | 179.06 / 30.69 | 178.50 / 30.44 | 179.27 / 30.87 |
+| think-mode-192 | 145.93 / 35.02 | 147.01 / 35.66 | 144.76 / 35.45 | 146.04 / 35.94 |
+| numbers-48 | 186.96 / 35.31 | 188.22 / 35.65 | 186.98 / 35.49 | 188.21 / 35.88 |
+| long-prompt-32 | 196.86 / 28.87 | 197.52 / 29.08 | 197.55 / 29.03 | 198.15 / 29.30 |
+
+| 2B with the head | 16 GB before | 16 GB with it | 8 GB before | 8 GB with it |
+| --- | --- | --- | --- | --- |
+| phase1-cache-64 | 81.37 / 12.38 | 81.77 / 12.46 | 81.70 / 12.25 | 81.97 / 12.34 |
+| en-concise-64 | 76.06 / 13.06 | 76.34 / 13.15 | 75.74 / 12.97 | 76.02 / 13.06 |
+| ru-utf8-64 | 81.21 / 12.29 | 81.40 / 12.36 | 81.36 / 12.18 | 81.43 / 12.26 |
+| logic-math-96 | 84.74 / 15.79 | 84.92 / 15.93 | 85.15 / 15.65 | 85.49 / 15.78 |
+| think-mode-192 | 71.36 / 17.97 | 71.72 / 18.16 | 71.22 / 17.81 | 71.42 / 18.00 |
+| numbers-48 | 87.67 / 18.01 | 88.20 / 18.25 | 88.08 / 17.90 | 88.38 / 18.10 |
+| long-prompt-32 | 93.39 / 11.86 | 93.60 / 11.92 | 93.65 / 11.78 | 93.87 / 11.81 |
+
+The repeats say the same: no figure of either image is the lower with the change in any pair, on either board.
+
+*What holds it.* On the computer, this tree: `make test` 319 checks and `make test-qemu` 24 for each of the two, none failed. Every image built from the commit before and from this one: the 28 of the 0.8B and the 2B with the head differ, at the same length; Qwen3's 44, LFM3's 14, MiniCPM5's 28, the plain Qwen3.5 images' 42 and the 4B with the head's 14 are byte for byte.
+
+*Size.* No byte.
+
+*Not done.* 8,192 for the 0.8B, two of its own rows: higher again on the 16 GB board (171.08 / 29.23 to 172.16 / 29.74 on the first prompt, think-mode-192's decode 36.13; `-q35-0.8b-mtp-xu3-w8c6cm.log`), but `tests/q35_kernel.py` gives every model's kernel rows of the 2B's width, which a chunk of 8,192 does not hold, so it waits for a word on narrowing that check to the model's own widths. The 4B at 18,432 does not assemble (an immediate out of range) and is left at 20,480. The two changes of this morning on one board together: with the README's timing.
+
