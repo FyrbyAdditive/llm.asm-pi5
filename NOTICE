@@ -233,14 +233,22 @@ engine/cpm5mm.s (assembled for these models)
     (as above: ggml_gemv_q5_K_8x4_q8_K, ggml_gemm_q5_K_8x4_q8_K), reached
     this tree's way.
 
+engine/q35q8.s (in the image for Qwen3.5-0.8B's file of 8-bit weights only)
+    Rewritten from llama.cpp (as above:
+    ggml/src/ggml-cpu/arch/arm/repack.cpp, ggml_gemv_q8_0_4x4_q8_0,
+    ggml_gemm_q8_0_4x4_q8_0 and ggml_quantize_mat_q8_0_4x4;
+    ggml/src/ggml-quants.c, quantize_row_q8_0 and dequantize_row_q8_0). The
+    sums are llama.cpp's, reached this tree's way; the frame is
+    engine/cpm5mm.s's.
+
 tools/q35_export.py
     Ours, on tools/lfm3_export.py and tools/cpm5_export.py; the Q5_K and
     Q8_0 blocks from llama.cpp's description of them.
 
 tests/q35_kernel.py (test-time only)
     Ours. The recordings in tests/expected/q35-0.8b, q35-2b and q35-4b, and
-    in q35-0.8b-mtp, q35-2b-mtp and q35-4b-mtp, are llama.cpp's tokens and
-    hashes of its logits, by tests/lfm3_record.py.
+    in q35-0.8b-mtp, q35-2b-mtp and q35-4b-mtp, and in q35-0.8b-q8, are
+    llama.cpp's tokens and hashes of its logits, by tests/lfm3_record.py.
 
 Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B are Alibaba Cloud's Qwen team's,
 under the Apache License 2.0 (huggingface.co/Qwen/Qwen3.5-0.8B, Qwen3.5-2B,
@@ -248,13 +256,15 @@ Qwen3.5-4B). The files of 4-bit to 8-bit weights the images' model files are
 made from are unsloth's, under the same licence
 (huggingface.co/unsloth/Qwen3.5-0.8B-GGUF, Qwen3.5-2B-GGUF, Qwen3.5-4B-GGUF;
 with the head, Qwen3.5-0.8B-MTP-GGUF, Qwen3.5-2B-MTP-GGUF and
-Qwen3.5-4B-MTP-GGUF).
+Qwen3.5-4B-MTP-GGUF). The 0.8B's file of 8-bit weights
+(MODEL=q35-0.8b-q8) is unsloth's too, Qwen3.5-0.8B-Q8_0.gguf of
+Qwen3.5-0.8B-GGUF.
 No file of any is in this repository: `make MODEL=q35-0.8b model` fetches
 unsloth's file and writes it out again in this engine's layout: every weight
 that file's, in another order, with a table of each position's rotations
 added. That file is a changed copy of unsloth's, which is a changed copy of
-the Qwen team's work, and the sheet a card made with MODEL=q35-0.8b, q35-2b
-or q35-4b carries says so.
+the Qwen team's work, and the sheet a card made with MODEL=q35-0.8b, q35-2b,
+q35-4b or q35-0.8b-q8 carries says so.
 
 
 **Qwen3-4B**

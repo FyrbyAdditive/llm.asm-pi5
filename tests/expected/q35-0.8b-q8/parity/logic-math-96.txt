@@ -1,0 +1,9 @@
+Here is the step-by-step calculation:
+
+1.  **Start with the initial amount**: Alice starts with **3** apples.
+2.  **Add the new amount**: Bob gives her **4** more apples.
+    $$3 + 4 = 7$$
+3.  **Subtract the eaten amount**: Alice eats **2** apples.
+    $$7 - 2 = 5$$
+
+Alice ends up with **5** apples.

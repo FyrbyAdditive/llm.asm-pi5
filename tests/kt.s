@@ -318,6 +318,13 @@ h_quant4:                                       // output: K values, K/32 scales
         call    quant_x
         buf     x0, OUT_OFF
         ldr     x2, [x19, #A1]
+        .ifdef  Q35_Q8                          // (8-bit rows' image: K values, K/32 scales as floats)
+        adrl    x1, g_xt
+        bl      copy
+        ldr     x2, [x19, #A1]
+        adrl    x1, g_xd
+        lsr     x2, x2, #3
+        .else
         .ifdef  LFM3
         adrl    x1, g_xt
         add     x2, x2, x2, lsr #3
@@ -328,6 +335,7 @@ h_quant4:                                       // output: K values, K/32 scales
         ldr     x2, [x19, #A1]
         adrl    x1, g_xsum
         lsr     x2, x2, #3
+        .endif
         .endif
         bl      copy
         b       after
@@ -350,6 +358,9 @@ h_matmul4:                                      // a0: 2, Q4_K rows
         ldr     x4, [x19, #A5]
         mov     x5, #1
         mov     x6, #0
+        .ifdef  Q35_Q8                          // (8-bit rows, whatever a0)
+        call    matmul8_range
+        .else
         .ifdef  CPM5
         ldr     x9, [x19, #A0]                  // a0 6: 6-bit rows
         tbz     x9, #2, 1f
@@ -364,6 +375,7 @@ h_matmul4:                                      // a0: 2, Q4_K rows
         .endif
         .endif
         call    matmul4_range
+        .endif
         b       after
         .ifdef  LFM3
 h_matmul4n:                                     // a0 vectors of K, one after another;
@@ -396,6 +408,7 @@ h_matmul4n:                                     // a0 vectors of K, one after an
         adrl    x9, g_ctx                       // a7 and a8 the turn; a6 1: 6-bit rows
         ldp     x10, x11, [x19, #A6 + 8]
         stp     x10, x11, [x9, #CTX_TURN_I]
+        .ifndef Q35_Q8
         ldr     x9, [x19, #A6]
         cbz     x9, 2f
         .ifdef  Q35
@@ -409,7 +422,12 @@ h_matmul4n:                                     // a0 vectors of K, one after an
         b       after
 2:
         .endif
+        .endif
+        .ifdef  Q35_Q8                          // (8-bit rows, whatever a6)
+        call    matmul8_range
+        .else
         call    matmul4_range
+        .endif
         b       after
         .endif
         .endif
@@ -441,6 +459,9 @@ h_emb:                                          // a0 a row, a1 K
         buf     x0, A0
         buf     x1, OUT_OFF
         ldr     x2, [x19, #A1]
+        .ifdef  Q35_Q8
+        call    emb_row8
+        .else
         .ifdef  EMB6
         call    emb_row6
         .else
@@ -448,6 +469,7 @@ h_emb:                                          // a0 a row, a1 K
         call    emb_row4
         .else
         call    emb_row
+        .endif
         .endif
         .endif
         b       after
@@ -798,6 +820,7 @@ h_l2n:                                          // a0 128 floats, a1 eps
         call    l2n
         b       after
         .ifndef Q35_MTP
+        .ifndef Q35_Q8                          // (its 8-bit rows are h_matmul4's)
 h_q8:                                           // a0 rows, a1 x, a2 how many rows, a3 K, a4 fused
         buf     x0, A0
         buf     x1, A1
@@ -807,6 +830,7 @@ h_q8:                                           // a0 rows, a1 x, a2 how many ro
         ldr     x5, [x19, #A4]
         call    q8_rows
         b       after
+        .endif
         .else
 h_q8v:                                          // a0 x, a1 K
         buf     x0, A0
@@ -904,7 +928,9 @@ ops:
         op      55, h_q8v
         op      56, h_q8d
         .else
+        .ifndef Q35_Q8
         op      51, h_q8
+        .endif
         .endif
         .endif
         .ifndef CPM5

@@ -36,8 +36,13 @@
         .equ    ASMBIN_FLAGS, 975               // the head, D29: rows of floats, and
         .equ    HDR_OFF_HEAD, 120               // a u32, the head's place in 64s (512))
         .else
+        .ifdef  Q35_Q8                          // (or, D32: every matrix 8-bit rows
+        .equ    ASMBIN_VERSION, 12              // (2048))
+        .equ    ASMBIN_FLAGS, 2511
+        .else
         .equ    ASMBIN_VERSION, 9
         .equ    ASMBIN_FLAGS, 463
+        .endif
         .endif
         .equ    HDR_SSM, 112                    // two u32: those layers' value heads and
                                                 // key heads

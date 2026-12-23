@@ -68,7 +68,10 @@
 // timed. The 4B's file is 2.56 GiB: it is put at 1 GiB on both boards, which
 // leaves it the second range of RAM whole, and its copies lie 3 GiB apart,
 // each in the range from 4 GiB; the 8 GB board has room for one, which core
-// 1 reads (docs/DESIGN.md, D28).
+// 1 reads (docs/DESIGN.md, D28). The 0.8B's file of 8-bit rows (D32) is
+// 0.76 GiB: on the 8 GB board the third of four 1.125 GiB apart would lie
+// across 4 GiB and none would be made, so its copies lie 1.109 GiB apart,
+// the nearest that has each in one range of RAM; not timed.
         .ifdef  CPM5_2B
         .equ    GAP_2B, 1
         .endif
@@ -99,7 +102,11 @@
         .equ    COPY_GAP, 0x61000000
         .else
         .ifdef  CPM5
+        .ifdef  Q35_Q8
+        .equ    COPY_GAP, 0x47000000
+        .else
         .equ    COPY_GAP, 0x48000000
+        .endif
         .else
         .ifdef  LFM3
         .equ    COPY_GAP, 0x64000000

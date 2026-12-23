@@ -6,7 +6,8 @@ besides: numbers after runs of spaces, which its two files' tokenizers cut
 differently, and a prompt longer than llama.cpp takes in one piece. With
 REFS=q35-0.8b, q35-2b or q35-4b Qwen3.5's (D28), with MiniCPM5's prompts; its
 prompts have no token before the first tag. REFS=q35-2b-mtp and q35-4b-mtp
-are the files with the head (D29), recorded the same way, without a draft.
+are the files with the head (D29), recorded the same way, without a draft,
+and REFS=q35-0.8b-q8 the 0.8B's file of 8-bit weights (D32).
 With REFS=4b Qwen3-4B's (D30), with MiniCPM5's prompts too and one of source
 text; its turn has no first token either. --prompts records the prompts
 alone and leaves the conversations as they are. With the prompts go four

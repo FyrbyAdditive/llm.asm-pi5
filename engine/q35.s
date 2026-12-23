@@ -21,6 +21,9 @@
 //   u64  head_n(u64 pos, u64 n, u64 flags)
 //   void eh_range(const u64 *regs, u64, u64, u64 r0, u64 r1)
 // and it imports par_eh, argmax, f32_rows, q8v and q8_dots, not q8_rows.
+// For the file of 8-bit rows (MODEL=q35-0.8b-q8; D32, .asmbin v12) every
+// matrix is a matmul of one kind of row, beta|alpha too, and the embedding's
+// row is emb_row8's (q35q8.s): no emb_row6 and no q8_rows.
 //
 // Three layers of four are recurrent (a Gated DeltaNet) and the fourth is
 // attention; each is followed by a feed-forward block, and both are added to
@@ -637,6 +640,15 @@ fn forward_n
         mov     x4, x25
         mov     x5, #8
         bl      matmul
+        .ifdef  Q35_Q8
+        ldr     x1, [x19, #CTX_XB]              // beta|alpha = W xb, where up is: rows
+        ldr     x2, [x19, #CTX_UP]              // as the others there
+        ldr     x3, [x19, #CTX_SSM_H]
+        lsl     x3, x3, #1
+        mov     x4, x25
+        mov     x5, #8
+        bl      matmul
+        .else
         str     x24, [x29, #F_BA]               // beta|alpha's rows, a row's own
         ldr     x9, [x19, #CTX_SSM_H]
         .ifdef  Q35_MTP
@@ -649,6 +661,7 @@ fn forward_n
         .endif
         add     x24, x24, #63
         and     x24, x24, #~63
+        .endif
         adr     x9, r_dn1
         bl      each
         bl      ring_save
@@ -886,7 +899,11 @@ fn forward_n
         ldr     x1, [x19, #CTX_X]               // largest is wanted (engine/cpm5.s):
         ldr     x2, [x19, #CTX_LOGITS]          // 6-bit rows as a layer's
         ldr     x3, [x19, #CTX_VOCAB]
+        .ifdef  Q35_Q8
+        mov     x4, x25                         // (8-bit rows there)
+        .else
         orr     x4, x25, #4
+        .endif
         mov     x5, #1
         bl      par_matmul4
         ldr     x9, [x29, #F_ROWS]              // back to the first row
@@ -1309,15 +1326,23 @@ r_embed:
         ldr     w0, [x9, x20, lsl #2]
         ldr     x9, [x19, #CTX_HIST]
         str     w0, [x9, x20, lsl #2]
+        .ifdef  Q35_Q8
+        add     x9, x25, x25, lsr #4            // K + K/16 bytes a row
+        .else
         lsr     x9, x25, #1                     // 3K/4 + K/16 + K/128 bytes a row
         add     x9, x9, x25, lsr #2
         add     x9, x9, x25, lsr #4
         add     x9, x9, x25, lsr #7
+        .endif
         ldr     x10, [x19, #CTX_EMB]
         madd    x0, x0, x9, x10
         ldr     x1, [x19, #CTX_X]
         mov     x2, x25
+        .ifdef  Q35_Q8
+        b       emb_row8
+        .else
         b       emb_row6
+        .endif
 
 // r_norm_in: xb = rmsnorm(x) with the layer's first norm.
 r_norm_in:
@@ -1428,6 +1453,7 @@ r_gate: ldr     x0, [x19, #CTX_ATT_OUT]
 // position's channels and the three before, a batch's row's or the kept
 // ones; silu; q's and k's heads to unit length.
 r_dn1:  push2   x29, x30
+        .ifndef Q35_Q8                          // (the file of 8-bit rows: there already, a matmul's)
         ldr     x0, [x29, #F_BA]
         ldr     x1, [x19, #CTX_XB]
         ldr     x2, [x19, #CTX_UP]
@@ -1444,6 +1470,7 @@ r_dn1:  push2   x29, x30
         cmp     x20, x9
         cset    x5, hs
         bl      q8_rows
+        .endif
         .endif
         ldr     x27, [x19, #CTX_UP]
         ldr     x28, [x19, #CTX_SSM_H]
@@ -1541,8 +1568,12 @@ gu:     push2   x29, x30
         pop2    x29, x30
         b       par_silu
 1:      mov     x0, x24
+        .ifdef  Q35_Q8
+        add     x9, x4, x4, lsr #4
+        .else
         lsr     x9, x4, #1
         add     x9, x9, x4, lsr #4
+        .endif
         mul     x27, x3, x9
         lsl     x27, x27, #1
         mov     x5, x21
@@ -1553,9 +1584,14 @@ gu:     push2   x29, x30
 // matmul: for every row, out x2 = W x1 (both the first row's), W the M x K
 // matrix (x3, x4) at the cursor x24, which moves on to the next matrix.
 // x5: 4 if its rows are 6-bit, 16 if 5-bit, and 8 more if the vectors lie
-// quantised already, as the matmul before left them. Uses x27.
+// quantised already, as the matmul before left them. Uses x27. (The file of
+// 8-bit rows has the one kind, and of x5 only the 8 says anything.)
 matmul: push2   x29, x30
         mov     x0, x24
+        .ifdef  Q35_Q8
+        add     x9, x4, x4, lsr #4              // a row's bytes: K + K/16
+        and     x5, x5, #8
+        .else
         lsr     x9, x4, #1                      // a row's bytes: K/2 + K/16, or
         add     x9, x9, x4, lsr #4              // 3K/4 + K/16 + K/128, or
         tbz     x5, #2, 1f                      // K/2 + K/8 + K/16
@@ -1563,6 +1599,7 @@ matmul: push2   x29, x30
         add     x9, x9, x4, lsr #7
 1:      tbz     x5, #4, 2f
         add     x9, x9, x4, lsr #3
+        .endif
 2:      mul     x27, x3, x9
         orr     x4, x4, x5
         mov     x5, x21

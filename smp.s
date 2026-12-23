@@ -50,7 +50,7 @@
 //                                    layer's coarse copy, of which thread t's
 //                                    share is t g_gap bytes on; 0: the arena's
 //
-// Imports: quant_x, matmul_range (with Q4K: matmul4_range; with CPM5: matmul6_range too; with Q35: matmul5_range and gdn_range), matmul_list, attn_range (with LFM3: each_range), silu_mul, head2_prep,
+// Imports: quant_x, matmul_range (with Q4K: matmul4_range; with CPM5: matmul6_range too; with Q35: matmul5_range and gdn_range; with Q35_Q8 matmul8_range for the three), matmul_list, attn_range (with LFM3: each_range), silu_mul, head2_prep,
 // head2_range, head2_scan, head2_rows and g_h2 (engine), cpu_off (the
 // caller's way to end a core: PSCI CPU_OFF in the image); for bring-up psci, timer_ns,
 // secondary_entry and g_cpus.
@@ -239,7 +239,11 @@ gu_range:
         mov     x4, x27
         mov     x5, x24
         mov     x6, x25
+        .ifdef  Q35_Q8                          // (the image of 8-bit rows: engine/q35q8.s)
+        bl      matmul8_range
+        .else
         bl      matmul4_range
+        .endif
         mov     x0, x19                         // the up's
         mov     x1, x20
         mov     x2, x21
@@ -247,7 +251,11 @@ gu_range:
         add     x4, x27, x26
         mov     x5, x24
         mov     x6, x25
+        .ifdef  Q35_Q8
+        bl      matmul8_range
+        .else
         bl      matmul4_range
+        .endif
         add     x28, x20, x22, lsl #2           // and each vector's activation
 2:      mov     x0, x28
         add     x1, x28, x26, lsl #2
@@ -615,12 +623,17 @@ share:  adrl    x9, g_pool
         .endif
         .ifdef  CPM5
         .ifdef  Q35
+        .ifdef  Q35_Q8
+        and     x2, x2, #~31                    // (its file of 8-bit rows: no other kind)
+        b       matmul8_range
+        .else
         tst     x2, #4                          // (Qwen3.5: bit 4 for 5-bit rows too)
         and     x13, x2, #16
         and     x2, x2, #~31
         b.ne    matmul6_range
         cbnz    x13, matmul5_range
         b       matmul4_range
+        .endif
         .else
         tst     x2, #4                          // (MiniCPM5: bit 2 for 6-bit rows, bit 3
         and     x2, x2, #~15                    // for vectors that lay quantised)

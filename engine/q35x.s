@@ -316,6 +316,8 @@ fn l2n
         cmp     \in, x11
         b.lo    1b
 .endm
+        .ifdef  Q35_Q8                          // (every row is 8-bit there: engine/q35q8.s)
+        .else
         .ifndef Q35_MTP
 fn q8_rows
         sub     sp, sp, #Q8_SCR
@@ -410,6 +412,7 @@ fn q8_dots
         subs    x3, x3, #1
         b.ne    1b
         ret
+        .endif
         .endif
 
         .ifdef  Q35_MTP

@@ -39,9 +39,9 @@ first, with nothing printed. After some seconds:
   ...
   asm-llm>
 
-The line "model :" reads 510 MiB, 24 layers for Qwen3.5-0.8B, 1223 MiB,
-24 layers for Qwen3.5-2B and 2616 MiB, 32 layers for Qwen3.5-4B. Type a
-message and press Enter. Commands:
+The line "model :" reads 510 MiB, 24 layers for Qwen3.5-0.8B (776 MiB from
+its file of 8-bit weights), 1223 MiB, 24 layers for Qwen3.5-2B and 2616 MiB,
+32 layers for Qwen3.5-4B. Type a message and press Enter. Commands:
 
   /clear     start a new conversation
   /think     let the model reason before it answers;  /nothink  turns it off
@@ -83,7 +83,9 @@ What is on the card, and whose it is
                          changed twice: unsloth made a file of 4-bit to
                          8-bit weights from the Qwen team's model
                          (Qwen3.5-0.8B-Q4_K_M.gguf, Qwen3.5-2B-Q4_K_M.gguf or
-                         Qwen3.5-4B-Q4_K_M.gguf, at huggingface.co/unsloth,
+                         Qwen3.5-4B-Q4_K_M.gguf, or the 0.8B's of 8-bit
+                         weights alone, Qwen3.5-0.8B-Q8_0.gguf, at
+                         huggingface.co/unsloth,
                          Apache-2.0), and this project's tools/q35_export.py
                          made this one from that: the same weights, every
                          one, laid out for this program, with a table added
