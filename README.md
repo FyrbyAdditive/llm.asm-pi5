@@ -16,7 +16,7 @@ This is a port of [llm.asm](https://github.com/alesha-pro/llm.asm) by Alexey Fat
 
 These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsink and fan and no display connected. The prompt is the first of upstream's five parity prompts, 34 tokens in and 64 out (33 in for LFM3).
 
-| Board, GB | Model | Image, bytes | Prompt, tok/s | Decode, tok/s |
+| RAM, GB | Model | Image, bytes | Prompt, tok/s | Decode, tok/s |
 | --- | --- | --- | --- | --- |
 | 16 | [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF), Q4_0 | 32,104 | 111.98 | 16.58 |
 | 16 | [MiniCPM5-1B](https://huggingface.co/openbmb/MiniCPM5-1B-GGUF), Q4_K_M | 29,500 | 197.73 | 28.97 |
