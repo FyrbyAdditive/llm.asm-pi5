@@ -23,12 +23,12 @@ These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsin
 | 16 GB | [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF), Q4_0 | 32,104 bytes | 111.98 | 16.58 |
 | 16 GB | [MiniCPM5-1B](https://huggingface.co/openbmb/MiniCPM5-1B-GGUF), Q4_K_M | 29,500 bytes | 197.73 | 28.97 |
 | 16 GB | [MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B-GGUF), Q4_K_M | 29,500 bytes | 72.13 | 11.41 |
-| 16 GB | [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q4_K_M | 36,104 bytes | 178.73 | 21.61 |
-| 16 GB | [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q4_K_M | 38,136 bytes | 154.78 | 28.31 |
-| 16 GB | [Qwen3.5-2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF), Q4_K_M | 36,104 bytes | 81.14 | 10.26 |
-| 16 GB | [Qwen3.5-2B with MTP](https://huggingface.co/unsloth/Qwen3.5-2B-MTP-GGUF), Q4_K_M | 38,136 bytes | 77.43 | 12.20 |
-| 16 GB | [Qwen3.5-4B](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF), Q4_K_M | 36,104 bytes | 33.41 | 4.69 |
-| 16 GB | [Qwen3.5-4B with MTP](https://huggingface.co/unsloth/Qwen3.5-4B-MTP-GGUF), Q4_K_M | 38,136 bytes | 32.31 | 6.47 |
+| 16 GB | [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q4_K_M | 36,168 bytes | 178.73 | 21.61 |
+| 16 GB | [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q4_K_M | 38,200 bytes | 154.78 | 28.31 |
+| 16 GB | [Qwen3.5-2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF), Q4_K_M | 36,168 bytes | 81.14 | 10.26 |
+| 16 GB | [Qwen3.5-2B with MTP](https://huggingface.co/unsloth/Qwen3.5-2B-MTP-GGUF), Q4_K_M | 38,200 bytes | 77.43 | 12.20 |
+| 16 GB | [Qwen3.5-4B](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF), Q4_K_M | 36,168 bytes | 33.41 | 4.69 |
+| 16 GB | [Qwen3.5-4B with MTP](https://huggingface.co/unsloth/Qwen3.5-4B-MTP-GGUF), Q4_K_M | 38,200 bytes | 32.31 | 6.47 |
 | 8 GB | [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), Q8_0 | the same image | 166.74 | 27.83 |
 | 8 GB | [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), Q4_K | 27,960 bytes, built with `RAM=8` | 55.54 | 14.93 |
 | 8 GB | [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF), Q4_0 | 32,104 bytes, built with `RAM=8` | 111.66 | 16.42 |

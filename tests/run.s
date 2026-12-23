@@ -39,7 +39,9 @@
 // logits are taken after it, and it is no part in the count of parts.
 //
 // This file supplies what the image gets from its platform: arena_alloc,
-// cpu_off, and thread start. Buffers are filled with 0xff before use, so an
+// cpu_off, and thread start; and g_arena, of which Qwen3.5's model_init
+// reads where the arena is for a line of RAM's addresses (engine/q35.s):
+// here it has no end, so no line. Buffers are filled with 0xff before use, so an
 // engine that read memory it had not written would not get zeros by luck.
 // The threads run smp.s's own worker loop.
 // ============================================================================
@@ -602,6 +604,8 @@ s_differ:       .asciz  "DIFFERENT\n"
 
         .bss
         .balign 16
+        .global g_arena
+g_arena:        .space  16                      // next free byte, end (runtime.s): none
                 .space  12
                 .space  4                       // how many
 sums:           .space  (MAX_TOKENS + 1) * 4

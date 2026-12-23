@@ -124,6 +124,20 @@
         .include "macros.inc"
         .include "engine/constants.inc"
 
+// SPLIT of a pass's BATCH rows of buffers lie below a line of RAM's addresses
+// and the others above it. The lines are the ones within which two streams
+// of weights hold each other up (board.inc): every 2 GiB on the Pi 5 with
+// 16 GB, every 1 GiB on the one with 8 GB. With every row on one side of a
+// line the 0.8B reads a 711-token prompt at 188.4 tok/s and decodes at 19.25,
+// with 20 or 24 of the 48 below it at 208.7 and 210.6 and 19.6; 34 tokens:
+// 163.2, 179.2 and 178.6 (docs/RPI5.md, 23 Dec 2026, on the 16 GB board).
+        .equ    SPLIT, 20
+        .ifdef  RAM8
+        .equ    LINE, 0x3fffffff
+        .else
+        .equ    LINE, 0x7fffffff
+        .endif
+
         .text
 
 // ----------------------------------------------------------------------------
@@ -256,7 +270,23 @@ fn model_init
         add     x0, x0, x19, lsl #2
         str     x0, [x22], #8
         str     x23, [x20, #CTX_ROW]            // then BATCH rows, and the nine
-        mov     x9, #BATCH                      // point into the first
+        adrl    x9, g_arena                     // point into the first. SPLIT of
+        ldp     x10, x11, [x9]                  // the rows lie below a line of
+        mov     x12, #SPLIT                     // RAM's addresses and the rest
+        mul     x14, x12, x23                   // above it, where the arena has a
+        add     x12, x10, x14                   // line with 512 MiB after it
+        mov     x13, #LINE
+        add     x12, x12, x13
+        bic     x12, x12, x13
+        mov     x13, #0x20000000
+        add     x13, x12, x13
+        cmp     x13, x11
+        b.hi    20f
+        sub     x12, x12, x14
+        sub     x0, x12, x10                    // (whole pages: the buffers' place
+        and     x0, x0, #~4095                  // in a page stays)
+        bl      arena_alloc
+20:     mov     x9, #BATCH
         mul     x0, x23, x9
         bl      arena_alloc
         add     x9, x20, #CTX_X
