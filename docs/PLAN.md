@@ -303,61 +303,64 @@ Bench tasks for the person:
 - [Raspberry Pi forum: max initramfs size for the Pi 5](https://forums.raspberrypi.com/viewtopic.php?t=371810): first-gigabyte loading.
 - [worproject/rpi5-uefi](https://github.com/worproject/rpi5-uefi), [seanmcadam/pi-dns-kernel](https://github.com/seanmcadam/pi-dns-kernel), [hatter6822/rpi5\_machine](https://github.com/hatter6822/rpi5_machine): UEFI status, SD controller address, QEMU model.
 
-## Optional: a USB keyboard (planned 24 Dec 2026, not started)
+## Optional: a USB keyboard (planned 24 Dec 2026; the computer's half built that day on the branch `usb-kbd`, not run on a board)
 
-Tim Ellis: "consider how optional usb keyboard support might work, e.g. compile in one locale to save space. optional so if its off there is no penalty for it existing." This is M9's stretch goal written out. No code is written until he says so, and the decision gets a number in `docs/DESIGN.md` then: it is an option, so it is an exception to rule 3, and it adds bytes, so it says what they buy (rule 2).
+Tim Ellis: "consider how optional usb keyboard support might work, e.g. compile in one locale to save space. optional so if its off there is no penalty for it existing." This is M9's stretch goal written out. It is an option, so it is an exception to rule 3, and it adds bytes, so it says what they buy (rule 2): `docs/DESIGN.md`, D35.
+
+The plan as first written asked him three things. His answer, the same day: "US, UK, swedish, spanish. your choice on other two points. we can get this done, so plan it and execute it after q8 with head is done". So the layouts are `us`, `uk`, `se` and `es`; and the two points left to us, as chosen: the first cut is the card image only (`DISK=sd`), and a `KBD` image gets no row in the README's table, only a line in `docs/RPI5.md` as `DISPLAY=0` has. And on how it is done: "do it in a branch. my approval before merge. stats must prove no performance penalty with it off vs main and you must show me benchmarks then". The branch is `usb-kbd`, off main at the tag `no-kbd`. It is not merged until he says so, and before that he is shown two things: that every image built without `KBD` is byte for byte main's, and the boards' timings of an image built without it against main's.
 
 What it buys: the Pi with a display and a keyboard is a whole machine. Today a line can only be typed over a serial adapter.
 
 ### Shape
 
-- **A build option, off by default:** `make KBD=us` (or `se`, `uk`, `de`, ...), beside `DISPLAY=` and `DISK=`. One layout is assembled in; there is no choice at run time and no second table in the image.
-- **Off costs nothing:** every line of it sits under `.ifdef KBD` or in a file that is only linked with it. The check is the one used for every change: the list of sizes and CRCs of all images built without `KBD` is the same before and after.
-- **Where it joins the console:** `con_line` in `drivers.s` already asks two ports for a byte and returns when neither has one. With `KBD` it asks a third, `kbd_rx`, which gives a byte or nothing. Nothing else in `kernel.s` changes; `/reboot`, `/clear` and the rest work as typed text.
-- **Polled, like everything else:** no interrupts. The controller asks the keyboard on the bus by itself; the CPU looks at the controller's event ring only while the console waits for a line. While a reply is written nothing looks, so the engine's loops are not touched.
+- **A build option, off by default:** `make BOARD=rpi5 KBD=us` (or `uk`, `se`, `es`), beside `DISPLAY=` and `DISK=`. One layout is assembled in; there is no choice at run time and no second table in the image.
+- **Off costs nothing:** `kbd.s` is linked only with `KBD`, and the two places outside it that know of a keyboard are under `.ifdef KBD` (`drivers.s`: one call, and a routine of five instructions). The check is the one used for every change: the list of sizes and CRCs of all images built without `KBD` is the same on main and on the branch, both built from nothing.
+- **On moves nothing either:** all of `kbd.s` is in `.last`, linked last, and the one routine `drivers.s` gains is in `.last.kbd` behind that (`link.ld`). A `KBD` image is the image without it with 17 bytes changed (the size of its memory in three places, and one call in `con_line`), and the keyboard's bytes after its end. So no routine that was timed where it lies has moved.
+- **Where it joins the console:** `con_line` in `drivers.s` asks two ports for a byte and returns when neither has one. With `KBD` the second ask goes through `rx3`, which asks the keyboard, `kbd_rx`, when that port has nothing. Nothing in `kernel.s` changes; `/reboot`, `/clear` and the rest work as typed text.
+- **Polled, like everything else:** no interrupts. The controller asks the keyboard on the bus by itself; the CPU looks at the controller's event ring only while the console waits for a line. While a reply is written nothing looks, so the engine's loops are not touched. Whether a controller that runs and a keyboard that is asked cost a prompt or a reply anything is K4's to time.
 
-### The USB side
+### The USB side, as built
 
-- The sockets are RP1's two xHCI controllers (`usb@200000`, `usb@300000`). `usb.s` already has the bridge's window, a controller's start, commands, control transfers and the event ring, polled, for one drive: 2,620 bytes of code.
-- New for a keyboard: both controllers and their USB 2 ports looked at (a keyboard may be in any socket), a low-speed or full-speed device addressed (packet size 8 first, then the descriptor's), the configuration walked for an interface of class 3, subclass 1, protocol 1 (a boot keyboard), SET_PROTOCOL(boot) and SET_IDLE, one interrupt-in endpoint configured, one transfer of 8 bytes kept waiting on it.
-- **With `DISK=sd` or `DISK=nvme`:** the controller's code is linked with `kbd.s` and the drive's part is not. That needs `usb.s` split into the controller's part and the drive's part, with the split shown to leave every `DISK=usb` image the same bytes, or the shared part assembled from one source under a second name.
-- **With `DISK=usb`:** the stick and the keyboard can sit on one controller, so the controller's state grows from one device to two under `.ifdef KBD`.
-- A key pressed in a socket after start-up: while the console waits and no keyboard is set up, the ports' connect bits are looked at about twice a second.
+- The sockets are RP1's two xHCI controllers (`usb@200000`, `usb@300000`). What `usb.s` had of a controller (its start from nothing, commands, control transfers, the event ring, the cache) is now `xhci.inc`, which `usb.s` and `kbd.s` each include in their own text. An image has one of the two files, so it has that code once, and every `DISK=usb` image is the bytes it was.
+- `kbd.s`: while there is no keyboard, ports 1 and 2 of both controllers are looked at twice a second. A port with something in it: its controller is started from nothing, the port reset, the device given a slot and an address (endpoint 0's packet 8 at low and full speed until the device's descriptor has said, 64 at high), its configuration read and walked for an interface of class 3, subclass 1, protocol 1 (a boot keyboard) and that interface's interrupt endpoint, the endpoint configured, SET_CONFIGURATION, SET_PROTOCOL (boot), SET_IDLE, and one transfer handed over. That is about a quarter of a second in which nothing else is polled.
+- A device that is no boot keyboard, or one where any step gives up, is passed over without a word until its port has been empty. One keyboard at a time: the first found.
+- A keyboard pulled out is seen at the next event, the controller is halted, and the ports are looked at again.
+- **With `DISK=usb` or `DISK=nvme`:** not built. The Makefile refuses `KBD` there. With a drive on a controller the keyboard cannot start that controller from nothing, so that is K5's own piece of work.
 
-### Keys to bytes
+### Keys to bytes, as built
 
 - A boot keyboard's report is 8 bytes: the modifier bits and up to six key numbers. A key number that was not in the report before is a new key.
-- **The layout** is `kbd/<name>.inc`: two tables of 53 bytes (key numbers 0x04 to 0x38, plain and with Shift), the extra ISO key, and a short list of pairs for AltGr where the layout has one. About 110 to 140 bytes a layout.
-- A letter outside ASCII (å, ä, ö, ü, ß, é) is a Latin-1 number in the table and goes to the console as two bytes of UTF-8; that code is assembled only for a layout that has such a letter. The screen's font is ASCII only, so such a letter is typed and sent to the model right but shown as the screen's mark for a character it has no glyph for.
-- Enter gives a carriage return and Backspace what the serial console sends, so `con_line`'s editing is used as it is. A held key repeats by the timer (the keyboard does not repeat by itself).
-- Left out at first: Caps Lock and its light, dead keys, the arrow keys, typing ahead while a reply is written.
+- **The layout** is `kbd/<name>.inc`: two tables of 54 bytes (key numbers 0x04 to 0x38 and ISO's extra key 0x64, plain and with Shift), and for `uk`, `se` and `es` a list of pairs for AltGr. 108 bytes for `us`, 113 for `uk`, 135 for `se` and for `es`.
+- A character outside ASCII is a Latin-1 number in the table and goes to the console as two bytes of UTF-8; the euro sign is the one character of three. That code is assembled only for a layout that has such a character (76 bytes with the AltGr list's reading; `us` has neither). The screen's font is ASCII only, so such a letter is typed and sent to the model right but shown as the screen's mark for a character it has no glyph for.
+- Enter gives a carriage return and Backspace what the serial console sends, so `con_line`'s editing is used as it is. The last key pressed repeats by the timer, after half a second and then 32 times a second (the keyboard does not repeat by itself).
+- **With AltGr a key types what is printed on it, and no more.** `uk`: the euro sign on 4, the broken bar beside 1. `se`: @, the pound sign, $ and the euro sign on 2 to 5, { [ ] } on 7 to 0, the backslash on the plus key, the tilde on the diaeresis key, the bar beside the left Shift, the euro sign on E and the micro sign on M. `es`: the backslash beside 1, | @ # ~ on 1 to 4, the euro sign on 5 and E, the not sign on 6, [ ] on the two keys after P, { } on the two after N with a tilde. `us` has no AltGr: the right Alt changes nothing.
+- **A dead key types its own character and joins nothing.** `se`: the key beside Backspace types an acute accent, with Shift a grave; the key beside Enter a diaeresis, with Shift a circumflex, with AltGr a tilde. `es`: the key after P types a grave accent, with Shift a circumflex; the key after N with a tilde an acute accent, with Shift a diaeresis. So on those two layouts a letter that needs a dead key (a vowel with an accent in Spanish) cannot be typed; the letters with keys of their own can. `us` and `uk` have no dead keys.
+- Not looked at: Ctrl, the left Alt and the GUI keys, Caps Lock and its light, the arrow keys and everything else past key number 0x38, the number pad. Nothing is typed ahead while a reply is written: the first report of that time waits in the controller, the rest are never asked for.
 
-### Cost, estimated and not measured
+### Cost, measured
 
-| Build | Added to the image |
+| Build | The image |
 | --- | --- |
-| `KBD` with `DISK=usb` | about 0.9 to 1.1 KB: the keyboard's code 700 to 900 bytes, the layout 110 to 140 |
-| `KBD` with `DISK=sd` or `DISK=nvme` | about 2.7 to 3.0 KB: the same, and the controller's part of `usb.s` (about 1.9 KB of its 2,620) |
-| no `KBD` | 0 bytes, shown by the CRC list |
+| The card image, no `KBD` | 25,144 bytes, as on main |
+| `KBD=us` | 27,928: 2,784 more |
+| `KBD=uk` | 28,012: 2,868 more |
+| `KBD=se`, `KBD=es` | 28,032: 2,888 more |
+
+Of `KBD=us`'s 2,784: 20 are `rx3` in `drivers.s`; of `kbd.s`'s 2,764 the layout is 108, the controller's part from `xhci.inc` 1,064, and the keyboard's own 1,592 (the ports looked at and a device set up 848, the reports, the repeat and the queue 288, the event ring looked at 96, a key's bytes 60, and 300 for the entry and its endings, the transfer handed over and two requests). In memory, not in the image: 48 KiB for the controller's structures.
 
 ### Steps
 
-- **K1. A probe on the board, no image change.** A scratch build finds a keyboard on either controller, sets it up and prints each report over serial. Accept: the reports of two different keyboards in each of the four sockets are in a log under `tests/logs/`. This settles what is not known: a low-speed device through our polled code, and both controllers behind the one bridge.
-- **K2. Keys to bytes on the host.** The translation as a routine tested natively and under `-cpu cortex-a76` against a table written from the HID usage tables, for every layout in the tree. Accept: every key of every layout, plain, with Shift and with AltGr.
-- **K3. The option in the tree, `DISK=sd` first.** `KBD=us`, the split of `usb.s`, `kbd.s`, `con_line`'s third port. Accept: the suites green; every image without `KBD` the same bytes; on the board a line typed on the keyboard gives the reply the same line gives over serial (the image echoes what is typed to the serial console, so the log shows it).
-- **K4. Speed with it on.** The seven prompts on a `KBD` image with a keyboard in, against the same image without `KBD`, display connected and not. Accept: the figures in `docs/RPI5.md`; if a running controller costs prompt or decode, the controller is stopped while a reply is written and started again after.
-- **K5. The other disks and layouts.** `DISK=usb` and `DISK=nvme` with `KBD`; the layouts Tim Ellis names.
+- **K1. A probe on the board.** `tests/kbprobe.s`, built by `make BOARD=rpi5 KBD=us kbprobe` and sent through the development loader: `kbd.s` as the image has it with no model behind it, saying what is in the ports, what was set up or where it gave up, every report and every byte. Accept: the reports of two different keyboards in each of the four sockets are in a log under `tests/logs/`. This settles what is not known: a low-speed device through our polled code, both controllers behind the one bridge, and what a port's register reads for such a device with its controller halted, as the firmware leaves it and as `kbd.s` does. **Written; not run on a board.**
+- **K2. Keys to bytes on the host.** `tests/keys.py` on `tests/kb.s`, in `make test`, natively and under `-cpu cortex-a76`: every key number with every set of modifiers, for each of the four layouts, against rows written as the keys are printed. **Done on the branch.**
+- **K3. The option in the tree, `DISK=sd` first.** `KBD=`, `xhci.inc`, `kbd.s`, `con_line`'s third port. Accept: the suites green; every image without `KBD` the same bytes; on the board a line typed on the keyboard gives the reply the same line gives over serial (the image echoes what is typed to the serial console, so the log shows it). **The computer's half done on the branch**, with `kbd.s` run on QEMU's controllers (`make test-kbd`), which are not RP1's. The board's half waits for K1.
+- **K4. Speed.** First what he asked to be shown before a merge: the branch's image built without `KBD` against main's on both boards, which are the same bytes, timed all the same. Then the seven prompts on a `KBD` image with a keyboard in, against the same image without `KBD`, display connected and not. Accept: the figures in `docs/RPI5.md`; if a running controller costs prompt or decode, the controller is stopped while a reply is written and started again after. **Not started.**
+- **K5. The other disks.** `DISK=usb` and `DISK=nvme` with `KBD`. **Not started.**
 
 ### Not in the first cut
 
-- A keyboard behind a hub, which includes keyboards with a hub inside and some docks: hub support is about another 0.6 to 0.8 KB and its own step.
-- A keyboard that has no boot protocol. Nearly all have it; one that does not is reported on the console and ignored.
+- A keyboard behind a hub, which includes keyboards with a hub inside and some docks: hub support is about another 0.6 to 0.8 KB and its own step. Such a keyboard is passed over.
+- A keyboard that has no boot protocol. Nearly all have it; one that does not is passed over. Nothing is said on the console: a message would be bytes for a case the probe can show.
+- Dead keys that join the next letter, which Spanish needs for its accented vowels: a table of pairs a layout and the code to hold a key back, about 100 to 150 bytes for `es`. His to ask for.
 - Bluetooth. A wireless keyboard with its own USB receiver is a USB keyboard and should work if the receiver's keyboard interface is a boot keyboard.
 
-### For Tim Ellis to say before K3
-
-- Which layouts first (`us` and one more is the suggestion).
-- Whether the first cut is the card image only, as above.
-- Whether a `KBD` image is listed in the README or only named in `docs/RPI5.md`, as `DISPLAY=0` is.
-
-Facts to be read as references, nothing copied (rule 7): the xHCI specification, the HID 1.11 specification's boot protocol, the HID usage tables, and U-Boot's and Linux's keyboard drivers for what real keyboards need.
+Facts were read as references, nothing copied (rule 7): the xHCI specification, the HID 1.11 specification's boot protocol, the HID usage tables, and U-Boot's and Linux's drivers for what a low-speed device and an interrupt endpoint need.

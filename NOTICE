@@ -89,6 +89,15 @@ usb.s, nvme.s
     nvme/host/pci.c), U-Boot and Circle, read as references, GPL-2.0; no
     code of theirs.
 
+kbd.s, kbd/*.inc, xhci.inc (only in an image built with KBD; D35)
+    Ours. xhci.inc is usb.s's controller code, moved. A low-speed device's
+    contexts and an interrupt endpoint's interval from Linux (xhci-mem.c)
+    and U-Boot (xhci.c), read as references, GPL-2.0; the boot protocol
+    from the USB HID specification 1.11 and the key numbers from the HID
+    Usage Tables; the layouts as the keys are printed, compared with
+    xkeyboard-config's (MIT), read as a reference. No code and no table of
+    theirs.
+
 fan.s
     Ours; RP1's registers from Raspberry Pi's device tree and Linux
     (pwm-rp1.c, clk-rp1.c, pinctrl-rp1.c), read as references; no code of
