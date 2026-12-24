@@ -416,7 +416,7 @@ The same six on the 8 GB board (23 Dec 2026): each the tree's `RAM=8` image for 
 
 None of the six has started from a card or through the boot loader on either board.
 
-Qwen3.5-0.8B on unsloth's 8-bit file (D32) on the 8 GB board (24 Dec 2026): the tree's `RAM=8` image for a card built to read its file's name on the bench's card and the tree's in every other byte, sent over the header's pins through the bench image's restart, the prompts over the port for programs, no display connected (`tests/logs/2026-12-24-pi5-8gb-q35-0.8b-q8-vi80-q8t.log`). Prompt and decode, tok/s; the 4-bit file's column is the table's above. This image cannot read the firmware's throttled word; the bench's images run before it that night read 0x0 at every reading. Not run on the 16 GB board.
+Qwen3.5-0.8B on unsloth's 8-bit file (D32) on the 8 GB board (24 Dec 2026): the tree's `RAM=8` image for a card built to read its file's name on the bench's card and the tree's in every other byte, sent over the header's pins through the bench image's restart, the prompts over the port for programs, no display connected (`tests/logs/2026-12-24-pi5-8gb-q35-0.8b-q8-vi80-q8t.log`). Prompt and decode, tok/s; the 4-bit file's column is the table's above. This image cannot read the firmware's throttled word; the bench's images run before it that night read 0x0 at every reading.
 
 | Prompt, 8 GB | Tokens in | 0.8B, Q8_0 | 0.8B, Q4_K_M |
 | --- | --- | --- | --- |
@@ -427,6 +427,18 @@ Qwen3.5-0.8B on unsloth's 8-bit file (D32) on the 8 GB board (24 Dec 2026): the 
 | think-mode-192 | 20 | 147.17 / 16.36 | 156.29 / 22.77 |
 | numbers-48 | 69 | 192.57 / 14.69 | 197.57 / 23.47 |
 | long-prompt-32 | 711 | 208.09 / 14.01 | 210.04 / 19.75 |
+
+The same on the 16 GB board (24 Dec 2026): the tree's image for a stick built to read its file's name on the bench's stick and the tree's in every other byte, sent through the development loader, the second of two runs, no display connected (`tests/logs/2026-12-24-pi5-16gb-q35-0.8b-q8-yf4-q8t.log`). The bench's image with the status line, run before and between, read the throttled word 0x0 at each of 52 readings.
+
+| Prompt, 16 GB | Tokens in | 0.8B, Q8_0 | 0.8B, Q4_K_M |
+| --- | --- | --- | --- |
+| phase1-cache-64 | 34 | 174.45 / 15.04 | 179.80 / 21.65 |
+| en-concise-64, which is `/bench` | 25 | 153.64 / 14.38 | 164.31 / 20.23 |
+| ru-utf8-64 | 31 | 171.54 / 14.31 | 177.54 / 20.21 |
+| logic-math-96 | 39 | 182.04 / 14.47 | 187.48 / 21.30 |
+| think-mode-192 | 20 | 145.66 / 16.26 | 155.62 / 22.56 |
+| numbers-48 | 69 | 190.81 / 14.62 | 197.34 / 23.24 |
+| long-prompt-32 | 711 | 206.75 / 13.94 | 209.01 / 19.55 |
 
 The figures quoted elsewhere are the first row's. No other engine has been timed on either board: a like-for-like run of llama.cpp under Linux, as the Radxa fork has, is not done.
 
@@ -644,11 +656,12 @@ All comparisons are byte for byte against the oracle: jpr5/llm.asm@251f38d, exac
 | **Qwen3-4B, on the computer** (`make MODEL=4b test`, `test-qemu`, `test-serial`, `test-a76`, 22 Dec 2026; D30) | Against llama.cpp (D26's build) on the Qwen team's file: eight prompts' bytes and tokens at 1, 2, 3, 4 and 8 threads; every logit of the prompts at 1, 3 and 4 threads and of the six conversations to their last turn; the image under KVM, the prompts as boots, the session, the conversations typed, the two refusals; the port's protocol; the eight prompts on an emulated Cortex-A76; the routines against NumPy, natively and on an emulated Cortex-A76 | Match: 308, 26, 11 and 16 checks (`tests/logs/2026-12-22-host-4b.log`); on the tree merged into main, 23 Dec 2026, 310, 26, 11 and 16 (`tests/logs/2026-12-23-host-4b-8gb-suites.log`, `-host-4b-merge-suites.log`) |
 | Qwen3.5-0.8B on unsloth's 8-bit file (`make MODEL=q35-0.8b-q8 test`, `test-qemu`, `test-serial`, `test-a76`, 23 Dec 2026; D32; the branch `qwen35-q8`). On the computer, no board | Against llama.cpp (D26's build) on unsloth's `Qwen3.5-0.8B-Q8_0.gguf`, greedy: seven prompts' bytes and tokens at 1, 2, 3, 4 and 8 threads; every logit of the prompts at 1, 3 and 4 threads (560 sets) and of the six conversations to their last turn (4,106 sets); two conversations again with two prompts taken back; the image under KVM, the prompts as boots, the session, the conversations typed, the two refusals; the port for programs; the 8-bit rows and the vector against NumPy, natively and on an emulated Cortex-A76; the seven prompts' tokens and logits on an emulated Cortex-A76. The 300 other images, built from main's tree and from this one: the same bytes, each. The exporter on the six other Qwen3.5 files: each its sum | Match: 310, 24, 11 and 18 checks (`tests/logs/2026-12-23-host-q35-q8.log`); with the constants of 24 Dec 2026 the same four counts, and the 300 other images the same bytes again (`tests/logs/2026-12-24-host-q35-q8.log`) |
 | **Qwen3.5-0.8B on unsloth's 8-bit file on the Pi 5 with 8 GB** (`make BOARD=rpi5 MODEL=q35-0.8b-q8 RAM=8`, 23 and 24 Dec 2026; D32) | The seven prompts with the tree's image, built to read its file's name on the bench's card and the tree's in every other byte, sent over the header's pins through the bench image's restart. Before it 75 runs of the seven prompts and two of the six conversations with the bench's images, which have the restart and status frames besides: the image as first built and with one constant or two changed. 4 cores at 2.9 GHz, no display connected | Match: every reply's tokens llama.cpp's in each run; the throttled word 0x0 at every reading of the bench's images (`tests/logs/2026-12-24-pi5-8gb-q35-0.8b-q8-vi80-q8t.log`; the bench's, `tests/logs/2026-12-23-pi5-8gb-q35-0.8b-q8-vi1-q8s.log` to `tests/logs/2026-12-24-pi5-8gb-q35-0.8b-q8-vi79-v8-qp37c8.log`) |
+| **Qwen3.5-0.8B on unsloth's 8-bit file on the Pi 5 with 16 GB** (`make BOARD=rpi5 MODEL=q35-0.8b-q8 DISK=usb`, 24 Dec 2026; D32) | The seven prompts twice with the tree's image for a stick, built to read its file's name on the bench's stick and the tree's in every other byte, and twice with the bench's image, which has the status line besides; the six conversations once with the bench's. Through the development loader, 4 cores at 2.9 GHz, no display connected | Match: every reply's tokens llama.cpp's in each run; the throttled word 0x0 at each of 52 readings of the bench's image (`tests/logs/2026-12-24-pi5-16gb-q35-0.8b-q8-yf1-q8s.log` to `tests/logs/2026-12-24-pi5-16gb-q35-0.8b-q8-yf5-q8s.log`) |
 | **Qwen3-4B on the 16 GB board** (23 Dec 2026; `tests/logs/2026-12-23-pi5-16gb-4b-za1-q34u.log`, `-za2-q34u-all.log`, `-za3-q34u-long.log`) | The `DISK=usb` image built to read `qw34b.asmbin`, through the loader, the file on a USB stick, no display, 2,900 MHz, four threads: the eight prompts' tokens and bytes and the six conversations' tokens, llama.cpp's. The long prompt with the bench driver of the branch `q35-mtp` (the log's entry) |
 | **Qwen3-4B on the 8 GB board** (23 Dec 2026; `tests/logs/2026-12-23-pi5-8gb-4b-vg5-q48a.log` to `-vg10-q48t.log`) | The `RAM=8` image built to read `qw34b.asmbin`, through the header-pin loader, the file on a card, no display, 2,900 MHz, four threads: the eight prompts' bytes in five runs and the six conversations' tokens and text, llama.cpp's. Four of the runs and the conversations with the bench's restart and status frames (192 bytes more); the firmware's throttled word 0x0 at 59 of 60 readings (the log's entry) |
 
 ## Not verified
-- Qwen3.5-0.8B on unsloth's 8-bit file (D32): the 16 GB board, by any way. Its image is built and has not run, and its constants are the 8 GB board's or first guesses. On the 8 GB board (24 Dec 2026) it has run through the loader only: not started from a card by the boot loader, and not with a display, a stick or a drive. The cores a decoded token's matmuls take and where a pass's buffers lie are not timed for it on either board.
+- Qwen3.5-0.8B on unsloth's 8-bit file (D32): on either board it has run through the loader only (24 Dec 2026), from the card on the 8 GB board and from the stick on the 16 GB: not started by the boot loader, and not with a display or a drive. On the 16 GB board its two constants are the 8 GB board's, run and not timed against others there, and its copies are as MiniCPM5-1B's. The cores a decoded token's matmuls take and where a pass's buffers lie are not timed for it on either board.
 
 - Qwen3-4B (D30): on either board a start from a card or by the boot loader, and a display; each constant the log's entries call a first guess, none timed but the 8 GB board's rule for the line (23 Dec 2026). The `RAM=8` image against the Qwen3-1.7B way, or with two cores on each copy: not written. Its long prompt's 35.80 tok/s (the log's entry of 23 Dec 2026) is of a scratch build with a line of the board's state, not of the tree's image.
 - The images for Qwen3.5 with the head (D29, 22 Dec 2026): each of the three has run on both boards through a loader, the model read from a stick on the 16 GB board and from a card on the 8 GB one (there seven prompts and four conversations with the tree's image; trip-full and hash-full on scratch builds of its code only). None started from a card or by the boot loader. How many guesses a pass takes and the bounds a guess is sent by were picked on the 16 GB board and are not swept on the other. The head has no oracle: what its guesses should be is held by nothing but how often they are right. Whether a file with the head writes better or worse replies than the plain file is not measured. Another rule for the guesses, faster over a sample and slower on some replies, is timed and not in (the log, 23 Dec 2026).
@@ -5150,4 +5163,22 @@ The last is the tree's since `5e62902`. Its two runs read the prompts at 199.64 
 *On the computer, with the constants.* `make MODEL=q35-0.8b-q8 test`: exit 0, 310 checks; `test-qemu`: exit 0, 24; `test-serial`: exit 0, 11; `test-a76`: exit 0, 18. The 300 other images, built from nothing from this tree: the same size and CRC as main's, each (`tests/logs/2026-12-24-host-q35-q8.log`).
 
 *Not done.* The 16 GB board: its image is built (30,184 bytes) and has not run, with these two constants, which that board has not timed, and its copies as MiniCPM5-1B's. A start from a card by the boot loader, without the loader. A display, a stick, a drive. The cores a decoded token's matmuls take and where a pass's buffers lie, for this image. Why 3,712. A variant with the head: he said "probably", and no file is fetched for it.
+
+**Qwen3.5-0.8B on unsloth's 8-bit file on the 16 GB board: the first start (24 Dec 2026; D32).** Tim Ellis, the stick back in the board with the file on it: "stick back in 16gb pi, power cycled, go".
+
+prompt 174.45 tok/s, from 179.80; decode 15.04, from 21.65
+The first parity prompt with the tree's image for a stick, the second of its two runs; "from" is the 4-bit file's image on this board, the README's row. No display connected.
+
+*The runs.* The Pi 5 with 16 GB, four threads at 2,900 MHz, the model on the stick LLMUSB as `q35q8.asmbin` (814,252,480 bytes, sha256 `685a519a…`, the same after a remount), each image sent through the development loader. `3c47180` built with `DISK=usb`, its file's name changed and nothing else (31,960 bytes), and the same with the bench's status line (32,168): status, tree, status, tree on the seven prompts (`yf1` to `yf4`), then the six conversations with the status build (`yf5`). All 34 replies llama.cpp's; the throttled word 0x0 at each of 52 readings.
+
+| Run | Image | Prompt, 929 tokens | Decode, 560 tokens |
+| --- | --- | --- | --- |
+| `yf1` | status line | 4,707.7 ms, 197.34 tok/s | 36,721.5 ms, 15.25 tok/s |
+| `yf2` | tree | 4,687.3 ms, 198.20 | 36,715.7 ms, 15.25 |
+| `yf3` | status line | 4,706.1 ms, 197.41 | 36,724.0 ms, 15.25 |
+| `yf4` | tree | 4,690.5 ms, 198.06 | 36,725.8 ms, 15.25 |
+
+The conversations' decode, tok/s over a conversation's turns: edit 16.26, email 16.62, maths 15.57, maths-think 17.47, trip-full 14.90, hash-full 14.57; 3,694 tokens in 223,527.9 ms, 16.53. On the 8 GB board with the same constants (`vi79`): 16.20, 16.52, 15.66, 17.50, 14.84, 14.48.
+
+*Not done.* `CHUNK8` and `PF8` are the 8 GB board's and were not timed against others on this board. A start by the boot loader. A display, a drive.
 
