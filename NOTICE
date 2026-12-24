@@ -180,14 +180,27 @@ tests/cpm5_kernel.py (test-time only)
     Ours. The recordings in tests/expected/cpm5-1b and cpm5-2b are
     llama.cpp's tokens and hashes of its logits, by tests/lfm3_record.py.
 
+engine/ngram.s, tools/ngram_corpus.py, tools/ngram_table.py,
+tests/ngram.py (the branch cpm5-ngram)
+    Ours; no reference. MiniCPM5-1B's table of likely next tokens.
+
+tools/ngram/cpm5-1b.jsonl, tools/ngram/cpm5-1b.tsv
+    The prompts are ours, written for this (tools/ngram_corpus.py: templates
+    and lists of words, no dataset and nobody else's text). The replies are
+    MiniCPM5-1B's own output to them, as token ids, by llama.cpp at 3ea58b1
+    on OpenBMB's file; the table is counted from those replies and shows
+    each entry's tokens as text. They are a model's output and no part of
+    its file; the model is OpenBMB's, under the Apache License 2.0.
+
 MiniCPM5-1B and MiniCPM5-2B are OpenBMB's, under the Apache License 2.0
 (huggingface.co/openbmb/MiniCPM5-1B-GGUF, MiniCPM5-2B-GGUF). No file of
 either is in this repository: `make MODEL=cpm5-1b model` fetches the vendor's
 own file of 4-bit and 6-bit weights and writes it out again in this engine's
 layout: every weight the vendor's, in another order, with a table of each
-position's rotations added. That file is a changed copy of the vendor's
-work, and the sheet a card made with MODEL=cpm5-1b or cpm5-2b carries says
-so.
+position's rotations added, and on the branch cpm5-ngram, for MiniCPM5-1B,
+the table of likely next tokens above. That file is a changed copy of the
+vendor's work, and the sheet a card made with MODEL=cpm5-1b or cpm5-2b
+carries says so.
 
 **Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B**
 ------------------------------------------

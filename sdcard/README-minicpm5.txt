@@ -85,7 +85,12 @@ What is on the card, and whose it is
                          at huggingface.co/openbmb) by this project's
                          tools/cpm5_export.py: the same weights, every one,
                          laid out for this program, with a table added that
-                         the program would otherwise compute.
+                         the program would otherwise compute. MiniCPM5-1B's
+                         file has a second table added: the tokens the model
+                         most often wrote next in its own replies to this
+                         project's prompts, which the program tries ahead
+                         of the model. A reply's words are the model's
+                         either way.
   bcm2712-rpi-5-b.dtb    the board's description, from Raspberry Pi's
                          firmware, built from its Linux kernel's sources
                          (GPL-2.0).

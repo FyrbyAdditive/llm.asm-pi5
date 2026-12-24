@@ -668,7 +668,11 @@ fn generate
         mov     x14, x0
 21:     sub     x14, x14, #4
         cmp     x14, x11
+        .ifdef  NGRAM
+        b.ls    .Ltable                         // (MiniCPM5-1B: or what its table has)
+        .else
         b.ls    22f
+        .endif
         ldp     w15, w16, [x14, #-4]
         cmp     w16, w23
         ccmp    w15, w13, #0, eq
@@ -758,6 +762,27 @@ fn generate
         ldp     x19, x20, [sp, #16]
         ldp     x29, x30, [sp], #144
         ret
+
+        .ifdef  NGRAM
+// MiniCPM5-1B (D33): where the conversation has not had the last two tokens
+// together before, what its table of likely next tokens has after the last
+// three (engine/ngram.s), one guess or two or none, in a repeat's place.
+// Here, and not in generate, so that nothing that was timed where it lies
+// moves.
+        .pushsection .last, "ax"
+.Ltable:
+        add     x1, x21, #1
+        bl      ngram_guess
+        add     x1, x0, #1
+        ldr     x11, [x19, #CTX_HIST]
+        add     x0, x11, x21, lsl #2
+        ldr     x15, [x19, #CTX_MAX_SEQ]
+        sub     x15, x15, x21
+        cmp     x15, x1
+        csel    x1, x15, x1, lo
+        b       22b
+        .popsection
+        .endif
 
 // poll: x0 = non-zero if the turn's poll routine says to stop. On the Pi the
 // fan is looked after here too.
@@ -1006,7 +1031,11 @@ s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v9 Qwen3.5 model\n"
         .endif
         .else
         .ifdef  MC5
+        .ifdef  NGRAM
+s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v13 MiniCPM5 file\n"     // (as long as the other)
+        .else
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v8 MiniCPM5 model\n"
+        .endif
         .else
         .ifdef  TOK_BOS
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v7 LFM3 model\n"

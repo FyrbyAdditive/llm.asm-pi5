@@ -3,7 +3,12 @@
 MiniCPM5-2B-Q4_K_M.gguf) to .asmbin v8, the file the MODEL=cpm5-1b and
 MODEL=cpm5-2b images read (docs/DESIGN.md, D27).
 
-    cpm5_export.py IN.gguf OUT.asmbin
+    cpm5_export.py IN.gguf OUT.asmbin [TABLE.tsv]
+
+With TABLE.tsv, MiniCPM5-1B's table of likely next tokens
+(tools/ngram/cpm5-1b.tsv, made by tools/ngram_table.py; docs/DESIGN.md, D33),
+the file is .asmbin v13: v8 with that table behind the embedding, for the
+MODEL=cpm5-1b image, which looks for it there (engine/ngram.s).
 
 No weight is computed again: every matrix keeps the vendor's codes and
 scales, 4-bit (Q4_K) or 6-bit (Q6_K) as the vendor chose for it, laid out for
@@ -26,6 +31,16 @@ The file (all little-endian; engine/constants.inc has the offsets):
   rotations                 for each position head_dim/2 cosines and then as
                             many sines, float32
   embedding                 vocab rows of dim/256 Q4_K blocks, the vendor's
+  v13: the table            on the 64-byte boundary the embedding ends on: a
+                            u32, its entries, and twelve zero bytes; then the
+                            entries in rising order of their keys, each a u64
+                            key (a context's length, 1 to 3, in the top four
+                            bits, and its tokens 17 bits each, the newest
+                            lowest) and two u32, the tokens to try after it:
+                            the second 0 where there is one, both 0 where
+                            there is none.
+                            The header has its place in 64s at 120 and its
+                            entries at 124, both u32 (v8: zeros)
 
 A 4-bit row is K/2 bytes of codes and then 16 bytes for each 256 weights: the
 vendor's twelve bytes of 6-bit scales and minima, and its two fp16 scales d
@@ -58,6 +73,7 @@ import lfm3_export as base
 from lfm3_export import Gguf
 
 VERSION = 8
+VERSION_TABLE = 13
 FLAGS = 207
 POSITIONS = 8192                # the rotations' table
 GGUF_Q4_K, GGUF_Q6_K = 12, 14
@@ -105,8 +121,30 @@ def rotations(n_pos):
     return base.rotations(n_pos, SCALE, np.ones(64, np.float32))
 
 
+def table(path, vocab):
+    """The table's bytes from its text: a line a context (ids, oldest first), a tab, a guess, a tab, a second;
+    "-" where there is none, which is 0 in the file."""
+    entries = {}
+    for line in open(path):
+        if line.startswith("#") or not line.strip():
+            continue
+        f = line.split("\t")
+        c = [int(x) for x in f[0].split()]
+        g = tuple(0 if x == "-" else int(x) for x in f[1:3])
+        if not 1 <= len(c) <= 3 or max(c + list(g)) >= min(vocab, 1 << 17) or min(c + list(g)) < 0 \
+                or "0" in f[1:3] or g[1] and not g[0]:
+            sys.exit("%s: not a context of one to three tokens and its guesses: %r" % (path, line))
+        key = len(c) << 60
+        for t in c:
+            key = key & ~((1 << 51) - 1) | (key << 17 | t) & ((1 << 51) - 1)
+        if key in entries:
+            sys.exit("%s: a context twice: %r" % (path, line))
+        entries[key] = g
+    return struct.pack("<I12x", len(entries)) + b"".join(struct.pack("<QII", k, *entries[k]) for k in sorted(entries)), len(entries)
+
+
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
     g = Gguf(sys.argv[1])
     kv = g.kv
@@ -184,16 +222,25 @@ def main():
     pad()
     off_emb = out.tell()
     out.write(q4_k(g, "token_embd.weight", vocab, dim).tobytes())
+    if out.tell() % 64:
+        sys.exit("the embedding does not end on a 64-byte boundary")
+    version, ng = VERSION, (0, 0)
+    if len(sys.argv) == 4:
+        if kv["general.name"] != NAMES[0]:
+            sys.exit("the table of likely next tokens is MiniCPM5-1B's")
+        t, n = table(sys.argv[3], vocab)
+        version, ng = VERSION_TABLE, (out.tell() // 64, n)
+        out.write(t)
     pad()
     size = out.tell()
 
     names = [t.decode() for t in kv["tokenizer.ggml.tokens"]]
     eos = (names.index("<|im_end|>"), names.index("</s>"))
     out.seek(0)
-    out.write(struct.pack("<II8I2f4I7QI", base.MAGIC, VERSION, dim, hidden, layers, heads, n_kv, head_dim, vocab,
+    out.write(struct.pack("<II8I2f4I7QII", base.MAGIC, version, dim, hidden, layers, heads, n_kv, head_dim, vocab,
                           POSITIONS, float(kv["llama.attention.layer_norm_rms_epsilon"]),
                           float(kv["llama.rope.freq_base"]), eos[0], eos[1], (1 << base.HT_BITS) - 1, FLAGS,
-                          off_tok, off_out, off_layers, off_rot, off_norm, size, off_emb, 0))
+                          off_tok, off_out, off_layers, off_rot, off_norm, size, off_emb, *ng))
     out.close()
     print("%s: %d bytes" % (sys.argv[2], size))
 
