@@ -27,6 +27,7 @@ These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsin
 | 16 | [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q4_K_M | 36,248 | 179.80 | 21.65 |
 | 16 | [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q8_0 | 30,184 | 174.45 | 15.04 |
 | 16 | [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q4_K_M | 38,280 | 171.93 | 29.33 |
+| 16 | [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q8_0 | 31,496 | 169.87 | 19.89 |
 | 16 | [Qwen3.5-2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF), Q4_K_M | 36,248 | 85.65 | 10.34 |
 | 16 | [Qwen3.5-2B with MTP](https://huggingface.co/unsloth/Qwen3.5-2B-MTP-GGUF), Q4_K_M | 38,280 | 81.79 | 12.47 |
 | 16 | [Qwen3.5-4B](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF), Q4_K_M | 36,248 | 34.62 | 4.74 |
@@ -40,6 +41,7 @@ These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsin
 | 8 | [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q4_K_M | 36,248, built with `RAM=8` | 181.35 | 21.91 |
 | 8 | [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q8_0 | 30,184, built with `RAM=8` | 174.81 | 15.10 |
 | 8 | [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q4_K_M | 38,280, built with `RAM=8` | 173.47 | 29.72 |
+| 8 | [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q8_0 | 31,496, built with `RAM=8` | 171.51 | 20.02 |
 | 8 | [Qwen3.5-2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF), Q4_K_M | 36,248, built with `RAM=8` | 86.23 | 10.38 |
 | 8 | [Qwen3.5-2B with MTP](https://huggingface.co/unsloth/Qwen3.5-2B-MTP-GGUF), Q4_K_M | 38,280, built with `RAM=8` | 81.99 | 12.35 |
 | 8 | [Qwen3.5-4B](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF), Q4_K_M | 36,248, built with `RAM=8` | 34.86 | 4.50 |
@@ -68,6 +70,7 @@ Before you rely on it:
 - **Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B** (`MODEL=q35-0.8b`, `q35-2b`, `q35-4b`) have only been run through the development loader, with the model on a USB stick (16 GB) or a card (8 GB): not yet started from a card.
 - **Qwen3.5 with MTP** (`MODEL=q35-0.8b-mtp`, `q35-2b-mtp`, `q35-4b-mtp`) is a separate model file with a head that guesses the next tokens. Replies are written faster, most of all thinking and code (the 2B's thinking prompt at 18.14 tok/s against 10.93), and a prompt is read slower. It is not the plain file made faster: its replies differ. In some languages it is slower than the plain image, Polish on the 0.8B and the 2B for one. The figures by language are under [Speed](docs/RPI5.md#speed).
 - **[Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q8_0** (`MODEL=q35-0.8b-q8`) is a separate model file of 8-bit weights, half as large again as the Q4_K_M one, and its replies differ. It has only been run through the development loader, with the model on a USB stick (16 GB) or a card (8 GB).
+- **[Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q8_0** (`MODEL=q35-0.8b-mtp-q8`) is that 8-bit file with the head added, a separate model file again. Here the replies are the same as the Q8_0 image's, token for token: only the speed differs, a reply written faster and a prompt read slower. It has only been run through the development loader, with the model on a USB stick (16 GB) or a card (8 GB).
 - **[Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF), Q4_K_M** (`MODEL=4b`) has only been run through the development loader, with the model file on a USB stick (16 GB) or a card (8 GB), and nothing in it is tuned yet.
 
 ## Start here
