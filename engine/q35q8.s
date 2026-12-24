@@ -1,10 +1,11 @@
 // ============================================================================
 // engine/q35q8.s -- Qwen3.5's weights as 8-bit rows, unsloth's Q8_0, times
 // activation vectors quantised the same way; and a row of them as floats.
-// Only in the image for Qwen3.5-0.8B on that file (MODEL=q35-0.8b-q8;
+// Only in the images for Qwen3.5-0.8B on that file and on that publisher's
+// 8-bit file with the head (MODEL=q35-0.8b-q8, q35-0.8b-mtp-q8;
 // docs/DESIGN.md, D32), where engine/cpm5mm.s is in the other Qwen3.5
-// images: every matrix of the file is such rows, the output layer too, so
-// this is the image's one kind of row.
+// images: every matrix of either file is such rows, the output layer and the
+// head's too, so this is the image's one kind of row.
 //
 // A row is K int8 and then K/32 half-precision scales d, one for each 32
 // weights (.asmbin v12, tools/q35_export.py): a weight is d x its value, and
@@ -228,7 +229,8 @@ fn quant_x
 // product fused into its sum, as one vector has.
 // One vector is always fused: where a pass has one llama.cpp took it alone
 // too, a decoded token, a call's one left over, and the call's last token
-// after the last layer's attention, which is all it has from there on.
+// after the last layer's attention, which is all it has from there on. (The
+// head's rows, in the image with it, are no call of llama.cpp's.)
 // x19 W, x20 out, x21 K, x22 first row of the chunk, x23 r1, x24 its end,
 // x25 n, x26 stride, x27 a row's bytes, x28 rows in a chunk; in the chunk x7
 // the four's first vector, x8 what is asked for next and x12 a share of it.

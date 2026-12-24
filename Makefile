@@ -42,8 +42,8 @@ BUILD   := build
 A76     := qemu-aarch64 -cpu cortex-a76
 
 MODEL   ?= 0.6b
-ifeq ($(filter 0.6b 1.7b lfm3 cpm5-1b cpm5-2b 4b q35-0.8b q35-2b q35-4b q35-0.8b-mtp q35-2b-mtp q35-4b-mtp q35-0.8b-q8,$(MODEL)),)
-$(error MODEL is 0.6b, 1.7b, lfm3, cpm5-1b, cpm5-2b, 4b, q35-0.8b, q35-2b, q35-4b, q35-0.8b-mtp, q35-2b-mtp, q35-4b-mtp or q35-0.8b-q8)
+ifeq ($(filter 0.6b 1.7b lfm3 cpm5-1b cpm5-2b 4b q35-0.8b q35-2b q35-4b q35-0.8b-mtp q35-2b-mtp q35-4b-mtp q35-0.8b-q8 q35-0.8b-mtp-q8,$(MODEL)),)
+$(error MODEL is 0.6b, 1.7b, lfm3, cpm5-1b, cpm5-2b, 4b, q35-0.8b, q35-2b, q35-4b, q35-0.8b-mtp, q35-2b-mtp, q35-4b-mtp, q35-0.8b-q8 or q35-0.8b-mtp-q8)
 endif
 # Q35: Qwen3.5. MC: MiniCPM5. Q34: Qwen3-4B, on MiniCPM5's engine
 # (engine/cpm5.s). CPM: the models on MiniCPM5's kernels (engine/cpm5mm.s),
@@ -51,9 +51,9 @@ endif
 # and LFM3, which share what is not their layers' own (engine/lfm3x.s, the
 # tokenizer's pieces, the tests against a recording). Q35Q8: Qwen3.5-0.8B on
 # the file of 8-bit rows (D32), with engine/q35q8.s where the others of CPM
-# have engine/cpm5mm.s.
-Q35     := $(filter q35-0.8b q35-2b q35-4b q35-0.8b-mtp q35-2b-mtp q35-4b-mtp q35-0.8b-q8,$(MODEL))
-MTP     := $(filter %-mtp,$(MODEL))
+# have engine/cpm5mm.s; q35-0.8b-mtp-q8 is that with the head, MTP as well.
+Q35     := $(filter q35-0.8b q35-2b q35-4b q35-0.8b-mtp q35-2b-mtp q35-4b-mtp q35-0.8b-q8 q35-0.8b-mtp-q8,$(MODEL))
+MTP     := $(filter %-mtp %-mtp-q8,$(MODEL))
 Q35Q8   := $(filter %-q8,$(MODEL))
 MC      := $(filter cpm5-1b cpm5-2b,$(MODEL))
 Q34     := $(filter 4b,$(MODEL))
@@ -65,7 +65,7 @@ QSYM    := $(if $(Q4K),Q4K) $(if $(LFM),LFM3) $(if $(CPM),CPM5) $(if $(filter cp
            $(if $(Q35),Q35) $(if $(filter q35-2b%,$(MODEL)),Q35_2B) $(if $(filter q35-4b%,$(MODEL)),Q35_4B) $(if $(MTP),Q35_MTP) $(if $(Q35Q8),Q35_Q8) $(if $(Q34),Q3_4B)
 K4      := $(if $(Q35Q8),q35q8,$(if $(CPM),cpm5mm,$(if $(LFM),lfm3mm,$(if $(Q4K),matmul4))))
 ENGINE  := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(Q35),q35x) $(if $(CPM),,head2) tokenizer $(if $(Q35),q35,$(if $(CPM),cpm5,$(if $(LFM),lfm3,transformer)))
-FILE    := models/$(if $(Q35Q8),qwen3.5-0.8b-q8_0,$(if $(Q35),$(Q35:q35-%=qwen3.5-%)-q4_k_m,$(if $(Q34),qwen3-4b-q4_k_m,$(if $(MC),mini$(MC)-q4_k_m,$(if $(LFM),lfm3-1.7b-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0)))))).asmbin
+FILE    := models/$(if $(Q35Q8),qwen3.5-0.8b$(if $(MTP),-mtp)-q8_0,$(if $(Q35),$(Q35:q35-%=qwen3.5-%)-q4_k_m,$(if $(Q34),qwen3-4b-q4_k_m,$(if $(MC),mini$(MC)-q4_k_m,$(if $(LFM),lfm3-1.7b-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0)))))).asmbin
 export REFS := $(if $(CPM),$(CPM),$(if $(LFM),lfm3,$(if $(Q4K),1.7b)))
 # What the tests compare with, and the check of the 4-bit kernel: the oracle's
 # vectors for Q4_K rows, NumPy for LFM3's. Of the oracle's vectors LFM3's
@@ -159,7 +159,7 @@ $(T)/ser: tests/ser.s serial.s macros.inc
 
 # The 4B's feed-forward's rows are the widest, and only its image opens two of
 # them at a time (engine/cpm5mm.s, CHUNK6).
-WIDE := $(if $(filter q35-4b%,$(MODEL)),--wide) $(if $(MTP),--floats) $(if $(Q35Q8),--q8)
+WIDE := $(if $(filter q35-4b%,$(MODEL)),--wide) $(if $(Q35Q8),--q8,$(if $(MTP),--floats))
 test: $(T)/kt $(if $(LFM),,$(T)/kt-exact $(T)/run-exact) $(T)/run $(T)/card $(T)/fb $(T)/rp1 $(T)/ser
 	@echo "== kernel vectors, native"
 	@python3 tests/kernels.py --driver $(T)/kt --sdot $(KQ4)
@@ -254,7 +254,7 @@ DISK     ?= sd
 # Nothing else has a second layout.
 ifneq ($(RAM),)
 ifeq ($(filter 8/rpi5/1.7b 8/rpi5/lfm3 $(CPM:%=8/rpi5/%),$(RAM)/$(BOARD)/$(MODEL)),)
-$(error RAM=8 goes with BOARD=rpi5 and MODEL=1.7b, lfm3, cpm5-1b, cpm5-2b, 4b, q35-0.8b, q35-2b, q35-4b, q35-0.8b-mtp, q35-2b-mtp, q35-4b-mtp or q35-0.8b-q8, and there is no other RAM=)
+$(error RAM=8 goes with BOARD=rpi5 and MODEL=1.7b, lfm3, cpm5-1b, cpm5-2b, 4b, q35-0.8b, q35-2b, q35-4b, q35-0.8b-mtp, q35-2b-mtp, q35-4b-mtp, q35-0.8b-q8 or q35-0.8b-mtp-q8, and there is no other RAM=)
 endif
 endif
 SCREEN   := $(if $(filter rpi5,$(BOARD)),$(if $(filter 0,$(DISPLAY)),,fbcon))
@@ -444,6 +444,9 @@ Q35_FILE_4b-mtp := ebd7ebd8a64ddb98185fe293ae53d0023e27f82128ac7f49e2e10c7bb727c
 Q35_REV_0.8b-q8 := 6ab461498e2023f6e3c1baea90a8f0fe38ab64d0
 Q35_SHA_0.8b-q8 := 0ad885ffd4bb022fc4f0d33a3308fa108ef8613159d3b3a67e23abca056b7a6c
 Q35_FILE_0.8b-q8 := 685a519a75d6ea96d7917463a0d851019502b7d25572c92f46e4c861b878028c
+Q35_REV_0.8b-mtp-q8 := cf8a611f6ed2c2060046219a19f12cd3d5ecd67c
+Q35_SHA_0.8b-mtp-q8 := c54f8b67069c70085b98440de696b44da8250250ac69a961b41133def876e262
+Q35_FILE_0.8b-mtp-q8 := 5015a2318ccab30d5142612efc0a0e81730a08cfdecc76920d80d8c503ae415c
 Q35_URL  := https://huggingface.co/unsloth/$(Q35_NAME)$(if $(MTP),-MTP)-GGUF/resolve/$(Q35_REV_$(Q35_SIZE))
 Q35_GGUF := models/qwen3.5-$(Q35_SIZE)-gguf/$(Q35_NAME)-$(if $(Q35Q8),Q8_0,Q4_K_M).gguf
 ifneq ($(Q34),)

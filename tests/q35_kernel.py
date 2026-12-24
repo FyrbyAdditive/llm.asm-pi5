@@ -31,7 +31,8 @@ tests/lfm3_kernel.py --shared --head 256.
 its image opens two of at a time (engine/cpm5mm.s, CHUNK6).
 
 --q8 is the image for the file of 8-bit rows (D32), whose every matrix is
-such rows (engine/q35q8.s) and which has no other kind:
+such rows (engine/q35q8.s) and which has no other kind, and the image for
+that file with the head, which has no rows of floats (no --floats with it):
 
   the vector       quantised 32 at a time, as a vector on its own lies
   the 8-bit rows   one vector on the rows as they lie, fused, and batches,

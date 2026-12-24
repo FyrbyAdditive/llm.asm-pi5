@@ -1000,7 +1000,11 @@ s_no_model:     .asciz  "\nfatal: no model (pass it as the initrd)\n"
         .endif
         .ifdef  Q35
         .ifdef  Q35_Q8
+        .ifdef  Q35_MTP
+s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v14 Qwen3.5 model\n"
+        .else
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v12 Qwen3.5 model\n"
+        .endif
         .else
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v9 Qwen3.5 model\n"
         .endif
