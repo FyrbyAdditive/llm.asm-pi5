@@ -65,7 +65,7 @@ def main():
     if made and os.environ.get("REFS", "") == "cpm5-1b":
         # MiniCPM5-1B's guesses are a repeat's and its table's (D33): tests/ngram.py holds their number.
         print(f"  ok    the passes' guesses  {made} made, {right} the token that came")
-    elif made or os.environ.get("REFS", "").endswith("-mtp"):
+    elif made or "-mtp" in os.environ.get("REFS", ""):
         # No oracle says which tokens a head guesses, and a wrong guess costs time and no token: so what is held is
         # that half of them are the token that came, which a head that is read or run wrongly does not reach.
         bad = 2 * right < made or not made

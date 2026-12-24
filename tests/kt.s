@@ -849,6 +849,7 @@ h_q8:                                           // a0 rows, a1 x, a2 how many ro
         b       after
         .endif
         .else
+        .ifndef Q35_Q8                          // (8-bit rows with the head: h_matmul4's too)
 h_q8v:                                          // a0 x, a1 K
         buf     x0, A0
         buf     x1, OUT_OFF
@@ -874,6 +875,7 @@ h_f32:                                          // a0 rows, a1 x, a2 how many ro
         ldr     x5, [x19, #A4]
         call    f32_rows
         b       after
+        .endif
         .endif
 h_gate_mul:                                     // a0 floats, a1 as many gates, a2 how many
         buf     x0, OUT_OFF
@@ -944,9 +946,11 @@ ops:
         op      52, h_soft
         op      53, h_gate_mul
         .ifdef  Q35_MTP
+        .ifndef Q35_Q8
         op      54, h_f32
         op      55, h_q8v
         op      56, h_q8d
+        .endif
         .else
         .ifndef Q35_Q8
         op      51, h_q8

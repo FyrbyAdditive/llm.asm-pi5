@@ -16,34 +16,43 @@ This is a port of [llm.asm](https://github.com/alesha-pro/llm.asm) by Alexey Fat
 
 These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsink and fan and no display connected. The prompt is the first of upstream's five parity prompts, 34 tokens in and 64 out (33 in for LFM3).
 
-| RAM, GB | Model | Image, bytes | Prompt, tok/s | Decode, tok/s |
-| --- | --- | --- | --- | --- |
-| 16 | [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF), Q4_0 | 32,104 | 111.98 | 16.58 |
-| 16 | [MiniCPM5-1B](https://huggingface.co/openbmb/MiniCPM5-1B-GGUF), Q4_K_M | 29,724 | 197.85 | 28.95 |
-| 16 | [MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B-GGUF), Q4_K_M | 29,500 | 72.13 | 11.41 |
-| 16 | [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), Q8_0 | 25,144 | 164.89 | 28.18 |
-| 16 | [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), Q4_K | 27,960 | 55.22 | 15.65 |
-| 16 | [Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF), Q4_K_M | 29,164 | 36.73 | 6.02 |
-| 16 | [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q4_K_M | 36,248 | 179.80 | 21.65 |
-| 16 | [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q8_0 | 30,184 | 174.45 | 15.04 |
-| 16 | [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q4_K_M | 38,280 | 171.93 | 29.33 |
-| 16 | [Qwen3.5-2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF), Q4_K_M | 36,248 | 85.65 | 10.34 |
-| 16 | [Qwen3.5-2B with MTP](https://huggingface.co/unsloth/Qwen3.5-2B-MTP-GGUF), Q4_K_M | 38,280 | 81.79 | 12.47 |
-| 16 | [Qwen3.5-4B](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF), Q4_K_M | 36,248 | 34.62 | 4.74 |
-| 16 | [Qwen3.5-4B with MTP](https://huggingface.co/unsloth/Qwen3.5-4B-MTP-GGUF), Q4_K_M | 38,280 | 33.49 | 6.57 |
-| 8 | [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF), Q4_0 | 32,104, built with `RAM=8` | 111.66 | 16.42 |
-| 8 | [MiniCPM5-1B](https://huggingface.co/openbmb/MiniCPM5-1B-GGUF), Q4_K_M | 29,724, built with `RAM=8` | 198.62 | 28.99 |
-| 8 | [MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B-GGUF), Q4_K_M | 29,500, built with `RAM=8` | 72.45 | 11.41 |
-| 8 | [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), Q8_0 | the same image | 166.74 | 27.83 |
-| 8 | [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), Q4_K | 27,960, built with `RAM=8` | 55.54 | 14.93 |
-| 8 | [Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF), Q4_K_M ¹ | 29,244, built with `RAM=8` | 38.02 | 5.61 |
-| 8 | [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q4_K_M | 36,248, built with `RAM=8` | 181.35 | 21.91 |
-| 8 | [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q8_0 | 30,184, built with `RAM=8` | 174.81 | 15.10 |
-| 8 | [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q4_K_M | 38,280, built with `RAM=8` | 173.47 | 29.72 |
-| 8 | [Qwen3.5-2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF), Q4_K_M | 36,248, built with `RAM=8` | 86.23 | 10.38 |
-| 8 | [Qwen3.5-2B with MTP](https://huggingface.co/unsloth/Qwen3.5-2B-MTP-GGUF), Q4_K_M | 38,280, built with `RAM=8` | 81.99 | 12.35 |
-| 8 | [Qwen3.5-4B](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF), Q4_K_M | 36,248, built with `RAM=8` | 34.86 | 4.50 |
-| 8 | [Qwen3.5-4B with MTP](https://huggingface.co/unsloth/Qwen3.5-4B-MTP-GGUF), Q4_K_M | 38,280, built with `RAM=8` | 33.60 | 6.27 |
+### 8 GB board
+
+| Model | Image, bytes | Prompt, tok/s | Decode, tok/s |
+| --- | --- | --- | --- |
+| [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF), Q4_0 | 32,104, built with `RAM=8` | 111.66 | 16.42 |
+| [MiniCPM5-1B](https://huggingface.co/openbmb/MiniCPM5-1B-GGUF), Q4_K_M | 29,724, built with `RAM=8` | 198.62 | 28.99 |
+| [MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B-GGUF), Q4_K_M | 29,500, built with `RAM=8` | 72.45 | 11.41 |
+| [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), Q8_0 | 25,144, the same image on both boards | 166.74 | 27.83 |
+| [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), Q4_K | 27,960, built with `RAM=8` | 55.54 | 14.93 |
+| [Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF), Q4_K_M ¹ | 29,244, built with `RAM=8` | 38.02 | 5.61 |
+| [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q4_K_M | 36,264, built with `RAM=8` | 181.28 | 21.88 |
+| [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q8_0 | 30,184, built with `RAM=8` | 174.81 | 15.10 |
+| [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q4_K_M | 38,296, built with `RAM=8` | 174.24 | 29.70 |
+| [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q8_0 | 31,496, built with `RAM=8` | 171.51 | 20.02 |
+| [Qwen3.5-2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF), Q4_K_M | 36,264, built with `RAM=8` | 86.48 | 10.38 |
+| [Qwen3.5-2B with MTP](https://huggingface.co/unsloth/Qwen3.5-2B-MTP-GGUF), Q4_K_M | 38,296, built with `RAM=8` | 82.41 | 12.36 |
+| [Qwen3.5-4B](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF), Q4_K_M | 36,248, built with `RAM=8` | 34.86 | 4.50 |
+| [Qwen3.5-4B with MTP](https://huggingface.co/unsloth/Qwen3.5-4B-MTP-GGUF), Q4_K_M | 38,280, built with `RAM=8` | 33.60 | 6.27 |
+
+### 16 GB board
+
+| Model | Image, bytes | Prompt, tok/s | Decode, tok/s |
+| --- | --- | --- | --- |
+| [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF), Q4_0 | 32,104 | 111.98 | 16.58 |
+| [MiniCPM5-1B](https://huggingface.co/openbmb/MiniCPM5-1B-GGUF), Q4_K_M | 29,724 | 197.85 | 28.95 |
+| [MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B-GGUF), Q4_K_M | 29,500 | 72.13 | 11.41 |
+| [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), Q8_0 | 25,144 | 164.89 | 28.18 |
+| [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), Q4_K | 27,960 | 55.22 | 15.65 |
+| [Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF), Q4_K_M | 29,164 | 36.73 | 6.02 |
+| [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q4_K_M | 36,264 | 180.85 | 21.67 |
+| [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q8_0 | 30,184 | 174.45 | 15.04 |
+| [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q4_K_M | 38,296 | 172.95 | 29.47 |
+| [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q8_0 | 31,496 | 169.87 | 19.89 |
+| [Qwen3.5-2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF), Q4_K_M | 36,264 | 85.64 | 10.34 |
+| [Qwen3.5-2B with MTP](https://huggingface.co/unsloth/Qwen3.5-2B-MTP-GGUF), Q4_K_M | 38,296 | 82.41 | 12.46 |
+| [Qwen3.5-4B](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF), Q4_K_M | 36,248 | 34.62 | 4.74 |
+| [Qwen3.5-4B with MTP](https://huggingface.co/unsloth/Qwen3.5-4B-MTP-GGUF), Q4_K_M | 38,280 | 33.49 | 6.57 |
 
 ¹ The 8 GB board's supply (a Pi5-5V5APD with its jumper attached, on a 60 W PSU of its own, as the 16 GB board has) sagged once under Qwen3-4B: the firmware reported an under-voltage after one of four runs of a 711-token prompt (36.66 tok/s that time, 36.78 with the flag clear). The row's own prompt showed none in the four runs where the flag was read.
 
@@ -68,6 +77,7 @@ Before you rely on it:
 - **Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B** (`MODEL=q35-0.8b`, `q35-2b`, `q35-4b`) have only been run through the development loader, with the model on a USB stick (16 GB) or a card (8 GB): not yet started from a card.
 - **Qwen3.5 with MTP** (`MODEL=q35-0.8b-mtp`, `q35-2b-mtp`, `q35-4b-mtp`) is a separate model file with a head that guesses the next tokens. Replies are written faster, most of all thinking and code (the 2B's thinking prompt at 18.14 tok/s against 10.93), and a prompt is read slower. It is not the plain file made faster: its replies differ. In some languages it is slower than the plain image, Polish on the 0.8B and the 2B for one. The figures by language are under [Speed](docs/RPI5.md#speed).
 - **[Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q8_0** (`MODEL=q35-0.8b-q8`) is a separate model file of 8-bit weights, half as large again as the Q4_K_M one, and its replies differ. It has only been run through the development loader, with the model on a USB stick (16 GB) or a card (8 GB).
+- **[Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q8_0** (`MODEL=q35-0.8b-mtp-q8`) is that 8-bit file with the head added, a separate model file again. Here the replies are the same as the Q8_0 image's, token for token: only the speed differs, a reply written faster and a prompt read slower. It has only been run through the development loader, with the model on a USB stick (16 GB) or a card (8 GB).
 - **[Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF), Q4_K_M** (`MODEL=4b`) has only been run through the development loader, with the model file on a USB stick (16 GB) or a card (8 GB), and nothing in it is tuned yet.
 
 ## Start here
