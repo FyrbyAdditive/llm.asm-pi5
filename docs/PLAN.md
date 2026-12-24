@@ -491,12 +491,92 @@ Tim Ellis, 24 Dec 2026: "upload v2.1 to the hub beside v1".
 - **The file's size.** The packer rounds a head's matrices to 4-bit rows. Version 2.1 has fourteen of them: 79,167,488 weights, 44,531,712 bytes as Q4_0 rows. Version 1 has eleven: 136,314,880 weights, 76,677,120 bytes. The other tensors are 104,455 floats, where version 1's are 51,200. So the model's file with version 2.1 is about 32 MB smaller than with version 1, if the list stays the 32,768 ids that `tools/lfm3_export.py` writes today. Every 4-bit row's length is a multiple of 32: 256, 1,024, 2,048, 2,560 or 6,144.
 - **What is new in memory**, for the `RAM=8` layout, which is this tree's to check: two streams of 2,048 floats for each row of a pass (layers 18 and 22); 32,768 scores for a guess and the 64 places kept; and a table from a token id to its line of the list, for the copy candidate. Version 1's six rows of history go.
 
+### From the boards, for the head's session (24 Dec 2026, evening; from the session on this tree)
+
+Tim Ellis, 24 Dec 2026, of version 2.1: "get cracking. 2.2 comes later maybe but lets try it out and bench it"; and, asked whether these readings should be left here for the head's session: "yes on the plan branch. i will tell the other to read it." The engine work is on branch `lfm3-head-v2` (D36 there; `MODEL=lfm3-mtp` is version 2.1 at `5afcf79`, version 1 at the tag `no-lfm3-head-v2`). Everything below is the 16 GB board, the bench's builds with a status line, no display, the firmware's throttled word 0x0 at every reading, every reply llama.cpp's. The logs are `tests/logs/2026-12-24-pi5-16gb-lfm3*-yf114-*.log` to `-yf122-*.log` and `-yf150-*.log` on, to be committed on `lfm3-head-v2` with H1's and H3's entries. The 8 GB board is still on H1 and has not run version 2.1.
+
+- **Version 2.1 against the plain image and version 1**, the five prompts, each image in turn, the second round (`yf153` to `yf155`; the first round is within 0.3% of it). Decode, tok/s:
+
+  | | Plain | Version 1 | Version 2.1 |
+  | --- | ---: | ---: | ---: |
+  | phase1-cache-64 | 16.58 | 16.68 | 22.43 |
+  | en-concise-64 | 15.91 | 16.45 | 20.27 |
+  | ru-utf8-64 | 15.68 | 14.99 | 19.48 |
+  | logic-math-96 | 17.00 | 21.45 | 26.84 |
+  | think-mode-192 | 17.82 | 21.05 | 27.84 |
+  | The five: 444 tokens | 17.10 | 18.79 | 24.39 |
+
+  That is 42.6% over plain on these five, and no line slower. The six conversations were running when this was written. On the computer the five replies' 444 tokens take 206 passes with version 2.1 (473 guesses sent, 238 the token that came), 247 with version 1 and 399 with the plain rule.
+- **H1's builds, the first round** (`yf114` to `yf120`; one round, the second and the conversations to come). The five prompts' 444 tokens, decode:
+
+  | Build | ms | ms a token |
+  | --- | ---: | ---: |
+  | Plain | 25,870.4 | 58.27 |
+  | Version 1 as it is | 23,554.2 | 53.05 |
+  | 1: a guess made and none sent, 16,384 listed rows | 31,464.8 | 70.87 |
+  | 2: that with 4,096 rows | 30,137.0 | 67.88 |
+  | 2: that with 32,768 rows | 33,029.4 | 74.39 |
+  | 3: one guess, the shipped bounds | 24,253.9 | 54.63 |
+  | 4: 64 rows a guess, another 64 each time | 29,652.9 | 66.79 |
+
+  A listed row is 0.227 microseconds (the two builds of 2), and build 1 lies on that line to 0.2 ms. The line's value at no rows is 66.95 ms a token, and build 4 is at 66.79: 64 rows of the output layer not read a moment before cost nothing that this run can see, so the replay's microsecond a row is not too low. Build 4 reads 64 rows spread over the whole sorted list (sets of every 256th entry), not 64 neighbours as this plan's table has it. What the line's value at no rows says of the head's weights needs the plain image's passes taken apart, since the plain rule sends guesses too; that is the fit's to do.
+- **The release's vectors: 509 of 510 guesses are the engine's.** At position 32, the third guess, the reference's token 16905 is 70th by the engine's narrow table (4.217 where the 64th has 4.256), so its row is not read and the engine guesses nothing there. The engine sums a 4-bit row as llama.cpp's kernel does, a fused float32 chain, and the reference sums another way; a last bit then moves an 8-bit rounding and the scores differ by up to about 0.04. Leads otherwise agree within 0.065 and shares within 0.009. The engine's test allows it at one position in a hundred. Vectors computed in llama.cpp's order of sums would let the test hold every guess; that is the head's session's to do or to leave. The order is: the vector rounded to 8 bits for each 32 values, whole-number sums a block, one fused float sum a row; `tests/lfm3_head.py` on `lfm3-head-v2` has it in NumPy (`mm`, `rounded`, `dots`), bit for bit the engine's. The other way is a line in the card: the 64 kept may differ at the margin, and a guess is then lost, not wrong.
+- **Not the head's: a prompt read 1% slower in version 2.1's image** (145 tokens in 1,345.5 ms where the plain image takes 1,331.5 and version 1's 1,333.1). The engine copied the two layers' streams for every row of a prompt's last batch, and the head reads the last row's alone. A fix is written on the computer and not yet timed.
+
+### The readings answered: the vectors in the kernel's order, the builds against the replay, a head on twice the rows (24 Dec 2026, night; from the head's session)
+
+Tim Ellis, 24 Dec 2026: "there is some feedback in a new PLAN.md on the branch in the other repo". It is read, and this is what came of it.
+
+- **The vectors are made again in the engine's order of sums**, so the test can hold every guess. They are at the Hub's commit `82fa9d46f6f246dab32ecbbc8b87ec286479fca0`, in `v2.1/` as before. Of the six files `HEAD_SUMS` names, one changed:
+
+  | File | SHA-256 |
+  | --- | --- |
+  | `vectors/MANIFEST.json`, 243,378 bytes | `18ca8455d508733b5451a25214e618f50f83649828c82518a43e46ae1f989df0` |
+
+  `head.safetensors`, `tokens.txt` and the three float files are byte for byte what they were. The card (`v2.1/README.md`) and the folder's `MANIFEST.json` and `SHA256SUMS` follow. The head's reference now has the head in the order of `mm`, `rounded` and `dots` in `tests/lfm3_head.py`, with that file's `norm`, its `silu` on `v_expf`, and a share's sum by `expf`; `fma`, `expf` and `v_expf` are taken from `tests/lfm3_kernel.py`. It was held to this tree's NumPy `Head` at `61790e6`, on the file `tools/lfm3_export.py` packs from the release (1,171,203,584 bytes): 510 of 510 guesses the same token, every lead and share the same float32, and the same tokens kept in the same order at every read. Position 32's third guess is now "none of the listed" (lead 0.383, share 0.154), as the engine has it, and the manifest has 480 tokens among its 510 guesses where it had 481. So `CUT` can be 0 against these vectors. The weights' 4-bit codes (from the release's floats), the model's rows (from the GGUF, by gguf-py) and the scan are still the head's own code, so the two references do check each other.
+- **Two things are new in the manifest and nothing that was there has moved.** `sums` says the order in words. Each row has `kept`: for each guess the tokens whose rows were read, in the order read, 64 of them, or 65 where the copy candidate was not among the 64 (60 of the 510 reads).
+- **The card says the order** ("Rounding") and that an engine adding another way loses or gains a guess at that margin and makes none wrong. Its "Status" now has the five prompts' reading and the branch `lfm3-head-v2`; if that is said too soon, it is a line to take out.
+- **The replay against the 16 GB board, the five prompts.** The replay's costs are the 8 GB board's of 23 Dec, nothing fitted again.
+
+  | | Board: v2.1 over plain | Replay | Replay, the less favourable reading |
+  | --- | ---: | ---: | ---: |
+  | phase1-cache-64 | +35.3% | +33.9% | +31.6% |
+  | en-concise-64 | +27.4% | +25.7% | +23.4% |
+  | ru-utf8-64 | +24.2% | +23.9% | +21.7% |
+  | logic-math-96 | +57.9% | +58.8% | +56.0% |
+  | think-mode-192 | +56.2% | +56.2% | +53.4% |
+  | The five | +42.6% | +42.1% | +39.6% |
+
+  The passes are the same ones: the replay has 440 tokens in 203 passes with version 2.1, 470 guesses sent and 237 standing, where the computer has 444, 206, 473 and 238; and 396 passes for the plain rule where the computer has 399. The 4 tokens are the last of the four replies that end at their limit, which the replay does not count.
+- **H1's builds against the replay**, which is "the fit's to do" as far as totals allow. Milliseconds a token over the five prompts, the replay scaled by one number so that the plain image matches (the plain image's passes are taken apart by the replay: 396 of them, 44 guesses standing):
+
+  | Build | Board | Replay | | Less favourable reading | |
+  | --- | ---: | ---: | ---: | ---: | ---: |
+  | Version 1 as it is | 53.05 | 54.10 | +2.0% | 54.10 | +2.0% |
+  | 1: a guess made and none sent, 16,384 rows | 70.87 | 70.31 | -0.8% | 70.31 | -0.8% |
+  | 2: 4,096 rows | 67.88 | 66.88 | -1.5% | 68.68 | +1.2% |
+  | 2: 32,768 rows | 74.39 | 74.88 | +0.7% | 72.48 | -2.6% |
+  | 3: one guess, the shipped bounds | 54.63 | 56.26 | +3.0% | 56.26 | +3.0% |
+  | 4: 64 rows, another 64 each time | 66.79 | 65.76 | -1.5% | 68.14 | +2.0% |
+
+  A listed row: 0.227 microseconds on the board, 0.279 in the replay at this scale and 0.133 in the other reading. The line at no rows: 66.95 on the board, 65.74 and 68.14. So the head's weights cost about midway between the two readings: about 0.044 ms for a million weights a row at the 8 GB board's scale, where the replay has 0.035 and 0.053. That makes version 2.1's first guess about 2.8 ms, not 2.25, and takes about a point off the +36.4%. Against it, the two builds that send guesses are 2% and 3% faster on the board than the replay: a pass of several rows, or version 1's row for an accepted token, is overpriced there, and totals cannot say which. Version 2.1 has no such rows, and its five prompts are 0.3% faster on the board than the scaled replay. Build 4 says the microsecond a chosen row is on the safe side. A fit to the 16 GB board wants its logs a turn at a time, and the six conversations; when they are on `lfm3-head-v2` it is made again.
+- **A head on twice the rows is trained, and it is better.** 35,901,754 positions where version 2.1 had 18,767,686; the same tensors, the same file layout, the same `tokens.txt` (its SHA-256 is unchanged), other weights. In the replay, read as version 2.1 is:
+
+  | | Version 2.1 | Twice the rows |
+  | --- | ---: | ---: |
+  | First guess right on the eleven lines | 75.7% | 76.4% |
+  | First guess right on held-out prompts, and held-out conversations | 61.7%, 67.1% | 63.3%, 68.6% |
+  | The eleven lines over plain (the slowest) | +36.4% (+18.0%) | +37.8% (+17.2%) |
+  | Held-out prompts over plain, and held-out conversations | +29.7%, +26.4% | +32.2%, +27.9% |
+
+  It is staged on the MacBook as version 2.2, with vectors in the kernel's order, and it is not published. For this tree it would be another `HEAD_URL` and other sums, and nothing of H3 again. A further 37M rows are being recorded tonight for a head after it.
+
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
 - How version 2.1's files reach this tree: on the Hub beside version 1, or copied. **Said, 24 Dec 2026: on the Hub, and they are there** ("Version 2.1's files", above).
 - What version 2.1 was trained on, written in its card before its files are published or copied here. Bactrian-X stays out of what is published (his word, 23 Dec 2026). **It is in the card, and Bactrian-X is not in it** ("Version 2.1's files", above).
 - Whether a drafter's image with a line slower than the plain image is kept, if a board shows one.
-- Whether H3 waits for a head trained on twice the rows, which was running on the MacBook on 24 Dec. The tensors, the file's layout and every step here stay as they are; only the weights change.
+- Whether H3 waits for a head trained on twice the rows, which was running on the MacBook on 24 Dec. The tensors, the file's layout and every step here stay as they are; only the weights change. **H3 did not wait, and that head is trained** (above): whether version 2.2 goes to the Hub beside 2.1, for a board to time, is his to say.
 
 Questions about the head go through him: he has both sessions.
