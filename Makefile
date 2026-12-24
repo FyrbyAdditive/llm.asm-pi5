@@ -272,6 +272,7 @@ $(I)/%.o: %.s macros.inc board.inc engine/constants.inc
 	  && cmp $@.gas.bin $@.clang.bin || { echo "$<: GNU as and clang disagree"; rm -f $@; exit 1; }
 
 $(I)/fbcon.o: font8x8.inc
+$(I)/usb.o: xhci.inc
 
 $(I)/%.o: engine/%.s macros.inc engine/constants.inc
 	@mkdir -p $(I)

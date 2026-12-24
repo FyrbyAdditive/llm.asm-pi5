@@ -8,7 +8,7 @@ fail=0
 # No syscall in the engine or the pool.
 if grep -nE '^\s*svc\b' engine/*.s smp.s; then echo "  FAIL  svc in engine/ or smp.s"; fail=1; else echo "  ok    no svc in engine/ or smp.s"; fi
 # x18 is never used.
-if grep -nE "\b[xw]18\b" engine/*.s *.s macros.inc board.inc; then echo "  FAIL  x18 used"; fail=1; else echo "  ok    x18 unused"; fi
+if grep -nE "\b[xw]18\b" engine/*.s *.s macros.inc board.inc xhci.inc; then echo "  FAIL  x18 used"; fail=1; else echo "  ok    x18 unused"; fi
 # Nothing from the dropped list (docs/DESIGN.md, section 7). conv4 was on it
 # until D28: Qwen3.5's convolution, engine/q35x.s's, is written from llama.cpp.
 if grep -niE 'smmla|i8mm|numa|pretok|q4_0|q4il|gguf|deltanet|\.asmbin v3|fp32 scale' engine/*.s smp.s | grep -viE '^[^:]+:[0-9]+:\s*//'; then
