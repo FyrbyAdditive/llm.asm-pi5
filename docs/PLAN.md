@@ -479,7 +479,7 @@ It is uneven by language. On the held-out prompts its tree of fifteen gets 7.0 t
 
 Tim Ellis, 24 Dec 2026: "upload v2.1 to the hub beside v1".
 
-- **Where they are.** `FyrbyAdditive/LFM3-1.7B-MTP-head` on Hugging Face, the folder `v2.1/`, at commit `b57da33edf0fd2c851b24f29ea9bea26d1a1ebff`. Version 1's eight files at the root are as they were, and its `SHA256SUMS` still holds. `v2.1/SHA256SUMS` has 16 files; all were downloaded again from that commit and held to it. The two the packer takes:
+- **Where they are.** `FyrbyAdditive/LFM3-1.7B-MTP-head` on Hugging Face, the folder `v2.1/`, at commit `b57da33edf0fd2c851b24f29ea9bea26d1a1ebff`. Version 1's files at the root were not touched by that commit. The next one, `b07b54a`, puts a note at the top of version 1's card that version 2.1 is in `v2.1/` (Tim Ellis, 24 Dec 2026, asked whether to add it: "yep"), and the card's size and sum in the root's `SHA256SUMS` and `MANIFEST.json` follow it. Version 1's `head.safetensors` and `tokens.txt`, the two files `make MODEL=lfm3-mtp model` takes, are byte for byte what they were, and so are their sums. `v2.1/SHA256SUMS` has 16 files; all were downloaded again from that commit and held to it. The two the packer takes:
 
   | File | Bytes | SHA-256 |
   | --- | ---: | --- |
