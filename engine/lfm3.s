@@ -405,6 +405,14 @@ fn forward
 // layer's norms, x24 cursor through its matrices, x25 dim, x26 bytes in a
 // head, x29 frame: the tokens at F_TOKENS, want_logits at F_WANT, the rows
 // taken at F_ROWS, the layer's kind at F_KIND.
+//
+// With the head the frame's fields are in .bss (g_fr) and the stack has the
+// plain image's 128 bytes, F_STACK: the head's fields would put everything
+// the calling core has under a pass 80 bytes deeper, the matmul's opened
+// chunk among it (engine/lfm3mm.s: on its core's stack), and a prompt's rows
+// were 1% slower for that on the boards (docs/RPI5.md, 24 Dec 2026). A pass
+// of KEEP rows or fewer, a decoded token and its guesses, was not: its
+// matmuls run MM_DEEP deeper (matmul, gu), where they were timed.
 // ----------------------------------------------------------------------------
         .equ    F_TOKENS, 96                    // less 4 pos: indexed by position
         .equ    F_WANT, 104
@@ -421,8 +429,11 @@ fn forward
         .equ    F_UP, 184                       // head's block has its own
         .equ    F_POS, 192                      // the position, while the rows are read
         .equ    F_SIZE, 208
+        .equ    F_STACK, 128
+        .equ    MM_DEEP, F_SIZE - F_STACK
         .else
         .equ    F_SIZE, 128
+        .equ    F_STACK, F_SIZE
         .endif
 
         .ifdef  LFM3_MTP
@@ -451,13 +462,17 @@ fn row_logits
         add     x1, x0, #1
         // falls through: the pass skipped, the tail on that row
 fn forward_n
-        stp     x29, x30, [sp, #-F_SIZE]!
+        stp     x29, x30, [sp, #-F_STACK]!
         stp     x19, x20, [sp, #16]
         stp     x21, x22, [sp, #32]
         stp     x23, x24, [sp, #48]
         stp     x25, x26, [sp, #64]
         stp     x27, x28, [sp, #80]
+        .ifdef  LFM3_MTP
+        adrl    x29, g_fr
+        .else
         mov     x29, sp
+        .endif
         adrl    x19, g_ctx
         mov     x20, x2
         .ifdef  LFM3_MTP
@@ -641,7 +656,7 @@ l_out:  ldr     x0, [x29, #F_ROWS]
         ldp     x23, x24, [sp, #48]
         ldp     x21, x22, [sp, #32]
         ldp     x19, x20, [sp, #16]
-        ldp     x29, x30, [sp], #F_SIZE
+        ldp     x29, x30, [sp], #F_STACK
         ret
 
         .ifdef  LFM3_MTP
@@ -1519,7 +1534,15 @@ gu:     push2   x29, x30
         mov     x28, x4
         mov     x5, x21
         ldr     x6, [x19, #CTX_ROW]
+        .ifdef  LFM3_MTP
+        cmp     x21, #KEEP
+        b.hi    7f
+        sub     sp, sp, #MM_DEEP
         bl      par_gu
+        add     sp, sp, #MM_DEEP
+        b       9f
+        .endif
+7:      bl      par_gu
         b       9f
 
 // matmul: for every row, out x2 = W x1 (both the first row's), W the M x K
@@ -1531,7 +1554,15 @@ matmul: push2   x29, x30
         mov     x28, x4
         mov     x5, x21
         ldr     x6, [x19, #CTX_ROW]
+        .ifdef  LFM3_MTP
+        cmp     x21, #KEEP
+        b.hi    8f
+        sub     sp, sp, #MM_DEEP
         bl      par_matmul4
+        add     sp, sp, #MM_DEEP
+        b       9f
+        .endif
+8:      bl      par_matmul4
 9:      lsr     x9, x28, #1                     // K/2 + K/16 bytes a row
         add     x9, x9, x28, lsr #4
         madd    x24, x27, x9, x24
@@ -1618,3 +1649,7 @@ k_class:        .byte   0, 1, 2, 3, 4, 5, 5, 5, 6       // of a run's length
         .balign 64
         .global g_ctx
 g_ctx:  .space  CTX_SIZE
+        .ifdef  LFM3_MTP
+        .balign 64
+g_fr:   .space  F_SIZE                          // forward_n's fields, from F_TOKENS on
+        .endif

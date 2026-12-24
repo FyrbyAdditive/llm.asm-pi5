@@ -5784,3 +5784,52 @@ A prompt is read the same by all three: the first at 111.61, 111.72 and 111.83 t
 
 *Not in this branch.* Version 2.2's figures on the boards: the bench ran it on both that night in scratch builds, with the image's setting and with the card's, and they come in with what they decide. `make MODEL=lfm3-mtp model`'s fetch from the Hub: the release's files were at hand, each checked against the Makefile's sums.
 
+**LFM3 with our head: the prompt's 1% found on the calling core's stack, and 0.6% given back on both boards (24 Dec 2026; D36).** The entry of the streams' copies left most of the loss where it was: on the 16 GB board the five prompts' 145 tokens took 1,344.4 ms in the image with the head and 1,331.3 in the plain one, a reply's tokens untouched. Nothing lowers a prompt's figure, in this image as in the plain one.
+
+*The loss is a row's.* By prompt it was 3.1, 1.8, 3.0, 4.1 and 1.4 ms for 33, 23, 33, 38 and 18 tokens. The timer stops after a prompt's last pass, before the head runs. The rows' routines are the plain image's instructions, and a layer has one call more, which returns at once.
+
+*What lay elsewhere.* Read under QEMU with gdb's hardware breakpoints, in the plain image, version 1's and this one (`tests/logs/2026-12-24-host-lfm3-stack-fix.log`): every buffer of the arena is at the same offset from its start, the arena starts at the same place in a page, and `.bss` is where it was. The kernels (`engine/lfm3mm.s`, `lfm3x.s`, `head2.s`, `smp.s`) are at the plain image's addresses. One thing had moved: `forward_n`'s frame is 208 bytes with the head's fields, 128 in the plain image, so everything the calling core has on its stack under a pass lay 80 bytes deeper; the other three cores' stacks start from their tops and had not moved. The matmul's kernel keeps its working bytes on its core's stack: a batch's opened chunk, 20,480 bytes written and read for every chunk of every matrix (`open4`, `rows4x4`). On the calling core that chunk had moved by 80 bytes against the pages and lines it was timed in. (The same was found of the plain image's buffers on 12 Dec: a buffer's place in its page was worth 2.8% of a reply.)
+
+*The first controls, which did not decide it.* Builds with the head's code where version 1 had it, and with frames of 224, 240 and 256 bytes, five prompts twice round on the 16 GB board (`tests/logs/2026-12-24-pi5-16gb-lfm3-yf200-h1p.log` to `-lfm3-mtp-yf211-h3i.log`; the stick, the loader, no display, throttled word 0x0), prompt ms and decode ms:
+
+| | round 1 | round 2 |
+|---|---|---|
+| the plain image | 1,331.3 / 26,026.4 | 1,331.2 / 26,021.2 |
+| with the head (frame 208) | 1,344.4 / 18,193.9 | 1,344.7 / 18,189.7 |
+| its code where version 1's was | 1,343.6 / 18,186.7 | 1,344.8 / 18,242.4 |
+| frame 224 | 1,340.1 / 18,274.8 | 1,340.1 / 18,271.5 |
+| frame 240 | 1,340.1 / 18,294.0 | 1,339.8 / 18,267.2 |
+| frame 256 | 1,336.3 / 18,238.5 | 1,336.5 / 18,280.1 |
+
+The code's place is nothing. The frame is most of it, and every frame that helped a prompt wrote a reply 0.3 to 0.5% slower, which the rule does not allow: a decoded token's matmuls were timed where the frame of 208 had put them.
+
+*The second controls, which did* (version 2.2's weights; `-lfm3-mtp-yf240-h4a.log`, `-yf243-h5s.log` to `-yf246-h4a.log` and `-yf249-h5s.log` to `-yf251-h5k.log`, twice round in a chain of six builds, of which two are another change's; the plain image in the chain before, `-lfm3-yf234-h1p.log`, 1,331.6 / 26,036.1). `forward_n`'s fields in `.bss` and 128 bytes on the stack as the plain image has, so that all the calling core has under a pass is where the plain image has it; the same with every matmul's job 80 bytes deeper again, so that the matmuls alone are back where this image had them; and the same with that for a pass of four rows or fewer only, a decoded token and its guesses:
+
+| | round 1 | round 2 |
+|---|---|---|
+| with the head, as it was | 1,344.2 / 17,874.2 | 1,344.3 / 17,847.6 |
+| the fields in `.bss` | 1,336.0 / 17,879.7 | 1,336.2 / 17,901.3 |
+| and every matmul's job 80 deeper | 1,343.8 / 17,876.2 | 1,344.6 / 17,875.5 |
+| and a small pass's matmuls only | 1,336.6 / 17,829.6 | 1,336.6 / 17,874.1 |
+
+The second row gives 8 ms back and the third loses them again: it is the matmul's bytes on the calling core's stack and nothing else under the pass. The fourth keeps the 8 ms and has a reply where it was.
+
+The 8 GB board, the same four builds with `RAM=8` from the card, restarted at the console between runs, no display, throttled word 0x0 at every reading, the eleven lines twice round (`tests/logs/2026-12-24-pi5-8gb-lfm3-mtp-vk149-h4a.log`, `-vk152-h5s.log` to `-vk155-h4a.log`, `-vk158-h5s.log` to `-vk160-h5k.log`, in a chain with the two builds of another change; the plain image `-lfm3-vk146-h1p.log`, 1.336 / 215.1), all 88 replies llama.cpp's. The five prompts' 145 tokens, s, and the eleven lines' 3,854 decoded tokens, s, by the bench's totals:
+
+| | round 1 | round 2 |
+|---|---|---|
+| with the head, as it was | 1.347 / 158.2 | 1.347 / 158.1 |
+| the fields in `.bss` | 1.338 / 158.2 | 1.338 / 158.2 |
+| and every matmul's job 80 deeper | 1.347 / 158.1 | 1.347 / 158.2 |
+| and a small pass's matmuls only | 1.338 / 158.0 | 1.338 / 158.2 |
+
+The same on that board.
+
+*The change* is the fourth: `forward_n`'s fields in `.bss` (`g_fr`) and its frame the plain image's 128 bytes, and `matmul` and `gu` (`engine/lfm3.s`) put the job 80 bytes deeper for a pass of `KEEP` rows or fewer. In `LFM3_MTP` alone; the plain image has not a byte of it. The image is 34,436 bytes from 34,388 (crc32 `5c27262e`, and `5354c95c` with `RAM=8`), and the bench's fourth build is its code byte for byte. A prompt on the 16 GB board at 108.48 tok/s, from 107.86, and on the 8 GB board at 108.34, from 107.66; a reply's figure on each board within the spread of the unchanged build's own two rounds.
+
+*What remains* is 5 ms of the 13 on the 16 GB board, 0.4% (1.2, 0.6, 1.3, 1.6 and 0.3 ms by prompt: a row's still), and 2 ms on the 8 GB one. After the change the kernels, `.bss`, the arena and every core's stack are the plain image's. `engine/lfm3.s`'s own routines for a row, `each_range` and those beside it, stand 2,268 bytes further on than in the plain image, the head's code before them. Whether that is the rest is not known: a build with the head's routines after them is made and not timed.
+
+*What holds it.* On the computer (`tests/logs/2026-12-24-host-lfm3-stack-fix.log`): `make MODEL=lfm3-mtp test`, `test-qemu`, `test-serial` and `test-a76`, 295, 20, 11 and 19 checks, none failed; the plain `MODEL=lfm3` `test` and `test-qemu`, 286 and 20; all 361 images of the list byte for byte main's at `5232a82`. The places read again under QEMU in the changed image: a batch's matmuls on the calling core at the plain image's addresses, a small pass's where they were.
+
+*Not done.* The tree's own image on a board: the builds timed are the bench's, with a status line and the file's name on its stick.
+
