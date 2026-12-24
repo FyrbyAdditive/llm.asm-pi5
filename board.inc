@@ -71,7 +71,9 @@
 // 1 reads (docs/DESIGN.md, D28). The 0.8B's file of 8-bit rows (D32) is
 // 0.76 GiB: on the 8 GB board the third of four 1.125 GiB apart would lie
 // across 4 GiB and none would be made, so its copies lie 1.109 GiB apart,
-// the nearest that has each in one range of RAM; not timed.
+// the nearest that has each in one range of RAM; 1.5 GiB apart, each in GiB
+// of its own, read the prompts 0.1% slower and wrote 0.3% slower
+// (docs/RPI5.md, 24 Dec 2026). Its places on the 16 GB board are not timed.
         .ifdef  CPM5_2B
         .equ    GAP_2B, 1
         .endif

@@ -37,6 +37,7 @@ These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsin
 | 8 | [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), Q4_K | 27,960, built with `RAM=8` | 55.54 | 14.93 |
 | 8 | [Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF), Q4_K_M ¹ | 29,244, built with `RAM=8` | 38.02 | 5.61 |
 | 8 | [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q4_K_M | 36,248, built with `RAM=8` | 181.35 | 21.91 |
+| 8 | [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q8_0 | 30,184, built with `RAM=8` | 174.81 | 15.10 |
 | 8 | [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q4_K_M | 38,280, built with `RAM=8` | 173.47 | 29.72 |
 | 8 | [Qwen3.5-2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF), Q4_K_M | 36,248, built with `RAM=8` | 86.23 | 10.38 |
 | 8 | [Qwen3.5-2B with MTP](https://huggingface.co/unsloth/Qwen3.5-2B-MTP-GGUF), Q4_K_M | 38,280, built with `RAM=8` | 81.99 | 12.35 |
@@ -65,7 +66,7 @@ Before you rely on it:
 - **MiniCPM5-1B and MiniCPM5-2B** on the 16 GB board have only been timed through the development loader, not yet started from a card.
 - **Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B** (`MODEL=q35-0.8b`, `q35-2b`, `q35-4b`) have only been run through the development loader, with the model on a USB stick (16 GB) or a card (8 GB): not yet started from a card.
 - **Qwen3.5 with MTP** (`MODEL=q35-0.8b-mtp`, `q35-2b-mtp`, `q35-4b-mtp`) is a separate model file with a head that guesses the next tokens. Replies are written faster, most of all thinking and code (the 2B's thinking prompt at 18.14 tok/s against 10.93), and a prompt is read slower. It is not the plain file made faster: its replies differ. In some languages it is slower than the plain image, Polish on the 0.8B and the 2B for one. The figures by language are under [Speed](docs/RPI5.md#speed).
-- **[Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q8_0** (`MODEL=q35-0.8b-q8`) is a separate model file of 8-bit weights, half as large again as the Q4_K_M one, and its replies differ. Its image gives the reference engine's output on a development machine and in an emulator. It has not been started on a board, so it has no row above.
+- **[Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q8_0** (`MODEL=q35-0.8b-q8`) is a separate model file of 8-bit weights, half as large again as the Q4_K_M one, and its replies differ. It has only been run on the 8 GB board, through the development loader with the model on a card. The 16 GB image is built and not yet run, so it has no row.
 - **[Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF), Q4_K_M** (`MODEL=4b`) has only been run through the development loader, with the model file on a USB stick (16 GB) or a card (8 GB), and nothing in it is tuned yet.
 
 ## Start here
@@ -101,4 +102,4 @@ MIT. Copyright (c) 2026 Timothy Ellis, Fyrby Additive Manufacturing & Engineerin
 
 The port to the Radxa ZERO 3W, [llm.asm-radxa3w](https://github.com/FyrbyAdditive/llm.asm-radxa3w), began from this repository at its fourth milestone; the two share their first ten commits.
 
-The models, Qwen3-0.6B, Qwen3-1.7B and Qwen3-4B, are Alibaba Cloud's Qwen team's, under Apache-2.0, and so are Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B, whose 4-bit and 8-bit files are unsloth's, under the same licence. MiniCPM5-1B and MiniCPM5-2B are OpenBMB's, under Apache-2.0. LFM3-1.7B is Liquid AI's, under its LFM Open License v1.0, which is not a free-for-all: [NOTICE](NOTICE) has what it asks. No model's file is in this repository. The card also carries a device tree from Raspberry Pi's firmware, under its own licence; the guide lists it.
+The models, Qwen3-0.6B, Qwen3-1.7B and Qwen3-4B, are Alibaba Cloud's Qwen team's, under Apache-2.0, and so are Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B, whose 4-bit files are unsloth's, under the same licence. MiniCPM5-1B and MiniCPM5-2B are OpenBMB's, under Apache-2.0. LFM3-1.7B is Liquid AI's, under its LFM Open License v1.0, which is not a free-for-all: [NOTICE](NOTICE) has what it asks. No model's file is in this repository. The card also carries a device tree from Raspberry Pi's firmware, under its own licence; the guide lists it.
