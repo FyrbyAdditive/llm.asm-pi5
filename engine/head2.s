@@ -842,10 +842,6 @@ fn head2_scan
         add     x11, x11, #1
         cmp     x11, #8
         b.lo    1b
-        .ifdef  GUESS_ALL                       // (LFM3's head, D31: a guess wants its lead
-        ldr     s1, [x9, #H2_MARGIN]            // as well, so the rows that may be within
-        fsub    s0, s0, s1                      // its bound of the largest are listed too)
-        .endif
         dup     v1.4s, v0.s[0]
         ldr     x11, [x9, #H2_N]
         ldr     x12, [x9, #H2_CAND]

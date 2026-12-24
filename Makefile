@@ -9,11 +9,10 @@
 #                   llama.cpp on the vendor's file (D26): its tests compare with
 #                   tests/expected/lfm3, llama.cpp's tokens and a hash of its
 #                   logits (tests/lfm3_record.py).
-#   MODEL=lfm3-mtp  LFM3-1.7B with our head for multi-token prediction (D31): the
-#                   same tokens, checked against the same recording, from a
-#                   file of its own with the head's tensors after the model's.
-#                   GUESS=all with it: the image that reads a guess from
-#                   every row of the output layer (engine/lfm3.s).
+#   MODEL=lfm3-mtp  LFM3-1.7B with our head for multi-token prediction (D31; the
+#                   head's version 2.1, D36): the same tokens, checked against
+#                   the same recording, from a file of its own with the head's
+#                   tensors after the model's.
 #   MODEL=cpm5-1b   the same for MiniCPM5-1B, and MODEL=cpm5-2b for MiniCPM5-2B
 #                   (docs/DESIGN.md, D27): one engine, engine/cpm5.s, and each its
 #                   recording, tests/expected/cpm5-1b and cpm5-2b.
@@ -71,18 +70,13 @@ Q34     := $(filter 4b,$(MODEL))
 CPM     := $(MC)$(Q34)$(Q35)
 LFM     := $(if $(filter lfm3 lfm3-mtp,$(MODEL)),lfm3)$(CPM)
 Q4K     := $(filter 1.7b,$(MODEL))$(LFM)
-ifneq ($(GUESS),)
-ifneq ($(GUESS)/$(LMTP),all/lfm3-mtp)
-$(error GUESS=all goes with MODEL=lfm3-mtp, and there is no other GUESS=)
-endif
-endif
-V       := $(if $(CPM),-$(CPM),$(if $(LMTP),-lfm3-mtp$(GUESS:%=-%),$(if $(LFM),-lfm3,$(if $(Q4K),-1.7b))))
+V       := $(if $(CPM),-$(CPM),$(if $(LMTP),-lfm3-mtp,$(if $(LFM),-lfm3,$(if $(Q4K),-1.7b))))
 QSYM    := $(if $(Q4K),Q4K) $(if $(LFM),LFM3) $(if $(CPM),CPM5) $(if $(filter cpm5-2b,$(MODEL)),CPM5_2B) $(if $(NG),NGRAM) \
            $(if $(Q35),Q35) $(if $(filter q35-2b%,$(MODEL)),Q35_2B) $(if $(filter q35-4b%,$(MODEL)),Q35_4B) $(if $(MTP),Q35_MTP) $(if $(Q35Q8),Q35_Q8) $(if $(Q34),Q3_4B) \
-           $(if $(LMTP),LFM3_MTP) $(if $(HEADS),MTP) $(if $(GUESS),GUESS_ALL)
+           $(if $(LMTP),LFM3_MTP) $(if $(HEADS),MTP)
 K4      := $(if $(Q35Q8),q35q8,$(if $(CPM),cpm5mm,$(if $(LFM),lfm3mm,$(if $(Q4K),matmul4))))
 ENGINE  := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(Q35),q35x) $(if $(CPM),,head2) tokenizer $(if $(Q35),q35,$(if $(CPM),cpm5,$(if $(LFM),lfm3,transformer))) $(if $(NG),ngram)
-FILE    := models/$(if $(Q35Q8),qwen3.5-0.8b$(if $(MTP),-mtp)-q8_0,$(if $(Q35),$(Q35:q35-%=qwen3.5-%)-q4_k_m,$(if $(Q34),qwen3-4b-q4_k_m,$(if $(MC),mini$(MC)-q4_k_m,$(if $(LFM),lfm3-1.7b$(if $(LMTP),-mtp)-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0)))))).asmbin
+FILE    := models/$(if $(Q35Q8),qwen3.5-0.8b$(if $(MTP),-mtp)-q8_0,$(if $(Q35),$(Q35:q35-%=qwen3.5-%)-q4_k_m,$(if $(Q34),qwen3-4b-q4_k_m,$(if $(MC),mini$(MC)-q4_k_m,$(if $(LFM),lfm3-1.7b$(if $(LMTP),-mtp-v2.1)-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0)))))).asmbin
 export REFS := $(if $(CPM),$(CPM),$(if $(LFM),lfm3,$(if $(Q4K),1.7b)))
 # What the tests compare with, and the check of the 4-bit kernel: the oracle's
 # vectors for Q4_K rows, NumPy for LFM3's. Of the oracle's vectors LFM3's
@@ -231,9 +225,9 @@ ifneq ($(LFM),)
 	@echo "== every logit $(ORACLE): the prompts, and the conversations to their last turn"
 	@python3 tests/lfm3_record.py --verify --run $(T)/run --model $(FILE)
 ifneq ($(LMTP),)
-	@echo "== the head against NumPy on recorded states, native and $(A76)"
-	@python3 tests/lfm3_head.py --run $(T)/run --model $(FILE) $(if $(GUESS),--all)
-	@python3 tests/lfm3_head.py --run $(T)/run --model $(FILE) $(if $(GUESS),--all) --states 12 --prefix "$(A76)"
+	@echo "== the head on its release's vectors: the reference's guesses and NumPy on the file's rows, native and $(A76)"
+	@python3 tests/lfm3_head.py --run $(T)/run --model $(FILE) --vectors $(HEAD_DIR)/vectors
+	@python3 tests/lfm3_head.py --run $(T)/run --model $(FILE) --vectors $(HEAD_DIR)/vectors --rows 24 --prefix "$(A76)"
 endif
 ifneq ($(NG),)
 	@echo "== the guesses a reply's passes take: the table's and the repeats', as Python counts them"
@@ -256,7 +250,7 @@ test-a76: $(T)/run
 	python3 tests/parity.py --run $(T)/run --model $(FILE) --threads 4 --prefix "$(A76)" $(if $(LMTP),--head)
 	python3 tests/lfm3_record.py --verify --prompts --threads 4 --run $(T)/run --model $(FILE) --prefix "$(A76)"
 ifneq ($(LMTP),)
-	python3 tests/lfm3_head.py --run $(T)/run --model $(FILE) $(if $(GUESS),--all) --prefix "$(A76)"
+	python3 tests/lfm3_head.py --run $(T)/run --model $(FILE) --vectors $(HEAD_DIR)/vectors --prefix "$(A76)"
 endif
 else
 test-a76: $(T)/run $(T)/run-exact
@@ -438,6 +432,19 @@ LFM_GGUF := models/lfm3-1.7b-gguf/LFM3-1.7B-QAD-Q4_0.gguf
 LFM_SHA  := 43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452
 LFM_TERMS := $(dir $(LFM_GGUF))LICENSE
 LFM_TERMS_SHA := 4d28ca14dedc0b3d0fcc2b3339f0e79931faa33874f3d24f522183a8fc70068c
+# With MODEL=lfm3-mtp the file has our head after the model (D31): version 2.1
+# (D36) of its release on Hugging Face, the folder v2.1 at a fixed revision.
+# The weights (0.3 GB) and the list of tokens go into the file; the vectors
+# are what tests/lfm3_head.py holds the engine's head to.
+HEAD_URL := https://huggingface.co/FyrbyAdditive/LFM3-1.7B-MTP-head/resolve/b07b54af6a70d1135e9108347bf0960775ae04ba/v2.1
+HEAD_DIR := models/lfm3-mtp-head-v2.1
+HEAD_SUMS := 6d3a617f7708ea8ce3c52bbfa58ecb22492812031ab034833f34194c93a568be head.safetensors \
+             037158b8776b8cde14ce07a983876a09559694c4ca5ee18aa719e83019216cb2 tokens.txt \
+             0b045837c11cc1669759602c061b0b5283be29ef6f08f67ba9dc84dac7d47aa4 vectors/MANIFEST.json \
+             53c6a3101ad667908d3f72733571a9efadb1283e35350794ed9957d4293fb2d8 vectors/h.f32 \
+             52e83b59474088af0bb36902c7e493a884d3d445c937f3221ee1a4b07bf5ba02 vectors/tap-18.f32 \
+             f7ffe71dd8008158ef7413d2cb49fc8f998b55e8af0ff72c84c394af641e044c vectors/tap-22.f32
+HEAD_SET := $(filter %.safetensors %.txt %.json %.f32,$(HEAD_SUMS))
 # MiniCPM5: the vendor's file of 4-bit and 6-bit weights (0.7 GB; the 2B's
 # 1.6 GB) and this tree's exporter, tools/cpm5_export.py.
 CPM_2B   := $(filter cpm5-2b,$(MODEL))
@@ -515,13 +522,7 @@ model:
 	python3 tools/cpm5_export.py $(CPM_GGUF) $(FILE) $(NG_TABLE)
 	@echo "$(FILE_SHA)  $(FILE)" | sha256sum -c -
 else ifneq ($(LFM),)
-# With MODEL=lfm3-mtp the file has our head after the model (D31). The head
-# is not fetched: HEAD_DIR names a directory with its release's
-# head.safetensors and tokens.txt, which are checked against the sums here.
-HEAD_DIR := models/lfm3-mtp-head
-HEAD_SHA := 14401f7e4c6c0320041e388d0276ee612a0e78636fd899a77526a0b4cf7ef159
-HEAD_TOKENS_SHA := cff08e3259fc7bc4872bac74b5562ce566a60b1fc3ddd92da87fc6c5023445a2
-FILE_SHA := $(if $(LMTP),792c8d5fcce99180fbe19159e6394fab05cfd4500d04283f705a04ffa6b0302d,d536699c0803c136514478fd989f6d8b62806ba4d8c9bf21b246c752e6583771)
+FILE_SHA := $(if $(LMTP),fa1ee21743a43fb978f91f7652648b13599ce4115f30eb356bbfc6bdef95bfc2,d536699c0803c136514478fd989f6d8b62806ba4d8c9bf21b246c752e6583771)
 model:
 	@mkdir -p $(dir $(LFM_GGUF))
 	@test -s $(LFM_GGUF) || { echo "fetching $(notdir $(LFM_GGUF))"; curl -L --fail -C - -o $(LFM_GGUF).part $(LFM_URL)/$(notdir $(LFM_GGUF)) \
@@ -531,9 +532,10 @@ model:
 	  && mv $(LFM_TERMS).part $(LFM_TERMS); }
 	@echo "$(LFM_TERMS_SHA)  $(LFM_TERMS)" | sha256sum -c -
 ifneq ($(LMTP),)
-	@test -s $(HEAD_DIR)/head.safetensors && test -s $(HEAD_DIR)/tokens.txt || { echo "no head in $(HEAD_DIR): make MODEL=lfm3-mtp model HEAD_DIR=the head's release"; exit 1; }
-	@echo "$(HEAD_SHA)  $(HEAD_DIR)/head.safetensors" | sha256sum -c -
-	@echo "$(HEAD_TOKENS_SHA)  $(HEAD_DIR)/tokens.txt" | sha256sum -c -
+	@mkdir -p $(HEAD_DIR)/vectors
+	@for f in $(HEAD_SET); do test -s $(HEAD_DIR)/$$f || { echo "fetching the head's $$f"; \
+	  curl -L --fail -C - -o $(HEAD_DIR)/$$f.part $(HEAD_URL)/$$f && mv $(HEAD_DIR)/$$f.part $(HEAD_DIR)/$$f; } || exit 1; done
+	@cd $(HEAD_DIR) && printf '%s  %s\n' $(HEAD_SUMS) | sha256sum -c -
 endif
 	python3 tools/lfm3_export.py $(LFM_GGUF) $(FILE) $(if $(LMTP),$(HEAD_DIR)/head.safetensors $(HEAD_DIR)/tokens.txt)
 	@echo "$(FILE_SHA)  $(FILE)" | sha256sum -c -

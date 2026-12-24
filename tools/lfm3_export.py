@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """LFM3-1.7B from the vendor's GGUF (LFM3-1.7B-QAD-Q4_0.gguf) to .asmbin v7,
 the file the MODEL=lfm3 image reads (docs/DESIGN.md, D22 and D26); or, with
-our head for multi-token prediction after it, to .asmbin v12, which the
-MODEL=lfm3-mtp image reads (D31).
+our head for multi-token prediction after it, to .asmbin v15, which the
+MODEL=lfm3-mtp image reads (D31; the head's version 2.1, D36).
 
     lfm3_export.py IN.gguf OUT.asmbin [HEAD.safetensors TOKENS]
 
@@ -43,25 +43,34 @@ The file (all little-endian; engine/constants.inc has the offsets):
                             attention over the last 256: for each position
                             head_dim/2 cosines and then as many sines, float32
 
-With the head (version 12, flags 2127, and at byte 120 of the header a u32,
-the head's place in 64s), after the rotations:
+With the head (version 15, flags 2127, and at byte 120 of the header a u32,
+the head's place in 64s), after the rotations, each part on a 64-byte
+boundary:
 
-  the head                  u32 how many tokens are listed, 60 zero bytes;
-                            their ids, a u32 each, the most picked first;
-                            then on a 64-byte boundary three norms [dim], of
-                            the token's embedding, of the model's state, and
-                            the head's last; eh_proj [dim x 2 dim], 4-bit
-                            rows; and its two blocks, each laid out as a
-                            convolution layer above
+  the head                  eight u32 and 32 zero bytes: how many tokens are
+                            listed, the narrow table's width, the block's
+                            feed-forward width, a later guess's width, the
+                            two layers whose streams it takes, the classes of
+                            a run's length, the guesses
+  the listed tokens         their ids, a u32 each, the most picked first
+  vectors [dim]             enorm, hnorm, cnorm (7), tap.18.norm,
+                            tap.22.norm, shared_head_norm, other, cgate (7);
+                            then cbias, 7 floats
+  eh_proj [dim x 3 dim], tap.18.proj and tap.22.proj [dim x dim]
+  the block                 laid out as a convolution layer above, its
+                            feed-forward 2,560 wide
+  pre.proj [256 x dim] and pre.rows [listed x 256]
+  guesses 2 and 3, each     vectors [dim]: enorm, hnorm, cnorm (7),
+                            post_norm; in [1,024 x 3 dim]; out [dim x 1,024]
 
-The head's file is 32-bit floats (the head's repository, docs/HEAD.md). Its
-eleven matrices are rounded here to the 4-bit rows the layers have, each 32
-weights as llama.cpp's quantize_row_q4_0_ref rounds them: with them the head
-was measured to guess as it does with floats (that repository's
-docs/RESULTS.md). TOKENS is that release's list of the tokens the model
-picked most often in the replies the head was trained on, a line each, the
-most picked first: a guess is the largest of their logits, not of every
-token's (engine/lfm3.s).
+The head's file is 32-bit floats (its release's card names every tensor and
+says what a row computes). Its fourteen matrices are rounded here to the
+4-bit rows the layers have, each 32 weights as llama.cpp's
+quantize_row_q4_0_ref rounds them: the form the release's figures and test
+vectors are for. TOKENS is that release's list of the tokens the model picked
+in the replies the head was trained on, a line each, the most picked first:
+row i of pre.rows is the i-th token's, and the file has as many ids as that
+matrix has rows (engine/lfm3.s).
 
 An embedding row is the vendor's Q6_K: a weight is d x sc x (q - 32), d the
 scale of its 256, sc of its 16. The row has q - 32 a byte each, in the order
@@ -90,8 +99,9 @@ import numpy as np
 
 MAGIC = 0x4C4D5341
 VERSION = 7
-VERSION_HEAD, FLAG_HEAD = 12, 2048
-GUESS_ROWS = 32768              # the tokens of the list that are written
+VERSION_HEAD, FLAG_HEAD = 15, 2048
+HEAD_RANK, HEAD_FFN, HEAD_MID = 256, 2560, 1024         # the head's widths, which engine/constants.inc has too:
+HEAD_TAPS, HEAD_CLASSES, HEAD_GUESSES = (18, 22), 7, 3  # the narrow table's, the block's feed-forward, a later guess's
 POSITIONS = 8192                # the rotations' table
 FLAGS = 79
 HT_BITS = 19
@@ -235,46 +245,57 @@ class Head:
         return self.m[self.at + a:self.at + b].view("<f4").reshape(shape)
 
 
-def head_section(h, tokens, dim, hidden, vocab):
+def head_section(h, tokens, dim):
     """The head's part of the file."""
-    out = bytearray(struct.pack("<I", len(tokens)) + b"\0" * 60 + np.asarray(tokens, "<u4").tobytes())
+    out = bytearray(struct.pack("<8I", len(tokens), HEAD_RANK, HEAD_FFN, HEAD_MID, *HEAD_TAPS, HEAD_CLASSES, HEAD_GUESSES))
+    out += b"\0" * 32 + np.asarray(tokens, "<u4").tobytes()
 
     def pad():
         out.extend(b"\0" * (-len(out) % 64))
 
+    def f(name, *shape):
+        return h.f32("nextn.%s.weight" % name, *shape).tobytes()
+
     def q4(name, rows, k):
-        return rows_q4(*quant_q4(h.f32(name, rows, k))).tobytes()
+        pad()
+        out.extend(rows_q4(*quant_q4(h.f32("nextn.%s.weight" % name, rows, k))).tobytes())
 
     pad()
-    for n in ("enorm", "hnorm", "shared_head_norm"):
-        out += h.f32("nextn.%s.weight" % n, dim).tobytes()
+    out += f("enorm", dim) + f("hnorm", dim) + f("cnorm", HEAD_CLASSES, dim)
+    for t in HEAD_TAPS:
+        out += f("tap.%d.norm" % t, dim)
+    out += f("shared_head_norm", dim) + f("other", dim) + f("cgate", HEAD_CLASSES, dim) + f("cbias", HEAD_CLASSES)
+    q4("eh_proj", dim, 3 * dim)
+    for t in HEAD_TAPS:
+        q4("tap.%d.proj" % t, dim, dim)
     pad()
-    out += q4("nextn.eh_proj.weight", dim, 2 * dim)
-    for p in ("nextn.", "nextn.2."):
+    out += struct.pack("<I", 0) + b"\0" * 60
+    for n in ("attn_norm", "post_attention_norm", "ffn_norm", "post_ffw_norm"):
+        out += f(n, dim)
+    q4("shortconv.in_proj", 3 * dim, dim)
+    pad()
+    out += np.ascontiguousarray(h.f32("nextn.shortconv.conv.weight", dim, 7).T).tobytes()      # [tap][channel]
+    q4("shortconv.out_proj", dim, dim)
+    q4("ffn_gate", HEAD_FFN, dim)
+    out += rows_q4(*quant_q4(h.f32("nextn.ffn_up.weight", HEAD_FFN, dim))).tobytes()
+    q4("ffn_down", dim, HEAD_FFN)
+    q4("pre.proj", HEAD_RANK, dim)
+    q4("pre.rows", len(tokens), HEAD_RANK)
+    for d in range(2, HEAD_GUESSES + 1):
         pad()
-        out += struct.pack("<I", 0) + b"\0" * 60
-        for n in ("attn_norm", "post_attention_norm", "ffn_norm", "post_ffw_norm"):
-            out += h.f32(p + n + ".weight", dim).tobytes()
-        pad()
-        out += q4(p + "shortconv.in_proj.weight", 3 * dim, dim)
-        pad()
-        out += np.ascontiguousarray(h.f32(p + "shortconv.conv.weight", dim, 7).T).tobytes()    # [tap][channel]
-        pad()
-        out += q4(p + "shortconv.out_proj.weight", dim, dim)
-        pad()
-        out += q4(p + "ffn_gate.weight", hidden, dim)
-        out += q4(p + "ffn_up.weight", hidden, dim)
-        pad()
-        out += q4(p + "ffn_down.weight", dim, hidden)
+        p = "depth.%d." % d
+        out += f(p + "enorm", dim) + f(p + "hnorm", dim) + f(p + "cnorm", HEAD_CLASSES, dim) + f(p + "post_norm", dim)
+        q4(p + "in", HEAD_MID, 3 * dim)
+        q4(p + "out", dim, HEAD_MID)
     pad()
     return bytes(out)
 
 
-def guess_tokens(path, vocab):
-    """The first GUESS_ROWS ids of the list, each once and a token of the model's."""
-    ids = [int(line) for line in open(path) if line.strip()][:GUESS_ROWS]
-    if len(ids) != GUESS_ROWS or len(set(ids)) != len(ids) or min(ids) < 0 or max(ids) >= vocab:
-        sys.exit("%s: not %d different tokens" % (path, GUESS_ROWS))
+def guess_tokens(path, vocab, rows):
+    """The list's first ids, as many as the narrow table has rows, each once and a token of the model's."""
+    ids = [int(line) for line in open(path) if line.strip()][:rows]
+    if len(ids) != rows or len(set(ids)) != len(ids) or min(ids) < 0 or max(ids) >= vocab:
+        sys.exit("%s: not %d different tokens" % (path, rows))
     return ids
 
 
@@ -554,7 +575,9 @@ def main():
     off_head = 0
     if len(sys.argv) == 5:
         off_head = out.tell()
-        out.write(head_section(Head(sys.argv[3]), guess_tokens(sys.argv[4], vocab), dim, hidden, vocab))
+        h = Head(sys.argv[3])
+        rows = h.t["nextn.pre.rows.weight"]["shape"][0]
+        out.write(head_section(h, guess_tokens(sys.argv[4], vocab, rows), dim))
     size = out.tell()
 
     names = [t.decode() for t in kv["tokenizer.ggml.tokens"]]

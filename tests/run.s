@@ -37,17 +37,20 @@
 // generate does it there as well: a token with the two that followed it and
 // the one before it the last time, or else with what its table has, one
 // guess or two or none (engine/ngram.s), and the same line more.
-// With THINK 4, in the build for LFM3 with our head (LFM3_MTP; D31), the
-// head alone, for tests/lfm3_head.py: PROMPT names a file of records, each a
-// u32 and a stream of dim floats, the model's after its final norm at a
-// position of a reply and in the u32 the token picked from it. Bit 31 of the
-// u32: the reply's first. Bit 30: a row the picks agreed to, which goes to
-// the head with the next record that has no bit 30, as the rows of a pass
-// do. For each of those head_n is called as generate calls it, and a line on
-// stderr has, for each in turn, how many guesses it made, the guesses, and
-// the first four values' bits of the last vector the head gave the output
-// layer:
-//   HEAD:2,11,12,1065353216,0,0,0
+// With THINK 4, in the build for LFM3 with our head (LFM3_MTP; D31, D36),
+// the head alone, for tests/lfm3_head.py: PROMPT names a file of records,
+// each two u32, how many tokens and flags, then the tokens, a conversation
+// whose last token is the newest pick; and then three streams of dim floats,
+// the model's at the row that token was picked from: after its final norm
+// and after the two layers the head takes. With bit 31 of the flags there
+// are no streams: the tokens but the last go through the model as a prompt,
+// and the streams are what the engine kept of that. head_n is called with
+// the flags' low byte, and a line on stderr for each record has how many
+// guesses it made, how many tokens the last guess was read from, the
+// guesses, the first four values' bits of the last vector the head gave the
+// output layer, those tokens and their logits' bits, and the first sixteen
+// values' bits of each of the three streams:
+//   HEAD:2,66,11,12,1065353216,...
 // An exclamation mark in the place of a slash ends a prompt that is taken
 // back, as generate (kernel.s) takes back one that is stopped: it goes in, in
 // batches, and the part after it starts at the position it started at. No
@@ -443,9 +446,9 @@ ids:    mov     x20, x4
         b       decode
 
         .ifdef  LFM3_MTP
-// states: the head on a file of streams (THINK 4). x20 the record in hand,
-// x24 the file's end, x25 the position, x21 the rows waiting for the next
-// call, x22 head_n's bit for a row that is not a reply's first, x23 dim.
+// states: the head on a file of records (THINK 4). x20 the record in hand,
+// x24 the file's end, x21 its tokens, x22 its flags, x23 dim, x26 the
+// tokens gone through the model, x27 head_n's count, x28 the line's length.
 states: adrl    x19, g_ctx
         mov     x0, #-100
         ldr     x1, [x28, #32]
@@ -469,73 +472,100 @@ states: adrl    x19, g_ctx
         tbnz    x0, #63, fail
         mov     x20, x0
         add     x24, x0, x24
-        mov     x25, #8
-        mov     x21, #0
-        mov     x22, #0
         ldr     x23, [x19, #CTX_DIM]
 1:      cmp     x20, x24
         b.hs    9f
-        ldr     w9, [x20], #4
-        tbz     w9, #31, 2f
-        mov     x22, #0
-2:      and     w10, w9, #0x3fffffff
+        ldp     w21, w22, [x20], #8
         ldr     x11, [x19, #CTX_HIST]
-        str     w10, [x11, x25, lsl #2]
-        ldr     x12, [x19, #CTX_HP]             // its stream: the kept one, or a row's
-        tbz     w9, #30, 3f                     // of the pass
-        ldr     x12, [x19, #CTX_X]
-        ldr     x13, [x19, #CTX_ROW]
-        madd    x12, x21, x13, x12
-3:      mov     x13, x23
-4:      ldr     w14, [x20], #4
-        str     w14, [x12], #4
-        subs    x13, x13, #1
-        b.ne    4b
-        add     x25, x25, #1
-        tbz     w9, #30, 5f
-        add     x21, x21, #1
-        b       1b
-5:      sub     x0, x25, #1
-        sub     x0, x0, x21
-        add     x1, x21, #1
-        orr     x2, x22, #1
+        mov     x13, #0
+2:      ldr     w14, [x20], #4
+        str     w14, [x11, x13, lsl #2]
+        add     x13, x13, #1
+        cmp     x13, x21
+        b.lo    2b
+        tbnz    w22, #31, 4f
+        ldr     x12, [x19, #CTX_HP]             // the record's streams: the kept one's
+        mov     x13, x23                        // place, and a pass's first row's two
+        bl      take
+        ldr     x12, [x19, #CTX_TAPS]
+        str     x12, [x19, #CTX_HTAP]
+        lsl     x13, x23, #1
+        bl      take
+        b       6f
+4:      mov     x26, #0                         // or the model's own: a prompt, in batches
+5:      ldr     x9, [x19, #CTX_HIST]
+        add     x0, x9, x26, lsl #2
+        sub     x1, x21, #1
+        sub     x1, x1, x26
+        mov     x2, x26
+        mov     x3, #2
+        mov     x4, x26
+        bl      forward_n
+        add     x26, x26, x0
+        sub     x9, x21, #1
+        cmp     x26, x9
+        b.lo    5b
+6:      ldr     x9, [x19, #CTX_HK]
+        str     wzr, [x9]
+        sub     x0, x21, #1
+        mov     x1, #1
+        and     x2, x22, #0xff
         bl      head_n
-        adrl    x9, sums
-        ldr     w11, [x9, #-4]
-        str     w0, [x9, x11, lsl #2]
-        add     w11, w11, #1
+        mov     x27, x0
+        adrl    x9, parts                       // the line
+        ldr     x10, [x19, #CTX_HK]
+        ldr     w11, [x10]
+        stp     w27, w11, [x9]
+        mov     x28, #2
         ldr     x12, [x19, #CTX_HIST]
-        add     x12, x12, x25, lsl #2
-        mov     x13, #0
-6:      cmp     x13, x0
-        b.hs    7f
-        ldr     w14, [x12, x13, lsl #2]
-        str     w14, [x9, x11, lsl #2]
-        add     w11, w11, #1
-        add     x13, x13, #1
-        b       6b
-7:      ldr     x12, [x19, #CTX_X]              // the head's rows are in the buffers
-        ldr     x13, [x19, #CTX_ROW]            // after a pass's
-        mov     x14, #KEEP
-        madd    x12, x13, x14, x12
-        mov     x13, #0
-8:      ldr     w14, [x12, x13, lsl #2]
-        str     w14, [x9, x11, lsl #2]
-        add     w11, w11, #1
-        add     x13, x13, #1
-        cmp     x13, #4
-        b.lo    8b
-        str     w11, [x9, #-4]
-        mov     x21, #0
-        mov     x22, #2
-        b       1b
-9:      adr     x0, s_head
-        adrl    x1, sums
-        ldr     w2, [x1, #-4]
+        add     x12, x12, x21, lsl #2
+        mov     x13, x27
+        bl      put
+        ldr     x12, [x19, #CTX_XB]
+        mov     x13, #4
+        bl      put
+        ldr     x10, [x19, #CTX_HK]
+        ldr     w13, [x10]
+        add     x12, x10, #HK_TOK
+        bl      put
+        ldr     x10, [x19, #CTX_HK]
+        ldr     w13, [x10]
+        add     x12, x10, #HK_VAL
+        bl      put
+        ldr     x12, [x19, #CTX_HP]
+        mov     x13, #16
+        bl      put
+        ldr     x12, [x19, #CTX_HTAP]
+        mov     x13, #16
+        bl      put
+        ldr     x12, [x19, #CTX_HTAP]
+        add     x12, x12, x23, lsl #2
+        mov     x13, #16
+        bl      put
+        adr     x0, s_head
+        adrl    x1, parts
+        mov     x2, x28
         bl      csv
-        bl      smp_stop
+        b       1b
+9:      bl      smp_stop
         mov     x0, #0
         b       exit
+
+// take: x13 words of the record to x12. put: x13 words from x12 to the line.
+take:   cbz     x13, 2f
+1:      ldr     w14, [x20], #4
+        str     w14, [x12], #4
+        subs    x13, x13, #1
+        b.ne    1b
+2:      ret
+put:    adrl    x9, parts
+        cbz     x13, 2f
+1:      ldr     w14, [x12], #4
+        str     w14, [x9, x28, lsl #2]
+        add     x28, x28, #1
+        subs    x13, x13, #1
+        b.ne    1b
+2:      ret
         .endif
 
 // both: the prompt's x24 tokens in batches, then one at a time.

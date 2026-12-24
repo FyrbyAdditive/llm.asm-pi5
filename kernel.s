@@ -1043,7 +1043,7 @@ s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v8 MiniCPM5 model\n"
         .else
         .ifdef  TOK_BOS
         .ifdef  LFM3_MTP
-s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v12 LFM3 model with the head\n"
+s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v15 LFM3 model with the head\n"
         .else
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v7 LFM3 model\n"
         .endif
