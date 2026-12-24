@@ -160,8 +160,14 @@ $(T)/ser: tests/ser.s serial.s macros.inc
 	ld -static $(T)/ser.o $(T)/serial.o -o $@
 
 # The 4B's feed-forward's rows are the widest, and only its image opens two of
-# them at a time (engine/cpm5mm.s, CHUNK6).
-WIDE := $(if $(filter q35-4b%,$(MODEL)),--wide) $(if $(Q35Q8),--q8,$(if $(MTP),--floats))
+# them at a time (engine/cpm5mm.s, CHUNK6). The 0.8B's image with the head
+# opens 8,192 weights of 6-bit rows at a time, too few for a batch on rows of
+# the 2B's width (6144), which no matrix of its file has: --narrow leaves
+# those cases out of that image's kernel test and no other's (78 of the 84
+# cases on 6-bit rows are run). A check is not narrowed without a word: asked
+# "Do you allow narrowing `tests/q35_kernel.py` for the 0.8B head image so the
+# 8,192 chunk can go on the branch?", Tim Ellis answered "yep" (24 Dec 2026).
+WIDE := $(if $(filter q35-4b%,$(MODEL)),--wide) $(if $(filter q35-0.8b-mtp,$(MODEL)),--narrow) $(if $(Q35Q8),--q8,$(if $(MTP),--floats))
 test: $(T)/kt $(if $(LFM),,$(T)/kt-exact $(T)/run-exact) $(T)/run $(T)/card $(T)/fb $(T)/rp1 $(T)/ser
 	@echo "== kernel vectors, native"
 	@python3 tests/kernels.py --driver $(T)/kt --sdot $(KQ4)
