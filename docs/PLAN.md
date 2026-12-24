@@ -366,6 +366,25 @@ Facts to be read as references, nothing copied (rule 7): the xHCI specification,
 
 Tim Ellis, 24 Dec 2026: "can our drafter be fixed to be more optimal", and of where to say how: "leave a note for the other claude instance i have working on it [...] perhaps in plan.md". This is that note. It is written by the Claude session that trained the head again, on his MacBook, for the one that works on this tree and has seen none of that work. No code is written until he says so, and a decision gets a number in `docs/DESIGN.md` then.
 
+### Both images optimal
+
+Tim Ellis, 24 Dec 2026, of this plan: "this plan must work with the normal and draft model optimally". There are two LFM3 images, and each is held to its own best path, as the two Qwen3 models are: the plain image (`MODEL=lfm3`) and the image with a drafter (`MODEL=lfm3-mtp`: our head, or a vendor's draft model if one is taken later). Every step below is read with these:
+
+- **A change is timed for each image it touches**, on both boards, warm runs side by side, the eleven lines and the prompt's figure, the firmware's throttled word read and 0x0. A constant chosen on one board is timed on the other.
+- **The plain image takes a change only where no line and no prompt reads lower with it.** Where one does, its bytes stay as they are and the change is assembled for the drafter's image alone, as `Q35_4B` is left out of the frame's change in `engine/q35.s`.
+- **The drafter's image is held against the plain image a line at a time**, on both boards. A line where it is slower is named, and whether such an image is kept is his to say; version 1 was not a gain as it stood.
+- **Both write llama.cpp's tokens** (D26, rule 8): a guess is only a token to try, and the recordings hold it.
+- **No other image changes.** `engine/head2.s` is in Qwen3-0.6B's and Qwen3-1.7B's images as well as LFM3's, and those two stay byte for byte, so what H2 does to it is assembled for LFM3 alone, and the list of every image's bytes is compared with main's after each step.
+- **One drafter in an image** (rule 3): nothing is chosen at run time. What serves both images is shared source; what serves one is in that image alone.
+
+### What this tree's session checked (24 Dec 2026)
+
+Against `lfm3-mtp` at `63b92ee`. That branch, D31 and the logs of 23 Dec are not in main.
+
+- **Found as written:** `par_list` and `row_logits` in `engine/lfm3.s`; `GUESSES` 3, `GUESS_ROWS` 16,384, `LEAD_FIRST` and `LEAD_NEXT` in `engine/constants.inc`; `CTX_LOG0` and the one read a pass in `engine/q35.s`; `tools/lfm3_export.py`; the five prompts and six conversations of `tests/record_refs.py`; the four logs of 23 Dec on the 8 GB board, with the head faster on 5 lines and slower on 6; the timer logs of 20 Dec (`tests/logs/2026-12-20-pi5-8gb-lfm3-*-times*.log`).
+- **Not checked here:** every simulated figure, the fit, the 9.9 ms of H2, the vendor's files and its runtime. They are the other session's.
+- **Not in the note and wanted before H3:** the size of the file with version 2.1 and whether the `RAM=8` layout still holds it; what version 2.1 was trained on.
+
 ### Where the head stands
 
 - **Version 1** is what `MODEL=lfm3-mtp` runs (branch `lfm3-mtp` at `63b92ee`, D31, not merged). The logs of 23 Dec have it faster than the plain image on 5 of the 11 lines and slower on 6.
@@ -398,7 +417,7 @@ Shapes, rounding and the order of operations are in the release's card and `conf
 
 ### Steps
 
-- **H1. Four scratch builds of version 1's image; nothing of version 2.** They settle two prices the replay assumes and the logs cannot give. The constants are in `engine/constants.inc` on `lfm3-mtp`.
+- **H1. Four scratch builds of version 1's image; nothing of version 2.** They settle two prices the replay assumes and the logs cannot give. The constants are in `engine/constants.inc` on `lfm3-mtp`; the lead bounds are `LEAD_FIRST` and `LEAD_NEXT`, in eighths of a logit. Each build passes `make test-qemu` before a board has it. They run on the 8 GB board, whose logs the replay is fitted to, beside the plain image and version 1's as they are, and then on the 16 GB board: the prices are a board's, and H4's constants are not taken from one board alone.
 
   | Build | Change | What it gives |
   | --- | --- | --- |
@@ -407,7 +426,7 @@ Shapes, rounding and the order of operations are in the release's card and `conf
   | 3 | `GUESSES` 1, the shipped bounds | Only passes of one and two rows: the two-row surcharge in the head's image, to hold against the plain image's |
   | 4 | Build 1 with `GUESS_ROWS` 64 and the list starting 64 ids further on at every guess (a line of code, not a constant) | 64 rows of the output layer that were not read a moment before. With a fixed list they come from the cache and the timing says nothing |
 
-  Accept: the four logs under `tests/logs/` and the four numbers. The replay prices build 4's rows at a microsecond each, which is an assumption; version 2.1 stays ahead of a head that reads 8,192 fixed rows (version 2.0, the same trained weights) up to about 15 microseconds a row. If build 3 has a pass of several rows costing clearly more in the head's image than in the plain one, the replay is wrong in a way not found and its figures are redone before H3.
+  Accept: the logs of both boards under `tests/logs/` and the four numbers for each. The replay prices build 4's rows at a microsecond each, which is an assumption; version 2.1 stays ahead of a head that reads 8,192 fixed rows (version 2.0, the same trained weights) up to about 15 microseconds a row. If build 3 has a pass of several rows costing clearly more in the head's image than in the plain one, the replay is wrong in a way not found and its figures are redone before H3.
 - **H2. One read of the output layer for all of a pass's rows, in the LFM3 images.** `engine/q35.s` already does this for Qwen3.5 (`CTX_LOG0`). In `engine/lfm3.s`, `row_logits` does the tail for one row at a time, so the first stage of `engine/head2.s` is read once for every token a pick agrees to: 9.9 ms each by the timer log of 20 Dec, and held by memory. Version 2.1 gets 2.4 tokens from a pass and so pays for 2.4 reads where one might serve. Simulated, with one first stage a pass and a pass with guesses paying something more for its extra rows:
 
   | More for a pass with guesses | Plain, tok/s | Version 2.1, tok/s | Over plain |
@@ -417,9 +436,9 @@ Shapes, rounding and the order of operations are in the release's card and `conf
   | 2.8 ms, the share the layers' matrices take for more rows | 18.47 | 27.75 | +50.2% |
   | 10.2 ms, a second whole read | 17.76 | 25.81 | +45.3% |
 
-  It is the largest lever found, larger than everything version 2.1 added to 2.0, and it is the engine's: the same tokens come out. The plain image gains a little too, where its repeat rule sends guesses, so its bytes change. What the extra rows of such a read cost is not known. Accept: parity and the suites as before; the eleven lines timed for both images, before and after.
-- **H3. Version 2.1 in `MODEL=lfm3-mtp`**, once its files are here: the changes above. Accept: every guess of the release's vectors is the reference's token, native and under `-cpu cortex-a76` (a lead or a share may differ at the rare position where another row comes 64th among equal scores); parity as before, since a guess is only a token to try; the eleven lines on the board, held against the table above.
-- **H4. The constants on the board**: the three bounds, the rows scored (32,768) and the rows kept (64). The replay's optimum is flat around them.
+  It is the largest lever found, larger than everything version 2.1 added to 2.0, and it is the engine's: the same tokens come out. What the extra rows of such a read cost is not known, and the two images do not stand alike in it: the plain image sends guesses only where its repeat rule has one, and in the table's last row it is slower than it is today (17.76, from 17.92). So it is built once and judged twice. The drafter's image takes it if its eleven lines gain. The plain image takes it only if no line and no prompt of its own reads lower on either board; if one does, the plain image keeps a read a token and its bytes, and the one read is assembled where the drafter is. Accept: parity and the suites as before for both images; every image that is not LFM3's byte for byte main's; the eleven lines and the first prompt timed for each image, before and after, on both boards.
+- **H3. Version 2.1 in `MODEL=lfm3-mtp`**, once its files are here: the changes above. Accept: every guess of the release's vectors is the reference's token, native and under `-cpu cortex-a76` (a lead or a share may differ at the rare position where another row comes 64th among equal scores); parity as before, since a guess is only a token to try; the plain image's bytes unchanged by this step; the eleven lines on both boards, held against the table above, against version 1's image and, a line at a time, against the plain image; the file's size and the `RAM=8` layout stated; a numbered decision for the file's new tensors (the next free number: D35 is the keyboard's, on `usb-kbd`).
+- **H4. The constants on the board**: the three bounds, the rows scored (32,768) and the rows kept (64). The replay's optimum is flat around them. One set for both boards unless a board reads lower with it; each candidate timed on both.
 
 Bytes of code are not estimated here.
 
@@ -443,12 +462,14 @@ D31 has it that Liquid AI publishes no head for multi-token prediction. It does 
 | 4: three guesses, or a tree of three | 2.60 (2.38 as its policy sends them) | 3.16 | 2.98 |
 | 16: a tree of fifteen | | 5.94 | |
 
-Its runtime's arithmetic is the GPU's, so its replies part from the recorded ones at near-ties and are the same kind of text, not the same tokens. It guesses much better and a guess is much dearer. Priced as its weights at the fitted rate, a draft is about 64 ms on this board with the block of 16 and about 17 ms with a block of 4, where our head's three guesses are under 4 ms. That is near +7% over plain as it was trained, and near +46% with the block cut to 4 and a tree of three (+35% in the less favourable reading, the Russian line near plain), or near +72% with H2 as well. The tokens a pass are measured; the prices are estimates and nothing more. It would need its five attention layers and their keys and values for every position, a small convolution of a new kind, its own output rows over 49,152 tokens and a candidate selector, a pass that checks a tree where `generate` checks a chain, five layers' streams kept for every row, and about 230 MB more in the file. Tim Ellis, 24 Dec 2026: "more engine work for the drafter is fine, remembering that we must support the normal model too." It is not planned here; it is noted so that it is not measured twice.
+Its runtime's arithmetic is the GPU's, so its replies part from the recorded ones at near-ties and are the same kind of text, not the same tokens. It guesses much better and a guess is much dearer. Priced as its weights at the fitted rate, a draft is about 64 ms on this board with the block of 16 and about 17 ms with a block of 4, where our head's three guesses are under 4 ms. That is near +7% over plain as it was trained, and near +46% with the block cut to 4 and a tree of three (+35% in the less favourable reading, the Russian line near plain), or near +72% with H2 as well. The tokens a pass are measured; the prices are estimates and nothing more. It would need its five attention layers and their keys and values for every position, a small convolution of a new kind, its own output rows over 49,152 tokens and a candidate selector, a pass that checks a tree where `generate` checks a chain, five layers' streams kept for every row, and about 230 MB more in the file. Tim Ellis, 24 Dec 2026: "more engine work for the drafter is fine, remembering that we must support the normal model too." It is not planned here; it is noted so that it is not measured twice. If one is taken later it is the drafter's image's and not the plain one's: it takes our head's place there or is a third image, which is his to say (rule 3), and H2's one read of the output layer serves either. D31's sentence that Liquid AI publishes none is put right on `lfm3-mtp` when that work starts again.
 
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
 - How version 2.1's files reach this tree: on the Hub beside version 1, or copied.
+- What version 2.1 was trained on, written in its card before its files are published or copied here. Bactrian-X stays out of what is published (his word, 23 Dec 2026).
+- Whether a drafter's image with a line slower than the plain image is kept, if a board shows one.
 - Whether H3 waits for a head trained on twice the rows, which was running on the MacBook on 24 Dec. The tensors, the file's layout and every step here stay as they are; only the weights change.
 
 Questions about the head go through him: he has both sessions.
