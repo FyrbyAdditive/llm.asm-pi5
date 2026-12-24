@@ -28,6 +28,8 @@
 #   make test-a76   the last two under an emulated Cortex-A76 (slow)
 #   make size       bytes per file in the image
 #   make probe      the first-light probe for BOARD (tests/probe.s)
+#   make kbprobe    with KBD: the keyboard's probe for the Pi (tests/kbprobe.s)
+#   make test-kbd   the keyboard on QEMU's controllers (tests/kbd_qemu.py)
 #   make kbench     the kernel bench for BOARD (tests/kbench.s, tests/kbench.py)
 #   make loader     the development loader for BOARD (tests/loader.s)
 #   make model      fetch the model's checkpoint and export it (MODEL=1.7b for the larger,
@@ -341,6 +343,55 @@ $(I)/probe.img: $(PROBE_O) link.ld
 probe: $(I)/probe.img
 	@wc -c $<
 
+# The keyboard's probe (docs/PLAN.md, K1): kbd.s as the image has it, with
+# tests/kbprobe.s in place of the program. g_kbd is kbd.s's own, and global
+# only in the probe's copy of the object.
+KBPROBE_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/kbprobe.o $(SCREEN:%=$(I)/%.o) $(I)/kbd-probe.o
+
+$(I)/kbprobe.o: tests/kbprobe.s xhci.inc macros.inc board.inc
+	@mkdir -p $(I)
+	$(AS) $(ASFLAGS) $(SYMS:%=--defsym %=1) $< -o $@
+
+$(I)/kbd-probe.o: $(I)/kbd.o
+	objcopy --globalize-symbol=g_kbd $< $@
+
+$(I)/kbprobe.img: $(KBPROBE_O) link.ld
+	ld -T link.ld --no-warn-rwx-segments $(KBPROBE_O) -o $(I)/kbprobe.elf
+	objcopy -O binary $(I)/kbprobe.elf $@
+
+ifneq ($(KBD),)
+kbprobe: $(I)/kbprobe.img
+	@wc -c $<
+else
+kbprobe:
+	@echo "kbprobe: with BOARD=rpi5 and KBD=us, uk, se or es"; exit 1
+endif
+
+# The same probe for QEMU's virt machine, which is all of kbd.s that an
+# emulator can run: its controller is not RP1's (xhci.inc), and is found
+# where RP1 here says, in virt's window for PCI devices. test-kbd boots it
+# with keyboards put in and taken out (tests/kbd_qemu.py; a minute).
+KBQ   := $(T)/kbq
+KBQ_A := $(AS) $(ASFLAGS) --defsym BOARD_VIRT=1 --defsym KBD=1 --defsym KBD_US=1 --defsym RP1=0xfe00000
+$(KBQ)/%.o: %.s xhci.inc kbd/us.inc macros.inc board.inc
+	@mkdir -p $(KBQ)
+	$(KBQ_A) $< -o $@
+
+$(KBQ)/kbprobe.o: tests/kbprobe.s xhci.inc macros.inc board.inc
+	@mkdir -p $(KBQ)
+	$(KBQ_A) $< -o $@
+
+$(KBQ)/kbd-probe.o: $(KBQ)/kbd.o
+	objcopy --globalize-symbol=g_kbd $< $@
+
+KBQ_O := $(KBQ)/boot.o $(KBQ)/fdt.o $(KBQ)/drivers.o $(KBQ)/runtime.o $(KBQ)/kbprobe.o $(KBQ)/kbd-probe.o
+$(KBQ)/kbprobe.img: $(KBQ_O) link.ld
+	ld -T link.ld --no-warn-rwx-segments $(KBQ_O) -o $(KBQ)/kbprobe.elf
+	objcopy -O binary $(KBQ)/kbprobe.elf $@
+
+test-kbd: $(KBQ)/kbprobe.img
+	python3 tests/kbd_qemu.py --image $<
+
 # The kernel bench (M8): engine/matmul.s alone behind the image's boot code.
 KBENCH_O := $(I)/boot.o $(I)/fdt.o $(I)/drivers.o $(I)/runtime.o $(I)/smp.o $(if $(LFM),,$(I)/matmul.o) $(K4:%=$(I)/%.o) $(I)/kbench.o $(SCREEN:%=$(I)/%.o)
 
@@ -566,4 +617,4 @@ card: $(I)/image.img
 	IMAGE=$(I)/image.img $(if $(Q35),SHEET=sdcard/README-qwen35.txt,$(if $(Q34),,$(if $(CPM),SHEET=sdcard/README-minicpm5.txt,$(if $(LFM),SHEET=sdcard/README-lfm3.txt TERMS=$(LFM_TERMS))))) tools/mksd.sh $(CARD) $(PARTS)/$(DTB) $(FILE)
 
 .DELETE_ON_ERROR:
-.PHONY: all probe kbench loader el3 test test-a76 test-qemu test-qemu-a76 test-serial test-serial-a76 size run clean image model parts card
+.PHONY: all probe kbprobe test-kbd kbench loader el3 test test-a76 test-qemu test-qemu-a76 test-serial test-serial-a76 size run clean image model parts card
