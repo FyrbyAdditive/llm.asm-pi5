@@ -322,9 +322,7 @@
         .equ    TAP_A, 18                       // the layers whose streams the head takes
         .equ    TAP_B, 22
         .equ    RUN_MAX, 8                      // the longest run the copy candidate's scan counts
-        .equ    TRUST, 8                        // a run so long: what followed it then is sent, and
-                                                // the head is not run
-        .equ    SHARE_FIRST, 35                 // a guess is sent where its share of the softmax over
+        .equ    SHARE_FIRST, 30                 // a guess is sent where its share of the softmax over
         .equ    SHARE_NEXT, 10                  // what was read is so many hundredths: a pass's
                                                 // first, and those after it
         .equ    HK_TOK, 8                       // CTX_HK: u32 how many were read; from here their

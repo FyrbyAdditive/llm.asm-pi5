@@ -110,10 +110,8 @@
 // the guess, m = in (rmsnorm(the guess's embedding) | rmsnorm(x) | c), then
 // x += rmsnorm(out silu(m)), two matrices HEAD_MID wide, and out is read as
 // before; GUESSES at most.
-// Where the conversation's end repeats TRUST tokens of before, the tokens
-// that followed them are sent and the head is not run. The head keeps
-// nothing from one pass to the next, and no guess changes a token: generate
-// keeps one only where the model's own pick is the same.
+// The head keeps nothing from one pass to the next, and no guess changes a
+// token: generate keeps one only where the model's own pick is the same.
 //
 // Origin: the frame is engine/transformer.s's (model_init's buffers, the
 // rows of a batch, attn_range's walk), which see for its own. The model is
@@ -681,21 +679,7 @@ head:   ldr     x25, [x19, #CTX_DIM]
         str     xzr, [x29, #F_DEPTH]
         mov     x21, #1
         bl      scan
-        ldr     x9, [x29, #F_WANT]
-        tbnz    x9, #11, 2f
-        cmp     x0, #TRUST                      // a long repeat: what followed it then, one
-        b.lo    2f                              // at a time (the second may be the first's
-        ldr     x9, [x19, #CTX_HIST]            // copy), and no head
-        add     x10, x9, x1, lsl #2
-        add     x11, x9, x20, lsl #2
-        ldr     x12, [x29, #F_G]
-        str     x12, [x29, #F_ROWS]
-1:      ldr     w13, [x10, #4]!
-        str     w13, [x11, #4]!
-        subs    x12, x12, #1
-        b.ne    1b
-        b       l_out
-2:      ldr     x23, [x19, #CTX_HEAD]           // x = eh_proj (the token | the stream | the
+        ldr     x23, [x19, #CTX_HEAD]           // x = eh_proj (the token | the stream | the
         ldr     x2, [x19, #CTX_HP]              // candidate)
         bl      h_cat
         mov     x9, #HV_BIAS * 4

@@ -30,10 +30,8 @@ listed", each one's lead and its share.
                     its shares within SHARE_TOL, which is the digits the
                     release writes them with.
   what is sent      the same positions as generate has them: a guess is sent
-                    while its share is the bound or more, and where the
-                    conversation's end repeats TRUST tokens of before, the
-                    tokens that followed them are sent and the head is not
-                    run. The engine sends what NumPy does.
+                    while its share is the bound or more. The engine sends
+                    what NumPy does.
   the model's own   the conversation up to a position through the model, and
   streams           the head on the streams the engine kept of it: the two
                     layers' are the ones the release recorded, to within
@@ -78,8 +76,8 @@ def constants():
     """The head's numbers in engine/constants.inc, from the part that is LFM3's with the head."""
     s = open(os.path.join(HERE, "..", "engine", "constants.inc")).read()
     s = s[s.index("CTX_HTAP"):]
-    names = ("GUESSES", "HEAD_ROWS", "HEAD_KEPT", "HEAD_RANK", "HEAD_FFN", "HEAD_MID", "TAP_A", "TAP_B", "RUN_MAX", "TRUST",
-             "SHARE_FIRST", "SHARE_NEXT")
+    names = ("GUESSES", "HEAD_ROWS", "HEAD_KEPT", "HEAD_RANK", "HEAD_FFN", "HEAD_MID", "TAP_A", "TAP_B", "RUN_MAX", "SHARE_FIRST",
+             "SHARE_NEXT")
     return {n: int(re.search(r"\.equ\s+%s,\s*(\d+)" % n, s).group(1)) for n in names}
 
 
@@ -282,13 +280,6 @@ class Head:
         the tokens every read kept. every: the reference's chain, to "none of the listed". Otherwise what generate
         sends."""
         c, hist = self.c, list(hist)
-        cand, run, at = scan(hist, c["RUN_MAX"])
-        if not every and run >= c["TRUST"]:
-            sent = []
-            for i in range(c["GUESSES"]):               # one at a time: the second may be the first's copy
-                hist.append(hist[at + 1 + i])
-                sent.append(hist[-1])
-            return sent, [], [], None, []
         sent, leads, shares, kept = [], [], [], []
         o, cand, run = self.block(h, taps, hist)
         for d in range(c["GUESSES"]):
@@ -410,15 +401,14 @@ def main():
            ", but not at position %d" % pick[far[0]] if far else ""))
 
     # what generate sends
-    bad, n, trusted = [], 0, 0
+    bad, n = [], 0
     for i in range(N):
         toks, leads, _, _, _ = head.guess(S[0][i], (S[1][i], S[2][i]), hists[i], False)
         n += len(toks)
-        trusted += not leads
         if sent[i]["sent"] != toks:
             bad.append(i)
-    say(bad or not n, "what is sent", "%d guesses sent of the %d, the tokens after a repeat of %d at %d of the positions: %s"
-        % (n, sum(len(g["sent"]) for g in full), c["TRUST"], trusted, "differ from NumPy's, first at position %d" % pick[bad[0]] if bad
+    say(bad or not n, "what is sent", "%d guesses sent of the %d: %s"
+        % (n, sum(len(g["sent"]) for g in full), "differ from NumPy's, first at position %d" % pick[bad[0]] if bad
            else "the engine's are NumPy's"))
 
     # the model's own streams
