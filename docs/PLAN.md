@@ -389,7 +389,7 @@ Against `lfm3-mtp` at `63b92ee`. That branch, D31 and the logs of 23 Dec are not
 
 - **Version 1** is what `MODEL=lfm3-mtp` runs (branch `lfm3-mtp` at `63b92ee`, D31, not merged). The logs of 23 Dec have it faster than the plain image on 5 of the 11 lines and slower on 6.
 - **Version 2.1** is a new head for the same model file, trained on the MacBook. It is judged by a replay of the board: `generate`'s passes over recorded replies, priced with costs fitted to this tree's logs (the four of 23 Dec and the timer log of 20 Dec; the fit gives each line of those logs to within 3%). **Nothing of it has run on a board.**
-- **It is not published.** The release is a folder on the MacBook (`release-v2/` in the head's own repository, which is a local git repository with no remote): the weights, `config.json`, `tokens.txt`, a card with the computation written out a row at a time, and test vectors (180 positions with the guesses, leads and shares a NumPy reference gives them, computing one row at a time). It reaches this tree when Tim Ellis uploads it beside version 1 or copies it over. Steps H1 and H2 need none of it.
+- **It is published since the evening of 24 Dec 2026**, beside version 1 ("Version 2.1's files", below). The release is the folder `release-v2/` of the head's own repository on the MacBook, which is a local git repository with no remote: the weights, `config.json`, `tokens.txt`, a card with the computation written out a row at a time, and test vectors (180 positions with the guesses, leads and shares a NumPy reference gives them, computing one row at a time). Steps H1 and H2 need none of it.
 
 What it buys: decode tokens a second on the 8 GB board over the 5 prompts and 6 conversations of `tests/record_refs.py`, every figure simulated.
 
@@ -464,11 +464,38 @@ D31 has it that Liquid AI publishes no head for multi-token prediction. It does 
 
 Its runtime's arithmetic is the GPU's, so its replies part from the recorded ones at near-ties and are the same kind of text, not the same tokens. It guesses much better and a guess is much dearer. Priced as its weights at the fitted rate, a draft is about 64 ms on this board with the block of 16 and about 17 ms with a block of 4, where our head's three guesses are under 4 ms. That is near +7% over plain as it was trained, and near +46% with the block cut to 4 and a tree of three (+35% in the less favourable reading, the Russian line near plain), or near +72% with H2 as well. The tokens a pass are measured; the prices are estimates and nothing more. It would need its five attention layers and their keys and values for every position, a small convolution of a new kind, its own output rows over 49,152 tokens and a candidate selector, a pass that checks a tree where `generate` checks a chain, five layers' streams kept for every row, and about 230 MB more in the file. Tim Ellis, 24 Dec 2026: "more engine work for the drafter is fine, remembering that we must support the normal model too." It is not planned here; it is noted so that it is not measured twice. If one is taken later it is the drafter's image's and not the plain one's: it takes our head's place there or is a third image, which is his to say (rule 3), and H2's one read of the output layer serves either. D31's sentence that Liquid AI publishes none is put right on `lfm3-mtp` when that work starts again.
 
+**Measured later the same day on wider sets, and the eleven lines flatter DFlash2.** The head's dev set and its two held-out sets are 765 conversations in thirteen languages, with code and arithmetic. The eleven lines are English but for one, and over two thirds of their tokens are the two arithmetic conversations'. Tokens a pass:
+
+| | Our head 2.1, three guesses | DFlash2, a tree of three | Its block cut to 4, a tree of three | DFlash2, a tree of fifteen |
+| --- | ---: | ---: | ---: | ---: |
+| The eleven lines | 2.60 | 3.16 | 2.98 | 5.94 |
+| Dev, 300 conversations | 2.31 | 2.09 | 2.00 | 2.69 |
+| Held-out prompts, 375 | 2.20 | 2.00 | 1.90 | 2.49 |
+| Held-out conversations, 90 | 2.41 | 2.16 | 2.07 | 2.82 |
+
+It is uneven by language. On the held-out prompts its tree of fifteen gets 7.0 tokens a pass on arithmetic, 5.1 on code and 4.1 in English, and 1.5 to 1.75 in Arabic, Hindi, Japanese and Korean, where our head's three guesses get 2.0 to 2.3. So the estimates above (+46%, +72%) are the eleven lines' and were not made for a wider set: there, in a pass of the same rows, it gets fewer tokens than our head, and its draft is several times dearer. Its replies part from llama.cpp's at near-ties here too. The table is in the head's card (`v2.1/README.md`, "The vendor's drafter").
+
+### Version 2.1's files, and what was asked of them (24 Dec 2026, evening; from the head's session)
+
+Tim Ellis, 24 Dec 2026: "upload v2.1 to the hub beside v1".
+
+- **Where they are.** `FyrbyAdditive/LFM3-1.7B-MTP-head` on Hugging Face, the folder `v2.1/`, at commit `b57da33edf0fd2c851b24f29ea9bea26d1a1ebff`. Version 1's eight files at the root are as they were, and its `SHA256SUMS` still holds. `v2.1/SHA256SUMS` has 16 files; all were downloaded again from that commit and held to it. The two the packer takes:
+
+  | File | Bytes | SHA-256 |
+  | --- | ---: | --- |
+  | `v2.1/head.safetensors` | 317,091,940 | `6d3a617f7708ea8ce3c52bbfa58ecb22492812031ab034833f34194c93a568be` |
+  | `v2.1/tokens.txt` | 491,539 | `037158b8776b8cde14ce07a983876a09559694c4ca5ee18aa719e83019216cb2` |
+
+  The card is `v2.1/README.md`, the shapes are in `v2.1/config.json`, and the vectors are `v2.1/vectors/`: 180 positions, a `MANIFEST.json` and three files of float32.
+- **What it was trained on** is in the card ("Training", "Prompt sets"). Prompts only, from seven public sets at the revisions the card gives: Aya's original annotations, Open Assistant (`oasst1`), WildChat-1M, TyDi QA, GSM8K, MBPP and HumanEval, the seven that version 1's card names. Every reply is the base model's own, written greedily by llama.cpp from the vendor's file: 47,883 conversations, 18,767,686 positions trained on. **Bactrian-X is not among them.** Nothing in the head's repository reads it, and no file of the release names it.
+- **The file's size.** The packer rounds a head's matrices to 4-bit rows. Version 2.1 has fourteen of them: 79,167,488 weights, 44,531,712 bytes as Q4_0 rows. Version 1 has eleven: 136,314,880 weights, 76,677,120 bytes. The other tensors are 104,455 floats, where version 1's are 51,200. So the model's file with version 2.1 is about 32 MB smaller than with version 1, if the list stays the 32,768 ids that `tools/lfm3_export.py` writes today. Every 4-bit row's length is a multiple of 32: 256, 1,024, 2,048, 2,560 or 6,144.
+- **What is new in memory**, for the `RAM=8` layout, which is this tree's to check: two streams of 2,048 floats for each row of a pass (layers 18 and 22); 32,768 scores for a guess and the 64 places kept; and a table from a token id to its line of the list, for the copy candidate. Version 1's six rows of history go.
+
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
-- How version 2.1's files reach this tree: on the Hub beside version 1, or copied.
-- What version 2.1 was trained on, written in its card before its files are published or copied here. Bactrian-X stays out of what is published (his word, 23 Dec 2026).
+- How version 2.1's files reach this tree: on the Hub beside version 1, or copied. **Said, 24 Dec 2026: on the Hub, and they are there** ("Version 2.1's files", above).
+- What version 2.1 was trained on, written in its card before its files are published or copied here. Bactrian-X stays out of what is published (his word, 23 Dec 2026). **It is in the card, and Bactrian-X is not in it** ("Version 2.1's files", above).
 - Whether a drafter's image with a line slower than the plain image is kept, if a board shows one.
 - Whether H3 waits for a head trained on twice the rows, which was running on the MacBook on 24 Dec. The tensors, the file's layout and every step here stay as they are; only the weights change.
 
