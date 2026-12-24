@@ -480,7 +480,7 @@ model:
 	python3 tools/q35_export.py $(Q35_GGUF) $(FILE)
 	@echo "$(FILE_SHA)  $(FILE)" | sha256sum -c -
 else ifneq ($(CPM),)
-FILE_SHA := $(if $(CPM_2B),22ccfe66448237f7d13067ad37f590a304e6faefd61113b96e5baa986d8e27b1,af9409a083b902fec43fef5b91633e45332de3d98a732e5e0e3b36955d0303e3)
+FILE_SHA := $(if $(CPM_2B),22ccfe66448237f7d13067ad37f590a304e6faefd61113b96e5baa986d8e27b1,b07548fd33a7245d1feaf43b3d093d047c7e69197dac5523c97667f142d0ec55)
 model:
 	@mkdir -p $(dir $(CPM_GGUF))
 	@test -s $(CPM_GGUF) || { echo "fetching $(notdir $(CPM_GGUF))"; curl -L --fail -C - -o $(CPM_GGUF).part $(CPM_URL)/$(notdir $(CPM_GGUF)) \

@@ -5,22 +5,28 @@ engine/ngram.s): counted from the model's own replies
 has not seen, written as tools/ngram/cpm5-1b.tsv, which tools/cpm5_export.py
 puts into the model's file.
 
-    ngram_table.py fit LOG...
+    ngram_table.py fit [table=TABLE.tsv] LOG...
     ngram_table.py search CORPUS...
     ngram_table.py table GGUF OUT.tsv CORPUS...
     ngram_table.py held TABLE.tsv CORPUS...
     ngram_table.py score TABLE.tsv [EXPECTED]
 
-fit: what a decode pass costs on the board, from the logs of a run
+fit: what a decode pass costs on the board, from the logs of runs
 (tests/logs): each turn's tokens and its decode time, the passes generate
 (kernel.s) took for them counted here, and by least squares what a pass of
-one row costs, each more row of a pass, and a row's attention for each
-position before it. P1, RX and ATT below are what the 16 GB board's logs
-gave.
+one row costs, a pass of two, a pass of three, a right guess's logits, and a
+row's attention for each position before it. The logs after table=TABLE.tsv
+are of an image whose file had that table (table=- for none again); a log
+without a turn's tokens (the 8 GB bench's) has them from the recordings by
+the turn's name. The boards time a pass of two rows as one of three, so the
+costs used here are four, fitted the same way: ONE, MORE, HIT and ATT below
+are what the 16 GB board's logs gave.
 
-search: sets of thresholds on the held-out replies, in those costs, each at
-a conversation's start and as if 1,000 positions in: the time, the replies
-that are slower and the one that loses most.
+search: sets of thresholds on the held-out replies and on the recorded
+ones, in those costs, each at a conversation's start and as if 1,000
+positions in: the time, the replies slower by more than 0.1% (a reply in
+which the table is never asked has read as much slower on a board), and the
+one that loses most.
 table: the table for the thresholds below, from the replies that are not held
 out, with each entry's count and share and its text for a reader. held: the
 held-out replies one by one with a table. score: the recorded replies
@@ -31,10 +37,11 @@ sees, and of the other kinds every tenth prompt.
 
 An entry: a context of one, two or three tokens (the reply's last, and the
 turn's tags before its first), the token that most often followed it, and
-the one that most often followed the two. A guess costs its pass a row, and
-one that is right saves a pass, which is about four rows' time at a
-conversation's start and three 1,000 positions in: so a guess is worth its
-row when it is right often enough. Counted over the times the context came,
+the one that most often followed the two. A pass with guesses costs a third
+more than one without, whether it has one guess or two, and a guess that is
+right saves a pass less its own logits: so a first guess is worth trying
+when it is right about half the time or more, and a second costs next to
+nothing beside it. Counted over the times the context came,
 with one time more that it was wrong: the context is in the table when it
 came COUNT times or more and its first guess was right WIDE1 of them or
 more, and as often without the kind of prompt that gave the context most,
@@ -62,14 +69,15 @@ BOS, IM_START, IM_END, USER, ASSISTANT, NL = 0, 130072, 130073, 8448, 130071, 22
 EOS = (IM_END, 2)
 ORDER = 3
 HELD = ("analogy", "checklist", "days", "job", "quiz", "shell", "uses", "yesno")
-# The rule, chosen from search's settings (docs/RPI5.md, 24 Dec 2026): COUNT; WIDE1, WIDE2; OWN1, OWN2; STOP.
-RULE = (2, 0.6, 9, 0.8, 0.9, 0.25)
-# What a decode pass costs on the 16 GB board, in ms (fit, on tests/logs/2026-12-21-pi5-16gb-cpm5-1b-g30-final.log,
-# -g31-final-long.log and -g32-final-conv.log; the 8 GB board's -m1-final.log, -m2-final-long.log and
-# -m3-final-conv.log give 25.21, 5.90 and 0.00411): a pass of one row without its logits, each more row of a pass, a
-# row's attention for each position before it, and a row's logits, which is the profile's figure
-# (-g2-prof.log: "the output layer for the last token 10.3", docs/RPI5.md, 21 Dec 2026).
-P1, RX, ATT, LOGITS = 25.53, 6.07, 0.00396, 10.3
+# The rule, from search's settings (docs/RPI5.md, 24 Dec 2026, the second entry): COUNT; WIDE1, WIDE2; OWN1, OWN2; STOP.
+# Until then (2, 0.6, 9, 0.8, 0.9, 0.25), which gives the table of 4,211 entries the boards first timed.
+RULE = (2, 0.9, 9, 0.95, 0.2, 0.25)
+# What a decode pass costs on the 16 GB board, in ms (fit, on tests/logs/2026-12-24-pi5-16gb-cpm5-1b-yf6-c1s.log to
+# -yf15-n1t.log, main's image and the image with the table of 4,211 entries in turn; the 8 GB board's -vj2-g1s.log to
+# -vj9-g2s.log give 35.75, 47.51, 10.36 and 0.00379): a pass of one row with its logits, a pass with guesses, one or
+# two (a pass of two rows is timed as one of three: 47.84 and 47.64), the logits of a guess that was right, and a
+# row's attention for each position before it.
+ONE, MORE, HIT, ATT = 35.68, 47.74, 10.45, 0.00382
 
 
 def lookup(table, h, pos):
@@ -125,15 +133,25 @@ def decode(h, gen, cut, max_seq, table):
 
 def cost(passes, at=0):
     """The passes' time on the board, ms; at: as if the reply came that many positions later in a conversation."""
-    return sum(P1 + (p[0] - 1) * RX + p[0] * ATT * (p[3] + at) + (1 + p[1]) * LOGITS for p in passes)
+    return sum((ONE if p[0] == 1 else MORE) + p[0] * ATT * (p[3] + at) + p[1] * HIT for p in passes)
 
 
 # --- the board's logs -------------------------------------------------------
 
-def turns_of(log):
-    """A log's turns: (history before it, the reply, cut, max_seq, decode ms)."""
+def turns_of(log, table=None):
+    """A log's turns: (the reply's tokens, decode ms, its passes with that table in the image's file)."""
     out, h, max_seq, limit, prompt, gen = [], [], 2048, 400, None, None
-    for line in open(log, errors="replace"):
+    text = open(log, errors="replace").read()
+    if "[p8c.py:" in text:      # the 8 GB bench's log: a turn's name and its times, the tokens the recordings'
+        rec = {name: (h, g, cut, ms) for name, h, g, cut, ms in recorded(os.path.join(HERE, "..", "tests", "expected", "cpm5-1b"))}
+        for name, n, ns in re.findall(r"\[p8c\.py: ([^:\]]+): prompt \d+ tok in \d+ ns, (\d+) generated in (\d+) ns", text):
+            name = name.replace("chat-", "").replace(" turn ", " ")
+            h, g, cut, ms = rec[name if name in rec else name + " 1"]
+            if len(g) != int(n):
+                sys.exit("%s: %s is %s tokens, the recording's %d" % (log, name, n, len(g)))
+            out.append((g, int(ns) / 1e6, decode(list(h), g, cut, ms, table)))
+        return out
+    for line in text.split("\n"):
         m = re.search(r"layers, ctx=(\d+)", line)
         if m:
             max_seq = int(m.group(1))
@@ -150,16 +168,14 @@ def turns_of(log):
             if prompt[:1] == [BOS]:
                 h = []
             h = h + prompt
-            before = list(h)
             cut = len(gen) >= limit
-            passes = decode(h, gen, cut, max_seq, None)
-            out.append((before, gen, cut, max_seq, ms, passes))
+            out.append((gen, ms, decode(h, gen, cut, max_seq, table)))
             prompt = gen = None
     return out
 
 
 def solve(rows, y):
-    """Least squares, three unknowns, by the normal equations."""
+    """Least squares by the normal equations."""
     n = len(rows[0])
     a = [[sum(r[i] * r[j] for r in rows) for j in range(n)] + [sum(r[i] * v for r, v in zip(rows, y))] for i in range(n)]
     for i in range(n):
@@ -172,25 +188,33 @@ def solve(rows, y):
     return [a[i][n] / a[i][i] for i in range(n)]
 
 
-def fit(logs):
-    """A pass's cost on the board, from its logs: P1, a pass of one row without its logits; RX, each more row of
-    a pass; ATT, a row's attention for each position before it. LOGITS is not fitted: the replies cannot tell
-    it from RX (nearly every pass of three rows has one right guess), and the board's profile has it."""
-    rows, y = [], []
-    for log in logs:
-        for before, gen, cut, max_seq, ms, passes in turns_of(log):
+def fit(args):
+    """A pass's cost on the board, from its logs, each turn weighed by its share of error and not its milliseconds:
+    first with a pass of two rows and one of three apart, then as cost has them, together."""
+    table, rows, y, logs = None, [], [], 0
+    for a in args:
+        if a.startswith("table="):
+            table = None if a == "table=-" else read_tsv(a[6:])
+            continue
+        logs += 1
+        for gen, ms, passes in turns_of(a, table):
             if len(gen) < 8:
                 continue
-            rows.append((len(passes), sum(p[0] - 1 for p in passes), sum(p[0] * p[3] for p in passes)))
-            y.append(ms - sum(1 + p[1] for p in passes) * LOGITS)
-    w = [1 / (v + r[0] * LOGITS) for r, v in zip(rows, y)]      # each turn's share of error, not its milliseconds
-    c = solve([tuple(a * k for a in r) for r, k in zip(rows, w)], [v * k for v, k in zip(y, w)])
-    err = [abs(sum(a * b for a, b in zip(r, c)) - v) * k for r, v, k in zip(rows, y, w)]
-    print("%d turns of %d logs (%d passes, %d more rows), a row's logits %.1f ms:" % (len(rows), len(logs), sum(r[0] for r in rows),
-                                                                                  sum(r[1] for r in rows), LOGITS))
-    print("P1, RX, ATT = %.2f, %.2f, %.5f" % tuple(c))
-    print("a pass of one row at the start of a conversation %.2f ms, of three %.2f ms; a turn's decode time from these: off by "
-          "%.2f%% in the mean, %.2f%% at the most" % (c[0] + LOGITS, c[0] + 2 * c[1] + LOGITS, 100 * sum(err) / len(err), 100 * max(err)))
+            rows.append(tuple(sum(1 for p in passes if p[0] == k) for k in (1, 2, 3)) + (sum(p[1] for p in passes),
+                                                                                        sum(p[0] * p[3] for p in passes)))
+            y.append(ms)
+
+    def least(cols):
+        r = [tuple(c(x) / v for c in cols) for x, v in zip(rows, y)]
+        c = solve(r, [1.0] * len(y))
+        err = [abs(sum(a * b for a, b in zip(x, c)) - 1) for x in r]
+        return tuple(c), "a turn's decode time from these: off by %.2f%% in the mean, %.2f%% at the most" % (100 * sum(err) / len(err), 100 * max(err))
+    print("%d turns of %d logs: %d passes of one row, %d of two, %d of three, %d guesses right" % ((len(rows), logs) + tuple(
+        sum(r[i] for r in rows) for i in range(4))))
+    c, off = least([lambda x, i=i: x[i] for i in range(5)])
+    print("a pass of one row, of two, of three, a right guess's logits, a row's attention a position = %.2f, %.2f, %.2f, %.2f, %.5f; %s" % (c + (off,)))
+    c, off = least([lambda x: x[0], lambda x: x[1] + x[2], lambda x: x[3], lambda x: x[4]])
+    print("ONE, MORE, HIT, ATT = %.2f, %.2f, %.2f, %.5f; %s" % (c + (off,)))
 
 
 # --- the corpus ---------------------------------------------------------------
@@ -306,7 +330,7 @@ def totals(res, at=0):
     tr = sum(1 for _, _, _, b in res for p in b if p[2] == "t" and p[1])
     tt = sum(p[1] for _, _, _, b in res for p in b if p[2] == "t")
     worst = max((cost(b, at) / cost(a, at) - 1 for _, _, a, b in res if a), default=0)
-    losers = sum(1 for _, _, a, b in res if cost(b, at) > cost(a, at) * 1.0005)
+    losers = sum(1 for _, _, a, b in res if cost(b, at) > cost(a, at) * 1.001)
     return {"tokens": tok, "base": t0, "time": t1, "passes0": sum(len(a) for _, _, a, _ in res), "passes": sum(len(b) for _, _, _, b in res),
             "table passes": tp, "first right": tr, "table tokens": tt, "worst": worst, "losers": losers, "replies": len(res)}
 
@@ -350,17 +374,18 @@ def main():
             len(docs), sum(len(d["g"]) for d in docs), len(train), len(kinds), len(tenth)))
         counts = count(train)
         res = []
-        rk, rt = replies(kinds), replies(tenth)
-        grid = [(c, w1, w2, o1, o2, st) for c in (2, 3) for w1 in (0.3, 0.4, 0.5, 0.6) for w2 in (0.5, 0.6, 9)
-                for o1 in (0.6, 0.7, 0.8, 9) for o2 in (0.7, 0.8, 0.9, 9) for st in (0, 0.25)]
+        rk, rt, rr = replies(kinds), replies(tenth), recorded(os.path.join(HERE, "..", "tests", "expected", "cpm5-1b"))
+        grid = [(c, w1, 9, o1, o2, st) for c in (2, 3, 4, 6, 8) for w1 in (0.6, 0.7, 0.8, 0.9, 0.95, 9) for o1 in (0.8, 0.9, 0.95, 9)
+                for o2 in (0, 0.2, 0.5) for st in (0, 0.25, 0.5) if w1 <= 1 or o1 <= 1]
         for g in grid:
             table, _ = build(counts, g)
-            k, t = run(rk, table), run(rt, table)
-            res.append((g, len(table), [totals(x, at) for x in (k, t) for at in (0, 1000)]))
-        print("count, wide first and second, own first and second, stop; entries; then time, replies slower and the worst, for the kinds "
-              "held out and for the other kinds' held out, each at a conversation's start and 1,000 positions in")
-        for g, n, tt in sorted(res, key=lambda r: r[2][0]["time"] / r[2][0]["base"] + r[2][1]["time"] / r[2][1]["base"]):
-            print("%d %.1f %.1f %.1f %.1f %.2f %6d  " % (g + (n,)) + "  ".join(
+            k, t, r = run(rk, table), run(rt, table), run(rr, table)
+            res.append((g, len(table), [totals(x, at) for x in (k, t, r) for at in (0, 1000)]))
+        print("count, wide first and second, own first and second, stop; entries; then time, replies slower by more than 0.1%% and the worst, "
+              "for the kinds held out, for the other kinds' held out and for the %d recorded replies, each at a conversation's start "
+              "and 1,000 positions in" % len(rr))
+        for g, n, tt in sorted(res, key=lambda r: r[2][0]["time"] / r[2][0]["base"] + r[2][2]["time"] / r[2][2]["base"]):
+            print("%d %.2f %.1f %.2f %.1f %.2f %6d  " % (g + (n,)) + "  ".join(
                 "%+.2f%% %3d %+.2f%%" % (100 * (t["time"] / t["base"] - 1), t["losers"], 100 * t["worst"]) for t in tt))
     elif len(a) >= 4 and a[0] == "table":
         sys.path.insert(0, HERE)
