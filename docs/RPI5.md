@@ -5619,3 +5619,13 @@ A prompt is read the same by all three: the first at 111.61, 111.72 and 111.83 t
 
 *Not done.* Any board: the two bounds, 32,768 and 64 are the card's, from a replay. The fetch from the Hub. H2, the one read of the output layer for a pass's rows, is the next step.
 
+**LFM3 with our head: a prompt keeps its last row's two streams, not every row's (24 Dec 2026; D36).** The first runs of version 2.1's image on the 16 GB board (the bench's builds of the commit before this one, `h3`, beside the plain image and version 1's; their logs are the bench's and not in this branch yet) wrote every one of five replies faster than the plain image and read every one of the five prompts about 1% slower: 145 prompt tokens in 1,345.3 ms against the plain image's 1,331.5 and version 1's 1,333.4. Nothing lowers a prompt's figure, and the image with the head is held to that as the plain one is.
+
+*What a prompt did that it had not.* One thing, found by reading: after layers 18 and 22 the calling core copied every row's stream to where the head finds it (`taps`, `engine/lfm3.s`), for every pass that logits are wanted of, which a prompt's last batch is. That is two copies of 8 KB for each of the batch's rows, 48 at most, out of the caches of the cores that had just made those rows and back into them for the next layer, where version 1 copied one stream at a prompt's end. The head reads the two streams of one row, the row the last pick is of. In a decoded token's pass that row is known only after the picks, so each of its four rows at most keeps its own; in a prompt it is the last row and no other.
+
+*The change.* `taps` copies the last row's stream alone unless the pass is a decoded token's (want_logits 4): 6 instructions, the image 34,388 bytes from 34,356 (crc32 `060b1764`, and `45c6cc32` with `RAM=8`). A prompt now does three copies of a stream for the head, whatever its length. No guess changes: the head's test's fourth check sends conversations through the model as prompts and holds the three streams the head is given.
+
+*What holds it.* On the computer: `make MODEL=lfm3-mtp test` and `test-qemu`, 295 and 20 checks, none failed: every token llama.cpp's, the head's 180 positions every bit NumPy's natively and 24 under an emulated Cortex-A76, 473 guesses sent over the five prompts and 238 right, as before the change. The other images are not touched: the change is inside `LFM3_MTP`.
+
+*Not known.* Whether this is all of the 1%. The copies are the only work a prompt had more than version 1's image did, and their cost was not measured apart; where the image's code and buffers lie also changed with version 2.1, and that is not ruled out. The bench's build of this commit beside the one before it on the same board says which: `h3t` against `h3`.
+

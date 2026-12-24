@@ -80,8 +80,9 @@
 // (tools/lfm3_export.py has its parts). It guesses from one position: the
 // newest token of the conversation, the model's streams at the row that
 // token was picked from (after the final norm, CTX_HP, and after layers
-// TAP_A and TAP_B, CTX_HTAP: every row of a pass keeps those two until the
-// picks say which row it is), and the copy candidate, the token that
+// TAP_A and TAP_B, CTX_HTAP: every row of a decoded token's pass keeps those
+// two until the picks say which row it is, and a prompt its last row's), and
+// the copy candidate, the token that
 // followed the longest earlier run of the conversation that ends as the
 // conversation now ends (scan: RUN_MAX at most, the latest of the longest).
 //   c   = rmsnorm(the candidate's embedding, the norm of its run's class),
@@ -1146,9 +1147,11 @@ h_dot:  movi    v0.2d, #0
         faddp   s0, v0.2s
         ret
 
-// taps: after layer TAP_A or TAP_B, every row's stream as it is, for the
-// head: where the pass's rows keep theirs in CTX_TAPS. Only of a pass that
-// logits are wanted of, which is one a guess can be made after.
+// taps: after layer TAP_A or TAP_B, the stream as it is, for the head, where
+// the pass's rows keep theirs in CTX_TAPS. Of every row of a decoded token's
+// pass (want_logits 4), since which row the last pick is of is known after;
+// of any other pass that logits are wanted of, its last row's alone, which is
+// the row they are of: a prompt's other rows are never guessed from.
 taps:   ldr     x9, [x29, #F_WANT]
         cbz     x9, 3f
         ldr     x10, [x19, #CTX_TAPS]
@@ -1158,6 +1161,12 @@ taps:   ldr     x9, [x29, #F_WANT]
         ldr     x11, [x19, #CTX_X]
         ldr     x12, [x19, #CTX_ROW]
         mov     x13, x21
+        tbnz    x9, #2, 1f
+        sub     x14, x21, #1
+        madd    x11, x12, x14, x11
+        mul     x14, x14, x25
+        add     x10, x10, x14, lsl #3
+        mov     x13, #1
 1:      mov     x14, x25
         mov     x15, x11
         mov     x16, x10
