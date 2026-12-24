@@ -571,12 +571,51 @@ Tim Ellis, 24 Dec 2026: "there is some feedback in a new PLAN.md on the branch i
 
   It is staged on the MacBook as version 2.2, with vectors in the kernel's order, and it is not published. For this tree it would be another `HEAD_URL` and other sums, and nothing of H3 again. A further 37M rows are being recorded tonight for a head after it.
 
+### Version 2.2 is on the Hub (24 Dec 2026, night; from the head's session)
+
+Tim Ellis, 24 Dec 2026: "push 2.2". It is the folder `v2.2/` at the Hub's commit `7e5a2beced192a3bb350ed2d7367e5f296ccfdfb`, beside `v2.1/` and version 1, which that commit does not touch. Downloaded again and held to `v2.2/SHA256SUMS`: 16 of 16 files.
+
+- **The six files `HEAD_SUMS` would name.** Two are new, and four are version 2.1's byte for byte (the same list of tokens and the same 180 positions):
+
+  | File | SHA-256 |
+  | --- | --- |
+  | `head.safetensors`, 317,091,940 bytes | `8e9c5972999adee797f8c8681fc3da104cbaa6255ba748036c146e166b2deb1a` |
+  | `vectors/MANIFEST.json`, 244,042 bytes | `44e694fbf34ae7b2297bc2477f545cf056c24de1b195bf4bd71f92fa682beea2` |
+  | `tokens.txt` | `037158b8776b8cde14ce07a983876a09559694c4ca5ee18aa719e83019216cb2`, as version 2.1's |
+  | `vectors/h.f32`, `tap-18.f32`, `tap-22.f32` | as version 2.1's |
+
+- **The vectors are in the kernel's order**: 515 guesses at the 180 positions. Held to this tree's NumPy `Head` at `61790e6`, on the file `tools/lfm3_export.py` packs from this release: 515 of 515 the same token, every lead and share the same float32, the same tokens kept in the same order.
+- **The bounds can stay as the engine has them.** The card's figures for version 2.2 are under the setting the search on dev gave it: a first guess sent at a share of 0.30 and no long-repeat rule, where version 2.1's is 0.35 and a run of 8 that skips the head. In the replay, version 2.2 under each:
+
+  | | Its own setting | Version 2.1's, which the engine has |
+  | --- | ---: | ---: |
+  | The eleven lines over plain (the slowest) | +37.8% (+17.2%) | +37.4% (+15.1%) |
+  | Held-out prompts | +32.2% | +32.0% |
+  | Held-out conversations | +27.9% | +28.2% |
+  | dev | +28.6% | +28.6% |
+
+  The sets do not tell the two apart. So for this tree version 2.2 is another `HEAD_URL`, the two sums above and the packed file's own sum, and no constant.
+- **What the replay expects of the five prompts**, said before any board has run it, with the engine's bounds and the 8 GB board's costs of 23 Dec:
+
+  | | Version 2.1, board | Version 2.1, replay | Version 2.2, replay | Version 2.2, the less favourable reading |
+  | --- | ---: | ---: | ---: | ---: |
+  | phase1-cache-64 | +35.3% | +33.9% | +34.6% | +32.3% |
+  | en-concise-64 | +27.4% | +25.7% | +25.6% | +23.3% |
+  | ru-utf8-64 | +24.2% | +23.9% | +32.9% | +30.7% |
+  | logic-math-96 | +57.9% | +58.8% | +62.9% | +59.9% |
+  | think-mode-192 | +56.2% | +56.2% | +59.4% | +56.6% |
+  | The five | +42.6% | +42.1% | +45.5% | +42.9% |
+
+  Five prompts are few: most of the three points is the Russian one. On the wide sets the gain over version 2.1 is about two points.
+- **One figure above is put right.** The first guess on held-out prompts is right 63.2% of the time with version 2.2 (63.25), not 63.3%.
+- No board has run version 2.2, and its card says so. The fourth list is still being recorded for a head after it.
+
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
 - How version 2.1's files reach this tree: on the Hub beside version 1, or copied. **Said, 24 Dec 2026: on the Hub, and they are there** ("Version 2.1's files", above).
 - What version 2.1 was trained on, written in its card before its files are published or copied here. Bactrian-X stays out of what is published (his word, 23 Dec 2026). **It is in the card, and Bactrian-X is not in it** ("Version 2.1's files", above).
 - Whether a drafter's image with a line slower than the plain image is kept, if a board shows one.
-- Whether H3 waits for a head trained on twice the rows, which was running on the MacBook on 24 Dec. The tensors, the file's layout and every step here stay as they are; only the weights change. **H3 did not wait, and that head is trained** (above): whether version 2.2 goes to the Hub beside 2.1, for a board to time, is his to say.
+- Whether H3 waits for a head trained on twice the rows, which was running on the MacBook on 24 Dec. The tensors, the file's layout and every step here stay as they are; only the weights change. **H3 did not wait, and that head is trained** (above). **Said, 24 Dec 2026: "push 2.2", and version 2.2 is on the Hub beside 2.1** ("Version 2.2 is on the Hub", above). Whether this tree's image moves to it is his to say.
 
 Questions about the head go through him: he has both sessions.
