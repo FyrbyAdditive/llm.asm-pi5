@@ -63,7 +63,7 @@
         .ifdef  LFM3_MTP                        // (or with our head after it, D31: a head
         .equ    ASMBIN_VERSION, 15              // of our own (2048), and a u32, its place
         .equ    ASMBIN_FLAGS, 2127              // in 64s. Version 15 has the head's
-        .equ    HDR_OFF_HEAD, 120               // version 2.1, D36; 12 had its first)
+        .equ    HDR_OFF_HEAD, 120               // version 2, D36; 12 had its first)
         .else
         .equ    ASMBIN_VERSION, 7               // its own layers, 4-bit rows with a scale
         .equ    ASMBIN_FLAGS, 79                // per 32 (64), tools/lfm3_export.py

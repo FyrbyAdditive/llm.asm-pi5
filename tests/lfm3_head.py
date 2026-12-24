@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""LFM3's head for multi-token prediction, version 2.1 (engine/lfm3.s; docs/DESIGN.md, D31 and D36),
+"""LFM3's head for multi-token prediction, version 2.2 (engine/lfm3.s; docs/DESIGN.md, D31 and D36),
 on its release's test vectors.
 
 No oracle says what the head guesses: llama.cpp has no head for this model,
@@ -12,14 +12,13 @@ a row at a time: the copy candidate, the guesses chained until "none of the
 listed", each one's lead and its share.
 
   the reference     every guess of every position, all the chain whatever a
-                    guess's share: the engine's tokens are the reference's.
-                    But where the narrow table keeps another 64: the engine's
-                    sums are llama.cpp's fused ones and the reference's are
-                    not, a last bit of difference moves an 8-bit rounding
-                    after it, and a score near the 64th can come out on the
-                    other side of it. A guess may differ where the
-                    reference's token is not among the engine's 64, at CUT of
-                    the guesses at most.
+                    guess's share: the engine's tokens are the reference's,
+                    and at every read the tokens whose rows of the output
+                    layer are read are the release's, in the order read. The
+                    release's vectors are made with the kernels' sums, in
+                    their order (its manifest's "sums"), so nothing is let
+                    off: version 2.1's first vectors summed another way, and
+                    one guess of their 510 fell to a score beside the 64th.
   the file's rows   the head in NumPy on the model file's own numbers,
                     operation for operation as the engine's routines have
                     them, which tests/lfm3_kernel.py holds each to. The
@@ -28,8 +27,8 @@ listed", each one's lead and its share.
                     layer, the same tokens kept of the narrow table's scores
                     in the same order and the same logit for each, every bit.
                     NumPy's leads are within LEAD_TOL of the reference's and
-                    its shares within SHARE_TOL, as far along a chain as the
-                    guesses are the same.
+                    its shares within SHARE_TOL, which is the digits the
+                    release writes them with.
   what is sent      the same positions as generate has them: a guess is sent
                     while its share is the bound or more, and where the
                     conversation's end repeats TRUST tokens of before, the
@@ -43,8 +42,8 @@ listed", each one's lead and its share.
                     llama.cpp sums another way), and the first guess is the
                     reference's wherever its lead is CLEAR or more.
 
-Usage: lfm3_head.py --run build/test-lfm3-mtp/run --model models/lfm3-1.7b-mtp-v2.1-q4_0.asmbin
-                    [--vectors models/lfm3-mtp-head-v2.1/vectors] [--threads 4]
+Usage: lfm3_head.py --run build/test-lfm3-mtp/run --model models/lfm3-1.7b-mtp-v2.2-q4_0.asmbin
+                    [--vectors models/lfm3-mtp-head-v2.2/vectors] [--threads 4]
                     [--prefix "qemu-aarch64 -cpu cortex-a76"] [--rows 60]
 
 --rows: so many of the positions and no more, spread over the runs.
@@ -66,9 +65,8 @@ sys.path.insert(0, HERE)
 from lfm3_kernel import expf, fma, quant, v_expf  # noqa: E402
 
 f32, f64 = np.float32, np.float64
-LEAD_TOL = 0.1          # a lead, NumPy on the file's rows against the reference
-SHARE_TOL = 0.02        # and a share
-CUT = 0.01              # of the guesses, those that may differ because the narrow table kept another 64
+LEAD_TOL = 0.0001       # a lead, NumPy on the file's rows against the reference
+SHARE_TOL = 0.00001     # and a share
 STREAM_TOL = 0.05       # the engine's own stream against the recorded one, the largest difference over the largest value
 CLEAR = 1.0             # a lead of the reference's that the model's own streams have to keep the guess of
 OWN = 48                # the longest conversation that goes through the model for its own streams
@@ -92,7 +90,7 @@ class File:
         m = np.memmap(path, dtype=np.uint8, mode="r")
         hdr = struct.unpack("<II8I2f4I7QI", m[:124].tobytes())
         if hdr[1] != 15 or not hdr[15] & 2048:
-            sys.exit("%s: not a file with the head's version 2.1" % path)
+            sys.exit("%s: not a file with the head (.asmbin 15)" % path)
         self.dim, self.vocab, self.eps = hdr[2], hdr[8], f32(hdr[10])
         dim, self.m, self.at = self.dim, m, 64 * hdr[23]
         self.shape = [int(x) for x in self.take(32).view("<u4")]
@@ -338,7 +336,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
     ap.add_argument("--model", required=True)
-    ap.add_argument("--vectors", default=os.path.join(HERE, "..", "models", "lfm3-mtp-head-v2.1", "vectors"))
+    ap.add_argument("--vectors", default=os.path.join(HERE, "..", "models", "lfm3-mtp-head-v2.2", "vectors"))
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--prefix", default="")
     ap.add_argument("--rows", type=int, default=0)
@@ -387,7 +385,7 @@ def main():
         % (N, where, "differ from NumPy's, first at position %d" % pick[bad[0]] if bad else "every bit NumPy's"))
 
     # every guess of the chain, against the reference
-    bad, cut, far, n, copies, lead, share = [], [], [], 0, 0, 0.0, 0.0
+    bad, far, n, copies, lead, share = [], [], 0, 0, 0.0, 0.0
     for i in range(N):
         r, g = recs[i], full[i]["sent"]
         toks, leads, shares, _, kept = model[i]
@@ -397,25 +395,18 @@ def main():
             bad.append(i)
             continue
         n += len(r["guesses"])
-        same = 0                                        # reads whose guess is the reference's, -1 among them
-        mine = g + [-1] * (len(g) < len(leads))
-        while same < min(len(mine), len(r["guesses"])) and mine[same] == r["guesses"][same]:
-            same += 1
-        if same < len(r["guesses"]):
-            if g != toks or same >= len(kept) or r["guesses"][same] in kept[same]:
-                bad.append(i)
-            else:
-                cut.append(i)
-        for d in range(same):
+        mine = g + [-1] * (len(g) < len(leads))         # the reads' guesses, -1 among them
+        if mine != r["guesses"] or g != toks or [k[:-1] for k in kept] != r["kept"]:
+            bad.append(i)
+            continue
+        for d in range(len(mine)):
             lead, share = max(lead, abs(leads[d] - r["leads"][d])), max(share, abs(shares[d] - r["shares"][d]))
             if abs(leads[d] - r["leads"][d]) > LEAD_TOL or abs(shares[d] - r["shares"][d]) > SHARE_TOL:
                 far.append(i)
-    allowed = max(1, int(CUT * n))
-    say(bad or far or len(cut) > allowed, "the reference", "%d reads, %d copy candidates: %s%s; the leads within %.3f of the "
-        "reference's and the shares within %.3f (allowed %.1f and %.2f)%s"
-        % (n, copies, "differ, first at position %d" % pick[bad[0]] if bad else "every guess the reference's",
-           " but %d where its token is not among the 64 the narrow table kept here (position %s; %d allowed)"
-           % (len(cut), ", ".join(str(pick[i]) for i in cut), allowed) if cut else "", lead, share, LEAD_TOL, SHARE_TOL,
+    say(bad or far, "the reference", "%d reads, %d copy candidates: %s; the leads within %.6f of the reference's and the "
+        "shares within %.7f (allowed %.4f and %.5f)%s"
+        % (n, copies, "differ, first at position %d" % pick[bad[0]] if bad
+           else "every guess the reference's and every read's tokens kept the release's", lead, share, LEAD_TOL, SHARE_TOL,
            ", but not at position %d" % pick[far[0]] if far else ""))
 
     # what generate sends

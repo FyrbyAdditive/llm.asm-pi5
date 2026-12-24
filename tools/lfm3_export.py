@@ -2,7 +2,7 @@
 """LFM3-1.7B from the vendor's GGUF (LFM3-1.7B-QAD-Q4_0.gguf) to .asmbin v7,
 the file the MODEL=lfm3 image reads (docs/DESIGN.md, D22 and D26); or, with
 our head for multi-token prediction after it, to .asmbin v15, which the
-MODEL=lfm3-mtp image reads (D31; the head's version 2.1, D36).
+MODEL=lfm3-mtp image reads (D31; the head's version 2.2, D36).
 
     lfm3_export.py IN.gguf OUT.asmbin [HEAD.safetensors TOKENS]
 
