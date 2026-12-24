@@ -7,7 +7,9 @@
 //   void con_puts(const char *s)
 //   s64  con_line(void)                 poll the console once: -1 until a line
 //                                       is complete, then its length; the
-//                                       text is in g_line, NUL-terminated
+//                                       text is in g_line, NUL-terminated.
+//                                       Built with KBD (make KBD=us), it reads
+//                                       kbd.s's USB keyboard as well
 //   void llm_init(u64 baud, u64 text)   the LLM port's UART; with text set it
 //                                       becomes a second console: con_putc
 //                                       writes to both and con_line reads both
@@ -171,7 +173,11 @@ fn con_line
         tbz     x0, #63, 1f
         adrl    x9, g_text
         ldr     x9, [x9]
+        .ifdef  KBD
+        bl      rx3                             // and then the keyboard
+        .else
         bl      rx
+        .endif
         tbnz    x0, #63, 8f                     // nothing received
 1:      mov     w1, w0
         adrl    x19, g_line
@@ -207,6 +213,20 @@ fn con_line
 8:      pop2    x19, x20
         pop2    x29, x30
         ret
+
+        .ifdef  KBD
+// rx3: rx, and if that UART has no byte, kbd.s's: a byte typed on the USB
+// keyboard, or -1. Behind .last (link.ld), so that con_line is as long as it
+// is without the keyboard and nothing in .last moves either. Uses rx's and
+// kbd_rx's, and x11.
+        .pushsection .last.kbd, "ax"
+rx3:    mov     x11, x30
+        bl      rx
+        mov     x30, x11
+        tbnz    x0, #63, kbd_rx
+        ret
+        .popsection
+        .endif
 
 // u64 timer_ns(void)
 fn timer_ns

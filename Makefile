@@ -20,6 +20,8 @@
 #   make run        chat with it in QEMU; ARGS='prompt="..." max_tokens=64' for bootargs
 #   make test-qemu  boot it in QEMU and compare with the oracle
 #   make test-serial  the LLM port's protocol, in QEMU (BOARD=virt-llm image)
+#   KBD=us          with BOARD=rpi5: the card image with a USB keyboard and that layout's
+#                   keys (uk, se and es are the others; docs/DESIGN.md, D35). Off by default
 #   make test       kernel vectors (native and emulated Cortex-A76), source checks,
 #                   whole-engine parity with the oracle on the real model, and a
 #                   prompt in batches against the same a token at a time
@@ -157,10 +159,20 @@ $(T)/ser: tests/ser.s serial.s macros.inc
 	$(AS) $(ASFLAGS) serial.s -o $(T)/serial.o
 	ld -static $(T)/ser.o $(T)/serial.o -o $@
 
+# kb-us, kb-uk, kb-se, kb-es: kbd.s's keys in each layout, with a script of
+# reports. The routines the driver calls are the file's own.
+KBDS := us uk se es
+$(T)/kb-%: tests/kb.s kbd.s xhci.inc kbd/%.inc macros.inc board.inc
+	@mkdir -p $(T)
+	$(AS) $(ASFLAGS) tests/kb.s -o $(T)/kb-$*.o
+	$(AS) $(ASFLAGS) --defsym BOARD_RPI5=1 --defsym KBD_$(shell echo $* | tr a-z A-Z)=1 kbd.s -o $(T)/kbd-$*.o
+	objcopy --globalize-symbol=report --globalize-symbol=again --globalize-symbol=take --globalize-symbol=g_kbd $(T)/kbd-$*.o
+	ld -static $(T)/kb-$*.o $(T)/kbd-$*.o -o $@
+
 # The 4B's feed-forward's rows are the widest, and only its image opens two of
 # them at a time (engine/cpm5mm.s, CHUNK6).
 WIDE := $(if $(filter q35-4b%,$(MODEL)),--wide) $(if $(Q35Q8),--q8,$(if $(MTP),--floats))
-test: $(T)/kt $(if $(LFM),,$(T)/kt-exact $(T)/run-exact) $(T)/run $(T)/card $(T)/fb $(T)/rp1 $(T)/ser
+test: $(T)/kt $(if $(LFM),,$(T)/kt-exact $(T)/run-exact) $(T)/run $(T)/card $(T)/fb $(T)/rp1 $(T)/ser $(KBDS:%=$(T)/kb-%)
 	@echo "== kernel vectors, native"
 	@python3 tests/kernels.py --driver $(T)/kt --sdot $(KQ4)
 	@echo "== kernel vectors, $(A76)"
@@ -202,6 +214,9 @@ endif
 	@echo "== the LLM port's frames, with bytes lost (serial.s), native and $(A76)"
 	@python3 tests/frames.py --driver $(T)/ser
 	@python3 tests/frames.py --driver $(T)/ser --run "$(A76)"
+	@echo "== a USB keyboard's keys in each layout (kbd.s, kbd/), native and $(A76)"
+	@for k in $(KBDS); do python3 tests/keys.py --driver $(T)/kb-$$k --layout $$k || exit 1; \
+	  python3 tests/keys.py --driver $(T)/kb-$$k --layout $$k --run "$(A76)" || exit 1; done
 	@sh tests/checks.sh $(E)
 ifneq ($(LFM),)
 	@echo "== parity with $(ORACLE): the replies' bytes and tokens"
@@ -241,10 +256,23 @@ endif
 # DISK=sd (the default), usb or nvme: what the Pi's image reads the model from.
 # One driver is linked, $(DISK).s, with disk_init, disk_read and disk_stop
 # for fat.s.
+# KBD=us, uk, se or es: the Pi's card image with a USB keyboard as a third
+# console port, kbd.s, and that one layout's keys, kbd/$(KBD).inc
+# (docs/DESIGN.md, D35). Without it, which is the default, nothing of the
+# keyboard is assembled or linked, and every image is the bytes it was.
 BOARD    ?= virt
 EXACT    ?= 0
 DISPLAY  ?= 1
 DISK     ?= sd
+ifneq ($(KBD),)
+ifeq ($(filter us uk se es,$(KBD)),)
+$(error KBD is us, uk, se or es)
+endif
+ifneq ($(BOARD)/$(DISK),rpi5/sd)
+$(error KBD goes with BOARD=rpi5 and DISK=sd, the card image, and no other yet)
+endif
+KBDSYM   := KBD KBD_$(shell echo $(KBD) | tr a-z A-Z)
+endif
 # RAM=8: the 1.7B's, LFM3's, MiniCPM5's, Qwen3-4B's or Qwen3.5's image for
 # the Pi 5 with 8 GB, where the model and its copies lie closer (board.inc's
 # RAM8) and LFM3's kernel asks for a reply's rows further ahead
@@ -259,10 +287,12 @@ endif
 endif
 SCREEN   := $(if $(filter rpi5,$(BOARD)),$(if $(filter 0,$(DISPLAY)),,fbcon))
 PLATFORM := boot fdt drivers runtime smp kernel serial $(if $(filter rpi5,$(BOARD)),$(DISK) fat $(SCREEN) fan)
-I        := $(BUILD)/$(BOARD)$(V)$(RAM:%=-%gb)$(if $(filter-out sd,$(DISK)),-$(DISK))$(if $(filter rpi5,$(BOARD)),$(if $(SCREEN),,-noscreen))$(if $(filter 1,$(EXACT)),-exact)
+I        := $(BUILD)/$(BOARD)$(V)$(RAM:%=-%gb)$(if $(filter-out sd,$(DISK)),-$(DISK))$(if $(filter rpi5,$(BOARD)),$(if $(SCREEN),,-noscreen))$(if $(filter 1,$(EXACT)),-exact)$(KBD:%=-kbd-%)
 BOARDSYM := $(if $(filter rpi5,$(BOARD)),BOARD_RPI5,$(if $(filter virt-llm,$(BOARD)),BOARD_VIRT_LLM,BOARD_VIRT))
-SYMS     := $(BOARDSYM) $(if $(SCREEN),DISPLAY) $(QSYM) $(RAM:%=RAM%)
-IMAGE_O  := $(PLATFORM:%=$(I)/%.o) $(ENGINE:%=$(I)/%.o)
+SYMS     := $(BOARDSYM) $(if $(SCREEN),DISPLAY) $(QSYM) $(RAM:%=RAM%) $(KBDSYM)
+# kbd.o is linked last: its code is all in .last and its memory the last of
+# .bss, so that everything else lies where it does in the image without it.
+IMAGE_O  := $(PLATFORM:%=$(I)/%.o) $(ENGINE:%=$(I)/%.o) $(if $(KBD),$(I)/kbd.o)
 
 $(I)/%.o: %.s macros.inc board.inc engine/constants.inc
 	@mkdir -p $(I)/clang
@@ -273,6 +303,14 @@ $(I)/%.o: %.s macros.inc board.inc engine/constants.inc
 
 $(I)/fbcon.o: font8x8.inc
 $(I)/usb.o: xhci.inc
+
+# kbd.s is all in .last, which the rule above does not compare.
+$(I)/kbd.o: kbd.s xhci.inc kbd/$(KBD).inc macros.inc board.inc
+	@mkdir -p $(I)/clang
+	$(AS) $(ASFLAGS) $(SYMS:%=--defsym %=1) $< -o $@
+	@$(CLANG) $(SYMS:%=-Wa,-defsym,%=1) $< -o $(I)/clang/kbd.o
+	@objcopy -O binary -j .last $@ $@.gas.bin && objcopy -O binary -j .last $(I)/clang/kbd.o $@.clang.bin \
+	  && cmp $@.gas.bin $@.clang.bin || { echo "$<: GNU as and clang disagree"; rm -f $@; exit 1; }
 
 $(I)/%.o: engine/%.s macros.inc engine/constants.inc
 	@mkdir -p $(I)
