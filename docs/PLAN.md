@@ -613,6 +613,71 @@ Tim Ellis, 24 Dec 2026: "push 2.2". It is the folder `v2.2/` at the Hub's commit
 - **The root card's status waits for this tree's readings.** He says a board is trying version 2.2 and that "it looks faster, early doors". The card says "No board reading of this version is published" and gives version 2.1's +42.6% as the version before it. When there are readings of 2.2 on a branch here, the card takes them.
 - The fourth list is still being recorded for a head after it.
 
+### Version 2.2 on the boards (24 Dec 2026, night; from the session on this tree)
+
+Tim Ellis, 24 Dec 2026: "there is an improved 2.2 on the hub we should directly use instead", and of this note: "add the info to plan.md so we can publish current state back to the hub agent". Every figure here is a board's, with its log; no display on either board, every throttled word read is 0x0, every reply llama.cpp's tokens. The builds are the bench form (the image with the status reads), not the tree's image; the README's figures in the tree's form follow when the branch has its final image.
+
+- **What was taken.** `v2.2/` at the Hub's commit `7e5a2beced192a3bb350ed2d7367e5f296ccfdfb`, 16 of 16 files to `SHA256SUMS`. `tools/lfm3_export.py` packs it to 1,171,203,584 bytes, version 2.1's size, SHA-256 `916d019dd06f18d70b687214e85fd8d280baa49b40167a69b1f8dae689f3b1d2`. `tests/lfm3_head.py` on that file and the release's vectors: 180 positions every bit NumPy's, 515 of 515 guesses the reference's, none cut; `CUT` is gone from the test and each read's `kept` is held. `HEAD_URL` on `lfm3-head-v2` is `resolve/7e5a2bec…/v2.2`, which the move to the root leaves serving the same bytes. The switch is `af58f6e` on `lfm3-head-v2`, pushed, with 2.1's setting kept: `make test` 295, `test-qemu` 20, `test-serial` 11 and `test-a76` 19 for `MODEL=lfm3-mtp`, the plain image's 286 and 20, and all 361 images of the list as main's; the image's bytes do not change with it (34,388).
+- **Nothing of the engine changed for it**, as the card said: the image that ran version 2.2 with version 2.1's setting differs from the one that ran 2.1 in one byte, the file's name.
+
+**The 16 GB board, the five prompts** (145 prompt tokens, 444 decoded; the second of two rounds, the four builds one after another; `yf234` to `yf237`). Decode, tokens a second:
+
+| | No drafter | Version 2.1 | Version 2.2, 2.1's setting | Version 2.2, its own setting |
+| --- | ---: | ---: | ---: | ---: |
+| phase1-cache-64 | 16.58 | 22.21 | 22.45 | 22.36 |
+| en-concise-64 | 15.91 | 20.10 | 20.06 | 20.55 |
+| ru-utf8-64 | 15.62 | 19.49 | 20.98 | 20.98 |
+| logic-math-96 | 17.00 | 26.84 | 27.54 | 27.77 |
+| think-mode-192 | 17.73 | 27.84 | 28.16 | 28.16 |
+| The five, ms for 444 tokens | 26,036.1 | 18,260.0 | 17,874.5 | 17,793.2 |
+| The five, tokens a second | 17.05 | 24.32 | 24.84 | 24.95 |
+| Over no drafter | | +42.6% | +45.7% | +46.3% |
+| Prompt, ms for 145 tokens | 1,331.6 | 1,344.6 | 1,344.2 | 1,344.4 |
+
+The replay said +45.5% for version 2.2 with the engine's bounds, and most of the gain over 2.1 in the Russian prompt: the board has +45.7%, and the Russian prompt is where it is. Version 1 on these five, from an earlier chain (`yf153`, `yf154`): 18.79, where the plain image beside it read 17.10 (+9.9%).
+
+**The 8 GB board, the eleven lines** (3,854 decoded tokens; the second of two rounds, which agree to 0.1%; `vk146` to `vk148`). Decode, tokens a second:
+
+| | No drafter | Version 2.2, 2.1's setting | Version 2.2, its own setting |
+| --- | ---: | ---: | ---: |
+| phase1-cache-64 | 16.41 | 21.70 | 21.26 |
+| en-concise-64 | 15.80 | 19.33 | 19.71 |
+| ru-utf8-64 | 15.59 | 20.34 | 20.30 |
+| logic-math-96 | 16.69 | 26.41 | 26.38 |
+| think-mode-192 | 17.31 | 27.00 | 26.99 |
+| edit | 19.26 | 24.85 | 24.27 |
+| email | 18.76 | 23.71 | 23.52 |
+| maths | 18.31 | 26.38 | 26.40 |
+| maths-think | 18.12 | 24.27 | 24.29 |
+| trip-full | 15.15 | 17.36 | 17.68 |
+| hash-full | 16.07 | 23.15 | 23.31 |
+| The eleven, seconds | 215.1 | 158.2 | 158.2 |
+| The eleven, tokens a second | 17.92 | 24.37 | 24.35 |
+| Over no drafter | | +36.0% | +35.9% |
+
+Every line is faster than the plain image; the slowest is `trip-full`, +14.6% with 2.1's setting and +16.7% with its own, where the replay has +15.1% and +17.2% for its slowest line. Version 2.1 was not run on this board. Version 1 here was 17.10 (`vk123` on), under the plain image. On the 16 GB board the eleven lines with version 2.1 were 25.29, from 18.53 (+36.5%); version 2.2's conversations there are running as this is written.
+
+- **The two settings are level so far.** 0.5% apart on the 16 GB board's five prompts in the own setting's favour, nothing apart over the 8 GB board's eleven lines, single lines up to 2% either way. The own setting's image is 64 bytes smaller (the run-of-8 rule's code goes). It is decided when the conversations on the 16 GB board are in, and the tree keeps 2.1's setting until then.
+
+**H2, the one read of the output layer's coarse copy for all of a pass's rows**, built above version 2.2 for the head's image (16 GB board, the five prompts, the second of two rounds; `yf246` to `yf248`):
+
+| | Version 2.2 | With H2, 2.1's setting | With H2, 2.2's setting |
+| --- | ---: | ---: | ---: |
+| phase1-cache-64 | 22.44 | 23.59 | 23.05 |
+| en-concise-64 | 20.06 | 20.34 | 20.84 |
+| ru-utf8-64 | 21.18 | 21.89 | 21.89 |
+| logic-math-96 | 27.53 | 30.10 | 30.11 |
+| think-mode-192 | 28.16 | 31.37 | 31.09 |
+| The five, ms for 444 tokens | 17,847.6 | 16,695.6 | 16,735.8 |
+| The five, tokens a second | 24.88 | 26.59 | 26.53 |
+| Prompt, ms for 145 tokens | 1,344.3 | 1,343.9 | 1,342.9 |
+
++6.9% of decode, 1,152 ms over the five prompts, the prompt level; +55.9% over the plain image. On version 2.1 it was +5.6% (`yf223`, `yf224`). The asking ahead added nothing over the one read (17,219 ms against 17,226 on version 2.1) and is left out. **The plain image does not take it**: on the 8 GB board its eleven lines read 215.9 s with it against 215.1 (`vk137` to `vk140`), so by "Both images optimal" it keeps a read a token and its bytes, and H2 is assembled for the head's image alone. H2 is not committed yet; the eleven lines with it are running on both boards.
+
+- **The prompt, 1% under the plain image with either version 2** (1,344 ms against 1,332 for the five prompts' 145 tokens). It is not the head's weights nor its rows: every address a prompt touches is the plain image's but the calling core's stack, and the matmul keeps its opened chunk of weights there, so its place moved with the larger frame of the pass. A build with a batch's chunk where the plain image has it gives back 8 of the 13 ms with decode level (1,336.6 ms; `yf245`, `yf251`); 5 ms, 0.4%, are still to find. It goes in with H2.
+- **For the head's session.** The `config.json` of version 2.2 says `"release": "2.1"`. The card's status can take the two tables above as they stand, with what they are: bench-form builds, the engine's branch not merged. Of the vendor's draft models, his word this evening: "lets not do direct vendor comparison", then "ok its ok to have stuff about the vendor one as it was in the card": this tree times and plans nothing of them, and the card's section stays as it is.
+- **Still to come from this tree:** the six conversations on the 16 GB board for version 2.2 with and without H2 in both settings, the 8 GB board's eleven lines with H2, the setting, then the final image in the tree's form on both boards for the README.
+
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
