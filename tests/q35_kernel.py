@@ -206,6 +206,7 @@ def main():
     ap.add_argument("--driver", required=True)
     ap.add_argument("--run", default="", help="command prefix, e.g. qemu-aarch64 -cpu cortex-a76")
     ap.add_argument("--wide", action="store_true", help="the 4B's image: batches on 6-bit rows of 9216 too")
+    ap.add_argument("--narrow", action="store_true", help="the 0.8B's image with the head: no batches on 6-bit rows of 6144")
     ap.add_argument("--floats", action="store_true", help="an image for a file with the head: rows of floats")
     ap.add_argument("--q8", action="store_true", help="the image for the file of 8-bit rows: no other kind")
     args = ap.parse_args()
@@ -290,7 +291,7 @@ def main():
                  record(30, [v, ("b", 0), ("b", 1), k, 0, n, 2, ti, tn], [X.rows_q5k(blk).tobytes(), x.tobytes()], 4 * n * v),
                  b"".join(rows4(W, x[i]).astype("<f4").tobytes() for i in range(v)))
             R, W = parts6(rng, n, k)
-            if k == 9216 and not args.wide:
+            if k == 9216 and not args.wide or k == 6144 and args.narrow:
                 continue
             four = max((tn & ~3) - ti, 0)                                           # the pass's vectors llama.cpp takes in fours
             case("6-bit rows", f"{n} rows of {k}, a batch of {v} at {ti} of {tn}",

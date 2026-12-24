@@ -273,6 +273,13 @@
                                                 // and so many rows' states are kept
         .equ    GUESS_ROWS, 32000               // a guess is the largest of the output layer's first
                                                 // rows, so many
+        .ifndef Q35_Q8                          // (the file of 8-bit rows: a listed row a call)
+        .ifndef Q35_4B                          // (the 4B's: counted, its 656 bytes buy it nothing)
+        .equ    GUESS_AHEAD, 2                  // a listed row's bytes are asked for while the row
+                                                // so many before it in the list is read, where
+                                                // that is not the row so many before it in the file
+        .endif
+        .endif
         .else
         .equ    CTX_SV, 488
         .equ    CTX_SSCR, 496
