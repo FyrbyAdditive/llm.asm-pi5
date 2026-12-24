@@ -1,0 +1,1992 @@
+Qwen3.5-0.8B and -2B, a core's frame on a line of 64 bytes (engine/q35.s, each_range; the branch q35-frame; D28, D29), on the computer, 24 Dec 2026, two suites at a time: model, suite, exit status, checks passed, checks failed
+On a26e6ff with the change:
+q35-0.8b test exit 0 ok 316 fail 0
+q35-0.8b test-qemu exit 0 ok 24 fail 0
+q35-0.8b test-serial exit 0 ok 11 fail 0
+q35-0.8b test-a76 exit 0 ok 18 fail 0
+q35-0.8b-mtp test exit 0 ok 319 fail 0
+q35-0.8b-mtp test-qemu exit 0 ok 24 fail 0
+q35-0.8b-mtp test-serial exit 0 ok 11 fail 0
+q35-0.8b-mtp test-a76 exit 0 ok 19 fail 0
+q35-2b test exit 0 ok 316 fail 0
+q35-2b test-qemu exit 0 ok 24 fail 0
+q35-2b test-serial exit 0 ok 11 fail 0
+q35-2b test-a76 exit 0 ok 18 fail 0
+q35-2b-mtp test exit 0 ok 319 fail 0
+q35-2b-mtp test-qemu exit 0 ok 24 fail 0
+q35-2b-mtp test-serial exit 0 ok 11 fail 0
+q35-2b-mtp test-a76 exit 0 ok 19 fail 0
+On 4f0664c with the change (main took the 8-bit file's image with the head meanwhile), built from nothing:
+q35-0.8b test exit 0 ok 316 fail 0
+q35-0.8b test-qemu exit 0 ok 24 fail 0
+q35-0.8b test-serial exit 0 ok 11 fail 0
+q35-0.8b test-a76 exit 0 ok 18 fail 0
+q35-0.8b-mtp test exit 0 ok 319 fail 0
+q35-0.8b-mtp test-qemu exit 0 ok 24 fail 0
+q35-0.8b-mtp test-serial exit 0 ok 11 fail 0
+q35-0.8b-mtp test-a76 exit 0 ok 19 fail 0
+q35-2b test exit 0 ok 316 fail 0
+q35-2b test-qemu exit 0 ok 24 fail 0
+q35-2b test-serial exit 0 ok 11 fail 0
+q35-2b test-a76 exit 0 ok 18 fail 0
+q35-2b-mtp test exit 0 ok 319 fail 0
+q35-2b-mtp test-qemu exit 0 ok 24 fail 0
+q35-2b-mtp test-serial exit 0 ok 11 fail 0
+q35-2b-mtp test-a76 exit 0 ok 19 fail 0
+
+Every image of main's tree (4f0664c) and of the branch's, built from nothing: 366 and 366 (fourteen models; BOARD=virt and virt-llm; BOARD=rpi5 with DISK=sd, usb and nvme, DISPLAY=1 and 0, and RAM=8 as well for all but the 0.6B; and each but virt-llm with EXACT=1). 258 the same in CRC and size, each. The 108 that differ are the four models' 27 each, 16 bytes more: name, main's bytes and CRC, the branch's bytes and CRC.
+rpi5-q35-0.8b-8gb-exact 36248 a46f2871 36264 d91f078a
+rpi5-q35-0.8b-8gb 36248 a46f2871 36264 d91f078a
+rpi5-q35-0.8b-8gb-noscreen-exact 34400 30742e92 34416 aae5c9ec
+rpi5-q35-0.8b-8gb-noscreen 34400 30742e92 34416 aae5c9ec
+rpi5-q35-0.8b-8gb-nvme-exact 37616 3a328de2 37632 df00008b
+rpi5-q35-0.8b-8gb-nvme 37616 3a328de2 37632 df00008b
+rpi5-q35-0.8b-8gb-nvme-noscreen-exact 35768 90c4a048 35784 902594cb
+rpi5-q35-0.8b-8gb-nvme-noscreen 35768 90c4a048 35784 902594cb
+rpi5-q35-0.8b-8gb-usb-exact 38008 b5975a34 38024 0257cc46
+rpi5-q35-0.8b-8gb-usb 38008 b5975a34 38024 0257cc46
+rpi5-q35-0.8b-8gb-usb-noscreen-exact 36160 b56aeb2f 36176 e4cde0f7
+rpi5-q35-0.8b-8gb-usb-noscreen 36160 b56aeb2f 36176 e4cde0f7
+rpi5-q35-0.8b-exact 36248 5e0325e5 36264 cd13cbda
+rpi5-q35-0.8b 36248 5e0325e5 36264 cd13cbda
+rpi5-q35-0.8b-mtp-8gb-exact 38280 93f40660 38296 1da230aa
+rpi5-q35-0.8b-mtp-8gb 38280 93f40660 38296 1da230aa
+rpi5-q35-0.8b-mtp-8gb-noscreen-exact 36368 6b1f1e7c 36384 860593a3
+rpi5-q35-0.8b-mtp-8gb-noscreen 36368 6b1f1e7c 36384 860593a3
+rpi5-q35-0.8b-mtp-8gb-nvme-exact 39648 34802959 39664 7c5c245c
+rpi5-q35-0.8b-mtp-8gb-nvme 39648 34802959 39664 7c5c245c
+rpi5-q35-0.8b-mtp-8gb-nvme-noscreen-exact 37800 d4f719cb 37816 39c1d149
+rpi5-q35-0.8b-mtp-8gb-nvme-noscreen 37800 d4f719cb 37816 39c1d149
+rpi5-q35-0.8b-mtp-8gb-usb-exact 40040 1b1b1e00 40056 b253cbe1
+rpi5-q35-0.8b-mtp-8gb-usb 40040 1b1b1e00 40056 b253cbe1
+rpi5-q35-0.8b-mtp-8gb-usb-noscreen-exact 38192 e6bf2a83 38208 9e4ca948
+rpi5-q35-0.8b-mtp-8gb-usb-noscreen 38192 e6bf2a83 38208 9e4ca948
+rpi5-q35-0.8b-mtp-exact 38280 0ee2a3f3 38296 b644b3f5
+rpi5-q35-0.8b-mtp 38280 0ee2a3f3 38296 b644b3f5
+rpi5-q35-0.8b-mtp-noscreen-exact 36368 aa102ca2 36384 c0e78917
+rpi5-q35-0.8b-mtp-noscreen 36368 aa102ca2 36384 c0e78917
+rpi5-q35-0.8b-mtp-nvme-exact 39648 97e8019b 39664 df697b1b
+rpi5-q35-0.8b-mtp-nvme 39648 97e8019b 39664 df697b1b
+rpi5-q35-0.8b-mtp-nvme-noscreen-exact 37800 839b6ad6 37816 135c3276
+rpi5-q35-0.8b-mtp-nvme-noscreen 37800 839b6ad6 37816 135c3276
+rpi5-q35-0.8b-mtp-usb-exact 40040 ee067fe7 40056 072a6b5b
+rpi5-q35-0.8b-mtp-usb 40040 ee067fe7 40056 072a6b5b
+rpi5-q35-0.8b-mtp-usb-noscreen-exact 38192 c468c1a6 38208 33f06c84
+rpi5-q35-0.8b-mtp-usb-noscreen 38192 c468c1a6 38208 33f06c84
+rpi5-q35-0.8b-noscreen-exact 34400 8c5e4653 34416 d9431997
+rpi5-q35-0.8b-noscreen 34400 8c5e4653 34416 d9431997
+rpi5-q35-0.8b-nvme-exact 37616 34dea5f2 37632 a1d6315a
+rpi5-q35-0.8b-nvme 37616 34dea5f2 37632 a1d6315a
+rpi5-q35-0.8b-nvme-noscreen-exact 35768 79a5cbb3 35784 ed719978
+rpi5-q35-0.8b-nvme-noscreen 35768 79a5cbb3 35784 ed719978
+rpi5-q35-0.8b-usb-exact 38008 5352dedb 38024 65ef083d
+rpi5-q35-0.8b-usb 38008 5352dedb 38024 65ef083d
+rpi5-q35-0.8b-usb-noscreen-exact 36160 160e0504 36176 734c1f04
+rpi5-q35-0.8b-usb-noscreen 36160 160e0504 36176 734c1f04
+rpi5-q35-2b-8gb-exact 36248 1331c3ea 36264 dda3bc86
+rpi5-q35-2b-8gb 36248 1331c3ea 36264 dda3bc86
+rpi5-q35-2b-8gb-noscreen-exact 34400 6dd91bc0 34416 ad778bdf
+rpi5-q35-2b-8gb-noscreen 34400 6dd91bc0 34416 ad778bdf
+rpi5-q35-2b-8gb-nvme-exact 37616 8c3f6400 37632 f7db8012
+rpi5-q35-2b-8gb-nvme 37616 8c3f6400 37632 f7db8012
+rpi5-q35-2b-8gb-nvme-noscreen-exact 35768 4499beaf 35784 58d948c1
+rpi5-q35-2b-8gb-nvme-noscreen 35768 4499beaf 35784 58d948c1
+rpi5-q35-2b-8gb-usb-exact 38008 2548217f 38024 48db7e17
+rpi5-q35-2b-8gb-usb 38008 2548217f 38024 48db7e17
+rpi5-q35-2b-8gb-usb-noscreen-exact 36160 a622d9dc 36176 5192397b
+rpi5-q35-2b-8gb-usb-noscreen 36160 a622d9dc 36176 5192397b
+rpi5-q35-2b-exact 36248 6117366f 36264 6f55e259
+rpi5-q35-2b 36248 6117366f 36264 6f55e259
+rpi5-q35-2b-mtp-8gb-exact 38280 9a9d37a4 38296 6b52679b
+rpi5-q35-2b-mtp-8gb 38280 9a9d37a4 38296 6b52679b
+rpi5-q35-2b-mtp-8gb-noscreen-exact 36368 ee64e3ea 36384 c3896f9a
+rpi5-q35-2b-mtp-8gb-noscreen 36368 ee64e3ea 36384 c3896f9a
+rpi5-q35-2b-mtp-8gb-nvme-exact 39648 c940b2c5 39664 2acdcc0a
+rpi5-q35-2b-mtp-8gb-nvme 39648 c940b2c5 39664 2acdcc0a
+rpi5-q35-2b-mtp-8gb-nvme-noscreen-exact 37800 f24ccd2d 37816 3188ada7
+rpi5-q35-2b-mtp-8gb-nvme-noscreen 37800 f24ccd2d 37816 3188ada7
+rpi5-q35-2b-mtp-8gb-usb-exact 40040 0eb19cf9 40056 3fba8290
+rpi5-q35-2b-mtp-8gb-usb 40040 0eb19cf9 40056 3fba8290
+rpi5-q35-2b-mtp-8gb-usb-noscreen-exact 38192 ce2ff3ef 38208 baffbff7
+rpi5-q35-2b-mtp-8gb-usb-noscreen 38192 ce2ff3ef 38208 baffbff7
+rpi5-q35-2b-mtp-exact 38280 7a5f1d20 38296 8169a697
+rpi5-q35-2b-mtp 38280 7a5f1d20 38296 8169a697
+rpi5-q35-2b-mtp-noscreen-exact 36368 64f0f160 36384 e17b0938
+rpi5-q35-2b-mtp-noscreen 36368 64f0f160 36384 e17b0938
+rpi5-q35-2b-mtp-nvme-exact 39648 1ed36840 39664 e64b771c
+rpi5-q35-2b-mtp-nvme 39648 1ed36840 39664 e64b771c
+rpi5-q35-2b-mtp-nvme-noscreen-exact 37800 6e7da756 37816 290a9202
+rpi5-q35-2b-mtp-nvme-noscreen 37800 6e7da756 37816 290a9202
+rpi5-q35-2b-mtp-usb-exact 40040 c94ed8d2 40056 6dc596fb
+rpi5-q35-2b-mtp-usb 40040 c94ed8d2 40056 6dc596fb
+rpi5-q35-2b-mtp-usb-noscreen-exact 38192 93206dce 38208 fc0cc163
+rpi5-q35-2b-mtp-usb-noscreen 38192 93206dce 38208 fc0cc163
+rpi5-q35-2b-noscreen-exact 34400 ee667a71 34416 36ae7a2b
+rpi5-q35-2b-noscreen 34400 ee667a71 34416 36ae7a2b
+rpi5-q35-2b-nvme-exact 37616 26841b36 37632 49502d5b
+rpi5-q35-2b-nvme 37616 26841b36 37632 49502d5b
+rpi5-q35-2b-nvme-noscreen-exact 35768 61b9adaa 35784 14aae0df
+rpi5-q35-2b-nvme-noscreen 35768 61b9adaa 35784 14aae0df
+rpi5-q35-2b-usb-exact 38008 7d33be0e 38024 91669c42
+rpi5-q35-2b-usb 38008 7d33be0e 38024 91669c42
+rpi5-q35-2b-usb-noscreen-exact 36160 76ad29bf 36176 75c7636b
+rpi5-q35-2b-usb-noscreen 36160 76ad29bf 36176 75c7636b
+virt-llm-q35-0.8b 32276 49745e88 32292 542d7a06
+virt-llm-q35-0.8b-mtp 34308 1ebac46f 34324 f29dad97
+virt-llm-q35-2b 32276 49745e88 32292 542d7a06
+virt-llm-q35-2b-mtp 34308 1ebac46f 34324 f29dad97
+virt-q35-0.8b-exact 32276 0a216ba8 32292 17784f26
+virt-q35-0.8b 32276 0a216ba8 32292 17784f26
+virt-q35-0.8b-mtp-exact 34308 5deff14f 34324 b1c898b7
+virt-q35-0.8b-mtp 34308 5deff14f 34324 b1c898b7
+virt-q35-2b-exact 32276 0a216ba8 32292 17784f26
+virt-q35-2b 32276 0a216ba8 32292 17784f26
+virt-q35-2b-mtp-exact 34308 5deff14f 34324 b1c898b7
+virt-q35-2b-mtp 34308 5deff14f 34324 b1c898b7
+The four models' 56 images without EXACT=1 on 4f0664c with the change are the bytes of those built on a26e6ff with it, which the first sixteen suites ran on.
+each_range in the four models' objects, disassembled, is instruction for instruction that of the bench images timed on the boards (46 instructions).
+engine/q35.s per file in the image: 3956 where it was 3936 (q35-0.8b, q35-2b), 5352 where it was 5332 (q35-0.8b-mtp, q35-2b-mtp); 3936 and 5332 still for q35-4b and q35-4b-mtp, 3860 for q35-0.8b-q8.
+
+--- make MODEL=q35-0.8b test
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 tests/kt.s -o build/test-q35-0.8b/kt.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 engine/math.s -o build/engine-q35-0.8b/math.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-0.8b/math.o build/test-q35-0.8b/math.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 engine/cpm5mm.s -o build/engine-q35-0.8b/cpm5mm.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-0.8b/cpm5mm.o build/test-q35-0.8b/cpm5mm.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 engine/lfm3x.s -o build/engine-q35-0.8b/lfm3x.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-0.8b/lfm3x.o build/test-q35-0.8b/lfm3x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 engine/q35x.s -o build/engine-q35-0.8b/q35x.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-0.8b/q35x.o build/test-q35-0.8b/q35x.o
+ld -static build/test-q35-0.8b/kt.o build/test-q35-0.8b/math.o build/test-q35-0.8b/cpm5mm.o build/test-q35-0.8b/lfm3x.o build/test-q35-0.8b/q35x.o -o build/test-q35-0.8b/kt
+as -march=armv8.2-a+dotprod -I.  tests/run.s -o build/test-q35-0.8b/run.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 engine/tokenizer.s -o build/engine-q35-0.8b/tokenizer.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-0.8b/tokenizer.o build/test-q35-0.8b/tokenizer.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 engine/q35.s -o build/engine-q35-0.8b/q35.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-0.8b/q35.o build/test-q35-0.8b/q35.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 smp.s -o build/engine-q35-0.8b/smp.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-0.8b/smp.o build/test-q35-0.8b/smp.o
+ld -static --gc-sections build/test-q35-0.8b/run.o build/test-q35-0.8b/math.o build/test-q35-0.8b/cpm5mm.o build/test-q35-0.8b/lfm3x.o build/test-q35-0.8b/q35x.o build/test-q35-0.8b/tokenizer.o build/test-q35-0.8b/q35.o build/test-q35-0.8b/smp.o -o build/test-q35-0.8b/run
+as -march=armv8.2-a+dotprod -I. tests/card.s -o build/test-q35-0.8b/card.o
+as -march=armv8.2-a+dotprod -I. fat.s -o build/test-q35-0.8b/fat.o
+ld -static build/test-q35-0.8b/card.o build/test-q35-0.8b/fat.o -o build/test-q35-0.8b/card
+as -march=armv8.2-a+dotprod -I. tests/fb.s -o build/test-q35-0.8b/fb.o
+as -march=armv8.2-a+dotprod -I. fbcon.s -o build/test-q35-0.8b/fbcon.o
+ld -static build/test-q35-0.8b/fb.o build/test-q35-0.8b/fbcon.o -o build/test-q35-0.8b/fb
+as -march=armv8.2-a+dotprod -I. tests/rp1.s -o build/test-q35-0.8b/rp1.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_RPI5=1 fan.s -o build/test-q35-0.8b/fan.o
+ld -static build/test-q35-0.8b/rp1.o build/test-q35-0.8b/fan.o -o build/test-q35-0.8b/rp1
+as -march=armv8.2-a+dotprod -I. tests/ser.s -o build/test-q35-0.8b/ser.o
+as -march=armv8.2-a+dotprod -I. serial.s -o build/test-q35-0.8b/serial.o
+ld -static build/test-q35-0.8b/ser.o build/test-q35-0.8b/serial.o -o build/test-q35-0.8b/ser
+== kernel vectors, native
+  ok    fast_expf_avx2       expf4 (two calls): 3000 cases
+  ok    fast_expf_scalar     expf1: 2534 cases
+  ok    softmax_avx2         softmax: 342 cases
+  ok    vec_add_avx2         vec_add: 300 cases
+  ok    argmax_f32           argmax: 542 cases
+  ok    sample_top_p         sample_top_p: 327 cases
+== kernel vectors, qemu-aarch64 -cpu cortex-a76
+  ok    fast_expf_avx2       expf4 (two calls): 3000 cases
+  ok    fast_expf_scalar     expf1: 2534 cases
+  ok    softmax_avx2         softmax: 342 cases
+  ok    vec_add_avx2         vec_add: 300 cases
+  ok    argmax_f32           argmax: 542 cases
+  ok    sample_top_p         sample_top_p: 327 cases
+== Qwen3.5's routines against NumPy, native and qemu-aarch64 -cpu cortex-a76
+  ok    Qwen3.5's vector: 56 cases, every bit NumPy's
+  ok    Qwen3.5's 4-bit rows: 88 cases, every bit NumPy's
+  ok    Qwen3.5's 5-bit rows: 88 cases, every bit NumPy's
+  ok    Qwen3.5's 6-bit rows: 84 cases, every bit NumPy's
+  ok    Qwen3.5's 8-bit rows: 56 cases, every bit NumPy's
+  ok    Qwen3.5's embedding and rotation: 16 cases, every bit NumPy's
+  ok    Qwen3.5's attention: 7 cases, every bit NumPy's
+  ok    Qwen3.5's state: 8 cases, every bit NumPy's
+  ok    Qwen3.5's convolution, silu and length: 10 cases, every bit NumPy's
+  ok    Qwen3.5's gates and decay: 3 cases, every bit NumPy's
+  ok    Qwen3.5's vector: 56 cases, every bit NumPy's
+  ok    Qwen3.5's 4-bit rows: 88 cases, every bit NumPy's
+  ok    Qwen3.5's 5-bit rows: 88 cases, every bit NumPy's
+  ok    Qwen3.5's 6-bit rows: 84 cases, every bit NumPy's
+  ok    Qwen3.5's 8-bit rows: 56 cases, every bit NumPy's
+  ok    Qwen3.5's embedding and rotation: 16 cases, every bit NumPy's
+  ok    Qwen3.5's attention: 7 cases, every bit NumPy's
+  ok    Qwen3.5's state: 8 cases, every bit NumPy's
+  ok    Qwen3.5's convolution, silu and length: 10 cases, every bit NumPy's
+  ok    Qwen3.5's gates and decay: 3 cases, every bit NumPy's
+  ok    the shared exponential and gate: 1 cases, every bit NumPy's
+  ok    the shared norm, gated product and rotation: 10 cases, every bit NumPy's
+  ok    the shared attention: 15 cases, every bit NumPy's
+  ok    the shared exponential and gate: 1 cases, every bit NumPy's
+  ok    the shared norm, gated product and rotation: 10 cases, every bit NumPy's
+  ok    the shared attention: 15 cases, every bit NumPy's
+== the model's file from card images (fat.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    mbr, one piece               status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    mbr, as a card is sold       status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    gpt, three pieces            status 0, 300000 bytes, 9 reads, 1 starts, 1 stops
+  ok    gpt, its entries elsewhere   status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    directory in pieces          status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    a deleted one before it      status 0, 1000 bytes, 5 reads, 1 starts, 1 stops
+  ok    no file of the name          status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no room for the table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no room for the file         status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no sectors to a cluster      status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no sectors in a table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    a FAT16 volume               status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no partition table           status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    call 1 fails                 status 0, 300000 bytes, 5 reads, 2 starts, 1 stops
+  ok    call 2 fails                 status 0, 300000 bytes, 6 reads, 2 starts, 1 stops
+  ok    call 3 fails                 status 0, 300000 bytes, 7 reads, 2 starts, 1 stops
+  ok    call 4 fails                 status 0, 300000 bytes, 8 reads, 2 starts, 1 stops
+  ok    call 5 fails                 status 0, 300000 bytes, 9 reads, 2 starts, 1 stops
+  ok    call 6 fails                 status 0, 300000 bytes, 10 reads, 2 starts, 1 stops
+  ok    the last read and all after  status 1, 0 bytes, 5 reads, 2 starts, 1 stops
+  ok    every call fails             status 1, 0 bytes, 0 reads, 2 starts, 1 stops
+  ok    every call from the third    status 1, 0 bytes, 2 reads, 2 starts, 1 stops
+  ok    mbr, one piece               status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    mbr, as a card is sold       status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    gpt, three pieces            status 0, 300000 bytes, 9 reads, 1 starts, 1 stops
+  ok    gpt, its entries elsewhere   status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    directory in pieces          status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    a deleted one before it      status 0, 1000 bytes, 5 reads, 1 starts, 1 stops
+  ok    no file of the name          status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no room for the table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no room for the file         status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no sectors to a cluster      status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no sectors in a table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    a FAT16 volume               status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no partition table           status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    call 1 fails                 status 0, 300000 bytes, 5 reads, 2 starts, 1 stops
+  ok    call 2 fails                 status 0, 300000 bytes, 6 reads, 2 starts, 1 stops
+  ok    call 3 fails                 status 0, 300000 bytes, 7 reads, 2 starts, 1 stops
+  ok    call 4 fails                 status 0, 300000 bytes, 8 reads, 2 starts, 1 stops
+  ok    call 5 fails                 status 0, 300000 bytes, 9 reads, 2 starts, 1 stops
+  ok    call 6 fails                 status 0, 300000 bytes, 10 reads, 2 starts, 1 stops
+  ok    the last read and all after  status 1, 0 bytes, 5 reads, 2 starts, 1 stops
+  ok    every call fails             status 1, 0 bytes, 0 reads, 2 starts, 1 stops
+  ok    every call from the third    status 1, 0 bytes, 2 reads, 2 starts, 1 stops
+== the screen's pixels (fbcon.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    640x480, a line                      622592 bytes
+  ok    640x400, no margin                   520192 bytes
+  ok    1280x720, every character            1851392 bytes
+  ok    1280x800, twice the size             2056192 bytes
+  ok    1920x1080, text moving up            4155392 bytes
+  ok    800x600, a pitch with padding        1006592 bytes
+  ok    801x601, odd margins                 970994 bytes
+  ok    a full line, then a newline          622592 bytes
+  ok    a full line and one more             622592 bytes
+  ok    the last cell, no move yet           622592 bytes
+  ok    the last cell and one more           622592 bytes
+  ok    backspace                            622592 bytes
+  ok    UTF-8 and control bytes              622592 bytes
+  ok    noise, 1280x800                      2056192 bytes
+  ok    noise, 720x576                       837632 bytes
+  ok    320x200, no screen                   136192 bytes
+  ok    639x480, no screen                   621632 bytes
+  ok    640x399, no screen                   518912 bytes
+  ok    0x0, no screen                       8192 bytes
+  ok    1920x1080 at 3: 80 x 22              4155392 bytes
+  ok    1920x1080 at 4: 60 x 16, noise       4155392 bytes
+  ok    1920x1080 at 1: 80 x 25, small       4155392 bytes
+  ok    1280x720 at 2: 80 x 22               1851392 bytes
+  ok    2560x1440 at 5: 64 x 18              7380992 bytes
+  ok    801x601 at 7: 14 x 5, odd margins    1008256 bytes
+  ok    640x480 at 8: 10 x 3                 622592 bytes
+  ok    1920x1080 at 99 is at 8: 30 x 8      4155392 bytes
+  ok    640x400 at 6, a full line and the last cell 520192 bytes
+  ok    1920x1080, larger twice, then text   4155392 bytes
+  ok    1920x1080, smaller to 1 and no further 4155392 bytes
+  ok    1280x800, larger to 8 and no further 2056192 bytes
+  ok    640x480 at 3, smaller, larger, smaller 622592 bytes
+  ok    a stray pixel in the margin goes with a size 622592 bytes
+  ok    320x200, no screen, a size asked     136192 bytes
+  ok    640x480, a character paints its cell only 622592 bytes
+  ok    640x480, a move paints the text only 622592 bytes
+  ok    1920x1080, a character paints its cell only 4155392 bytes
+  ok    1920x1080, a move paints the text only 4155392 bytes
+  ok    640x480, a line                      622592 bytes
+  ok    640x400, no margin                   520192 bytes
+  ok    1280x720, every character            1851392 bytes
+  ok    1280x800, twice the size             2056192 bytes
+  ok    1920x1080, text moving up            4155392 bytes
+  ok    800x600, a pitch with padding        1006592 bytes
+  ok    801x601, odd margins                 970994 bytes
+  ok    a full line, then a newline          622592 bytes
+  ok    a full line and one more             622592 bytes
+  ok    the last cell, no move yet           622592 bytes
+  ok    the last cell and one more           622592 bytes
+  ok    backspace                            622592 bytes
+  ok    UTF-8 and control bytes              622592 bytes
+  ok    noise, 1280x800                      2056192 bytes
+  ok    noise, 720x576                       837632 bytes
+  ok    320x200, no screen                   136192 bytes
+  ok    639x480, no screen                   621632 bytes
+  ok    640x399, no screen                   518912 bytes
+  ok    0x0, no screen                       8192 bytes
+  ok    1920x1080 at 3: 80 x 22              4155392 bytes
+  ok    1920x1080 at 4: 60 x 16, noise       4155392 bytes
+  ok    1920x1080 at 1: 80 x 25, small       4155392 bytes
+  ok    1280x720 at 2: 80 x 22               1851392 bytes
+  ok    2560x1440 at 5: 64 x 18              7380992 bytes
+  ok    801x601 at 7: 14 x 5, odd margins    1008256 bytes
+  ok    640x480 at 8: 10 x 3                 622592 bytes
+  ok    1920x1080 at 99 is at 8: 30 x 8      4155392 bytes
+  ok    640x400 at 6, a full line and the last cell 520192 bytes
+  ok    1920x1080, larger twice, then text   4155392 bytes
+  ok    1920x1080, smaller to 1 and no further 4155392 bytes
+  ok    1280x800, larger to 8 and no further 2056192 bytes
+  ok    640x480 at 3, smaller, larger, smaller 622592 bytes
+  ok    a stray pixel in the margin goes with a size 622592 bytes
+  ok    320x200, no screen, a size asked     136192 bytes
+  ok    640x480, a character paints its cell only 622592 bytes
+  ok    640x480, a move paints the text only 622592 bytes
+  ok    1920x1080, a character paints its cell only 4155392 bytes
+  ok    1920x1080, a move paints the text only 4155392 bytes
+== the fan's speed (fan.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    as the firmware leaves it    0 looks
+  ok    no fan                       5 looks
+  ok    a fan                        5 looks
+  ok    it stops and starts          13 looks
+  ok    between two looks            10 looks
+  ok    the curve, a second apart    22 looks
+  ok    the curve, from the top      22 looks
+  ok    once a second                10 looks
+  ok    the first look, at time 0    2 looks
+  ok    a long time on               3 looks
+  ok    at random, 0                 500 looks
+  ok    at random, 1                 500 looks
+  ok    at random, 2                 500 looks
+  ok    at random, 3                 500 looks
+  ok    as the firmware leaves it    0 looks
+  ok    no fan                       5 looks
+  ok    a fan                        5 looks
+  ok    it stops and starts          13 looks
+  ok    between two looks            10 looks
+  ok    the curve, a second apart    22 looks
+  ok    the curve, from the top      22 looks
+  ok    once a second                10 looks
+  ok    the first look, at time 0    2 looks
+  ok    a long time on               3 looks
+  ok    at random, 0                 500 looks
+  ok    at random, 1                 500 looks
+  ok    at random, 2                 500 looks
+  ok    at random, 3                 500 looks
+== the LLM port's frames, with bytes lost (serial.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    nothing                        3 words, 11 bytes sent, 1 frames
+  ok    every frame, idle              8242 words, 226 bytes sent, 16 frames
+  ok    every frame, busy              8242 words, 131 bytes sent, 16 frames
+  ok    every frame, a byte a poll     340 words, 98 bytes sent, 9 frames
+  ok    frames that fail               24054 words, 139 bytes sent, 17 frames
+  ok    one poll, many frames          195 words, 117 bytes sent, 11 frames
+  ok    one busy poll, 16 frames and more 569 words, 1014 bytes sent, 126 frames
+  ok    a generation's poll            566 words, 589 bytes sent, 47 frames
+  ok    bytes lost in a frame          2083 words, 54 bytes sent, 6 frames
+  ok    lost, and its zero with them   2085 words, 62 bytes sent, 7 frames
+  ok    lost, then a zero first        528 words, 38 bytes sent, 4 frames
+  ok    lost before a zero             39 words, 65 bytes sent, 7 frames
+  ok    lost between two frames        45 words, 76 bytes sent, 8 frames
+  ok    lost after too many bytes      3083 words, 46 bytes sent, 5 frames
+  ok    lost at the last byte that fits 2077 words, 38 bytes sent, 4 frames
+  ok    lost, and then nothing         59 words, 38 bytes sent, 4 frames
+  ok    lost, nothing, then a zero first 60 words, 38 bytes sent, 4 frames
+  ok    lost in a generation's poll    178 words, 215 bytes sent, 15 frames
+  ok    lost with nothing collected    29 words, 54 bytes sent, 6 frames
+  ok    lost at every byte             72 words, 203 bytes sent, 25 frames
+  ok    a UART of 32 bytes, 0          227514 words, 2354 bytes sent, 241 frames
+  ok    a UART of 32 bytes, 1          148456 words, 4636 bytes sent, 564 frames
+  ok    a UART of 32 bytes, 2          61615 words, 6428 bytes sent, 797 frames
+  ok    a UART of 32 bytes, 3          59456 words, 6551 bytes sent, 812 frames
+  ok    a UART of 32 bytes, 4          43295 words, 7331 bytes sent, 916 frames
+  ok    a UART of 32 bytes, 5          30580 words, 6986 bytes sent, 870 frames
+  ok    words at random, 0             60000 words, 23187 bytes sent, 2898 frames
+  ok    words at random, 1             60000 words, 31043 bytes sent, 3880 frames
+  ok    words at random, 2             60000 words, 109155 bytes sent, 13644 frames
+  ok    nothing                        3 words, 11 bytes sent, 1 frames
+  ok    every frame, idle              8242 words, 226 bytes sent, 16 frames
+  ok    every frame, busy              8242 words, 131 bytes sent, 16 frames
+  ok    every frame, a byte a poll     340 words, 98 bytes sent, 9 frames
+  ok    frames that fail               24054 words, 139 bytes sent, 17 frames
+  ok    one poll, many frames          195 words, 117 bytes sent, 11 frames
+  ok    one busy poll, 16 frames and more 569 words, 1014 bytes sent, 126 frames
+  ok    a generation's poll            566 words, 589 bytes sent, 47 frames
+  ok    bytes lost in a frame          2083 words, 54 bytes sent, 6 frames
+  ok    lost, and its zero with them   2085 words, 62 bytes sent, 7 frames
+  ok    lost, then a zero first        528 words, 38 bytes sent, 4 frames
+  ok    lost before a zero             39 words, 65 bytes sent, 7 frames
+  ok    lost between two frames        45 words, 76 bytes sent, 8 frames
+  ok    lost after too many bytes      3083 words, 46 bytes sent, 5 frames
+  ok    lost at the last byte that fits 2077 words, 38 bytes sent, 4 frames
+  ok    lost, and then nothing         59 words, 38 bytes sent, 4 frames
+  ok    lost, nothing, then a zero first 60 words, 38 bytes sent, 4 frames
+  ok    lost in a generation's poll    178 words, 215 bytes sent, 15 frames
+  ok    lost with nothing collected    29 words, 54 bytes sent, 6 frames
+  ok    lost at every byte             72 words, 203 bytes sent, 25 frames
+  ok    a UART of 32 bytes, 0          227514 words, 2354 bytes sent, 241 frames
+  ok    a UART of 32 bytes, 1          148456 words, 4636 bytes sent, 564 frames
+  ok    a UART of 32 bytes, 2          61615 words, 6428 bytes sent, 797 frames
+  ok    a UART of 32 bytes, 3          59456 words, 6551 bytes sent, 812 frames
+  ok    a UART of 32 bytes, 4          43295 words, 7331 bytes sent, 916 frames
+  ok    a UART of 32 bytes, 5          30580 words, 6986 bytes sent, 870 frames
+  ok    words at random, 0             60000 words, 23187 bytes sent, 2898 frames
+  ok    words at random, 1             60000 words, 31043 bytes sent, 3880 frames
+  ok    words at random, 2             60000 words, 109155 bytes sent, 13644 frames
+== source checks
+  ok    no svc in engine/ or smp.s
+  ok    x18 unused
+  ok    nothing from the dropped list
+  ok    no absolute relocations
+== parity with llama.cpp's recording: the replies' bytes and tokens
+  ok    phase1-cache-64  threads=1  34 prompt, 64 generated tokens, 241 bytes
+  ok    phase1-cache-64  threads=2  34 prompt, 64 generated tokens, 241 bytes
+  ok    phase1-cache-64  threads=3  34 prompt, 64 generated tokens, 241 bytes
+  ok    phase1-cache-64  threads=4  34 prompt, 64 generated tokens, 241 bytes
+  ok    phase1-cache-64  threads=8  34 prompt, 64 generated tokens, 241 bytes
+  ok    en-concise-64    threads=1  25 prompt, 64 generated tokens, 350 bytes
+  ok    en-concise-64    threads=2  25 prompt, 64 generated tokens, 350 bytes
+  ok    en-concise-64    threads=3  25 prompt, 64 generated tokens, 350 bytes
+  ok    en-concise-64    threads=4  25 prompt, 64 generated tokens, 350 bytes
+  ok    en-concise-64    threads=8  25 prompt, 64 generated tokens, 350 bytes
+  ok    ru-utf8-64       threads=1  31 prompt, 63 generated tokens, 616 bytes
+  ok    ru-utf8-64       threads=2  31 prompt, 63 generated tokens, 616 bytes
+  ok    ru-utf8-64       threads=3  31 prompt, 63 generated tokens, 616 bytes
+  ok    ru-utf8-64       threads=4  31 prompt, 63 generated tokens, 616 bytes
+  ok    ru-utf8-64       threads=8  31 prompt, 63 generated tokens, 616 bytes
+  ok    logic-math-96    threads=1  39 prompt, 96 generated tokens, 299 bytes
+  ok    logic-math-96    threads=2  39 prompt, 96 generated tokens, 299 bytes
+  ok    logic-math-96    threads=3  39 prompt, 96 generated tokens, 299 bytes
+  ok    logic-math-96    threads=4  39 prompt, 96 generated tokens, 299 bytes
+  ok    logic-math-96    threads=8  39 prompt, 96 generated tokens, 299 bytes
+  ok    think-mode-192   threads=1  20 prompt, 192 generated tokens, 420 bytes
+  ok    think-mode-192   threads=2  20 prompt, 192 generated tokens, 420 bytes
+  ok    think-mode-192   threads=3  20 prompt, 192 generated tokens, 420 bytes
+  ok    think-mode-192   threads=4  20 prompt, 192 generated tokens, 420 bytes
+  ok    think-mode-192   threads=8  20 prompt, 192 generated tokens, 420 bytes
+  ok    numbers-48       threads=1  69 prompt, 48 generated tokens, 103 bytes
+  ok    numbers-48       threads=2  69 prompt, 48 generated tokens, 103 bytes
+  ok    numbers-48       threads=3  69 prompt, 48 generated tokens, 103 bytes
+  ok    numbers-48       threads=4  69 prompt, 48 generated tokens, 103 bytes
+  ok    numbers-48       threads=8  69 prompt, 48 generated tokens, 103 bytes
+  ok    long-prompt-32   threads=1  711 prompt, 32 generated tokens, 139 bytes
+  ok    long-prompt-32   threads=2  711 prompt, 32 generated tokens, 139 bytes
+  ok    long-prompt-32   threads=3  711 prompt, 32 generated tokens, 139 bytes
+  ok    long-prompt-32   threads=4  711 prompt, 32 generated tokens, 139 bytes
+  ok    long-prompt-32   threads=8  711 prompt, 32 generated tokens, 139 bytes
+  ok    text 1           40 prompt tokens, the oracle's
+  ok    text 2           39 prompt tokens, the oracle's
+  ok    text 3           75 prompt tokens, the oracle's
+  ok    text 4           46 prompt tokens, the oracle's
+== every logit llama.cpp's recording: the prompts, and the conversations to their last turn
+  ok    phase1-cache-64  threads=1  64 sets of logits, every bit the oracle's
+  ok    phase1-cache-64  threads=3  64 sets of logits, every bit the oracle's
+  ok    phase1-cache-64  threads=4  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=1  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=3  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=4  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=1  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=3  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=4  64 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=1  96 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=3  96 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=4  96 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=1  192 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=3  192 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=4  192 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=1  48 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=3  48 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=4  48 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=1  32 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=3  32 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=4  32 sets of logits, every bit the oracle's
+  ok    edit             threads=4  596 sets of logits to position 719, every bit the oracle's
+  ok    email            threads=4  450 sets of logits to position 533, every bit the oracle's
+  ok    maths            threads=4  860 sets of logits to position 969, every bit the oracle's
+  ok    maths-think      threads=4  1609 sets of logits to position 1710, every bit the oracle's
+  ok    trip-full        threads=4  300 sets of logits to position 322, every bit the oracle's
+  ok    hash-full        threads=4  300 sets of logits to position 319, every bit the oracle's
+  ok    edit             threads=4  with two prompts taken back, the same logits
+  ok    email            threads=4  with two prompts taken back, the same logits
+rm build/engine-q35-0.8b/lfm3x.o build/engine-q35-0.8b/cpm5mm.o build/engine-q35-0.8b/q35x.o build/engine-q35-0.8b/math.o build/engine-q35-0.8b/q35.o build/engine-q35-0.8b/tokenizer.o
+exit 0
+
+--- make MODEL=q35-0.8b test-qemu
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 boot.s -o build/virt-q35-0.8b/boot.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 fdt.s -o build/virt-q35-0.8b/fdt.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 drivers.s -o build/virt-q35-0.8b/drivers.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 runtime.s -o build/virt-q35-0.8b/runtime.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 smp.s -o build/virt-q35-0.8b/smp.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 kernel.s -o build/virt-q35-0.8b/kernel.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 serial.s -o build/virt-q35-0.8b/serial.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1  --defsym EXACT=0 engine/math.s -o build/virt-q35-0.8b/math.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1  --defsym EXACT=0 engine/cpm5mm.s -o build/virt-q35-0.8b/cpm5mm.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1  --defsym EXACT=0 engine/lfm3x.s -o build/virt-q35-0.8b/lfm3x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1  --defsym EXACT=0 engine/q35x.s -o build/virt-q35-0.8b/q35x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1  --defsym EXACT=0 engine/tokenizer.s -o build/virt-q35-0.8b/tokenizer.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1  --defsym EXACT=0 engine/q35.s -o build/virt-q35-0.8b/q35.o
+ld -T link.ld --no-warn-rwx-segments build/virt-q35-0.8b/boot.o build/virt-q35-0.8b/fdt.o build/virt-q35-0.8b/drivers.o build/virt-q35-0.8b/runtime.o build/virt-q35-0.8b/smp.o build/virt-q35-0.8b/kernel.o build/virt-q35-0.8b/serial.o build/virt-q35-0.8b/math.o build/virt-q35-0.8b/cpm5mm.o build/virt-q35-0.8b/lfm3x.o build/virt-q35-0.8b/q35x.o build/virt-q35-0.8b/tokenizer.o build/virt-q35-0.8b/q35.o -o build/virt-q35-0.8b/image.elf
+objcopy -O binary build/virt-q35-0.8b/image.elf build/virt-q35-0.8b/image.img
+python3 tests/qemu.py --image build/virt-q35-0.8b/image.img --model models/qwen3.5-0.8b-q4_k_m.asmbin
+  ok    kvm-el1-1  batch    phase1-cache-64     2.0 s  
+  ok    kvm-el1-1  batch    en-concise-64       2.5 s  
+  ok    kvm-el1-1  batch    ru-utf8-64          2.3 s  
+  ok    kvm-el1-1  batch    logic-math-96       2.8 s  
+  ok    kvm-el1-1  batch    think-mode-192      5.3 s  
+  ok    kvm-el1-1  batch    numbers-48          2.0 s  
+  ok    kvm-el1-1  batch    long-prompt-32      4.7 s  
+  ok    kvm-el1-4  batch    phase1-cache-64     2.2 s  
+  ok    kvm-el1-4  batch    en-concise-64       1.5 s  
+  ok    kvm-el1-4  batch    ru-utf8-64          1.5 s  
+  ok    kvm-el1-4  batch    logic-math-96       2.1 s  
+  ok    kvm-el1-4  batch    think-mode-192      3.0 s  
+  ok    kvm-el1-4  batch    numbers-48          1.4 s  
+  ok    kvm-el1-4  batch    long-prompt-32      2.1 s  
+  ok    kvm-el1-4  session  3 turns, 4 commands     5.6 s  
+  ok    kvm-el1-4  chat     edit                8.2 s  4 turns, 586 tokens  
+  ok    kvm-el1-4  chat     email               5.5 s  4 turns, 440 tokens  
+  ok    kvm-el1-4  chat     maths              10.6 s  4 turns, 850 tokens  
+  ok    kvm-el1-4  chat     maths-think        18.0 s  4 turns, 1600 tokens  
+  ok    kvm-el1-4  chat     trip-full           2.3 s  1 turns, 118 tokens  
+  ok    kvm-el1-4  chat     hash-full           1.9 s  1 turns, 109 tokens  
+  ok    kvm-el1-4  errors   no model            0.0 s  
+  ok    kvm-el1-4  errors   648 MiB of RAM      0.5 s  
+  ok    kvm-el1-7  batch    en-concise-64       1.5 s  
+exit 0
+
+--- make MODEL=q35-0.8b test-serial
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 boot.s -o build/virt-llm-q35-0.8b/boot.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 fdt.s -o build/virt-llm-q35-0.8b/fdt.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 drivers.s -o build/virt-llm-q35-0.8b/drivers.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 runtime.s -o build/virt-llm-q35-0.8b/runtime.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 smp.s -o build/virt-llm-q35-0.8b/smp.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 kernel.s -o build/virt-llm-q35-0.8b/kernel.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 serial.s -o build/virt-llm-q35-0.8b/serial.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1  --defsym EXACT=0 engine/math.s -o build/virt-llm-q35-0.8b/math.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1  --defsym EXACT=0 engine/cpm5mm.s -o build/virt-llm-q35-0.8b/cpm5mm.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1  --defsym EXACT=0 engine/lfm3x.s -o build/virt-llm-q35-0.8b/lfm3x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1  --defsym EXACT=0 engine/q35x.s -o build/virt-llm-q35-0.8b/q35x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1  --defsym EXACT=0 engine/tokenizer.s -o build/virt-llm-q35-0.8b/tokenizer.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1  --defsym EXACT=0 engine/q35.s -o build/virt-llm-q35-0.8b/q35.o
+ld -T link.ld --no-warn-rwx-segments build/virt-llm-q35-0.8b/boot.o build/virt-llm-q35-0.8b/fdt.o build/virt-llm-q35-0.8b/drivers.o build/virt-llm-q35-0.8b/runtime.o build/virt-llm-q35-0.8b/smp.o build/virt-llm-q35-0.8b/kernel.o build/virt-llm-q35-0.8b/serial.o build/virt-llm-q35-0.8b/math.o build/virt-llm-q35-0.8b/cpm5mm.o build/virt-llm-q35-0.8b/lfm3x.o build/virt-llm-q35-0.8b/q35x.o build/virt-llm-q35-0.8b/tokenizer.o build/virt-llm-q35-0.8b/q35.o -o build/virt-llm-q35-0.8b/image.elf
+objcopy -O binary build/virt-llm-q35-0.8b/image.elf build/virt-llm-q35-0.8b/image.img
+32292 build/virt-llm-q35-0.8b/image.img
+python3 tests/protocol.py --image build/virt-llm-q35-0.8b/image.img --model models/qwen3.5-0.8b-q4_k_m.asmbin
+qemu-system-aarch64: -chardev socket,id=llm,path=/tmp/llm-ahkuyvb5/s,server=on,wait=on: info: QEMU waiting for connection on: disconnected:unix:/tmp/llm-ahkuyvb5/s,server=on
+  ok    ready       0.0 s  protocol 1, 4 threads, context 2048
+  ok    parity      7.1 s  7 prompts match the oracle
+  ok    turns       1.4 s  follow-up, reset, default max_tokens, seeded sampling
+  ok    cancel      1.2 s  in decode after 4 tokens; in prefill after 0 and 192 prompt tokens
+  ok    host        1.2 s  BUSY in a reply, a damaged CANCEL in decode (5 tokens) and in prefill (96 prompt tokens, 0 generated), a damaged GENERATE, reset with cancel
+  ok    errors      7.9 s  5 bad frames, 6 bad types, 6 bad bodies, BUSY three times, largest request
+  ok    resync      0.3 s  zeros, garbage, a cut frame, 280 single-bit flips
+  ok    fuzz        8.3 s  400 rounds of bytes, 400 of frames (79 generations)
+  ok    soak       78.3 s  1000 requests in 78 s, no framing error
+qemu-system-aarch64: -chardev socket,id=llm,path=/tmp/llm-y95dq3e8/s,server=on,wait=on: info: QEMU waiting for connection on: disconnected:unix:/tmp/llm-y95dq3e8/s,server=on
+  ok    context     3.4 s  BUSY from the console's turn, takeover, CONTEXT_FULL after 3 turns at 60, stop reason 3
+  ok    modes       2.4 s  text: REPL on the port matches the oracle; off: silent
+exit 0
+
+--- make MODEL=q35-0.8b test-a76
+python3 tests/parity.py --run build/test-q35-0.8b/run --model models/qwen3.5-0.8b-q4_k_m.asmbin --threads 4 --prefix "qemu-aarch64 -cpu cortex-a76"
+  ok    phase1-cache-64  threads=4  34 prompt, 64 generated tokens, 241 bytes
+  ok    en-concise-64    threads=4  25 prompt, 64 generated tokens, 350 bytes
+  ok    ru-utf8-64       threads=4  31 prompt, 63 generated tokens, 616 bytes
+  ok    logic-math-96    threads=4  39 prompt, 96 generated tokens, 299 bytes
+  ok    think-mode-192   threads=4  20 prompt, 192 generated tokens, 420 bytes
+  ok    numbers-48       threads=4  69 prompt, 48 generated tokens, 103 bytes
+  ok    long-prompt-32   threads=4  711 prompt, 32 generated tokens, 139 bytes
+  ok    text 1           40 prompt tokens, the oracle's
+  ok    text 2           39 prompt tokens, the oracle's
+  ok    text 3           75 prompt tokens, the oracle's
+  ok    text 4           46 prompt tokens, the oracle's
+python3 tests/lfm3_record.py --verify --prompts --threads 4 --run build/test-q35-0.8b/run --model models/qwen3.5-0.8b-q4_k_m.asmbin --prefix "qemu-aarch64 -cpu cortex-a76"
+  ok    phase1-cache-64  threads=4  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=4  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=4  64 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=4  96 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=4  192 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=4  48 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=4  32 sets of logits, every bit the oracle's
+exit 0
+
+--- make MODEL=q35-0.8b-mtp test
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 tests/kt.s -o build/test-q35-0.8b-mtp/kt.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 engine/math.s -o build/engine-q35-0.8b-mtp/math.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-0.8b-mtp/math.o build/test-q35-0.8b-mtp/math.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 engine/cpm5mm.s -o build/engine-q35-0.8b-mtp/cpm5mm.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-0.8b-mtp/cpm5mm.o build/test-q35-0.8b-mtp/cpm5mm.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 engine/lfm3x.s -o build/engine-q35-0.8b-mtp/lfm3x.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-0.8b-mtp/lfm3x.o build/test-q35-0.8b-mtp/lfm3x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 engine/q35x.s -o build/engine-q35-0.8b-mtp/q35x.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-0.8b-mtp/q35x.o build/test-q35-0.8b-mtp/q35x.o
+ld -static build/test-q35-0.8b-mtp/kt.o build/test-q35-0.8b-mtp/math.o build/test-q35-0.8b-mtp/cpm5mm.o build/test-q35-0.8b-mtp/lfm3x.o build/test-q35-0.8b-mtp/q35x.o -o build/test-q35-0.8b-mtp/kt
+as -march=armv8.2-a+dotprod -I. --defsym Q35_MTP=1 tests/run.s -o build/test-q35-0.8b-mtp/run.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 engine/tokenizer.s -o build/engine-q35-0.8b-mtp/tokenizer.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-0.8b-mtp/tokenizer.o build/test-q35-0.8b-mtp/tokenizer.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 engine/q35.s -o build/engine-q35-0.8b-mtp/q35.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-0.8b-mtp/q35.o build/test-q35-0.8b-mtp/q35.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 smp.s -o build/engine-q35-0.8b-mtp/smp.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-0.8b-mtp/smp.o build/test-q35-0.8b-mtp/smp.o
+ld -static --gc-sections build/test-q35-0.8b-mtp/run.o build/test-q35-0.8b-mtp/math.o build/test-q35-0.8b-mtp/cpm5mm.o build/test-q35-0.8b-mtp/lfm3x.o build/test-q35-0.8b-mtp/q35x.o build/test-q35-0.8b-mtp/tokenizer.o build/test-q35-0.8b-mtp/q35.o build/test-q35-0.8b-mtp/smp.o -o build/test-q35-0.8b-mtp/run
+as -march=armv8.2-a+dotprod -I. tests/card.s -o build/test-q35-0.8b-mtp/card.o
+as -march=armv8.2-a+dotprod -I. fat.s -o build/test-q35-0.8b-mtp/fat.o
+ld -static build/test-q35-0.8b-mtp/card.o build/test-q35-0.8b-mtp/fat.o -o build/test-q35-0.8b-mtp/card
+as -march=armv8.2-a+dotprod -I. tests/fb.s -o build/test-q35-0.8b-mtp/fb.o
+as -march=armv8.2-a+dotprod -I. fbcon.s -o build/test-q35-0.8b-mtp/fbcon.o
+ld -static build/test-q35-0.8b-mtp/fb.o build/test-q35-0.8b-mtp/fbcon.o -o build/test-q35-0.8b-mtp/fb
+as -march=armv8.2-a+dotprod -I. tests/rp1.s -o build/test-q35-0.8b-mtp/rp1.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_RPI5=1 fan.s -o build/test-q35-0.8b-mtp/fan.o
+ld -static build/test-q35-0.8b-mtp/rp1.o build/test-q35-0.8b-mtp/fan.o -o build/test-q35-0.8b-mtp/rp1
+as -march=armv8.2-a+dotprod -I. tests/ser.s -o build/test-q35-0.8b-mtp/ser.o
+as -march=armv8.2-a+dotprod -I. serial.s -o build/test-q35-0.8b-mtp/serial.o
+ld -static build/test-q35-0.8b-mtp/ser.o build/test-q35-0.8b-mtp/serial.o -o build/test-q35-0.8b-mtp/ser
+== kernel vectors, native
+  ok    fast_expf_avx2       expf4 (two calls): 3000 cases
+  ok    fast_expf_scalar     expf1: 2534 cases
+  ok    softmax_avx2         softmax: 342 cases
+  ok    vec_add_avx2         vec_add: 300 cases
+  ok    argmax_f32           argmax: 542 cases
+  ok    sample_top_p         sample_top_p: 327 cases
+== kernel vectors, qemu-aarch64 -cpu cortex-a76
+  ok    fast_expf_avx2       expf4 (two calls): 3000 cases
+  ok    fast_expf_scalar     expf1: 2534 cases
+  ok    softmax_avx2         softmax: 342 cases
+  ok    vec_add_avx2         vec_add: 300 cases
+  ok    argmax_f32           argmax: 542 cases
+  ok    sample_top_p         sample_top_p: 327 cases
+== Qwen3.5's routines against NumPy, native and qemu-aarch64 -cpu cortex-a76
+  ok    Qwen3.5's vector: 56 cases, every bit NumPy's
+  ok    Qwen3.5's 4-bit rows: 88 cases, every bit NumPy's
+  ok    Qwen3.5's 5-bit rows: 88 cases, every bit NumPy's
+  ok    Qwen3.5's 6-bit rows: 84 cases, every bit NumPy's
+  ok    Qwen3.5's rows of floats: 56 cases, every bit NumPy's
+  ok    Qwen3.5's the head's first matrix: 70 cases, every bit NumPy's
+  ok    Qwen3.5's embedding and rotation: 16 cases, every bit NumPy's
+  ok    Qwen3.5's attention: 7 cases, every bit NumPy's
+  ok    Qwen3.5's state: 8 cases, every bit NumPy's
+  ok    Qwen3.5's convolution, silu and length: 10 cases, every bit NumPy's
+  ok    Qwen3.5's gates and decay: 3 cases, every bit NumPy's
+  ok    Qwen3.5's vector: 56 cases, every bit NumPy's
+  ok    Qwen3.5's 4-bit rows: 88 cases, every bit NumPy's
+  ok    Qwen3.5's 5-bit rows: 88 cases, every bit NumPy's
+  ok    Qwen3.5's 6-bit rows: 84 cases, every bit NumPy's
+  ok    Qwen3.5's rows of floats: 56 cases, every bit NumPy's
+  ok    Qwen3.5's the head's first matrix: 70 cases, every bit NumPy's
+  ok    Qwen3.5's embedding and rotation: 16 cases, every bit NumPy's
+  ok    Qwen3.5's attention: 7 cases, every bit NumPy's
+  ok    Qwen3.5's state: 8 cases, every bit NumPy's
+  ok    Qwen3.5's convolution, silu and length: 10 cases, every bit NumPy's
+  ok    Qwen3.5's gates and decay: 3 cases, every bit NumPy's
+  ok    the shared exponential and gate: 1 cases, every bit NumPy's
+  ok    the shared norm, gated product and rotation: 10 cases, every bit NumPy's
+  ok    the shared attention: 15 cases, every bit NumPy's
+  ok    the shared exponential and gate: 1 cases, every bit NumPy's
+  ok    the shared norm, gated product and rotation: 10 cases, every bit NumPy's
+  ok    the shared attention: 15 cases, every bit NumPy's
+== the model's file from card images (fat.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    mbr, one piece               status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    mbr, as a card is sold       status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    gpt, three pieces            status 0, 300000 bytes, 9 reads, 1 starts, 1 stops
+  ok    gpt, its entries elsewhere   status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    directory in pieces          status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    a deleted one before it      status 0, 1000 bytes, 5 reads, 1 starts, 1 stops
+  ok    no file of the name          status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no room for the table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no room for the file         status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no sectors to a cluster      status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no sectors in a table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    a FAT16 volume               status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no partition table           status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    call 1 fails                 status 0, 300000 bytes, 5 reads, 2 starts, 1 stops
+  ok    call 2 fails                 status 0, 300000 bytes, 6 reads, 2 starts, 1 stops
+  ok    call 3 fails                 status 0, 300000 bytes, 7 reads, 2 starts, 1 stops
+  ok    call 4 fails                 status 0, 300000 bytes, 8 reads, 2 starts, 1 stops
+  ok    call 5 fails                 status 0, 300000 bytes, 9 reads, 2 starts, 1 stops
+  ok    call 6 fails                 status 0, 300000 bytes, 10 reads, 2 starts, 1 stops
+  ok    the last read and all after  status 1, 0 bytes, 5 reads, 2 starts, 1 stops
+  ok    every call fails             status 1, 0 bytes, 0 reads, 2 starts, 1 stops
+  ok    every call from the third    status 1, 0 bytes, 2 reads, 2 starts, 1 stops
+  ok    mbr, one piece               status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    mbr, as a card is sold       status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    gpt, three pieces            status 0, 300000 bytes, 9 reads, 1 starts, 1 stops
+  ok    gpt, its entries elsewhere   status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    directory in pieces          status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    a deleted one before it      status 0, 1000 bytes, 5 reads, 1 starts, 1 stops
+  ok    no file of the name          status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no room for the table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no room for the file         status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no sectors to a cluster      status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no sectors in a table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    a FAT16 volume               status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no partition table           status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    call 1 fails                 status 0, 300000 bytes, 5 reads, 2 starts, 1 stops
+  ok    call 2 fails                 status 0, 300000 bytes, 6 reads, 2 starts, 1 stops
+  ok    call 3 fails                 status 0, 300000 bytes, 7 reads, 2 starts, 1 stops
+  ok    call 4 fails                 status 0, 300000 bytes, 8 reads, 2 starts, 1 stops
+  ok    call 5 fails                 status 0, 300000 bytes, 9 reads, 2 starts, 1 stops
+  ok    call 6 fails                 status 0, 300000 bytes, 10 reads, 2 starts, 1 stops
+  ok    the last read and all after  status 1, 0 bytes, 5 reads, 2 starts, 1 stops
+  ok    every call fails             status 1, 0 bytes, 0 reads, 2 starts, 1 stops
+  ok    every call from the third    status 1, 0 bytes, 2 reads, 2 starts, 1 stops
+== the screen's pixels (fbcon.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    640x480, a line                      622592 bytes
+  ok    640x400, no margin                   520192 bytes
+  ok    1280x720, every character            1851392 bytes
+  ok    1280x800, twice the size             2056192 bytes
+  ok    1920x1080, text moving up            4155392 bytes
+  ok    800x600, a pitch with padding        1006592 bytes
+  ok    801x601, odd margins                 970994 bytes
+  ok    a full line, then a newline          622592 bytes
+  ok    a full line and one more             622592 bytes
+  ok    the last cell, no move yet           622592 bytes
+  ok    the last cell and one more           622592 bytes
+  ok    backspace                            622592 bytes
+  ok    UTF-8 and control bytes              622592 bytes
+  ok    noise, 1280x800                      2056192 bytes
+  ok    noise, 720x576                       837632 bytes
+  ok    320x200, no screen                   136192 bytes
+  ok    639x480, no screen                   621632 bytes
+  ok    640x399, no screen                   518912 bytes
+  ok    0x0, no screen                       8192 bytes
+  ok    1920x1080 at 3: 80 x 22              4155392 bytes
+  ok    1920x1080 at 4: 60 x 16, noise       4155392 bytes
+  ok    1920x1080 at 1: 80 x 25, small       4155392 bytes
+  ok    1280x720 at 2: 80 x 22               1851392 bytes
+  ok    2560x1440 at 5: 64 x 18              7380992 bytes
+  ok    801x601 at 7: 14 x 5, odd margins    1008256 bytes
+  ok    640x480 at 8: 10 x 3                 622592 bytes
+  ok    1920x1080 at 99 is at 8: 30 x 8      4155392 bytes
+  ok    640x400 at 6, a full line and the last cell 520192 bytes
+  ok    1920x1080, larger twice, then text   4155392 bytes
+  ok    1920x1080, smaller to 1 and no further 4155392 bytes
+  ok    1280x800, larger to 8 and no further 2056192 bytes
+  ok    640x480 at 3, smaller, larger, smaller 622592 bytes
+  ok    a stray pixel in the margin goes with a size 622592 bytes
+  ok    320x200, no screen, a size asked     136192 bytes
+  ok    640x480, a character paints its cell only 622592 bytes
+  ok    640x480, a move paints the text only 622592 bytes
+  ok    1920x1080, a character paints its cell only 4155392 bytes
+  ok    1920x1080, a move paints the text only 4155392 bytes
+  ok    640x480, a line                      622592 bytes
+  ok    640x400, no margin                   520192 bytes
+  ok    1280x720, every character            1851392 bytes
+  ok    1280x800, twice the size             2056192 bytes
+  ok    1920x1080, text moving up            4155392 bytes
+  ok    800x600, a pitch with padding        1006592 bytes
+  ok    801x601, odd margins                 970994 bytes
+  ok    a full line, then a newline          622592 bytes
+  ok    a full line and one more             622592 bytes
+  ok    the last cell, no move yet           622592 bytes
+  ok    the last cell and one more           622592 bytes
+  ok    backspace                            622592 bytes
+  ok    UTF-8 and control bytes              622592 bytes
+  ok    noise, 1280x800                      2056192 bytes
+  ok    noise, 720x576                       837632 bytes
+  ok    320x200, no screen                   136192 bytes
+  ok    639x480, no screen                   621632 bytes
+  ok    640x399, no screen                   518912 bytes
+  ok    0x0, no screen                       8192 bytes
+  ok    1920x1080 at 3: 80 x 22              4155392 bytes
+  ok    1920x1080 at 4: 60 x 16, noise       4155392 bytes
+  ok    1920x1080 at 1: 80 x 25, small       4155392 bytes
+  ok    1280x720 at 2: 80 x 22               1851392 bytes
+  ok    2560x1440 at 5: 64 x 18              7380992 bytes
+  ok    801x601 at 7: 14 x 5, odd margins    1008256 bytes
+  ok    640x480 at 8: 10 x 3                 622592 bytes
+  ok    1920x1080 at 99 is at 8: 30 x 8      4155392 bytes
+  ok    640x400 at 6, a full line and the last cell 520192 bytes
+  ok    1920x1080, larger twice, then text   4155392 bytes
+  ok    1920x1080, smaller to 1 and no further 4155392 bytes
+  ok    1280x800, larger to 8 and no further 2056192 bytes
+  ok    640x480 at 3, smaller, larger, smaller 622592 bytes
+  ok    a stray pixel in the margin goes with a size 622592 bytes
+  ok    320x200, no screen, a size asked     136192 bytes
+  ok    640x480, a character paints its cell only 622592 bytes
+  ok    640x480, a move paints the text only 622592 bytes
+  ok    1920x1080, a character paints its cell only 4155392 bytes
+  ok    1920x1080, a move paints the text only 4155392 bytes
+== the fan's speed (fan.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    as the firmware leaves it    0 looks
+  ok    no fan                       5 looks
+  ok    a fan                        5 looks
+  ok    it stops and starts          13 looks
+  ok    between two looks            10 looks
+  ok    the curve, a second apart    22 looks
+  ok    the curve, from the top      22 looks
+  ok    once a second                10 looks
+  ok    the first look, at time 0    2 looks
+  ok    a long time on               3 looks
+  ok    at random, 0                 500 looks
+  ok    at random, 1                 500 looks
+  ok    at random, 2                 500 looks
+  ok    at random, 3                 500 looks
+  ok    as the firmware leaves it    0 looks
+  ok    no fan                       5 looks
+  ok    a fan                        5 looks
+  ok    it stops and starts          13 looks
+  ok    between two looks            10 looks
+  ok    the curve, a second apart    22 looks
+  ok    the curve, from the top      22 looks
+  ok    once a second                10 looks
+  ok    the first look, at time 0    2 looks
+  ok    a long time on               3 looks
+  ok    at random, 0                 500 looks
+  ok    at random, 1                 500 looks
+  ok    at random, 2                 500 looks
+  ok    at random, 3                 500 looks
+== the LLM port's frames, with bytes lost (serial.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    nothing                        3 words, 11 bytes sent, 1 frames
+  ok    every frame, idle              8242 words, 226 bytes sent, 16 frames
+  ok    every frame, busy              8242 words, 131 bytes sent, 16 frames
+  ok    every frame, a byte a poll     340 words, 98 bytes sent, 9 frames
+  ok    frames that fail               24054 words, 139 bytes sent, 17 frames
+  ok    one poll, many frames          195 words, 117 bytes sent, 11 frames
+  ok    one busy poll, 16 frames and more 569 words, 1014 bytes sent, 126 frames
+  ok    a generation's poll            566 words, 589 bytes sent, 47 frames
+  ok    bytes lost in a frame          2083 words, 54 bytes sent, 6 frames
+  ok    lost, and its zero with them   2085 words, 62 bytes sent, 7 frames
+  ok    lost, then a zero first        528 words, 38 bytes sent, 4 frames
+  ok    lost before a zero             39 words, 65 bytes sent, 7 frames
+  ok    lost between two frames        45 words, 76 bytes sent, 8 frames
+  ok    lost after too many bytes      3083 words, 46 bytes sent, 5 frames
+  ok    lost at the last byte that fits 2077 words, 38 bytes sent, 4 frames
+  ok    lost, and then nothing         59 words, 38 bytes sent, 4 frames
+  ok    lost, nothing, then a zero first 60 words, 38 bytes sent, 4 frames
+  ok    lost in a generation's poll    178 words, 215 bytes sent, 15 frames
+  ok    lost with nothing collected    29 words, 54 bytes sent, 6 frames
+  ok    lost at every byte             72 words, 203 bytes sent, 25 frames
+  ok    a UART of 32 bytes, 0          227514 words, 2354 bytes sent, 241 frames
+  ok    a UART of 32 bytes, 1          148456 words, 4636 bytes sent, 564 frames
+  ok    a UART of 32 bytes, 2          61615 words, 6428 bytes sent, 797 frames
+  ok    a UART of 32 bytes, 3          59456 words, 6551 bytes sent, 812 frames
+  ok    a UART of 32 bytes, 4          43295 words, 7331 bytes sent, 916 frames
+  ok    a UART of 32 bytes, 5          30580 words, 6986 bytes sent, 870 frames
+  ok    words at random, 0             60000 words, 23187 bytes sent, 2898 frames
+  ok    words at random, 1             60000 words, 31043 bytes sent, 3880 frames
+  ok    words at random, 2             60000 words, 109155 bytes sent, 13644 frames
+  ok    nothing                        3 words, 11 bytes sent, 1 frames
+  ok    every frame, idle              8242 words, 226 bytes sent, 16 frames
+  ok    every frame, busy              8242 words, 131 bytes sent, 16 frames
+  ok    every frame, a byte a poll     340 words, 98 bytes sent, 9 frames
+  ok    frames that fail               24054 words, 139 bytes sent, 17 frames
+  ok    one poll, many frames          195 words, 117 bytes sent, 11 frames
+  ok    one busy poll, 16 frames and more 569 words, 1014 bytes sent, 126 frames
+  ok    a generation's poll            566 words, 589 bytes sent, 47 frames
+  ok    bytes lost in a frame          2083 words, 54 bytes sent, 6 frames
+  ok    lost, and its zero with them   2085 words, 62 bytes sent, 7 frames
+  ok    lost, then a zero first        528 words, 38 bytes sent, 4 frames
+  ok    lost before a zero             39 words, 65 bytes sent, 7 frames
+  ok    lost between two frames        45 words, 76 bytes sent, 8 frames
+  ok    lost after too many bytes      3083 words, 46 bytes sent, 5 frames
+  ok    lost at the last byte that fits 2077 words, 38 bytes sent, 4 frames
+  ok    lost, and then nothing         59 words, 38 bytes sent, 4 frames
+  ok    lost, nothing, then a zero first 60 words, 38 bytes sent, 4 frames
+  ok    lost in a generation's poll    178 words, 215 bytes sent, 15 frames
+  ok    lost with nothing collected    29 words, 54 bytes sent, 6 frames
+  ok    lost at every byte             72 words, 203 bytes sent, 25 frames
+  ok    a UART of 32 bytes, 0          227514 words, 2354 bytes sent, 241 frames
+  ok    a UART of 32 bytes, 1          148456 words, 4636 bytes sent, 564 frames
+  ok    a UART of 32 bytes, 2          61615 words, 6428 bytes sent, 797 frames
+  ok    a UART of 32 bytes, 3          59456 words, 6551 bytes sent, 812 frames
+  ok    a UART of 32 bytes, 4          43295 words, 7331 bytes sent, 916 frames
+  ok    a UART of 32 bytes, 5          30580 words, 6986 bytes sent, 870 frames
+  ok    words at random, 0             60000 words, 23187 bytes sent, 2898 frames
+  ok    words at random, 1             60000 words, 31043 bytes sent, 3880 frames
+  ok    words at random, 2             60000 words, 109155 bytes sent, 13644 frames
+== source checks
+  ok    no svc in engine/ or smp.s
+  ok    x18 unused
+  ok    nothing from the dropped list
+  ok    no absolute relocations
+== parity with llama.cpp's recording: the replies' bytes and tokens
+  ok    phase1-cache-64  threads=1  34 prompt, 64 generated tokens, 171 bytes
+  ok    phase1-cache-64  threads=2  34 prompt, 64 generated tokens, 171 bytes
+  ok    phase1-cache-64  threads=3  34 prompt, 64 generated tokens, 171 bytes
+  ok    phase1-cache-64  threads=4  34 prompt, 64 generated tokens, 171 bytes
+  ok    phase1-cache-64  threads=8  34 prompt, 64 generated tokens, 171 bytes
+  ok    en-concise-64    threads=1  25 prompt, 64 generated tokens, 305 bytes
+  ok    en-concise-64    threads=2  25 prompt, 64 generated tokens, 305 bytes
+  ok    en-concise-64    threads=3  25 prompt, 64 generated tokens, 305 bytes
+  ok    en-concise-64    threads=4  25 prompt, 64 generated tokens, 305 bytes
+  ok    en-concise-64    threads=8  25 prompt, 64 generated tokens, 305 bytes
+  ok    ru-utf8-64       threads=1  31 prompt, 64 generated tokens, 562 bytes
+  ok    ru-utf8-64       threads=2  31 prompt, 64 generated tokens, 562 bytes
+  ok    ru-utf8-64       threads=3  31 prompt, 64 generated tokens, 562 bytes
+  ok    ru-utf8-64       threads=4  31 prompt, 64 generated tokens, 562 bytes
+  ok    ru-utf8-64       threads=8  31 prompt, 64 generated tokens, 562 bytes
+  ok    logic-math-96    threads=1  39 prompt, 96 generated tokens, 324 bytes
+  ok    logic-math-96    threads=2  39 prompt, 96 generated tokens, 324 bytes
+  ok    logic-math-96    threads=3  39 prompt, 96 generated tokens, 324 bytes
+  ok    logic-math-96    threads=4  39 prompt, 96 generated tokens, 324 bytes
+  ok    logic-math-96    threads=8  39 prompt, 96 generated tokens, 324 bytes
+  ok    think-mode-192   threads=1  20 prompt, 192 generated tokens, 464 bytes
+  ok    think-mode-192   threads=2  20 prompt, 192 generated tokens, 464 bytes
+  ok    think-mode-192   threads=3  20 prompt, 192 generated tokens, 464 bytes
+  ok    think-mode-192   threads=4  20 prompt, 192 generated tokens, 464 bytes
+  ok    think-mode-192   threads=8  20 prompt, 192 generated tokens, 464 bytes
+  ok    numbers-48       threads=1  69 prompt, 48 generated tokens, 102 bytes
+  ok    numbers-48       threads=2  69 prompt, 48 generated tokens, 102 bytes
+  ok    numbers-48       threads=3  69 prompt, 48 generated tokens, 102 bytes
+  ok    numbers-48       threads=4  69 prompt, 48 generated tokens, 102 bytes
+  ok    numbers-48       threads=8  69 prompt, 48 generated tokens, 102 bytes
+  ok    long-prompt-32   threads=1  711 prompt, 32 generated tokens, 136 bytes
+  ok    long-prompt-32   threads=2  711 prompt, 32 generated tokens, 136 bytes
+  ok    long-prompt-32   threads=3  711 prompt, 32 generated tokens, 136 bytes
+  ok    long-prompt-32   threads=4  711 prompt, 32 generated tokens, 136 bytes
+  ok    long-prompt-32   threads=8  711 prompt, 32 generated tokens, 136 bytes
+  ok    the head's guesses   2090 made, 1490 the token that came
+  ok    text 1           40 prompt tokens, the oracle's
+  ok    text 2           39 prompt tokens, the oracle's
+  ok    text 3           75 prompt tokens, the oracle's
+  ok    text 4           46 prompt tokens, the oracle's
+== every logit llama.cpp's recording: the prompts, and the conversations to their last turn
+  ok    phase1-cache-64  threads=1  64 sets of logits, every bit the oracle's
+  ok    phase1-cache-64  threads=3  64 sets of logits, every bit the oracle's
+  ok    phase1-cache-64  threads=4  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=1  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=3  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=4  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=1  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=3  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=4  64 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=1  96 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=3  96 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=4  96 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=1  192 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=3  192 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=4  192 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=1  48 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=3  48 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=4  48 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=1  32 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=3  32 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=4  32 sets of logits, every bit the oracle's
+  ok    edit             threads=4  587 sets of logits to position 710, every bit the oracle's
+  ok    email            threads=4  431 sets of logits to position 514, every bit the oracle's
+  ok    maths            threads=4  893 sets of logits to position 1002, every bit the oracle's
+  ok    maths-think      threads=4  1609 sets of logits to position 1710, every bit the oracle's
+  ok    trip-full        threads=4  300 sets of logits to position 322, every bit the oracle's
+  ok    hash-full        threads=4  300 sets of logits to position 319, every bit the oracle's
+  ok    edit             threads=4  with two prompts taken back, the same logits
+  ok    email            threads=4  with two prompts taken back, the same logits
+rm build/engine-q35-0.8b-mtp/lfm3x.o build/engine-q35-0.8b-mtp/math.o build/engine-q35-0.8b-mtp/cpm5mm.o build/engine-q35-0.8b-mtp/tokenizer.o build/engine-q35-0.8b-mtp/q35.o build/engine-q35-0.8b-mtp/q35x.o
+exit 0
+
+--- make MODEL=q35-0.8b-mtp test-qemu
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 boot.s -o build/virt-q35-0.8b-mtp/boot.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 fdt.s -o build/virt-q35-0.8b-mtp/fdt.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 drivers.s -o build/virt-q35-0.8b-mtp/drivers.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 runtime.s -o build/virt-q35-0.8b-mtp/runtime.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 smp.s -o build/virt-q35-0.8b-mtp/smp.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 kernel.s -o build/virt-q35-0.8b-mtp/kernel.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 serial.s -o build/virt-q35-0.8b-mtp/serial.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/math.s -o build/virt-q35-0.8b-mtp/math.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/cpm5mm.s -o build/virt-q35-0.8b-mtp/cpm5mm.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/lfm3x.s -o build/virt-q35-0.8b-mtp/lfm3x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/q35x.s -o build/virt-q35-0.8b-mtp/q35x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/tokenizer.s -o build/virt-q35-0.8b-mtp/tokenizer.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/q35.s -o build/virt-q35-0.8b-mtp/q35.o
+ld -T link.ld --no-warn-rwx-segments build/virt-q35-0.8b-mtp/boot.o build/virt-q35-0.8b-mtp/fdt.o build/virt-q35-0.8b-mtp/drivers.o build/virt-q35-0.8b-mtp/runtime.o build/virt-q35-0.8b-mtp/smp.o build/virt-q35-0.8b-mtp/kernel.o build/virt-q35-0.8b-mtp/serial.o build/virt-q35-0.8b-mtp/math.o build/virt-q35-0.8b-mtp/cpm5mm.o build/virt-q35-0.8b-mtp/lfm3x.o build/virt-q35-0.8b-mtp/q35x.o build/virt-q35-0.8b-mtp/tokenizer.o build/virt-q35-0.8b-mtp/q35.o -o build/virt-q35-0.8b-mtp/image.elf
+objcopy -O binary build/virt-q35-0.8b-mtp/image.elf build/virt-q35-0.8b-mtp/image.img
+python3 tests/qemu.py --image build/virt-q35-0.8b-mtp/image.img --model models/qwen3.5-0.8b-mtp-q4_k_m.asmbin
+  ok    kvm-el1-1  batch    phase1-cache-64     2.0 s  
+  ok    kvm-el1-1  batch    en-concise-64       2.1 s  
+  ok    kvm-el1-1  batch    ru-utf8-64          2.3 s  
+  ok    kvm-el1-1  batch    logic-math-96       2.6 s  
+  ok    kvm-el1-1  batch    think-mode-192      3.7 s  
+  ok    kvm-el1-1  batch    numbers-48          1.7 s  
+  ok    kvm-el1-1  batch    long-prompt-32      4.6 s  
+  ok    kvm-el1-4  batch    phase1-cache-64     1.6 s  
+  ok    kvm-el1-4  batch    en-concise-64       1.3 s  
+  ok    kvm-el1-4  batch    ru-utf8-64          1.5 s  
+  ok    kvm-el1-4  batch    logic-math-96       1.5 s  
+  ok    kvm-el1-4  batch    think-mode-192      1.9 s  
+  ok    kvm-el1-4  batch    numbers-48          1.2 s  
+  ok    kvm-el1-4  batch    long-prompt-32      2.0 s  
+  ok    kvm-el1-4  session  3 turns, 4 commands     3.3 s  
+  ok    kvm-el1-4  chat     edit                4.9 s  4 turns, 577 tokens  
+  ok    kvm-el1-4  chat     email               3.6 s  4 turns, 421 tokens  
+  ok    kvm-el1-4  chat     maths               6.2 s  4 turns, 883 tokens  
+  ok    kvm-el1-4  chat     maths-think        10.7 s  4 turns, 1600 tokens  
+  ok    kvm-el1-4  chat     trip-full           1.5 s  1 turns, 118 tokens  
+  ok    kvm-el1-4  chat     hash-full           1.5 s  1 turns, 109 tokens  
+  ok    kvm-el1-4  errors   no model            0.0 s  
+  ok    kvm-el1-4  errors   664 MiB of RAM      0.6 s  
+  ok    kvm-el1-7  batch    en-concise-64       1.6 s  
+exit 0
+
+--- make MODEL=q35-0.8b-mtp test-serial
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 boot.s -o build/virt-llm-q35-0.8b-mtp/boot.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 fdt.s -o build/virt-llm-q35-0.8b-mtp/fdt.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 drivers.s -o build/virt-llm-q35-0.8b-mtp/drivers.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 runtime.s -o build/virt-llm-q35-0.8b-mtp/runtime.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 smp.s -o build/virt-llm-q35-0.8b-mtp/smp.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 kernel.s -o build/virt-llm-q35-0.8b-mtp/kernel.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1 serial.s -o build/virt-llm-q35-0.8b-mtp/serial.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/math.s -o build/virt-llm-q35-0.8b-mtp/math.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/cpm5mm.s -o build/virt-llm-q35-0.8b-mtp/cpm5mm.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/lfm3x.s -o build/virt-llm-q35-0.8b-mtp/lfm3x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/q35x.s -o build/virt-llm-q35-0.8b-mtp/q35x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/tokenizer.s -o build/virt-llm-q35-0.8b-mtp/tokenizer.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/q35.s -o build/virt-llm-q35-0.8b-mtp/q35.o
+ld -T link.ld --no-warn-rwx-segments build/virt-llm-q35-0.8b-mtp/boot.o build/virt-llm-q35-0.8b-mtp/fdt.o build/virt-llm-q35-0.8b-mtp/drivers.o build/virt-llm-q35-0.8b-mtp/runtime.o build/virt-llm-q35-0.8b-mtp/smp.o build/virt-llm-q35-0.8b-mtp/kernel.o build/virt-llm-q35-0.8b-mtp/serial.o build/virt-llm-q35-0.8b-mtp/math.o build/virt-llm-q35-0.8b-mtp/cpm5mm.o build/virt-llm-q35-0.8b-mtp/lfm3x.o build/virt-llm-q35-0.8b-mtp/q35x.o build/virt-llm-q35-0.8b-mtp/tokenizer.o build/virt-llm-q35-0.8b-mtp/q35.o -o build/virt-llm-q35-0.8b-mtp/image.elf
+objcopy -O binary build/virt-llm-q35-0.8b-mtp/image.elf build/virt-llm-q35-0.8b-mtp/image.img
+34324 build/virt-llm-q35-0.8b-mtp/image.img
+python3 tests/protocol.py --image build/virt-llm-q35-0.8b-mtp/image.img --model models/qwen3.5-0.8b-mtp-q4_k_m.asmbin
+qemu-system-aarch64: -chardev socket,id=llm,path=/tmp/llm-9s_qnmwc/s,server=on,wait=on: info: QEMU waiting for connection on: disconnected:unix:/tmp/llm-9s_qnmwc/s,server=on
+  ok    ready       0.0 s  protocol 1, 4 threads, context 2048
+  ok    parity      5.8 s  7 prompts match the oracle
+  ok    turns       1.4 s  follow-up, reset, default max_tokens, seeded sampling
+  ok    cancel      1.3 s  in decode after 4 tokens; in prefill after 0 and 192 prompt tokens
+  ok    host        1.3 s  BUSY in a reply, a damaged CANCEL in decode (5 tokens) and in prefill (96 prompt tokens, 0 generated), a damaged GENERATE, reset with cancel
+  ok    errors      9.1 s  5 bad frames, 6 bad types, 6 bad bodies, BUSY three times, largest request
+  ok    resync      0.3 s  zeros, garbage, a cut frame, 280 single-bit flips
+  ok    fuzz        8.9 s  400 rounds of bytes, 400 of frames (79 generations)
+  ok    soak       88.5 s  1000 requests in 88 s, no framing error
+qemu-system-aarch64: -chardev socket,id=llm,path=/tmp/llm-rxcbgvuf/s,server=on,wait=on: info: QEMU waiting for connection on: disconnected:unix:/tmp/llm-rxcbgvuf/s,server=on
+  ok    context     4.7 s  BUSY from the console's turn, takeover, CONTEXT_FULL after 3 turns at 60, stop reason 3
+  ok    modes       2.4 s  text: REPL on the port matches the oracle; off: silent
+exit 0
+
+--- make MODEL=q35-0.8b-mtp test-a76
+python3 tests/parity.py --run build/test-q35-0.8b-mtp/run --model models/qwen3.5-0.8b-mtp-q4_k_m.asmbin --threads 4 --prefix "qemu-aarch64 -cpu cortex-a76"
+  ok    phase1-cache-64  threads=4  34 prompt, 64 generated tokens, 171 bytes
+  ok    en-concise-64    threads=4  25 prompt, 64 generated tokens, 305 bytes
+  ok    ru-utf8-64       threads=4  31 prompt, 64 generated tokens, 562 bytes
+  ok    logic-math-96    threads=4  39 prompt, 96 generated tokens, 324 bytes
+  ok    think-mode-192   threads=4  20 prompt, 192 generated tokens, 464 bytes
+  ok    numbers-48       threads=4  69 prompt, 48 generated tokens, 102 bytes
+  ok    long-prompt-32   threads=4  711 prompt, 32 generated tokens, 136 bytes
+  ok    the head's guesses   418 made, 298 the token that came
+  ok    text 1           40 prompt tokens, the oracle's
+  ok    text 2           39 prompt tokens, the oracle's
+  ok    text 3           75 prompt tokens, the oracle's
+  ok    text 4           46 prompt tokens, the oracle's
+python3 tests/lfm3_record.py --verify --prompts --threads 4 --run build/test-q35-0.8b-mtp/run --model models/qwen3.5-0.8b-mtp-q4_k_m.asmbin --prefix "qemu-aarch64 -cpu cortex-a76"
+  ok    phase1-cache-64  threads=4  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=4  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=4  64 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=4  96 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=4  192 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=4  48 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=4  32 sets of logits, every bit the oracle's
+exit 0
+
+--- make MODEL=q35-2b test
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 tests/kt.s -o build/test-q35-2b/kt.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 engine/math.s -o build/engine-q35-2b/math.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-2b/math.o build/test-q35-2b/math.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 engine/cpm5mm.s -o build/engine-q35-2b/cpm5mm.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-2b/cpm5mm.o build/test-q35-2b/cpm5mm.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 engine/lfm3x.s -o build/engine-q35-2b/lfm3x.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-2b/lfm3x.o build/test-q35-2b/lfm3x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 engine/q35x.s -o build/engine-q35-2b/q35x.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-2b/q35x.o build/test-q35-2b/q35x.o
+ld -static build/test-q35-2b/kt.o build/test-q35-2b/math.o build/test-q35-2b/cpm5mm.o build/test-q35-2b/lfm3x.o build/test-q35-2b/q35x.o -o build/test-q35-2b/kt
+as -march=armv8.2-a+dotprod -I.  tests/run.s -o build/test-q35-2b/run.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 engine/tokenizer.s -o build/engine-q35-2b/tokenizer.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-2b/tokenizer.o build/test-q35-2b/tokenizer.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 engine/q35.s -o build/engine-q35-2b/q35.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-2b/q35.o build/test-q35-2b/q35.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 smp.s -o build/engine-q35-2b/smp.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-2b/smp.o build/test-q35-2b/smp.o
+ld -static --gc-sections build/test-q35-2b/run.o build/test-q35-2b/math.o build/test-q35-2b/cpm5mm.o build/test-q35-2b/lfm3x.o build/test-q35-2b/q35x.o build/test-q35-2b/tokenizer.o build/test-q35-2b/q35.o build/test-q35-2b/smp.o -o build/test-q35-2b/run
+as -march=armv8.2-a+dotprod -I. tests/card.s -o build/test-q35-2b/card.o
+as -march=armv8.2-a+dotprod -I. fat.s -o build/test-q35-2b/fat.o
+ld -static build/test-q35-2b/card.o build/test-q35-2b/fat.o -o build/test-q35-2b/card
+as -march=armv8.2-a+dotprod -I. tests/fb.s -o build/test-q35-2b/fb.o
+as -march=armv8.2-a+dotprod -I. fbcon.s -o build/test-q35-2b/fbcon.o
+ld -static build/test-q35-2b/fb.o build/test-q35-2b/fbcon.o -o build/test-q35-2b/fb
+as -march=armv8.2-a+dotprod -I. tests/rp1.s -o build/test-q35-2b/rp1.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_RPI5=1 fan.s -o build/test-q35-2b/fan.o
+ld -static build/test-q35-2b/rp1.o build/test-q35-2b/fan.o -o build/test-q35-2b/rp1
+as -march=armv8.2-a+dotprod -I. tests/ser.s -o build/test-q35-2b/ser.o
+as -march=armv8.2-a+dotprod -I. serial.s -o build/test-q35-2b/serial.o
+ld -static build/test-q35-2b/ser.o build/test-q35-2b/serial.o -o build/test-q35-2b/ser
+== kernel vectors, native
+  ok    fast_expf_avx2       expf4 (two calls): 3000 cases
+  ok    fast_expf_scalar     expf1: 2534 cases
+  ok    softmax_avx2         softmax: 342 cases
+  ok    vec_add_avx2         vec_add: 300 cases
+  ok    argmax_f32           argmax: 542 cases
+  ok    sample_top_p         sample_top_p: 327 cases
+== kernel vectors, qemu-aarch64 -cpu cortex-a76
+  ok    fast_expf_avx2       expf4 (two calls): 3000 cases
+  ok    fast_expf_scalar     expf1: 2534 cases
+  ok    softmax_avx2         softmax: 342 cases
+  ok    vec_add_avx2         vec_add: 300 cases
+  ok    argmax_f32           argmax: 542 cases
+  ok    sample_top_p         sample_top_p: 327 cases
+== Qwen3.5's routines against NumPy, native and qemu-aarch64 -cpu cortex-a76
+  ok    Qwen3.5's vector: 56 cases, every bit NumPy's
+  ok    Qwen3.5's 4-bit rows: 88 cases, every bit NumPy's
+  ok    Qwen3.5's 5-bit rows: 88 cases, every bit NumPy's
+  ok    Qwen3.5's 6-bit rows: 84 cases, every bit NumPy's
+  ok    Qwen3.5's 8-bit rows: 56 cases, every bit NumPy's
+  ok    Qwen3.5's embedding and rotation: 16 cases, every bit NumPy's
+  ok    Qwen3.5's attention: 7 cases, every bit NumPy's
+  ok    Qwen3.5's state: 8 cases, every bit NumPy's
+  ok    Qwen3.5's convolution, silu and length: 10 cases, every bit NumPy's
+  ok    Qwen3.5's gates and decay: 3 cases, every bit NumPy's
+  ok    Qwen3.5's vector: 56 cases, every bit NumPy's
+  ok    Qwen3.5's 4-bit rows: 88 cases, every bit NumPy's
+  ok    Qwen3.5's 5-bit rows: 88 cases, every bit NumPy's
+  ok    Qwen3.5's 6-bit rows: 84 cases, every bit NumPy's
+  ok    Qwen3.5's 8-bit rows: 56 cases, every bit NumPy's
+  ok    Qwen3.5's embedding and rotation: 16 cases, every bit NumPy's
+  ok    Qwen3.5's attention: 7 cases, every bit NumPy's
+  ok    Qwen3.5's state: 8 cases, every bit NumPy's
+  ok    Qwen3.5's convolution, silu and length: 10 cases, every bit NumPy's
+  ok    Qwen3.5's gates and decay: 3 cases, every bit NumPy's
+  ok    the shared exponential and gate: 1 cases, every bit NumPy's
+  ok    the shared norm, gated product and rotation: 10 cases, every bit NumPy's
+  ok    the shared attention: 15 cases, every bit NumPy's
+  ok    the shared exponential and gate: 1 cases, every bit NumPy's
+  ok    the shared norm, gated product and rotation: 10 cases, every bit NumPy's
+  ok    the shared attention: 15 cases, every bit NumPy's
+== the model's file from card images (fat.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    mbr, one piece               status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    mbr, as a card is sold       status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    gpt, three pieces            status 0, 300000 bytes, 9 reads, 1 starts, 1 stops
+  ok    gpt, its entries elsewhere   status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    directory in pieces          status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    a deleted one before it      status 0, 1000 bytes, 5 reads, 1 starts, 1 stops
+  ok    no file of the name          status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no room for the table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no room for the file         status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no sectors to a cluster      status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no sectors in a table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    a FAT16 volume               status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no partition table           status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    call 1 fails                 status 0, 300000 bytes, 5 reads, 2 starts, 1 stops
+  ok    call 2 fails                 status 0, 300000 bytes, 6 reads, 2 starts, 1 stops
+  ok    call 3 fails                 status 0, 300000 bytes, 7 reads, 2 starts, 1 stops
+  ok    call 4 fails                 status 0, 300000 bytes, 8 reads, 2 starts, 1 stops
+  ok    call 5 fails                 status 0, 300000 bytes, 9 reads, 2 starts, 1 stops
+  ok    call 6 fails                 status 0, 300000 bytes, 10 reads, 2 starts, 1 stops
+  ok    the last read and all after  status 1, 0 bytes, 5 reads, 2 starts, 1 stops
+  ok    every call fails             status 1, 0 bytes, 0 reads, 2 starts, 1 stops
+  ok    every call from the third    status 1, 0 bytes, 2 reads, 2 starts, 1 stops
+  ok    mbr, one piece               status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    mbr, as a card is sold       status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    gpt, three pieces            status 0, 300000 bytes, 9 reads, 1 starts, 1 stops
+  ok    gpt, its entries elsewhere   status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    directory in pieces          status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    a deleted one before it      status 0, 1000 bytes, 5 reads, 1 starts, 1 stops
+  ok    no file of the name          status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no room for the table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no room for the file         status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no sectors to a cluster      status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no sectors in a table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    a FAT16 volume               status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no partition table           status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    call 1 fails                 status 0, 300000 bytes, 5 reads, 2 starts, 1 stops
+  ok    call 2 fails                 status 0, 300000 bytes, 6 reads, 2 starts, 1 stops
+  ok    call 3 fails                 status 0, 300000 bytes, 7 reads, 2 starts, 1 stops
+  ok    call 4 fails                 status 0, 300000 bytes, 8 reads, 2 starts, 1 stops
+  ok    call 5 fails                 status 0, 300000 bytes, 9 reads, 2 starts, 1 stops
+  ok    call 6 fails                 status 0, 300000 bytes, 10 reads, 2 starts, 1 stops
+  ok    the last read and all after  status 1, 0 bytes, 5 reads, 2 starts, 1 stops
+  ok    every call fails             status 1, 0 bytes, 0 reads, 2 starts, 1 stops
+  ok    every call from the third    status 1, 0 bytes, 2 reads, 2 starts, 1 stops
+== the screen's pixels (fbcon.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    640x480, a line                      622592 bytes
+  ok    640x400, no margin                   520192 bytes
+  ok    1280x720, every character            1851392 bytes
+  ok    1280x800, twice the size             2056192 bytes
+  ok    1920x1080, text moving up            4155392 bytes
+  ok    800x600, a pitch with padding        1006592 bytes
+  ok    801x601, odd margins                 970994 bytes
+  ok    a full line, then a newline          622592 bytes
+  ok    a full line and one more             622592 bytes
+  ok    the last cell, no move yet           622592 bytes
+  ok    the last cell and one more           622592 bytes
+  ok    backspace                            622592 bytes
+  ok    UTF-8 and control bytes              622592 bytes
+  ok    noise, 1280x800                      2056192 bytes
+  ok    noise, 720x576                       837632 bytes
+  ok    320x200, no screen                   136192 bytes
+  ok    639x480, no screen                   621632 bytes
+  ok    640x399, no screen                   518912 bytes
+  ok    0x0, no screen                       8192 bytes
+  ok    1920x1080 at 3: 80 x 22              4155392 bytes
+  ok    1920x1080 at 4: 60 x 16, noise       4155392 bytes
+  ok    1920x1080 at 1: 80 x 25, small       4155392 bytes
+  ok    1280x720 at 2: 80 x 22               1851392 bytes
+  ok    2560x1440 at 5: 64 x 18              7380992 bytes
+  ok    801x601 at 7: 14 x 5, odd margins    1008256 bytes
+  ok    640x480 at 8: 10 x 3                 622592 bytes
+  ok    1920x1080 at 99 is at 8: 30 x 8      4155392 bytes
+  ok    640x400 at 6, a full line and the last cell 520192 bytes
+  ok    1920x1080, larger twice, then text   4155392 bytes
+  ok    1920x1080, smaller to 1 and no further 4155392 bytes
+  ok    1280x800, larger to 8 and no further 2056192 bytes
+  ok    640x480 at 3, smaller, larger, smaller 622592 bytes
+  ok    a stray pixel in the margin goes with a size 622592 bytes
+  ok    320x200, no screen, a size asked     136192 bytes
+  ok    640x480, a character paints its cell only 622592 bytes
+  ok    640x480, a move paints the text only 622592 bytes
+  ok    1920x1080, a character paints its cell only 4155392 bytes
+  ok    1920x1080, a move paints the text only 4155392 bytes
+  ok    640x480, a line                      622592 bytes
+  ok    640x400, no margin                   520192 bytes
+  ok    1280x720, every character            1851392 bytes
+  ok    1280x800, twice the size             2056192 bytes
+  ok    1920x1080, text moving up            4155392 bytes
+  ok    800x600, a pitch with padding        1006592 bytes
+  ok    801x601, odd margins                 970994 bytes
+  ok    a full line, then a newline          622592 bytes
+  ok    a full line and one more             622592 bytes
+  ok    the last cell, no move yet           622592 bytes
+  ok    the last cell and one more           622592 bytes
+  ok    backspace                            622592 bytes
+  ok    UTF-8 and control bytes              622592 bytes
+  ok    noise, 1280x800                      2056192 bytes
+  ok    noise, 720x576                       837632 bytes
+  ok    320x200, no screen                   136192 bytes
+  ok    639x480, no screen                   621632 bytes
+  ok    640x399, no screen                   518912 bytes
+  ok    0x0, no screen                       8192 bytes
+  ok    1920x1080 at 3: 80 x 22              4155392 bytes
+  ok    1920x1080 at 4: 60 x 16, noise       4155392 bytes
+  ok    1920x1080 at 1: 80 x 25, small       4155392 bytes
+  ok    1280x720 at 2: 80 x 22               1851392 bytes
+  ok    2560x1440 at 5: 64 x 18              7380992 bytes
+  ok    801x601 at 7: 14 x 5, odd margins    1008256 bytes
+  ok    640x480 at 8: 10 x 3                 622592 bytes
+  ok    1920x1080 at 99 is at 8: 30 x 8      4155392 bytes
+  ok    640x400 at 6, a full line and the last cell 520192 bytes
+  ok    1920x1080, larger twice, then text   4155392 bytes
+  ok    1920x1080, smaller to 1 and no further 4155392 bytes
+  ok    1280x800, larger to 8 and no further 2056192 bytes
+  ok    640x480 at 3, smaller, larger, smaller 622592 bytes
+  ok    a stray pixel in the margin goes with a size 622592 bytes
+  ok    320x200, no screen, a size asked     136192 bytes
+  ok    640x480, a character paints its cell only 622592 bytes
+  ok    640x480, a move paints the text only 622592 bytes
+  ok    1920x1080, a character paints its cell only 4155392 bytes
+  ok    1920x1080, a move paints the text only 4155392 bytes
+== the fan's speed (fan.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    as the firmware leaves it    0 looks
+  ok    no fan                       5 looks
+  ok    a fan                        5 looks
+  ok    it stops and starts          13 looks
+  ok    between two looks            10 looks
+  ok    the curve, a second apart    22 looks
+  ok    the curve, from the top      22 looks
+  ok    once a second                10 looks
+  ok    the first look, at time 0    2 looks
+  ok    a long time on               3 looks
+  ok    at random, 0                 500 looks
+  ok    at random, 1                 500 looks
+  ok    at random, 2                 500 looks
+  ok    at random, 3                 500 looks
+  ok    as the firmware leaves it    0 looks
+  ok    no fan                       5 looks
+  ok    a fan                        5 looks
+  ok    it stops and starts          13 looks
+  ok    between two looks            10 looks
+  ok    the curve, a second apart    22 looks
+  ok    the curve, from the top      22 looks
+  ok    once a second                10 looks
+  ok    the first look, at time 0    2 looks
+  ok    a long time on               3 looks
+  ok    at random, 0                 500 looks
+  ok    at random, 1                 500 looks
+  ok    at random, 2                 500 looks
+  ok    at random, 3                 500 looks
+== the LLM port's frames, with bytes lost (serial.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    nothing                        3 words, 11 bytes sent, 1 frames
+  ok    every frame, idle              8242 words, 226 bytes sent, 16 frames
+  ok    every frame, busy              8242 words, 131 bytes sent, 16 frames
+  ok    every frame, a byte a poll     340 words, 98 bytes sent, 9 frames
+  ok    frames that fail               24054 words, 139 bytes sent, 17 frames
+  ok    one poll, many frames          195 words, 117 bytes sent, 11 frames
+  ok    one busy poll, 16 frames and more 569 words, 1014 bytes sent, 126 frames
+  ok    a generation's poll            566 words, 589 bytes sent, 47 frames
+  ok    bytes lost in a frame          2083 words, 54 bytes sent, 6 frames
+  ok    lost, and its zero with them   2085 words, 62 bytes sent, 7 frames
+  ok    lost, then a zero first        528 words, 38 bytes sent, 4 frames
+  ok    lost before a zero             39 words, 65 bytes sent, 7 frames
+  ok    lost between two frames        45 words, 76 bytes sent, 8 frames
+  ok    lost after too many bytes      3083 words, 46 bytes sent, 5 frames
+  ok    lost at the last byte that fits 2077 words, 38 bytes sent, 4 frames
+  ok    lost, and then nothing         59 words, 38 bytes sent, 4 frames
+  ok    lost, nothing, then a zero first 60 words, 38 bytes sent, 4 frames
+  ok    lost in a generation's poll    178 words, 215 bytes sent, 15 frames
+  ok    lost with nothing collected    29 words, 54 bytes sent, 6 frames
+  ok    lost at every byte             72 words, 203 bytes sent, 25 frames
+  ok    a UART of 32 bytes, 0          227514 words, 2354 bytes sent, 241 frames
+  ok    a UART of 32 bytes, 1          148456 words, 4636 bytes sent, 564 frames
+  ok    a UART of 32 bytes, 2          61615 words, 6428 bytes sent, 797 frames
+  ok    a UART of 32 bytes, 3          59456 words, 6551 bytes sent, 812 frames
+  ok    a UART of 32 bytes, 4          43295 words, 7331 bytes sent, 916 frames
+  ok    a UART of 32 bytes, 5          30580 words, 6986 bytes sent, 870 frames
+  ok    words at random, 0             60000 words, 23187 bytes sent, 2898 frames
+  ok    words at random, 1             60000 words, 31043 bytes sent, 3880 frames
+  ok    words at random, 2             60000 words, 109155 bytes sent, 13644 frames
+  ok    nothing                        3 words, 11 bytes sent, 1 frames
+  ok    every frame, idle              8242 words, 226 bytes sent, 16 frames
+  ok    every frame, busy              8242 words, 131 bytes sent, 16 frames
+  ok    every frame, a byte a poll     340 words, 98 bytes sent, 9 frames
+  ok    frames that fail               24054 words, 139 bytes sent, 17 frames
+  ok    one poll, many frames          195 words, 117 bytes sent, 11 frames
+  ok    one busy poll, 16 frames and more 569 words, 1014 bytes sent, 126 frames
+  ok    a generation's poll            566 words, 589 bytes sent, 47 frames
+  ok    bytes lost in a frame          2083 words, 54 bytes sent, 6 frames
+  ok    lost, and its zero with them   2085 words, 62 bytes sent, 7 frames
+  ok    lost, then a zero first        528 words, 38 bytes sent, 4 frames
+  ok    lost before a zero             39 words, 65 bytes sent, 7 frames
+  ok    lost between two frames        45 words, 76 bytes sent, 8 frames
+  ok    lost after too many bytes      3083 words, 46 bytes sent, 5 frames
+  ok    lost at the last byte that fits 2077 words, 38 bytes sent, 4 frames
+  ok    lost, and then nothing         59 words, 38 bytes sent, 4 frames
+  ok    lost, nothing, then a zero first 60 words, 38 bytes sent, 4 frames
+  ok    lost in a generation's poll    178 words, 215 bytes sent, 15 frames
+  ok    lost with nothing collected    29 words, 54 bytes sent, 6 frames
+  ok    lost at every byte             72 words, 203 bytes sent, 25 frames
+  ok    a UART of 32 bytes, 0          227514 words, 2354 bytes sent, 241 frames
+  ok    a UART of 32 bytes, 1          148456 words, 4636 bytes sent, 564 frames
+  ok    a UART of 32 bytes, 2          61615 words, 6428 bytes sent, 797 frames
+  ok    a UART of 32 bytes, 3          59456 words, 6551 bytes sent, 812 frames
+  ok    a UART of 32 bytes, 4          43295 words, 7331 bytes sent, 916 frames
+  ok    a UART of 32 bytes, 5          30580 words, 6986 bytes sent, 870 frames
+  ok    words at random, 0             60000 words, 23187 bytes sent, 2898 frames
+  ok    words at random, 1             60000 words, 31043 bytes sent, 3880 frames
+  ok    words at random, 2             60000 words, 109155 bytes sent, 13644 frames
+== source checks
+  ok    no svc in engine/ or smp.s
+  ok    x18 unused
+  ok    nothing from the dropped list
+  ok    no absolute relocations
+== parity with llama.cpp's recording: the replies' bytes and tokens
+  ok    phase1-cache-64  threads=1  34 prompt, 64 generated tokens, 308 bytes
+  ok    phase1-cache-64  threads=2  34 prompt, 64 generated tokens, 308 bytes
+  ok    phase1-cache-64  threads=3  34 prompt, 64 generated tokens, 308 bytes
+  ok    phase1-cache-64  threads=4  34 prompt, 64 generated tokens, 308 bytes
+  ok    phase1-cache-64  threads=8  34 prompt, 64 generated tokens, 308 bytes
+  ok    en-concise-64    threads=1  25 prompt, 64 generated tokens, 343 bytes
+  ok    en-concise-64    threads=2  25 prompt, 64 generated tokens, 343 bytes
+  ok    en-concise-64    threads=3  25 prompt, 64 generated tokens, 343 bytes
+  ok    en-concise-64    threads=4  25 prompt, 64 generated tokens, 343 bytes
+  ok    en-concise-64    threads=8  25 prompt, 64 generated tokens, 343 bytes
+  ok    ru-utf8-64       threads=1  31 prompt, 57 generated tokens, 481 bytes
+  ok    ru-utf8-64       threads=2  31 prompt, 57 generated tokens, 481 bytes
+  ok    ru-utf8-64       threads=3  31 prompt, 57 generated tokens, 481 bytes
+  ok    ru-utf8-64       threads=4  31 prompt, 57 generated tokens, 481 bytes
+  ok    ru-utf8-64       threads=8  31 prompt, 57 generated tokens, 481 bytes
+  ok    logic-math-96    threads=1  39 prompt, 96 generated tokens, 335 bytes
+  ok    logic-math-96    threads=2  39 prompt, 96 generated tokens, 335 bytes
+  ok    logic-math-96    threads=3  39 prompt, 96 generated tokens, 335 bytes
+  ok    logic-math-96    threads=4  39 prompt, 96 generated tokens, 335 bytes
+  ok    logic-math-96    threads=8  39 prompt, 96 generated tokens, 335 bytes
+  ok    think-mode-192   threads=1  20 prompt, 192 generated tokens, 494 bytes
+  ok    think-mode-192   threads=2  20 prompt, 192 generated tokens, 494 bytes
+  ok    think-mode-192   threads=3  20 prompt, 192 generated tokens, 494 bytes
+  ok    think-mode-192   threads=4  20 prompt, 192 generated tokens, 494 bytes
+  ok    think-mode-192   threads=8  20 prompt, 192 generated tokens, 494 bytes
+  ok    numbers-48       threads=1  69 prompt, 48 generated tokens, 123 bytes
+  ok    numbers-48       threads=2  69 prompt, 48 generated tokens, 123 bytes
+  ok    numbers-48       threads=3  69 prompt, 48 generated tokens, 123 bytes
+  ok    numbers-48       threads=4  69 prompt, 48 generated tokens, 123 bytes
+  ok    numbers-48       threads=8  69 prompt, 48 generated tokens, 123 bytes
+  ok    long-prompt-32   threads=1  711 prompt, 32 generated tokens, 146 bytes
+  ok    long-prompt-32   threads=2  711 prompt, 32 generated tokens, 146 bytes
+  ok    long-prompt-32   threads=3  711 prompt, 32 generated tokens, 146 bytes
+  ok    long-prompt-32   threads=4  711 prompt, 32 generated tokens, 146 bytes
+  ok    long-prompt-32   threads=8  711 prompt, 32 generated tokens, 146 bytes
+  ok    text 1           40 prompt tokens, the oracle's
+  ok    text 2           39 prompt tokens, the oracle's
+  ok    text 3           75 prompt tokens, the oracle's
+  ok    text 4           46 prompt tokens, the oracle's
+== every logit llama.cpp's recording: the prompts, and the conversations to their last turn
+  ok    phase1-cache-64  threads=1  64 sets of logits, every bit the oracle's
+  ok    phase1-cache-64  threads=3  64 sets of logits, every bit the oracle's
+  ok    phase1-cache-64  threads=4  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=1  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=3  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=4  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=1  58 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=3  58 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=4  58 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=1  96 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=3  96 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=4  96 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=1  192 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=3  192 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=4  192 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=1  48 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=3  48 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=4  48 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=1  32 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=3  32 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=4  32 sets of logits, every bit the oracle's
+  ok    edit             threads=4  765 sets of logits to position 888, every bit the oracle's
+  ok    email            threads=4  519 sets of logits to position 602, every bit the oracle's
+  ok    maths            threads=4  909 sets of logits to position 1018, every bit the oracle's
+  ok    maths-think      threads=4  1609 sets of logits to position 1710, every bit the oracle's
+  ok    trip-full        threads=4  300 sets of logits to position 322, every bit the oracle's
+  ok    hash-full        threads=4  300 sets of logits to position 319, every bit the oracle's
+  ok    edit             threads=4  with two prompts taken back, the same logits
+  ok    email            threads=4  with two prompts taken back, the same logits
+rm build/engine-q35-2b/math.o build/engine-q35-2b/q35.o build/engine-q35-2b/lfm3x.o build/engine-q35-2b/tokenizer.o build/engine-q35-2b/q35x.o build/engine-q35-2b/cpm5mm.o
+exit 0
+
+--- make MODEL=q35-2b test-qemu
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 boot.s -o build/virt-q35-2b/boot.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 fdt.s -o build/virt-q35-2b/fdt.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 drivers.s -o build/virt-q35-2b/drivers.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 runtime.s -o build/virt-q35-2b/runtime.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 smp.s -o build/virt-q35-2b/smp.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 kernel.s -o build/virt-q35-2b/kernel.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 serial.s -o build/virt-q35-2b/serial.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1  --defsym EXACT=0 engine/math.s -o build/virt-q35-2b/math.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1  --defsym EXACT=0 engine/cpm5mm.s -o build/virt-q35-2b/cpm5mm.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1  --defsym EXACT=0 engine/lfm3x.s -o build/virt-q35-2b/lfm3x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1  --defsym EXACT=0 engine/q35x.s -o build/virt-q35-2b/q35x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1  --defsym EXACT=0 engine/tokenizer.s -o build/virt-q35-2b/tokenizer.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1  --defsym EXACT=0 engine/q35.s -o build/virt-q35-2b/q35.o
+ld -T link.ld --no-warn-rwx-segments build/virt-q35-2b/boot.o build/virt-q35-2b/fdt.o build/virt-q35-2b/drivers.o build/virt-q35-2b/runtime.o build/virt-q35-2b/smp.o build/virt-q35-2b/kernel.o build/virt-q35-2b/serial.o build/virt-q35-2b/math.o build/virt-q35-2b/cpm5mm.o build/virt-q35-2b/lfm3x.o build/virt-q35-2b/q35x.o build/virt-q35-2b/tokenizer.o build/virt-q35-2b/q35.o -o build/virt-q35-2b/image.elf
+objcopy -O binary build/virt-q35-2b/image.elf build/virt-q35-2b/image.img
+python3 tests/qemu.py --image build/virt-q35-2b/image.img --model models/qwen3.5-2b-q4_k_m.asmbin
+  ok    kvm-el1-1  batch    phase1-cache-64     5.8 s  
+  ok    kvm-el1-1  batch    en-concise-64       4.8 s  
+  ok    kvm-el1-1  batch    ru-utf8-64          4.6 s  
+  ok    kvm-el1-1  batch    logic-math-96       6.8 s  
+  ok    kvm-el1-1  batch    think-mode-192     11.8 s  
+  ok    kvm-el1-1  batch    numbers-48          4.4 s  
+  ok    kvm-el1-1  batch    long-prompt-32     10.4 s  
+  ok    kvm-el1-4  batch    phase1-cache-64     2.9 s  
+  ok    kvm-el1-4  batch    en-concise-64       3.0 s  
+  ok    kvm-el1-4  batch    ru-utf8-64          2.8 s  
+  ok    kvm-el1-4  batch    logic-math-96       3.9 s  
+  ok    kvm-el1-4  batch    think-mode-192      6.0 s  
+  ok    kvm-el1-4  batch    numbers-48          2.6 s  
+  ok    kvm-el1-4  batch    long-prompt-32      4.1 s  
+  ok    kvm-el1-4  session  3 turns, 4 commands    11.1 s  
+  ok    kvm-el1-4  chat     edit               19.5 s  4 turns, 755 tokens  
+  ok    kvm-el1-4  chat     email              16.6 s  4 turns, 509 tokens  
+  ok    kvm-el1-4  chat     maths              47.2 s  4 turns, 899 tokens  
+  ok    kvm-el1-4  chat     maths-think        50.5 s  4 turns, 1600 tokens  
+  ok    kvm-el1-4  chat     trip-full           4.6 s  1 turns, 118 tokens  
+  ok    kvm-el1-4  chat     hash-full           4.0 s  1 turns, 109 tokens  
+  ok    kvm-el1-4  errors   no model            0.0 s  
+  ok    kvm-el1-4  errors   1360 MiB of RAM     1.1 s  
+  ok    kvm-el1-7  batch    en-concise-64       3.1 s  
+exit 0
+
+--- make MODEL=q35-2b test-serial
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 boot.s -o build/virt-llm-q35-2b/boot.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 fdt.s -o build/virt-llm-q35-2b/fdt.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 drivers.s -o build/virt-llm-q35-2b/drivers.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 runtime.s -o build/virt-llm-q35-2b/runtime.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 smp.s -o build/virt-llm-q35-2b/smp.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 kernel.s -o build/virt-llm-q35-2b/kernel.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 serial.s -o build/virt-llm-q35-2b/serial.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1  --defsym EXACT=0 engine/math.s -o build/virt-llm-q35-2b/math.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1  --defsym EXACT=0 engine/cpm5mm.s -o build/virt-llm-q35-2b/cpm5mm.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1  --defsym EXACT=0 engine/lfm3x.s -o build/virt-llm-q35-2b/lfm3x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1  --defsym EXACT=0 engine/q35x.s -o build/virt-llm-q35-2b/q35x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1  --defsym EXACT=0 engine/tokenizer.s -o build/virt-llm-q35-2b/tokenizer.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1  --defsym EXACT=0 engine/q35.s -o build/virt-llm-q35-2b/q35.o
+ld -T link.ld --no-warn-rwx-segments build/virt-llm-q35-2b/boot.o build/virt-llm-q35-2b/fdt.o build/virt-llm-q35-2b/drivers.o build/virt-llm-q35-2b/runtime.o build/virt-llm-q35-2b/smp.o build/virt-llm-q35-2b/kernel.o build/virt-llm-q35-2b/serial.o build/virt-llm-q35-2b/math.o build/virt-llm-q35-2b/cpm5mm.o build/virt-llm-q35-2b/lfm3x.o build/virt-llm-q35-2b/q35x.o build/virt-llm-q35-2b/tokenizer.o build/virt-llm-q35-2b/q35.o -o build/virt-llm-q35-2b/image.elf
+objcopy -O binary build/virt-llm-q35-2b/image.elf build/virt-llm-q35-2b/image.img
+32292 build/virt-llm-q35-2b/image.img
+python3 tests/protocol.py --image build/virt-llm-q35-2b/image.img --model models/qwen3.5-2b-q4_k_m.asmbin
+qemu-system-aarch64: -chardev socket,id=llm,path=/tmp/llm-s1j32urj/s,server=on,wait=on: info: QEMU waiting for connection on: disconnected:unix:/tmp/llm-s1j32urj/s,server=on
+  ok    ready       0.0 s  protocol 1, 4 threads, context 2048
+  ok    parity     20.5 s  7 prompts match the oracle
+  ok    turns       5.0 s  follow-up, reset, default max_tokens, seeded sampling
+  ok    cancel      4.1 s  in decode after 4 tokens; in prefill after 0 and 96 prompt tokens
+  ok    host        4.0 s  BUSY in a reply, a damaged CANCEL in decode (5 tokens) and in prefill (96 prompt tokens, 0 generated), a damaged GENERATE, reset with cancel
+  ok    errors     29.6 s  5 bad frames, 6 bad types, 6 bad bodies, BUSY three times, largest request
+  ok    resync      0.4 s  zeros, garbage, a cut frame, 280 single-bit flips
+  ok    fuzz       20.5 s  400 rounds of bytes, 400 of frames (79 generations)
+  ok    soak      199.5 s  1000 requests in 199 s, no framing error
+qemu-system-aarch64: -chardev socket,id=llm,path=/tmp/llm-8jhoieza/s,server=on,wait=on: info: QEMU waiting for connection on: disconnected:unix:/tmp/llm-8jhoieza/s,server=on
+  ok    context     7.9 s  BUSY from the console's turn, takeover, CONTEXT_FULL after 3 turns at 60, stop reason 3
+  ok    modes       4.6 s  text: REPL on the port matches the oracle; off: silent
+exit 0
+
+--- make MODEL=q35-2b test-a76
+python3 tests/parity.py --run build/test-q35-2b/run --model models/qwen3.5-2b-q4_k_m.asmbin --threads 4 --prefix "qemu-aarch64 -cpu cortex-a76"
+  ok    phase1-cache-64  threads=4  34 prompt, 64 generated tokens, 308 bytes
+  ok    en-concise-64    threads=4  25 prompt, 64 generated tokens, 343 bytes
+  ok    ru-utf8-64       threads=4  31 prompt, 57 generated tokens, 481 bytes
+  ok    logic-math-96    threads=4  39 prompt, 96 generated tokens, 335 bytes
+  ok    think-mode-192   threads=4  20 prompt, 192 generated tokens, 494 bytes
+  ok    numbers-48       threads=4  69 prompt, 48 generated tokens, 123 bytes
+  ok    long-prompt-32   threads=4  711 prompt, 32 generated tokens, 146 bytes
+  ok    text 1           40 prompt tokens, the oracle's
+  ok    text 2           39 prompt tokens, the oracle's
+  ok    text 3           75 prompt tokens, the oracle's
+  ok    text 4           46 prompt tokens, the oracle's
+python3 tests/lfm3_record.py --verify --prompts --threads 4 --run build/test-q35-2b/run --model models/qwen3.5-2b-q4_k_m.asmbin --prefix "qemu-aarch64 -cpu cortex-a76"
+  ok    phase1-cache-64  threads=4  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=4  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=4  58 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=4  96 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=4  192 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=4  48 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=4  32 sets of logits, every bit the oracle's
+exit 0
+
+--- make MODEL=q35-2b-mtp test
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 tests/kt.s -o build/test-q35-2b-mtp/kt.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 engine/math.s -o build/engine-q35-2b-mtp/math.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-2b-mtp/math.o build/test-q35-2b-mtp/math.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 engine/cpm5mm.s -o build/engine-q35-2b-mtp/cpm5mm.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-2b-mtp/cpm5mm.o build/test-q35-2b-mtp/cpm5mm.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 engine/lfm3x.s -o build/engine-q35-2b-mtp/lfm3x.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-2b-mtp/lfm3x.o build/test-q35-2b-mtp/lfm3x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 engine/q35x.s -o build/engine-q35-2b-mtp/q35x.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-2b-mtp/q35x.o build/test-q35-2b-mtp/q35x.o
+ld -static build/test-q35-2b-mtp/kt.o build/test-q35-2b-mtp/math.o build/test-q35-2b-mtp/cpm5mm.o build/test-q35-2b-mtp/lfm3x.o build/test-q35-2b-mtp/q35x.o -o build/test-q35-2b-mtp/kt
+as -march=armv8.2-a+dotprod -I. --defsym Q35_MTP=1 tests/run.s -o build/test-q35-2b-mtp/run.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 engine/tokenizer.s -o build/engine-q35-2b-mtp/tokenizer.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-2b-mtp/tokenizer.o build/test-q35-2b-mtp/tokenizer.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 engine/q35.s -o build/engine-q35-2b-mtp/q35.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-2b-mtp/q35.o build/test-q35-2b-mtp/q35.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 smp.s -o build/engine-q35-2b-mtp/smp.o
+objcopy --globalize-symbol=expf4 --globalize-symbol=expf1 --globalize-symbol=sincos64 --globalize-symbol=log64 --globalize-symbol=exp64 --globalize-symbol=g_xq --globalize-symbol=g_pool --globalize-symbol=g_h2l --globalize-symbol=ll_expf build/engine-q35-2b-mtp/smp.o build/test-q35-2b-mtp/smp.o
+ld -static --gc-sections build/test-q35-2b-mtp/run.o build/test-q35-2b-mtp/math.o build/test-q35-2b-mtp/cpm5mm.o build/test-q35-2b-mtp/lfm3x.o build/test-q35-2b-mtp/q35x.o build/test-q35-2b-mtp/tokenizer.o build/test-q35-2b-mtp/q35.o build/test-q35-2b-mtp/smp.o -o build/test-q35-2b-mtp/run
+as -march=armv8.2-a+dotprod -I. tests/card.s -o build/test-q35-2b-mtp/card.o
+as -march=armv8.2-a+dotprod -I. fat.s -o build/test-q35-2b-mtp/fat.o
+ld -static build/test-q35-2b-mtp/card.o build/test-q35-2b-mtp/fat.o -o build/test-q35-2b-mtp/card
+as -march=armv8.2-a+dotprod -I. tests/fb.s -o build/test-q35-2b-mtp/fb.o
+as -march=armv8.2-a+dotprod -I. fbcon.s -o build/test-q35-2b-mtp/fbcon.o
+ld -static build/test-q35-2b-mtp/fb.o build/test-q35-2b-mtp/fbcon.o -o build/test-q35-2b-mtp/fb
+as -march=armv8.2-a+dotprod -I. tests/rp1.s -o build/test-q35-2b-mtp/rp1.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_RPI5=1 fan.s -o build/test-q35-2b-mtp/fan.o
+ld -static build/test-q35-2b-mtp/rp1.o build/test-q35-2b-mtp/fan.o -o build/test-q35-2b-mtp/rp1
+as -march=armv8.2-a+dotprod -I. tests/ser.s -o build/test-q35-2b-mtp/ser.o
+as -march=armv8.2-a+dotprod -I. serial.s -o build/test-q35-2b-mtp/serial.o
+ld -static build/test-q35-2b-mtp/ser.o build/test-q35-2b-mtp/serial.o -o build/test-q35-2b-mtp/ser
+== kernel vectors, native
+  ok    fast_expf_avx2       expf4 (two calls): 3000 cases
+  ok    fast_expf_scalar     expf1: 2534 cases
+  ok    softmax_avx2         softmax: 342 cases
+  ok    vec_add_avx2         vec_add: 300 cases
+  ok    argmax_f32           argmax: 542 cases
+  ok    sample_top_p         sample_top_p: 327 cases
+== kernel vectors, qemu-aarch64 -cpu cortex-a76
+  ok    fast_expf_avx2       expf4 (two calls): 3000 cases
+  ok    fast_expf_scalar     expf1: 2534 cases
+  ok    softmax_avx2         softmax: 342 cases
+  ok    vec_add_avx2         vec_add: 300 cases
+  ok    argmax_f32           argmax: 542 cases
+  ok    sample_top_p         sample_top_p: 327 cases
+== Qwen3.5's routines against NumPy, native and qemu-aarch64 -cpu cortex-a76
+  ok    Qwen3.5's vector: 56 cases, every bit NumPy's
+  ok    Qwen3.5's 4-bit rows: 88 cases, every bit NumPy's
+  ok    Qwen3.5's 5-bit rows: 88 cases, every bit NumPy's
+  ok    Qwen3.5's 6-bit rows: 84 cases, every bit NumPy's
+  ok    Qwen3.5's rows of floats: 56 cases, every bit NumPy's
+  ok    Qwen3.5's the head's first matrix: 70 cases, every bit NumPy's
+  ok    Qwen3.5's embedding and rotation: 16 cases, every bit NumPy's
+  ok    Qwen3.5's attention: 7 cases, every bit NumPy's
+  ok    Qwen3.5's state: 8 cases, every bit NumPy's
+  ok    Qwen3.5's convolution, silu and length: 10 cases, every bit NumPy's
+  ok    Qwen3.5's gates and decay: 3 cases, every bit NumPy's
+  ok    Qwen3.5's vector: 56 cases, every bit NumPy's
+  ok    Qwen3.5's 4-bit rows: 88 cases, every bit NumPy's
+  ok    Qwen3.5's 5-bit rows: 88 cases, every bit NumPy's
+  ok    Qwen3.5's 6-bit rows: 84 cases, every bit NumPy's
+  ok    Qwen3.5's rows of floats: 56 cases, every bit NumPy's
+  ok    Qwen3.5's the head's first matrix: 70 cases, every bit NumPy's
+  ok    Qwen3.5's embedding and rotation: 16 cases, every bit NumPy's
+  ok    Qwen3.5's attention: 7 cases, every bit NumPy's
+  ok    Qwen3.5's state: 8 cases, every bit NumPy's
+  ok    Qwen3.5's convolution, silu and length: 10 cases, every bit NumPy's
+  ok    Qwen3.5's gates and decay: 3 cases, every bit NumPy's
+  ok    the shared exponential and gate: 1 cases, every bit NumPy's
+  ok    the shared norm, gated product and rotation: 10 cases, every bit NumPy's
+  ok    the shared attention: 15 cases, every bit NumPy's
+  ok    the shared exponential and gate: 1 cases, every bit NumPy's
+  ok    the shared norm, gated product and rotation: 10 cases, every bit NumPy's
+  ok    the shared attention: 15 cases, every bit NumPy's
+== the model's file from card images (fat.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    mbr, one piece               status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    mbr, as a card is sold       status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    gpt, three pieces            status 0, 300000 bytes, 9 reads, 1 starts, 1 stops
+  ok    gpt, its entries elsewhere   status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    directory in pieces          status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    a deleted one before it      status 0, 1000 bytes, 5 reads, 1 starts, 1 stops
+  ok    no file of the name          status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no room for the table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no room for the file         status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no sectors to a cluster      status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no sectors in a table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    a FAT16 volume               status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no partition table           status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    call 1 fails                 status 0, 300000 bytes, 5 reads, 2 starts, 1 stops
+  ok    call 2 fails                 status 0, 300000 bytes, 6 reads, 2 starts, 1 stops
+  ok    call 3 fails                 status 0, 300000 bytes, 7 reads, 2 starts, 1 stops
+  ok    call 4 fails                 status 0, 300000 bytes, 8 reads, 2 starts, 1 stops
+  ok    call 5 fails                 status 0, 300000 bytes, 9 reads, 2 starts, 1 stops
+  ok    call 6 fails                 status 0, 300000 bytes, 10 reads, 2 starts, 1 stops
+  ok    the last read and all after  status 1, 0 bytes, 5 reads, 2 starts, 1 stops
+  ok    every call fails             status 1, 0 bytes, 0 reads, 2 starts, 1 stops
+  ok    every call from the third    status 1, 0 bytes, 2 reads, 2 starts, 1 stops
+  ok    mbr, one piece               status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    mbr, as a card is sold       status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    gpt, three pieces            status 0, 300000 bytes, 9 reads, 1 starts, 1 stops
+  ok    gpt, its entries elsewhere   status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    directory in pieces          status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    a deleted one before it      status 0, 1000 bytes, 5 reads, 1 starts, 1 stops
+  ok    no file of the name          status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no room for the table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no room for the file         status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no sectors to a cluster      status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no sectors in a table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    a FAT16 volume               status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no partition table           status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    call 1 fails                 status 0, 300000 bytes, 5 reads, 2 starts, 1 stops
+  ok    call 2 fails                 status 0, 300000 bytes, 6 reads, 2 starts, 1 stops
+  ok    call 3 fails                 status 0, 300000 bytes, 7 reads, 2 starts, 1 stops
+  ok    call 4 fails                 status 0, 300000 bytes, 8 reads, 2 starts, 1 stops
+  ok    call 5 fails                 status 0, 300000 bytes, 9 reads, 2 starts, 1 stops
+  ok    call 6 fails                 status 0, 300000 bytes, 10 reads, 2 starts, 1 stops
+  ok    the last read and all after  status 1, 0 bytes, 5 reads, 2 starts, 1 stops
+  ok    every call fails             status 1, 0 bytes, 0 reads, 2 starts, 1 stops
+  ok    every call from the third    status 1, 0 bytes, 2 reads, 2 starts, 1 stops
+== the screen's pixels (fbcon.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    640x480, a line                      622592 bytes
+  ok    640x400, no margin                   520192 bytes
+  ok    1280x720, every character            1851392 bytes
+  ok    1280x800, twice the size             2056192 bytes
+  ok    1920x1080, text moving up            4155392 bytes
+  ok    800x600, a pitch with padding        1006592 bytes
+  ok    801x601, odd margins                 970994 bytes
+  ok    a full line, then a newline          622592 bytes
+  ok    a full line and one more             622592 bytes
+  ok    the last cell, no move yet           622592 bytes
+  ok    the last cell and one more           622592 bytes
+  ok    backspace                            622592 bytes
+  ok    UTF-8 and control bytes              622592 bytes
+  ok    noise, 1280x800                      2056192 bytes
+  ok    noise, 720x576                       837632 bytes
+  ok    320x200, no screen                   136192 bytes
+  ok    639x480, no screen                   621632 bytes
+  ok    640x399, no screen                   518912 bytes
+  ok    0x0, no screen                       8192 bytes
+  ok    1920x1080 at 3: 80 x 22              4155392 bytes
+  ok    1920x1080 at 4: 60 x 16, noise       4155392 bytes
+  ok    1920x1080 at 1: 80 x 25, small       4155392 bytes
+  ok    1280x720 at 2: 80 x 22               1851392 bytes
+  ok    2560x1440 at 5: 64 x 18              7380992 bytes
+  ok    801x601 at 7: 14 x 5, odd margins    1008256 bytes
+  ok    640x480 at 8: 10 x 3                 622592 bytes
+  ok    1920x1080 at 99 is at 8: 30 x 8      4155392 bytes
+  ok    640x400 at 6, a full line and the last cell 520192 bytes
+  ok    1920x1080, larger twice, then text   4155392 bytes
+  ok    1920x1080, smaller to 1 and no further 4155392 bytes
+  ok    1280x800, larger to 8 and no further 2056192 bytes
+  ok    640x480 at 3, smaller, larger, smaller 622592 bytes
+  ok    a stray pixel in the margin goes with a size 622592 bytes
+  ok    320x200, no screen, a size asked     136192 bytes
+  ok    640x480, a character paints its cell only 622592 bytes
+  ok    640x480, a move paints the text only 622592 bytes
+  ok    1920x1080, a character paints its cell only 4155392 bytes
+  ok    1920x1080, a move paints the text only 4155392 bytes
+  ok    640x480, a line                      622592 bytes
+  ok    640x400, no margin                   520192 bytes
+  ok    1280x720, every character            1851392 bytes
+  ok    1280x800, twice the size             2056192 bytes
+  ok    1920x1080, text moving up            4155392 bytes
+  ok    800x600, a pitch with padding        1006592 bytes
+  ok    801x601, odd margins                 970994 bytes
+  ok    a full line, then a newline          622592 bytes
+  ok    a full line and one more             622592 bytes
+  ok    the last cell, no move yet           622592 bytes
+  ok    the last cell and one more           622592 bytes
+  ok    backspace                            622592 bytes
+  ok    UTF-8 and control bytes              622592 bytes
+  ok    noise, 1280x800                      2056192 bytes
+  ok    noise, 720x576                       837632 bytes
+  ok    320x200, no screen                   136192 bytes
+  ok    639x480, no screen                   621632 bytes
+  ok    640x399, no screen                   518912 bytes
+  ok    0x0, no screen                       8192 bytes
+  ok    1920x1080 at 3: 80 x 22              4155392 bytes
+  ok    1920x1080 at 4: 60 x 16, noise       4155392 bytes
+  ok    1920x1080 at 1: 80 x 25, small       4155392 bytes
+  ok    1280x720 at 2: 80 x 22               1851392 bytes
+  ok    2560x1440 at 5: 64 x 18              7380992 bytes
+  ok    801x601 at 7: 14 x 5, odd margins    1008256 bytes
+  ok    640x480 at 8: 10 x 3                 622592 bytes
+  ok    1920x1080 at 99 is at 8: 30 x 8      4155392 bytes
+  ok    640x400 at 6, a full line and the last cell 520192 bytes
+  ok    1920x1080, larger twice, then text   4155392 bytes
+  ok    1920x1080, smaller to 1 and no further 4155392 bytes
+  ok    1280x800, larger to 8 and no further 2056192 bytes
+  ok    640x480 at 3, smaller, larger, smaller 622592 bytes
+  ok    a stray pixel in the margin goes with a size 622592 bytes
+  ok    320x200, no screen, a size asked     136192 bytes
+  ok    640x480, a character paints its cell only 622592 bytes
+  ok    640x480, a move paints the text only 622592 bytes
+  ok    1920x1080, a character paints its cell only 4155392 bytes
+  ok    1920x1080, a move paints the text only 4155392 bytes
+== the fan's speed (fan.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    as the firmware leaves it    0 looks
+  ok    no fan                       5 looks
+  ok    a fan                        5 looks
+  ok    it stops and starts          13 looks
+  ok    between two looks            10 looks
+  ok    the curve, a second apart    22 looks
+  ok    the curve, from the top      22 looks
+  ok    once a second                10 looks
+  ok    the first look, at time 0    2 looks
+  ok    a long time on               3 looks
+  ok    at random, 0                 500 looks
+  ok    at random, 1                 500 looks
+  ok    at random, 2                 500 looks
+  ok    at random, 3                 500 looks
+  ok    as the firmware leaves it    0 looks
+  ok    no fan                       5 looks
+  ok    a fan                        5 looks
+  ok    it stops and starts          13 looks
+  ok    between two looks            10 looks
+  ok    the curve, a second apart    22 looks
+  ok    the curve, from the top      22 looks
+  ok    once a second                10 looks
+  ok    the first look, at time 0    2 looks
+  ok    a long time on               3 looks
+  ok    at random, 0                 500 looks
+  ok    at random, 1                 500 looks
+  ok    at random, 2                 500 looks
+  ok    at random, 3                 500 looks
+== the LLM port's frames, with bytes lost (serial.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    nothing                        3 words, 11 bytes sent, 1 frames
+  ok    every frame, idle              8242 words, 226 bytes sent, 16 frames
+  ok    every frame, busy              8242 words, 131 bytes sent, 16 frames
+  ok    every frame, a byte a poll     340 words, 98 bytes sent, 9 frames
+  ok    frames that fail               24054 words, 139 bytes sent, 17 frames
+  ok    one poll, many frames          195 words, 117 bytes sent, 11 frames
+  ok    one busy poll, 16 frames and more 569 words, 1014 bytes sent, 126 frames
+  ok    a generation's poll            566 words, 589 bytes sent, 47 frames
+  ok    bytes lost in a frame          2083 words, 54 bytes sent, 6 frames
+  ok    lost, and its zero with them   2085 words, 62 bytes sent, 7 frames
+  ok    lost, then a zero first        528 words, 38 bytes sent, 4 frames
+  ok    lost before a zero             39 words, 65 bytes sent, 7 frames
+  ok    lost between two frames        45 words, 76 bytes sent, 8 frames
+  ok    lost after too many bytes      3083 words, 46 bytes sent, 5 frames
+  ok    lost at the last byte that fits 2077 words, 38 bytes sent, 4 frames
+  ok    lost, and then nothing         59 words, 38 bytes sent, 4 frames
+  ok    lost, nothing, then a zero first 60 words, 38 bytes sent, 4 frames
+  ok    lost in a generation's poll    178 words, 215 bytes sent, 15 frames
+  ok    lost with nothing collected    29 words, 54 bytes sent, 6 frames
+  ok    lost at every byte             72 words, 203 bytes sent, 25 frames
+  ok    a UART of 32 bytes, 0          227514 words, 2354 bytes sent, 241 frames
+  ok    a UART of 32 bytes, 1          148456 words, 4636 bytes sent, 564 frames
+  ok    a UART of 32 bytes, 2          61615 words, 6428 bytes sent, 797 frames
+  ok    a UART of 32 bytes, 3          59456 words, 6551 bytes sent, 812 frames
+  ok    a UART of 32 bytes, 4          43295 words, 7331 bytes sent, 916 frames
+  ok    a UART of 32 bytes, 5          30580 words, 6986 bytes sent, 870 frames
+  ok    words at random, 0             60000 words, 23187 bytes sent, 2898 frames
+  ok    words at random, 1             60000 words, 31043 bytes sent, 3880 frames
+  ok    words at random, 2             60000 words, 109155 bytes sent, 13644 frames
+  ok    nothing                        3 words, 11 bytes sent, 1 frames
+  ok    every frame, idle              8242 words, 226 bytes sent, 16 frames
+  ok    every frame, busy              8242 words, 131 bytes sent, 16 frames
+  ok    every frame, a byte a poll     340 words, 98 bytes sent, 9 frames
+  ok    frames that fail               24054 words, 139 bytes sent, 17 frames
+  ok    one poll, many frames          195 words, 117 bytes sent, 11 frames
+  ok    one busy poll, 16 frames and more 569 words, 1014 bytes sent, 126 frames
+  ok    a generation's poll            566 words, 589 bytes sent, 47 frames
+  ok    bytes lost in a frame          2083 words, 54 bytes sent, 6 frames
+  ok    lost, and its zero with them   2085 words, 62 bytes sent, 7 frames
+  ok    lost, then a zero first        528 words, 38 bytes sent, 4 frames
+  ok    lost before a zero             39 words, 65 bytes sent, 7 frames
+  ok    lost between two frames        45 words, 76 bytes sent, 8 frames
+  ok    lost after too many bytes      3083 words, 46 bytes sent, 5 frames
+  ok    lost at the last byte that fits 2077 words, 38 bytes sent, 4 frames
+  ok    lost, and then nothing         59 words, 38 bytes sent, 4 frames
+  ok    lost, nothing, then a zero first 60 words, 38 bytes sent, 4 frames
+  ok    lost in a generation's poll    178 words, 215 bytes sent, 15 frames
+  ok    lost with nothing collected    29 words, 54 bytes sent, 6 frames
+  ok    lost at every byte             72 words, 203 bytes sent, 25 frames
+  ok    a UART of 32 bytes, 0          227514 words, 2354 bytes sent, 241 frames
+  ok    a UART of 32 bytes, 1          148456 words, 4636 bytes sent, 564 frames
+  ok    a UART of 32 bytes, 2          61615 words, 6428 bytes sent, 797 frames
+  ok    a UART of 32 bytes, 3          59456 words, 6551 bytes sent, 812 frames
+  ok    a UART of 32 bytes, 4          43295 words, 7331 bytes sent, 916 frames
+  ok    a UART of 32 bytes, 5          30580 words, 6986 bytes sent, 870 frames
+  ok    words at random, 0             60000 words, 23187 bytes sent, 2898 frames
+  ok    words at random, 1             60000 words, 31043 bytes sent, 3880 frames
+  ok    words at random, 2             60000 words, 109155 bytes sent, 13644 frames
+== source checks
+  ok    no svc in engine/ or smp.s
+  ok    x18 unused
+  ok    nothing from the dropped list
+  ok    no absolute relocations
+== parity with llama.cpp's recording: the replies' bytes and tokens
+  ok    phase1-cache-64  threads=1  34 prompt, 64 generated tokens, 285 bytes
+  ok    phase1-cache-64  threads=2  34 prompt, 64 generated tokens, 285 bytes
+  ok    phase1-cache-64  threads=3  34 prompt, 64 generated tokens, 285 bytes
+  ok    phase1-cache-64  threads=4  34 prompt, 64 generated tokens, 285 bytes
+  ok    phase1-cache-64  threads=8  34 prompt, 64 generated tokens, 285 bytes
+  ok    en-concise-64    threads=1  25 prompt, 64 generated tokens, 351 bytes
+  ok    en-concise-64    threads=2  25 prompt, 64 generated tokens, 351 bytes
+  ok    en-concise-64    threads=3  25 prompt, 64 generated tokens, 351 bytes
+  ok    en-concise-64    threads=4  25 prompt, 64 generated tokens, 351 bytes
+  ok    en-concise-64    threads=8  25 prompt, 64 generated tokens, 351 bytes
+  ok    ru-utf8-64       threads=1  31 prompt, 64 generated tokens, 537 bytes
+  ok    ru-utf8-64       threads=2  31 prompt, 64 generated tokens, 537 bytes
+  ok    ru-utf8-64       threads=3  31 prompt, 64 generated tokens, 537 bytes
+  ok    ru-utf8-64       threads=4  31 prompt, 64 generated tokens, 537 bytes
+  ok    ru-utf8-64       threads=8  31 prompt, 64 generated tokens, 537 bytes
+  ok    logic-math-96    threads=1  39 prompt, 96 generated tokens, 308 bytes
+  ok    logic-math-96    threads=2  39 prompt, 96 generated tokens, 308 bytes
+  ok    logic-math-96    threads=3  39 prompt, 96 generated tokens, 308 bytes
+  ok    logic-math-96    threads=4  39 prompt, 96 generated tokens, 308 bytes
+  ok    logic-math-96    threads=8  39 prompt, 96 generated tokens, 308 bytes
+  ok    think-mode-192   threads=1  20 prompt, 192 generated tokens, 457 bytes
+  ok    think-mode-192   threads=2  20 prompt, 192 generated tokens, 457 bytes
+  ok    think-mode-192   threads=3  20 prompt, 192 generated tokens, 457 bytes
+  ok    think-mode-192   threads=4  20 prompt, 192 generated tokens, 457 bytes
+  ok    think-mode-192   threads=8  20 prompt, 192 generated tokens, 457 bytes
+  ok    numbers-48       threads=1  69 prompt, 48 generated tokens, 134 bytes
+  ok    numbers-48       threads=2  69 prompt, 48 generated tokens, 134 bytes
+  ok    numbers-48       threads=3  69 prompt, 48 generated tokens, 134 bytes
+  ok    numbers-48       threads=4  69 prompt, 48 generated tokens, 134 bytes
+  ok    numbers-48       threads=8  69 prompt, 48 generated tokens, 134 bytes
+  ok    long-prompt-32   threads=1  711 prompt, 32 generated tokens, 154 bytes
+  ok    long-prompt-32   threads=2  711 prompt, 32 generated tokens, 154 bytes
+  ok    long-prompt-32   threads=3  711 prompt, 32 generated tokens, 154 bytes
+  ok    long-prompt-32   threads=4  711 prompt, 32 generated tokens, 154 bytes
+  ok    long-prompt-32   threads=8  711 prompt, 32 generated tokens, 154 bytes
+  ok    the head's guesses   2095 made, 1485 the token that came
+  ok    text 1           40 prompt tokens, the oracle's
+  ok    text 2           39 prompt tokens, the oracle's
+  ok    text 3           75 prompt tokens, the oracle's
+  ok    text 4           46 prompt tokens, the oracle's
+== every logit llama.cpp's recording: the prompts, and the conversations to their last turn
+  ok    phase1-cache-64  threads=1  64 sets of logits, every bit the oracle's
+  ok    phase1-cache-64  threads=3  64 sets of logits, every bit the oracle's
+  ok    phase1-cache-64  threads=4  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=1  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=3  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=4  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=1  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=3  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=4  64 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=1  96 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=3  96 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=4  96 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=1  192 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=3  192 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=4  192 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=1  48 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=3  48 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=4  48 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=1  32 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=3  32 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=4  32 sets of logits, every bit the oracle's
+  ok    edit             threads=4  755 sets of logits to position 878, every bit the oracle's
+  ok    email            threads=4  636 sets of logits to position 719, every bit the oracle's
+  ok    maths            threads=4  1107 sets of logits to position 1216, every bit the oracle's
+  ok    maths-think      threads=4  1609 sets of logits to position 1710, every bit the oracle's
+  ok    trip-full        threads=4  300 sets of logits to position 322, every bit the oracle's
+  ok    hash-full        threads=4  300 sets of logits to position 319, every bit the oracle's
+  ok    edit             threads=4  with two prompts taken back, the same logits
+  ok    email            threads=4  with two prompts taken back, the same logits
+rm build/engine-q35-2b-mtp/math.o build/engine-q35-2b-mtp/q35.o build/engine-q35-2b-mtp/tokenizer.o build/engine-q35-2b-mtp/q35x.o build/engine-q35-2b-mtp/lfm3x.o build/engine-q35-2b-mtp/cpm5mm.o
+exit 0
+
+--- make MODEL=q35-2b-mtp test-qemu
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 boot.s -o build/virt-q35-2b-mtp/boot.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 fdt.s -o build/virt-q35-2b-mtp/fdt.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 drivers.s -o build/virt-q35-2b-mtp/drivers.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 runtime.s -o build/virt-q35-2b-mtp/runtime.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 smp.s -o build/virt-q35-2b-mtp/smp.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 kernel.s -o build/virt-q35-2b-mtp/kernel.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 serial.s -o build/virt-q35-2b-mtp/serial.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/math.s -o build/virt-q35-2b-mtp/math.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/cpm5mm.s -o build/virt-q35-2b-mtp/cpm5mm.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/lfm3x.s -o build/virt-q35-2b-mtp/lfm3x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/q35x.s -o build/virt-q35-2b-mtp/q35x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/tokenizer.s -o build/virt-q35-2b-mtp/tokenizer.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/q35.s -o build/virt-q35-2b-mtp/q35.o
+ld -T link.ld --no-warn-rwx-segments build/virt-q35-2b-mtp/boot.o build/virt-q35-2b-mtp/fdt.o build/virt-q35-2b-mtp/drivers.o build/virt-q35-2b-mtp/runtime.o build/virt-q35-2b-mtp/smp.o build/virt-q35-2b-mtp/kernel.o build/virt-q35-2b-mtp/serial.o build/virt-q35-2b-mtp/math.o build/virt-q35-2b-mtp/cpm5mm.o build/virt-q35-2b-mtp/lfm3x.o build/virt-q35-2b-mtp/q35x.o build/virt-q35-2b-mtp/tokenizer.o build/virt-q35-2b-mtp/q35.o -o build/virt-q35-2b-mtp/image.elf
+objcopy -O binary build/virt-q35-2b-mtp/image.elf build/virt-q35-2b-mtp/image.img
+python3 tests/qemu.py --image build/virt-q35-2b-mtp/image.img --model models/qwen3.5-2b-mtp-q4_k_m.asmbin
+  ok    kvm-el1-1  batch    phase1-cache-64     4.9 s  
+  ok    kvm-el1-1  batch    en-concise-64       4.6 s  
+  ok    kvm-el1-1  batch    ru-utf8-64          4.8 s  
+  ok    kvm-el1-1  batch    logic-math-96       5.6 s  
+  ok    kvm-el1-1  batch    think-mode-192      8.3 s  
+  ok    kvm-el1-1  batch    numbers-48          4.0 s  
+  ok    kvm-el1-1  batch    long-prompt-32     11.0 s  
+  ok    kvm-el1-4  batch    phase1-cache-64     2.9 s  
+  ok    kvm-el1-4  batch    en-concise-64       3.8 s  
+  ok    kvm-el1-4  batch    ru-utf8-64          2.9 s  
+  ok    kvm-el1-4  batch    logic-math-96       3.1 s  
+  ok    kvm-el1-4  batch    think-mode-192      4.2 s  
+  ok    kvm-el1-4  batch    numbers-48          2.3 s  
+  ok    kvm-el1-4  batch    long-prompt-32      8.8 s  
+  ok    kvm-el1-4  session  3 turns, 4 commands     8.4 s  
+  ok    kvm-el1-4  chat     edit               13.0 s  4 turns, 745 tokens  
+  ok    kvm-el1-4  chat     email              10.5 s  4 turns, 626 tokens  
+  ok    kvm-el1-4  chat     maths              18.5 s  4 turns, 1098 tokens  
+  ok    kvm-el1-4  chat     maths-think        28.1 s  4 turns, 1600 tokens  
+  ok    kvm-el1-4  chat     trip-full           4.0 s  1 turns, 118 tokens  
+  ok    kvm-el1-4  chat     hash-full           3.6 s  1 turns, 109 tokens  
+  ok    kvm-el1-4  errors   no model            0.0 s  
+  ok    kvm-el1-4  errors   1408 MiB of RAM     1.2 s  
+  ok    kvm-el1-7  batch    en-concise-64       2.8 s  
+exit 0
+
+--- make MODEL=q35-2b-mtp test-serial
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 boot.s -o build/virt-llm-q35-2b-mtp/boot.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 fdt.s -o build/virt-llm-q35-2b-mtp/fdt.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 drivers.s -o build/virt-llm-q35-2b-mtp/drivers.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 runtime.s -o build/virt-llm-q35-2b-mtp/runtime.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 smp.s -o build/virt-llm-q35-2b-mtp/smp.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 kernel.s -o build/virt-llm-q35-2b-mtp/kernel.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT_LLM=1 --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1 serial.s -o build/virt-llm-q35-2b-mtp/serial.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/math.s -o build/virt-llm-q35-2b-mtp/math.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/cpm5mm.s -o build/virt-llm-q35-2b-mtp/cpm5mm.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/lfm3x.s -o build/virt-llm-q35-2b-mtp/lfm3x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/q35x.s -o build/virt-llm-q35-2b-mtp/q35x.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/tokenizer.s -o build/virt-llm-q35-2b-mtp/tokenizer.o
+as -march=armv8.2-a+dotprod -I. --defsym Q4K=1 --defsym LFM3=1 --defsym CPM5=1 --defsym Q35=1 --defsym Q35_2B=1 --defsym Q35_MTP=1  --defsym EXACT=0 engine/q35.s -o build/virt-llm-q35-2b-mtp/q35.o
+ld -T link.ld --no-warn-rwx-segments build/virt-llm-q35-2b-mtp/boot.o build/virt-llm-q35-2b-mtp/fdt.o build/virt-llm-q35-2b-mtp/drivers.o build/virt-llm-q35-2b-mtp/runtime.o build/virt-llm-q35-2b-mtp/smp.o build/virt-llm-q35-2b-mtp/kernel.o build/virt-llm-q35-2b-mtp/serial.o build/virt-llm-q35-2b-mtp/math.o build/virt-llm-q35-2b-mtp/cpm5mm.o build/virt-llm-q35-2b-mtp/lfm3x.o build/virt-llm-q35-2b-mtp/q35x.o build/virt-llm-q35-2b-mtp/tokenizer.o build/virt-llm-q35-2b-mtp/q35.o -o build/virt-llm-q35-2b-mtp/image.elf
+objcopy -O binary build/virt-llm-q35-2b-mtp/image.elf build/virt-llm-q35-2b-mtp/image.img
+34324 build/virt-llm-q35-2b-mtp/image.img
+python3 tests/protocol.py --image build/virt-llm-q35-2b-mtp/image.img --model models/qwen3.5-2b-mtp-q4_k_m.asmbin
+qemu-system-aarch64: -chardev socket,id=llm,path=/tmp/llm-czj3z5mw/s,server=on,wait=on: info: QEMU waiting for connection on: disconnected:unix:/tmp/llm-czj3z5mw/s,server=on
+  ok    ready       0.0 s  protocol 1, 4 threads, context 2048
+  ok    parity     13.8 s  7 prompts match the oracle
+  ok    turns       2.9 s  follow-up, reset, default max_tokens, seeded sampling
+  ok    cancel      3.3 s  in decode after 4 tokens; in prefill after 0 and 192 prompt tokens
+  ok    host        2.0 s  BUSY in a reply, a damaged CANCEL in decode (5 tokens) and in prefill (96 prompt tokens, 0 generated), a damaged GENERATE, reset with cancel
+  ok    errors     15.1 s  5 bad frames, 6 bad types, 6 bad bodies, BUSY three times, largest request
+  ok    resync      0.4 s  zeros, garbage, a cut frame, 280 single-bit flips
+  ok    fuzz       17.5 s  400 rounds of bytes, 400 of frames (79 generations)
+  ok    soak      216.8 s  1000 requests in 217 s, no framing error
+qemu-system-aarch64: -chardev socket,id=llm,path=/tmp/llm-dig4pdzu/s,server=on,wait=on: info: QEMU waiting for connection on: disconnected:unix:/tmp/llm-dig4pdzu/s,server=on
+  ok    context     6.4 s  BUSY from the console's turn, takeover, CONTEXT_FULL after 3 turns at 60, stop reason 3
+  ok    modes       5.0 s  text: REPL on the port matches the oracle; off: silent
+exit 0
+
+--- make MODEL=q35-2b-mtp test-a76
+python3 tests/parity.py --run build/test-q35-2b-mtp/run --model models/qwen3.5-2b-mtp-q4_k_m.asmbin --threads 4 --prefix "qemu-aarch64 -cpu cortex-a76"
+  ok    phase1-cache-64  threads=4  34 prompt, 64 generated tokens, 285 bytes
+  ok    en-concise-64    threads=4  25 prompt, 64 generated tokens, 351 bytes
+  ok    ru-utf8-64       threads=4  31 prompt, 64 generated tokens, 537 bytes
+  ok    logic-math-96    threads=4  39 prompt, 96 generated tokens, 308 bytes
+  ok    think-mode-192   threads=4  20 prompt, 192 generated tokens, 457 bytes
+  ok    numbers-48       threads=4  69 prompt, 48 generated tokens, 134 bytes
+  ok    long-prompt-32   threads=4  711 prompt, 32 generated tokens, 154 bytes
+  ok    the head's guesses   419 made, 297 the token that came
+  ok    text 1           40 prompt tokens, the oracle's
+  ok    text 2           39 prompt tokens, the oracle's
+  ok    text 3           75 prompt tokens, the oracle's
+  ok    text 4           46 prompt tokens, the oracle's
+python3 tests/lfm3_record.py --verify --prompts --threads 4 --run build/test-q35-2b-mtp/run --model models/qwen3.5-2b-mtp-q4_k_m.asmbin --prefix "qemu-aarch64 -cpu cortex-a76"
+  ok    phase1-cache-64  threads=4  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=4  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=4  64 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=4  96 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=4  192 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=4  48 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=4  32 sets of logits, every bit the oracle's
+exit 0

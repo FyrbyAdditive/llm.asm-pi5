@@ -17,6 +17,9 @@
 #   MODEL=cpm5-1b   the same for MiniCPM5-1B, and MODEL=cpm5-2b for MiniCPM5-2B
 #                   (docs/DESIGN.md, D27): one engine, engine/cpm5.s, and each its
 #                   recording, tests/expected/cpm5-1b and cpm5-2b.
+#   MODEL=4b        the same for Qwen3-4B (docs/DESIGN.md, D30), on MiniCPM5's
+#                   engine: llama.cpp on the Qwen team's Q4_K_M file is its
+#                   oracle, tests/expected/4b its recording.
 #   RAM=8           with BOARD=rpi5 and a MODEL but the 0.6b: the image for the Pi 5 with 8 GB
 #                   (docs/DESIGN.md, D20). Without it, the one for 16 GB.
 #   make run        chat with it in QEMU; ARGS='prompt="..." max_tokens=64' for bootargs
@@ -31,7 +34,8 @@
 #   make kbench     the kernel bench for BOARD (tests/kbench.s, tests/kbench.py)
 #   make loader     the development loader for BOARD (tests/loader.s)
 #   make model      fetch the model's checkpoint and export it (MODEL=1.7b for the larger,
-#                   MODEL=lfm3 for LFM3's file, MODEL=cpm5-1b or cpm5-2b for MiniCPM5's)
+#                   MODEL=lfm3 for LFM3's file, MODEL=cpm5-1b or cpm5-2b for MiniCPM5's,
+#                   MODEL=4b for Qwen3-4B's)
 #   make parts      fetch Raspberry Pi's device tree for the Pi 5
 #   make card       with BOARD=rpi5 and CARD=/where/it/is/mounted: the image, the
 #                   model and the parts onto a mounted FAT32 card, stick or drive
@@ -43,21 +47,28 @@ BUILD   := build
 A76     := qemu-aarch64 -cpu cortex-a76
 
 MODEL   ?= 0.6b
-ifeq ($(filter 0.6b 1.7b lfm3 lfm3-mtp cpm5-1b cpm5-2b q35-0.8b q35-2b q35-4b q35-0.8b-mtp q35-2b-mtp q35-4b-mtp,$(MODEL)),)
-$(error MODEL is 0.6b, 1.7b, lfm3, lfm3-mtp, cpm5-1b, cpm5-2b, q35-0.8b, q35-2b, q35-4b, q35-0.8b-mtp, q35-2b-mtp or q35-4b-mtp)
+ifeq ($(filter 0.6b 1.7b lfm3 lfm3-mtp cpm5-1b cpm5-2b 4b q35-0.8b q35-2b q35-4b q35-0.8b-mtp q35-2b-mtp q35-4b-mtp q35-0.8b-q8 q35-0.8b-mtp-q8,$(MODEL)),)
+$(error MODEL is 0.6b, 1.7b, lfm3, lfm3-mtp, cpm5-1b, cpm5-2b, 4b, q35-0.8b, q35-2b, q35-4b, q35-0.8b-mtp, q35-2b-mtp, q35-4b-mtp, q35-0.8b-q8 or q35-0.8b-mtp-q8)
 endif
-# Q35: Qwen3.5. MC: MiniCPM5. CPM: the models on MiniCPM5's kernels
-# (engine/cpm5mm.s), which are both. LFM: the models whose arithmetic is
-# llama.cpp's, those and LFM3, which share what is not their layers' own
-# (engine/lfm3x.s, the tokenizer's pieces, the tests against a recording).
-Q35     := $(filter q35-0.8b q35-2b q35-4b q35-0.8b-mtp q35-2b-mtp q35-4b-mtp,$(MODEL))
-MTP     := $(filter q35-%-mtp,$(MODEL))
+# Q35: Qwen3.5. MC: MiniCPM5. Q34: Qwen3-4B, on MiniCPM5's engine
+# (engine/cpm5.s). CPM: the models on MiniCPM5's kernels (engine/cpm5mm.s),
+# which are all three. LFM: the models whose arithmetic is llama.cpp's, those
+# and LFM3, which share what is not their layers' own (engine/lfm3x.s, the
+# tokenizer's pieces, the tests against a recording). Q35Q8: Qwen3.5-0.8B on
+# the file of 8-bit rows (D32), with engine/q35q8.s where the others of CPM
+# have engine/cpm5mm.s; q35-0.8b-mtp-q8 is that with the head, MTP as well.
+Q35     := $(filter q35-0.8b q35-2b q35-4b q35-0.8b-mtp q35-2b-mtp q35-4b-mtp q35-0.8b-q8 q35-0.8b-mtp-q8,$(MODEL))
+MTP     := $(filter q35-%-mtp q35-%-mtp-q8,$(MODEL))
 # LMTP: LFM3 with our head (D31). HEADS: either head, which generate
 # (kernel.s) and the test program guess with in the same way.
 LMTP    := $(filter lfm3-mtp,$(MODEL))
 HEADS   := $(MTP)$(LMTP)
+Q35Q8   := $(filter %-q8,$(MODEL))
 MC      := $(filter cpm5-1b cpm5-2b,$(MODEL))
-CPM     := $(MC)$(Q35)
+# NG: MiniCPM5-1B, whose image has a table of likely next tokens (engine/ngram.s; D33).
+NG      := $(filter cpm5-1b,$(MODEL))
+Q34     := $(filter 4b,$(MODEL))
+CPM     := $(MC)$(Q34)$(Q35)
 LFM     := $(if $(filter lfm3 lfm3-mtp,$(MODEL)),lfm3)$(CPM)
 Q4K     := $(filter 1.7b,$(MODEL))$(LFM)
 ifneq ($(GUESS),)
@@ -66,12 +77,12 @@ $(error GUESS=all goes with MODEL=lfm3-mtp, and there is no other GUESS=)
 endif
 endif
 V       := $(if $(CPM),-$(CPM),$(if $(LMTP),-lfm3-mtp$(GUESS:%=-%),$(if $(LFM),-lfm3,$(if $(Q4K),-1.7b))))
-QSYM    := $(if $(Q4K),Q4K) $(if $(LFM),LFM3) $(if $(CPM),CPM5) $(if $(filter cpm5-2b,$(MODEL)),CPM5_2B) \
-           $(if $(Q35),Q35) $(if $(filter q35-2b%,$(MODEL)),Q35_2B) $(if $(filter q35-4b%,$(MODEL)),Q35_4B) $(if $(MTP),Q35_MTP) \
+QSYM    := $(if $(Q4K),Q4K) $(if $(LFM),LFM3) $(if $(CPM),CPM5) $(if $(filter cpm5-2b,$(MODEL)),CPM5_2B) $(if $(NG),NGRAM) \
+           $(if $(Q35),Q35) $(if $(filter q35-2b%,$(MODEL)),Q35_2B) $(if $(filter q35-4b%,$(MODEL)),Q35_4B) $(if $(MTP),Q35_MTP) $(if $(Q35Q8),Q35_Q8) $(if $(Q34),Q3_4B) \
            $(if $(LMTP),LFM3_MTP) $(if $(HEADS),MTP) $(if $(GUESS),GUESS_ALL)
-K4      := $(if $(CPM),cpm5mm,$(if $(LFM),lfm3mm,$(if $(Q4K),matmul4)))
-ENGINE  := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(Q35),q35x) $(if $(CPM),,head2) tokenizer $(if $(Q35),q35,$(if $(CPM),cpm5,$(if $(LFM),lfm3,transformer)))
-FILE    := models/$(if $(Q35),$(Q35:q35-%=qwen3.5-%)-q4_k_m,$(if $(MC),mini$(MC)-q4_k_m,$(if $(LFM),lfm3-1.7b$(if $(LMTP),-mtp)-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0)))).asmbin
+K4      := $(if $(Q35Q8),q35q8,$(if $(CPM),cpm5mm,$(if $(LFM),lfm3mm,$(if $(Q4K),matmul4))))
+ENGINE  := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(Q35),q35x) $(if $(CPM),,head2) tokenizer $(if $(Q35),q35,$(if $(CPM),cpm5,$(if $(LFM),lfm3,transformer))) $(if $(NG),ngram)
+FILE    := models/$(if $(Q35Q8),qwen3.5-0.8b$(if $(MTP),-mtp)-q8_0,$(if $(Q35),$(Q35:q35-%=qwen3.5-%)-q4_k_m,$(if $(Q34),qwen3-4b-q4_k_m,$(if $(MC),mini$(MC)-q4_k_m,$(if $(LFM),lfm3-1.7b$(if $(LMTP),-mtp)-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0)))))).asmbin
 export REFS := $(if $(CPM),$(CPM),$(if $(LFM),lfm3,$(if $(Q4K),1.7b)))
 # What the tests compare with, and the check of the 4-bit kernel: the oracle's
 # vectors for Q4_K rows, NumPy for LFM3's. Of the oracle's vectors LFM3's
@@ -118,9 +129,9 @@ $(T)/kt.o: tests/kt.s macros.inc engine/constants.inc
 
 $(T)/run.o: tests/run.s macros.inc engine/constants.inc
 	@mkdir -p $(T)
-	$(AS) $(ASFLAGS) $(if $(HEADS),--defsym MTP=1) $(if $(LMTP),--defsym LFM3=1 --defsym LFM3_MTP=1) $< -o $@
+	$(AS) $(ASFLAGS) $(if $(HEADS),--defsym MTP=1) $(if $(LMTP),--defsym LFM3=1 --defsym LFM3_MTP=1) $(if $(NG),--defsym NGRAM=1) $< -o $@
 
-KERNELS := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(Q35),q35x) $(if $(CPM),,head2)
+KERNELS := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(Q35),q35x) $(if $(CPM),,head2) $(if $(NG),ngram)
 $(T)/kt: $(T)/kt.o $(KERNELS:%=$(T)/%.o)
 	ld -static $^ -o $@
 
@@ -165,7 +176,7 @@ $(T)/ser: tests/ser.s serial.s macros.inc
 
 # The 4B's feed-forward's rows are the widest, and only its image opens two of
 # them at a time (engine/cpm5mm.s, CHUNK6).
-WIDE := $(if $(filter q35-4b%,$(MODEL)),--wide) $(if $(MTP),--floats)
+WIDE := $(if $(filter q35-4b%,$(MODEL)),--wide) $(if $(Q35Q8),--q8,$(if $(MTP),--floats))
 test: $(T)/kt $(if $(LFM),,$(T)/kt-exact $(T)/run-exact) $(T)/run $(T)/card $(T)/fb $(T)/rp1 $(T)/ser
 	@echo "== kernel vectors, native"
 	@python3 tests/kernels.py --driver $(T)/kt --sdot $(KQ4)
@@ -178,11 +189,16 @@ ifneq ($(Q35),)
 	@python3 tests/lfm3_kernel.py --shared --head 256 --driver $(T)/kt
 	@python3 tests/lfm3_kernel.py --shared --head 256 --driver $(T)/kt --run "$(A76)"
 else ifneq ($(CPM),)
-	@echo "== MiniCPM5's routines against NumPy, native and $(A76)"
+	@echo "== $(if $(Q34),Qwen3-4B,MiniCPM5)'s routines against NumPy, native and $(A76)"
 	@python3 tests/cpm5_kernel.py --driver $(T)/kt
 	@python3 tests/cpm5_kernel.py --driver $(T)/kt --run "$(A76)"
 	@python3 tests/lfm3_kernel.py --shared --driver $(T)/kt
 	@python3 tests/lfm3_kernel.py --shared --driver $(T)/kt --run "$(A76)"
+ifneq ($(NG),)
+	@echo "== MiniCPM5-1B's table of likely next tokens against Python, native and $(A76)"
+	@python3 tests/ngram.py --driver $(T)/kt --table $(NG_TABLE) --model $(FILE)
+	@python3 tests/ngram.py --driver $(T)/kt --table $(NG_TABLE) --run "$(A76)"
+endif
 else ifneq ($(LFM),)
 	@echo "== LFM3's routines against NumPy, native and $(A76)"
 	@python3 tests/lfm3_kernel.py --driver $(T)/kt
@@ -218,6 +234,10 @@ ifneq ($(LMTP),)
 	@echo "== the head against NumPy on recorded states, native and $(A76)"
 	@python3 tests/lfm3_head.py --run $(T)/run --model $(FILE) $(if $(GUESS),--all)
 	@python3 tests/lfm3_head.py --run $(T)/run --model $(FILE) $(if $(GUESS),--all) --states 12 --prefix "$(A76)"
+endif
+ifneq ($(NG),)
+	@echo "== the guesses a reply's passes take: the table's and the repeats', as Python counts them"
+	@python3 tests/ngram.py --table $(NG_TABLE) --guesses $(T)/run --model $(FILE)
 endif
 else
 	@echo "== parity with $(ORACLE), verification build (EXACT=1)"
@@ -259,13 +279,16 @@ BOARD    ?= virt
 EXACT    ?= 0
 DISPLAY  ?= 1
 DISK     ?= sd
-# RAM=8: the 1.7B's, LFM3's, MiniCPM5's or Qwen3.5's image for the Pi 5 with
-# 8 GB, where the model and its copies lie closer (board.inc's RAM8) and
-# LFM3's kernel asks for a reply's rows further ahead (engine/lfm3mm.s).
+# RAM=8: the 1.7B's, LFM3's, MiniCPM5's, Qwen3-4B's or Qwen3.5's image for
+# the Pi 5 with 8 GB, where the model and its copies lie closer (board.inc's
+# RAM8) and LFM3's kernel asks for a reply's rows further ahead
+# (engine/lfm3mm.s). Qwen3-4B's file and its three copies are 9.3 GiB: its
+# image for that board has one copy, as Qwen3.5-4B's has, and a pass's
+# buffers about a line of RAM's addresses (engine/cpm5.s; D30).
 # Nothing else has a second layout.
 ifneq ($(RAM),)
 ifeq ($(filter 8/rpi5/1.7b 8/rpi5/lfm3 8/rpi5/lfm3-mtp $(CPM:%=8/rpi5/%),$(RAM)/$(BOARD)/$(MODEL)),)
-$(error RAM=8 goes with BOARD=rpi5 and MODEL=1.7b, lfm3, lfm3-mtp, cpm5-1b, cpm5-2b, q35-0.8b, q35-2b, q35-4b, q35-0.8b-mtp, q35-2b-mtp or q35-4b-mtp, and there is no other RAM=)
+$(error RAM=8 goes with BOARD=rpi5 and MODEL=1.7b, lfm3, lfm3-mtp, cpm5-1b, cpm5-2b, 4b, q35-0.8b, q35-2b, q35-4b, q35-0.8b-mtp, q35-2b-mtp, q35-4b-mtp, q35-0.8b-q8 or q35-0.8b-mtp-q8, and there is no other RAM=)
 endif
 endif
 SCREEN   := $(if $(filter rpi5,$(BOARD)),$(if $(filter 0,$(DISPLAY)),,fbcon))
@@ -380,10 +403,12 @@ size: $(I)/image.img
 	@size $(IMAGE_O) | awk 'NR>1 {printf "%6d  %s\n", $$1, $$6}'
 	@wc -c $< | awk '{printf "%6d  image\n", $$1}'
 
-# Chat with the image in QEMU (KVM, 4 cores). Ctrl-A X leaves QEMU.
+# Chat with the image in QEMU (KVM, 4 cores). Ctrl-A X leaves QEMU. The model
+# is the initrd, or what tests/qemu.py gives a file QEMU reads no initrd from
+# (Qwen3-4B's and Qwen3.5-4B's, past 2 GiB).
+VIRT := -M virt -accel kvm -cpu host -smp 4 -m 4G
 run: $(I)/image.img
-	qemu-system-aarch64 -M virt -accel kvm -cpu host -smp 4 -m 4G -nographic \
-	  -kernel $< -initrd $(FILE) -append '$(ARGS)'
+	$$(python3 -c 'import sys; sys.path.insert(0, "tests"); import qemu; print(*qemu.with_model("qemu-system-aarch64 $(VIRT) -nographic -kernel $<".split(), "$(FILE)", "$(I)"))') -append '$(ARGS)'
 
 clean:
 	rm -rf $(BUILD)/engine* $(BUILD)/clang* $(BUILD)/test* $(BUILD)/virt* $(BUILD)/rpi5*
@@ -419,7 +444,16 @@ CPM_2B   := $(filter cpm5-2b,$(MODEL))
 CPM_NAME := MiniCPM5-$(if $(CPM_2B),2B,1B)
 CPM_URL  := https://huggingface.co/openbmb/$(CPM_NAME)-GGUF/resolve/$(if $(CPM_2B),8ad02b786ab81e33d465e1c80562640c55ab2877,5385560dd3e232bcc3577fd9442c332cad2facbd)
 CPM_GGUF := models/mini$(MC)-gguf/$(CPM_NAME)-Q4_K_M.gguf
+# MiniCPM5-1B's file has a table of likely next tokens besides (D33), which is
+# in the tree: tools/ngram/cpm5-1b.tsv, counted by tools/ngram_table.py from
+# the replies in tools/ngram/cpm5-1b.jsonl.
+NG_TABLE := $(if $(NG),tools/ngram/cpm5-1b.tsv)
 CPM_SHA  := $(if $(CPM_2B),ec2d5801640099e97d8d7e8003ad4d81f336e757811f03a26173dddf386602fd,81b64d05a23b17b34c475f42b3e72fbde62d4b92cc34541f7a8031d0752deafa)
+# Qwen3-4B: the Qwen team's file of 4-bit and 6-bit weights (2.5 GB) and this
+# tree's exporter, tools/qwen3_export.py.
+Q34_URL  := https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b
+Q34_GGUF := models/qwen3-4b-gguf/Qwen3-4B-Q4_K_M.gguf
+Q34_SHA  := 7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5
 # Qwen3.5: unsloth's file of 4-bit, 5-bit, 6-bit and 8-bit weights (0.5 GB;
 # the 2B's 1.3 GB, the 4B's 2.7 GB) and this tree's exporter,
 # tools/q35_export.py (D28), whose character classes are Python's
@@ -445,9 +479,24 @@ Q35_SHA_2b-mtp := 18c92228fc1498a02506f64593f7cc8cc02f406f732a217c6ba99ad1254d4f
 Q35_SHA_4b-mtp := 3874209241c9a397e2f62cd3f70f80fd2dfbf0dfccb6838416bdb48a714e8630
 Q35_FILE_2b-mtp := a33cd268c06fd27709f1c2d65837bd7299518ab25dfbbe107510233c4e4b769b
 Q35_FILE_4b-mtp := ebd7ebd8a64ddb98185fe293ae53d0023e27f82128ac7f49e2e10c7bb727c6b5
+Q35_REV_0.8b-q8 := 6ab461498e2023f6e3c1baea90a8f0fe38ab64d0
+Q35_SHA_0.8b-q8 := 0ad885ffd4bb022fc4f0d33a3308fa108ef8613159d3b3a67e23abca056b7a6c
+Q35_FILE_0.8b-q8 := 685a519a75d6ea96d7917463a0d851019502b7d25572c92f46e4c861b878028c
+Q35_REV_0.8b-mtp-q8 := cf8a611f6ed2c2060046219a19f12cd3d5ecd67c
+Q35_SHA_0.8b-mtp-q8 := c54f8b67069c70085b98440de696b44da8250250ac69a961b41133def876e262
+Q35_FILE_0.8b-mtp-q8 := 5015a2318ccab30d5142612efc0a0e81730a08cfdecc76920d80d8c503ae415c
 Q35_URL  := https://huggingface.co/unsloth/$(Q35_NAME)$(if $(MTP),-MTP)-GGUF/resolve/$(Q35_REV_$(Q35_SIZE))
-Q35_GGUF := models/qwen3.5-$(Q35_SIZE)-gguf/$(Q35_NAME)-Q4_K_M.gguf
-ifneq ($(Q35),)
+Q35_GGUF := models/qwen3.5-$(Q35_SIZE)-gguf/$(Q35_NAME)-$(if $(Q35Q8),Q8_0,Q4_K_M).gguf
+ifneq ($(Q34),)
+FILE_SHA := 120e615c053d6171fc9ccaf6496f3e378e472581cb4bd01df5fe736a7a204e91
+model:
+	@mkdir -p $(dir $(Q34_GGUF))
+	@test -s $(Q34_GGUF) || { echo "fetching $(notdir $(Q34_GGUF))"; curl -L --fail -C - -o $(Q34_GGUF).part $(Q34_URL)/$(notdir $(Q34_GGUF)) \
+	  && mv $(Q34_GGUF).part $(Q34_GGUF); }
+	@echo "$(Q34_SHA)  $(Q34_GGUF)" | sha256sum -c -
+	python3 tools/qwen3_export.py $(Q34_GGUF) $(FILE)
+	@echo "$(FILE_SHA)  $(FILE)" | sha256sum -c -
+else ifneq ($(Q35),)
 FILE_SHA := $(Q35_FILE_$(Q35_SIZE))
 model:
 	@mkdir -p $(dir $(Q35_GGUF))
@@ -457,13 +506,13 @@ model:
 	python3 tools/q35_export.py $(Q35_GGUF) $(FILE)
 	@echo "$(FILE_SHA)  $(FILE)" | sha256sum -c -
 else ifneq ($(CPM),)
-FILE_SHA := $(if $(CPM_2B),22ccfe66448237f7d13067ad37f590a304e6faefd61113b96e5baa986d8e27b1,eb60ebf68cece56dd958bf27ae0047e286819ca86e5fc204c9d8ab67d8911707)
+FILE_SHA := $(if $(CPM_2B),22ccfe66448237f7d13067ad37f590a304e6faefd61113b96e5baa986d8e27b1,b07548fd33a7245d1feaf43b3d093d047c7e69197dac5523c97667f142d0ec55)
 model:
 	@mkdir -p $(dir $(CPM_GGUF))
 	@test -s $(CPM_GGUF) || { echo "fetching $(notdir $(CPM_GGUF))"; curl -L --fail -C - -o $(CPM_GGUF).part $(CPM_URL)/$(notdir $(CPM_GGUF)) \
 	  && mv $(CPM_GGUF).part $(CPM_GGUF); }
 	@echo "$(CPM_SHA)  $(CPM_GGUF)" | sha256sum -c -
-	python3 tools/cpm5_export.py $(CPM_GGUF) $(FILE)
+	python3 tools/cpm5_export.py $(CPM_GGUF) $(FILE) $(NG_TABLE)
 	@echo "$(FILE_SHA)  $(FILE)" | sha256sum -c -
 else ifneq ($(LFM),)
 # With MODEL=lfm3-mtp the file has our head after the model (D31). The head
@@ -524,7 +573,7 @@ card: $(I)/image.img
 	@test -s $(FILE) || { echo "no model at $(FILE): run 'make MODEL=$(MODEL) model' first"; exit 1; }
 	@test -s $(PARTS)/$(DTB) || { echo "no device tree in $(PARTS): run 'make parts' first"; exit 1; }
 	@test -z "$(LFM)" || test -n "$(CPM)" || test -s $(LFM_TERMS) || { echo "no licence at $(LFM_TERMS): run 'make MODEL=lfm3 model' first"; exit 1; }
-	IMAGE=$(I)/image.img $(if $(Q35),SHEET=sdcard/README-qwen35.txt,$(if $(CPM),SHEET=sdcard/README-minicpm5.txt,$(if $(LFM),SHEET=sdcard/README-lfm3.txt TERMS=$(LFM_TERMS)))) tools/mksd.sh $(CARD) $(PARTS)/$(DTB) $(FILE)
+	IMAGE=$(I)/image.img $(if $(Q35),SHEET=sdcard/README-qwen35.txt,$(if $(Q34),,$(if $(CPM),SHEET=sdcard/README-minicpm5.txt,$(if $(LFM),SHEET=sdcard/README-lfm3.txt TERMS=$(LFM_TERMS))))) tools/mksd.sh $(CARD) $(PARTS)/$(DTB) $(FILE)
 
 .DELETE_ON_ERROR:
 .PHONY: all probe kbench loader el3 test test-a76 test-qemu test-qemu-a76 test-serial test-serial-a76 size run clean image model parts card

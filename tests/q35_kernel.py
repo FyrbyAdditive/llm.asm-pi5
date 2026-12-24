@@ -30,7 +30,18 @@ tests/lfm3_kernel.py --shared --head 256.
 --wide adds batches on 6-bit rows of 9216, the 4B's feed-forward's, which only
 its image opens two of at a time (engine/cpm5mm.s, CHUNK6).
 
-Usage: q35_kernel.py --driver build/test-q35-0.8b/kt [--run "qemu-aarch64 -cpu cortex-a76"] [--wide] [--floats]
+--q8 is the image for the file of 8-bit rows (D32), whose every matrix is
+such rows (engine/q35q8.s) and which has no other kind, and the image for
+that file with the head, which has no rows of floats (no --floats with it):
+
+  the vector       quantised 32 at a time, as a vector on its own lies
+  the 8-bit rows   one vector on the rows as they lie, fused, and batches,
+                   each vector fused or rounded first by its place
+  the embedding    an 8-bit row as floats
+
+and the rest as the others.
+
+Usage: q35_kernel.py --driver build/test-q35-0.8b/kt [--run "qemu-aarch64 -cpu cortex-a76"] [--wide] [--floats] [--q8]
 """
 import argparse
 import os
@@ -196,6 +207,7 @@ def main():
     ap.add_argument("--run", default="", help="command prefix, e.g. qemu-aarch64 -cpu cortex-a76")
     ap.add_argument("--wide", action="store_true", help="the 4B's image: batches on 6-bit rows of 9216 too")
     ap.add_argument("--floats", action="store_true", help="an image for a file with the head: rows of floats")
+    ap.add_argument("--q8", action="store_true", help="the image for the file of 8-bit rows: no other kind")
     args = ap.parse_args()
     rng = np.random.default_rng(28)
     cases = []
@@ -203,8 +215,49 @@ def main():
     def case(group, name, rec, w):
         cases.append((group, name, rec, w))
 
+    def blocks8(n, k, largest=False):
+        """8-bit rows in the vendor's blocks, and their parts."""
+        W = rng.integers(-127, 128, (n, k), dtype=np.int8)
+        wd = (np.abs(rng.standard_normal((n, k // 32))) * rng.uniform(1e-4, 0.02)).astype(np.float16)
+        if largest:
+            W[:] = rng.choice(np.array([-128, 127], np.int8), W.shape)
+        wd[rng.integers(0, n), rng.integers(0, k // 32)] = 0
+        return np.concatenate([wd.view(np.uint8).reshape(n, k // 32, 2), W.view(np.uint8).reshape(n, k // 32, 32)], axis=2), W, wd
+
+    # the file of 8-bit rows: one vector, the 0.8B's widths, and rows that are not a whole four
+    for n, k in ((48, 256), (33, 1024), (9, 3584), (7, 2048), (2, 1024), (1, 256), (3, 512)) if args.q8 else ():
+        for c in range(7):
+            x = vector(rng, k, c)
+            q, d = quant8(x)
+            case("vector", f"{k} values, case {c}", record(26, [("b", 0), k], [x.tobytes()], k + k // 8),
+                 q.astype(np.int8).tobytes() + d.astype("<f4").tobytes())
+            blk, W, wd = blocks8(n, k, c == 4)
+            case("8-bit rows", f"{n} rows of {k}, case {c}",
+                 record(28, [2, ("b", 0), ("b", 1), k, 0, n], [X.rows_q8(blk).tobytes(), x.tobytes()], 4 * n),
+                 rows8(W, wd, x, True).astype("<f4").tobytes())
+            if c < 2:                                                                   # one vector is fused wherever it was in the call
+                case("8-bit rows", f"{n} rows of {k}, case {c}, one vector at 19 of 20",
+                     record(30, [1, ("b", 0), ("b", 1), k, 0, n, 0, 19, 20], [X.rows_q8(blk).tobytes(), x.tobytes()], 4 * n),
+                     rows8(W, wd, x, True).astype("<f4").tobytes())
+    for n, k, vs in ((19, 256, ((2, 0, 2), (3, 4, 7), (4, 0, 4), (5, 0, 5), (7, 0, 7))),
+                     (11, 1024, ((2, 8, 10), (3, 0, 3), (5, 0, 5), (6, 48, 54), (8, 0, 11), (33, 0, 33), (48, 0, 51), (48, 0, 48))),
+                     (70, 2048, ((9, 0, 9), (20, 0, 23), (31, 0, 31))), (9, 3584, ((4, 4, 9), (12, 0, 12), (47, 0, 47))),
+                     (6, 3584, ((3, 0, 3), (13, 0, 13), (48, 0, 48)))) if args.q8 else ():
+        for v, ti, tn in vs:
+            x = np.stack([vector(rng, k, (0, 0, 0, 1, 2, 4, 5, 6)[rng.integers(0, 8)]) for _ in range(v)])
+            blk, W, wd = blocks8(n, k)
+            four = max((tn & ~3) - ti, 0)                                               # the pass's vectors llama.cpp takes in fours
+            case("8-bit rows", f"{n} rows of {k}, a batch of {v} at {ti} of {tn}",
+                 record(30, [v, ("b", 0), ("b", 1), k, 0, n, 0, ti, tn], [X.rows_q8(blk).tobytes(), x.tobytes()], 4 * n * v),
+                 b"".join(rows8(W, wd, x[i], i >= four).astype("<f4").tobytes() for i in range(v)))
+    for k in (1024, 256) if args.q8 else ():
+        for c in range(3):
+            blk, W, wd = blocks8(1, k, c == 2)
+            case("embedding and rotation", f"a row of {k} as floats, case {c}", record(43, [("b", 0), k], [X.rows_q8(blk).tobytes()], 4 * k),
+                 (W[0].astype(f32) * wd[0].astype(f32).repeat(32)).astype("<f4").tobytes())
+
     # the rows, one vector: the three models' widths
-    for n, k in ((48, 256), (33, 1024), (9, 3584), (16, 6144), (7, 2048), (5, 2560), (4, 9216), (6, 4096)):
+    for n, k in ((48, 256), (33, 1024), (9, 3584), (16, 6144), (7, 2048), (5, 2560), (4, 9216), (6, 4096)) if not args.q8 else ():
         for c in range(7):
             x = vector(rng, k, c)
             case("vector", f"{k} values, case {c}", record(26, [("b", 0), k], [x.tobytes()], k + k // 8), alone(x))
@@ -225,7 +278,7 @@ def main():
                      (5, 6144, ((3, 0, 3), (7, 0, 7), (21, 0, 21), (22, 0, 22), (48, 0, 51), (48, 0, 48))),
                      (70, 2048, ((9, 0, 9), (20, 0, 23), (31, 0, 31))), (9, 3584, ((4, 4, 9), (12, 0, 12), (47, 0, 47))),
                      (6, 2560, ((3, 0, 3), (13, 0, 13), (48, 0, 48))), (4, 9216, ((2, 0, 2), (3, 0, 3), (7, 0, 7), (30, 0, 30))),
-                     (3, 4096, ((6, 0, 6), (17, 0, 19)))):
+                     (3, 4096, ((6, 0, 6), (17, 0, 19)))) if not args.q8 else ():
         for v, ti, tn in vs:
             x = np.stack([vector(rng, k, (0, 0, 0, 1, 2, 4, 5, 6)[rng.integers(0, 8)]) for _ in range(v)])
             blk, W = blocks4(rng, n, k)
@@ -245,7 +298,7 @@ def main():
                  b"".join(rows6(W, x[i], i >= four).astype("<f4").tobytes() for i in range(v)))
 
     # the 8-bit rows
-    for n, k in ((32, 1024), (32, 2048), (64, 2560), (2, 32)) if not args.floats else ():
+    for n, k in ((32, 1024), (32, 2048), (64, 2560), (2, 32)) if not args.floats and not args.q8 else ():
         for c in range(7):
             x = vector(rng, max(k, 256), c)[:k]
             W = rng.integers(-127, 128, (n, k), dtype=np.int8)
@@ -290,7 +343,7 @@ def main():
                  b"".join(rows8(W, wd, x, True).astype("<f4").tobytes() for x in xs))
 
     # the embedding: a 6-bit row as floats
-    for k in (1024, 2048, 2560, 256):
+    for k in (1024, 2048, 2560, 256) if not args.q8 else ():
         for c in range(3):
             R, (v, sc, d) = parts6(rng, 1, k, c == 2)
             w = ((d[0].repeat(16) * sc[0].astype(f32)).astype(f32).repeat(16) * v[0].astype(f32)).astype(f32)

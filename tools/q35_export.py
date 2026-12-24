@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Qwen3.5-0.8B, -2B or -4B from unsloth's GGUF (Qwen3.5-0.8B-Q4_K_M.gguf,
 Qwen3.5-2B-Q4_K_M.gguf, Qwen3.5-4B-Q4_K_M.gguf) to .asmbin v9, the file the
-MODEL=q35-0.8b, q35-2b and q35-4b images read (docs/DESIGN.md, D28).
+MODEL=q35-0.8b, q35-2b and q35-4b images read (docs/DESIGN.md, D28); or from
+its file of 8-bit weights (Qwen3.5-0.8B-Q8_0.gguf) to .asmbin v12, for
+MODEL=q35-0.8b-q8 (D32), or v14 where that file has the head, for
+MODEL=q35-0.8b-mtp-q8.
 
     q35_export.py IN.gguf OUT.asmbin
 
@@ -59,6 +62,16 @@ beta and alpha rows of floats, and after the last layer comes the head: its
 three norms, its first matrix as 8-bit rows of 2 dim, and a layer of
 attention. The header's u32 at 120 is the head's place in 64s.
 
+A file whose matrices are all 8-bit (unsloth's Q8_0; D32) is written as
+.asmbin v12, flags 2511, for the MODEL=q35-0.8b-q8 image: v9's layout with
+every matrix, the output layer too, as 8-bit rows (engine/q35q8.s), and a
+layer's flags its bit 2 alone. Such a file with the head (the
+Qwen3.5-0.8B-Q8_0.gguf of unsloth's Qwen3.5-0.8B-MTP-GGUF; D32) is .asmbin
+v14, flags 3023, for the MODEL=q35-0.8b-mtp-q8 image: v12's layout, beta and
+alpha 8-bit rows as there, with v10's u32 at 120 and the head after the last
+layer, its matrices 8-bit rows as every other. (13 is a number another
+branch's file has.)
+
 Host tool: Python 3 and numpy, nothing else.
 """
 import hashlib
@@ -75,6 +88,10 @@ VERSION = 9
 FLAGS = 463
 VERSION_MTP = 10                # a file with the head (D29)
 FLAGS_MTP = 975
+VERSION_Q8 = 12                 # a file of 8-bit rows (D32)
+FLAGS_Q8 = 2511
+VERSION_Q8_MTP = 14             # a file of 8-bit rows with the head (D32)
+FLAGS_Q8_MTP = 3023
 POSITIONS = 8192                # the rotations' table
 GGUF_F32, GGUF_Q8_0, GGUF_Q4_K, GGUF_Q5_K, GGUF_Q6_K = 0, 8, 12, 13, 14
 SCALE = float.fromhex("0x1.356656p-1")          # powf(1e7, -2 / 64)
@@ -161,14 +178,28 @@ def main():
         sys.exit("the tokenizer's type is %r: the image takes b'qwen35'" % (kv["tokenizer.ggml.pre"],))
     q_dim, kv_dim = heads * head_dim, n_kv * head_dim
     chan, vdim = 128 * (2 * kh + vh), 128 * vh
+    eight = g.tensors["token_embd.weight"][1] == GGUF_Q8_0          # every matrix 8-bit (D32)
+    version, file_flags = ((VERSION, FLAGS), (VERSION_MTP, FLAGS_MTP), (VERSION_Q8, FLAGS_Q8), (VERSION_Q8_MTP, FLAGS_Q8_MTP))[2 * eight + mtp]
 
     out = open(sys.argv[2], "wb")
 
     def pad():
         out.write(b"\0" * (-out.tell() % 64))
 
+    def q8(name, rows, k):
+        return rows_q8(q8_0(g, name, rows, k))
+
     def q4(name, rows, k):
+        """The matrix's 4-bit rows; in a file of 8-bit rows, those."""
+        if eight:
+            return q8(name, rows, k)
         return cpm.rows_q4k(cpm.q4_k(g, name, rows, k))
+
+    def q5(name, rows, k):
+        """Its 5-bit rows, or likewise."""
+        if eight:
+            return q8(name, rows, k)
+        return rows_q5k(q5_k(g, name, rows, k))
 
     def matrix(name, rows, k):
         """The matrix's rows into the file; 1 if they are 6-bit."""
@@ -184,8 +215,11 @@ def main():
     out.write(base.tokenizer(g, vocab, marks=True, whole=False))
     pad()
     off_out = out.tell()
-    for r0 in range(0, vocab, 8000):
-        out.write(cpm.rows_q6k(*g.q6_k("token_embd.weight", vocab, dim, r0, r0 + 8000)).tobytes())
+    if eight:
+        out.write(q8("token_embd.weight", vocab, dim).tobytes())
+    else:
+        for r0 in range(0, vocab, 8000):
+            out.write(cpm.rows_q6k(*g.q6_k("token_embd.weight", vocab, dim, r0, r0 + 8000)).tobytes())
     pad()
     off_layers = out.tell()
     off_head = 0
@@ -197,7 +231,7 @@ def main():
             for n in ("enorm", "hnorm", "shared_head_norm"):
                 out.write(g.f32(p + "nextn." + n + ".weight").tobytes())
             pad()
-            out.write(rows_q8(q8_0(g, p + "nextn.eh_proj.weight", dim, 2 * dim)).tobytes())
+            out.write(q8(p + "nextn.eh_proj.weight", dim, 2 * dim).tobytes())
             pad()
         head = out.tell()
         out.write(b"\0" * 64)
@@ -224,19 +258,19 @@ def main():
                 flags |= 8 * matrix(p + "attn_qkv.weight", chan, dim)
             else:
                 pad()
-                out.write(rows_q5k(q5_k(g, p + "attn_qkv.weight", chan, dim)).tobytes())
+                out.write(q5(p + "attn_qkv.weight", chan, dim).tobytes())
             pad()
             out.write(q4(p + "attn_gate.weight", vdim, dim).tobytes())
             pad()
             for n in ("ssm_beta.weight", "ssm_alpha.weight"):
-                if mtp:
+                if mtp and not eight:
                     a = g.f32(p + n)
                     assert a.size == vh * dim, (n, a.size)
                     out.write(a.tobytes())
                 else:
-                    out.write(rows_q8(q8_0(g, p + n, vh, dim)).tobytes())
+                    out.write(q8(p + n, vh, dim).tobytes())
             pad()
-            out.write(rows_q5k(q5_k(g, p + "ssm_out.weight", dim, vdim)).tobytes())
+            out.write(q5(p + "ssm_out.weight", dim, vdim).tobytes())
         pad()
         for n in ("ffn_gate", "ffn_up"):
             out.write(q4(p + n + ".weight", hidden, dim).tobytes())
@@ -260,10 +294,12 @@ def main():
     names = [t.decode() for t in kv["tokenizer.ggml.tokens"]]
     eos = (names.index("<|im_end|>"), names.index("<|endoftext|>"))
     out.seek(0)
-    out.write(struct.pack("<II8I2f4I6Q3I", base.MAGIC, VERSION_MTP if mtp else VERSION, dim, hidden, layers, heads, n_kv,
+    out.write(struct.pack("<II8I2f4I6Q3I", base.MAGIC, version, dim, hidden,
+                          layers, heads, n_kv,
                           head_dim, vocab, POSITIONS, float(kv[A + "attention.layer_norm_rms_epsilon"]),
                           float(kv[A + "rope.freq_base"]), eos[0], eos[1], (1 << base.HT_BITS) - 1,
-                          FLAGS_MTP if mtp else FLAGS, off_tok, off_out, off_layers, off_rot, off_norm, size, vh, kh,
+                          file_flags, off_tok, off_out, off_layers, off_rot, off_norm,
+                          size, vh, kh,
                           off_head >> 6))
     out.close()
     print("%s: %d bytes" % (sys.argv[2], size))

@@ -1,0 +1,6 @@
+Let's add the numbers step by step.
+
+We are given the following long list of numbers:
+
+```
+0 + 7 + 4 + 1 +

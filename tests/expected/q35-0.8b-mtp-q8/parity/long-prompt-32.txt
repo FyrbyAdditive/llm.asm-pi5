@@ -1,0 +1,4 @@
+To find the total sum of the sequence provided, let's break down the numbers into groups of ten to make addition easier.
+
+The sequence is:
+$

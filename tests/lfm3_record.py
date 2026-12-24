@@ -6,7 +6,11 @@ besides: numbers after runs of spaces, which its two files' tokenizers cut
 differently, and a prompt longer than llama.cpp takes in one piece. With
 REFS=q35-0.8b, q35-2b or q35-4b Qwen3.5's (D28), with MiniCPM5's prompts; its
 prompts have no token before the first tag. REFS=q35-2b-mtp and q35-4b-mtp
-are the files with the head (D29), recorded the same way, without a draft. --prompts records the prompts
+are the files with the head (D29), recorded the same way, without a draft,
+and REFS=q35-0.8b-q8 the 0.8B's file of 8-bit weights (D32), REFS=q35-0.8b-mtp-q8
+that file with the head, without a draft too.
+With REFS=4b Qwen3-4B's (D30), with MiniCPM5's prompts too and one of source
+text; its turn has no first token either. --prompts records the prompts
 alone and leaves the conversations as they are. With the prompts go four
 texts' ids, for the tokenizer alone (TEXTS).
 
@@ -61,6 +65,13 @@ else:
     if REFS.startswith("q35"):
         BOS, IM_START, IM_END, USER, ASSISTANT, NL = None, 248045, 248046, 846, 74455, 198
         OPEN = ([248068, 271, 248069, 271], [248068, 198])
+    if REFS == "4b":
+        BOS, IM_START, IM_END, USER, ASSISTANT, NL = None, 151644, 151645, 872, 77091, 198
+        OPEN = ([151667, 271, 151668, 271], [])    # <think>, two new lines, </think>, two more; or nothing
+        PROMPTS = PROMPTS + [
+            ("source-32", "What does this print?\n\n```python\ndef f(x):\n    if x % 2 == 0:\n\t\treturn x // 2   # halve\n"
+                          "    return 3 * x + 1\n\n\nprint([f(n) for n in (6, 7, 27)])\n```\n", 32, False),
+        ]
     PROMPTS = PROMPTS + [
         ("numbers-48", "Add  12345 and   678, then list:\n\n  9 dates after 2026-12-20,\t 3.14159 and 1 000 000.", 48, False),
         # more than 512 tokens in the 1,023 bytes the image takes

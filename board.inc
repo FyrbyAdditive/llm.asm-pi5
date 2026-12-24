@@ -56,11 +56,24 @@
 // tok/s, 11.40 with them; docs/RPI5.md, 21 Dec 2026). On the 16 GB board the
 // 1B's lie 2.5 GiB apart (a prompt at 186.4 tok/s, 185.2 with LFM3's gap,
 // the reply the same) and the 2B's as LFM3's, the best of those timed.
+// Qwen3-4B's file (D30) is 2.3 GiB: from 1 GiB it ends before 4, and on the
+// 16 GB board its copies begin at 4, 7 and 10 GiB, no two streams within
+// 2 GiB of each other. On the 8 GB board (RAM8) it lies as Qwen3.5-4B's
+// below: the file in the second range of RAM, one copy 3 GiB after it at the
+// start of the range from 4 GiB, which core 1 reads, and no byte's two
+// places within one of that board's lines of 1 GiB; a second copy has no
+// room (two are 4.67 GiB of that range's 4). The 16 GB board's two numbers
+// have not been timed; the 8 GB layout is the one there is.
 // Qwen3.5-0.8B's and -2B's copies lie as MiniCPM5-1B's and -2B's, not yet
 // timed. The 4B's file is 2.56 GiB: it is put at 1 GiB on both boards, which
 // leaves it the second range of RAM whole, and its copies lie 3 GiB apart,
 // each in the range from 4 GiB; the 8 GB board has room for one, which core
-// 1 reads (docs/DESIGN.md, D28).
+// 1 reads (docs/DESIGN.md, D28). The 0.8B's file of 8-bit rows (D32) is
+// 0.76 GiB: on the 8 GB board the third of four 1.125 GiB apart would lie
+// across 4 GiB and none would be made, so its copies lie 1.109 GiB apart,
+// the nearest that has each in one range of RAM; 1.5 GiB apart, each in GiB
+// of its own, read the prompts 0.1% slower and wrote 0.3% slower
+// (docs/RPI5.md, 24 Dec 2026). Its places on the 16 GB board are not timed.
         .ifdef  CPM5_2B
         .equ    GAP_2B, 1
         .endif
@@ -68,6 +81,12 @@
         .equ    GAP_2B, 1
         .endif
         .ifdef  Q35_4B
+        .equ    ONE_COPY, 1                     // (with RAM8: one copy, at 4 GiB)
+        .endif
+        .ifdef  Q3_4B
+        .equ    ONE_COPY, 1
+        .endif
+        .ifdef  ONE_COPY
         .ifdef  RAM8
         .equ    COPIES, 1
         .else
@@ -78,14 +97,18 @@
         .endif
         .ifdef  BOARD_RPI5
         .ifdef  RAM8
-        .ifdef  Q35_4B
+        .ifdef  ONE_COPY
         .equ    COPY_GAP, 0xc0000000
         .else
         .ifdef  GAP_2B
         .equ    COPY_GAP, 0x61000000
         .else
         .ifdef  CPM5
+        .ifdef  Q35_Q8
+        .equ    COPY_GAP, 0x47000000
+        .else
         .equ    COPY_GAP, 0x48000000
+        .endif
         .else
         .ifdef  LFM3
         .equ    COPY_GAP, 0x64000000
@@ -95,6 +118,10 @@
         .endif
         .endif
         .endif
+        .equ    MODEL_AT, 0x40000000
+        .else
+        .ifdef  Q3_4B
+        .equ    COPY_GAP, 0xc0000000
         .equ    MODEL_AT, 0x40000000
         .else
         .ifdef  Q35_4B
@@ -112,6 +139,7 @@
         .equ    COPY_GAP, 0x98000000
         .else
         .equ    COPY_GAP, 0x80000000
+        .endif
         .endif
         .endif
         .endif

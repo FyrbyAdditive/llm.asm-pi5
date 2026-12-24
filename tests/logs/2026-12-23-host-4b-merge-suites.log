@@ -1,0 +1,43 @@
+== make MODEL=4b test-serial (the tree merged into main; 23 Dec 2026)
+25256 build/virt-llm-4b/image.img
+qemu-system-aarch64: -chardev socket,id=llm,path=/tmp/llm-fbzy_9ha/s,server=on,wait=on: info: QEMU waiting for connection on: disconnected:unix:/tmp/llm-fbzy_9ha/s,server=on
+  ok    ready       0.0 s  protocol 1, 4 threads, context 2048
+  ok    parity     49.0 s  8 prompts match the oracle
+  ok    turns      11.9 s  follow-up, reset, default max_tokens, seeded sampling
+  ok    cancel      6.1 s  in decode after 4 tokens; in prefill after 0 and 96 prompt tokens
+  ok    host        6.0 s  BUSY in a reply, a damaged CANCEL in decode (5 tokens) and in prefill (96 prompt tokens, 0 generated), a damaged GENERATE, reset with cancel
+  ok    errors     47.2 s  5 bad frames, 6 bad types, 6 bad bodies, BUSY three times, largest request
+  ok    resync      0.6 s  zeros, garbage, a cut frame, 280 single-bit flips
+  ok    fuzz       37.1 s  400 rounds of bytes, 400 of frames (79 generations)
+  ok    soak      483.3 s  1000 requests in 483 s, no framing error
+qemu-system-aarch64: -chardev socket,id=llm,path=/tmp/llm-k39nxc3l/s,server=on,wait=on: info: QEMU waiting for connection on: disconnected:unix:/tmp/llm-k39nxc3l/s,server=on
+  ok    context    16.0 s  BUSY from the console's turn, takeover, CONTEXT_FULL after 3 turns at 60, stop reason 3
+  ok    modes       9.7 s  text: REPL on the port matches the oracle; off: silent
+
+real	11m12.085s
+user	43m59.639s
+sys	0m15.130s
+exit 0
+
+== make MODEL=4b test-a76
+  ok    phase1-cache-64  threads=4  34 prompt, 64 generated tokens, 271 bytes
+  ok    en-concise-64    threads=4  25 prompt, 64 generated tokens, 291 bytes
+  ok    ru-utf8-64       threads=4  33 prompt, 64 generated tokens, 420 bytes
+  ok    logic-math-96    threads=4  39 prompt, 86 generated tokens, 251 bytes
+  ok    think-mode-192   threads=4  18 prompt, 192 generated tokens, 681 bytes
+  ok    source-32        threads=4  75 prompt, 32 generated tokens, 137 bytes
+  ok    numbers-48       threads=4  68 prompt, 48 generated tokens, 103 bytes
+  ok    long-prompt-32   threads=4  711 prompt, 32 generated tokens, 107 bytes
+  ok    phase1-cache-64  threads=4  64 sets of logits, every bit the oracle's
+  ok    en-concise-64    threads=4  64 sets of logits, every bit the oracle's
+  ok    ru-utf8-64       threads=4  64 sets of logits, every bit the oracle's
+  ok    logic-math-96    threads=4  87 sets of logits, every bit the oracle's
+  ok    think-mode-192   threads=4  192 sets of logits, every bit the oracle's
+  ok    source-32        threads=4  32 sets of logits, every bit the oracle's
+  ok    numbers-48       threads=4  48 sets of logits, every bit the oracle's
+  ok    long-prompt-32   threads=4  32 sets of logits, every bit the oracle's
+
+real	52m56.715s
+user	211m32.665s
+sys	0m3.375s
+exit 0

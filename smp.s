@@ -53,7 +53,7 @@
 //                                    layer's coarse copy, of which thread t's
 //                                    share is t g_gap bytes on; 0: the arena's
 //
-// Imports: quant_x, matmul_range (with Q4K: matmul4_range; with CPM5: matmul6_range too; with Q35: matmul5_range and gdn_range), matmul_list, attn_range (with LFM3: each_range), silu_mul, head2_prep,
+// Imports: quant_x, matmul_range (with Q4K: matmul4_range; with CPM5: matmul6_range too; with Q35: matmul5_range and gdn_range; with Q35_Q8 matmul8_range for the three), matmul_list, attn_range (with LFM3: each_range), silu_mul, head2_prep,
 // head2_range, head2_scan, head2_rows and g_h2 (engine), cpu_off (the
 // caller's way to end a core: PSCI CPU_OFF in the image); for bring-up psci, timer_ns,
 // secondary_entry and g_cpus.
@@ -198,12 +198,16 @@ fn par_matmul
 // is shared out as a job of its own. 16 timed fastest on the 16 GB board, of
 // 8, 16, 32, 64 and all (docs/RPI5.md, 18 Dec 2026). MiniCPM5-1B's is 32, of
 // 16, 24, 32, 48 and 64 there; the 2B's 16, of 8, 16, 24, 32 and 48
-// (docs/RPI5.md, 21 Dec 2026).
+// (docs/RPI5.md, 21 Dec 2026). Qwen3-4B's is the 2B's, and not timed.
         .ifdef  CPM5
         .ifdef  CPM5_2B
         .equ    GU_ROWS, 16
         .else
+        .ifdef  Q3_4B
+        .equ    GU_ROWS, 16
+        .else
         .equ    GU_ROWS, 32
+        .endif
         .endif
         .else
         .equ    GU_ROWS, 16
@@ -238,7 +242,11 @@ gu_range:
         mov     x4, x27
         mov     x5, x24
         mov     x6, x25
+        .ifdef  Q35_Q8                          // (the image of 8-bit rows: engine/q35q8.s)
+        bl      matmul8_range
+        .else
         bl      matmul4_range
+        .endif
         mov     x0, x19                         // the up's
         mov     x1, x20
         mov     x2, x21
@@ -246,7 +254,11 @@ gu_range:
         add     x4, x27, x26
         mov     x5, x24
         mov     x6, x25
+        .ifdef  Q35_Q8
+        bl      matmul8_range
+        .else
         bl      matmul4_range
+        .endif
         add     x28, x20, x22, lsl #2           // and each vector's activation
 2:      mov     x0, x28
         add     x1, x28, x26, lsl #2
@@ -291,6 +303,7 @@ fn par_gdn
         mov     x3, #8
         b       run
         .ifdef  Q35_MTP
+        .ifndef Q35_Q8                          // (8-bit rows with the head: a matmul)
 // ----------------------------------------------------------------------------
 // void par_eh(const u64 *regs, u64 rows)
 // The head's first matrix on a pass's rows (the images for a file with the
@@ -301,6 +314,7 @@ fn par_eh
         mov     x2, x1
         mov     x3, #10
         b       run
+        .endif
 
 // ----------------------------------------------------------------------------
 // void par_gl(-, u64 rows)
@@ -596,8 +610,10 @@ share:  adrl    x9, g_pool
         cmp     x12, #8
         b.eq    gdn_range                       // (registers, -, -, first, last)
         .ifdef  Q35_MTP
+        .ifndef Q35_Q8
         cmp     x12, #10
         b.eq    eh_range                        // (registers, -, -, first, last)
+        .endif
         cmp     x12, #12
         b.eq    gl_range                        // (-, -, -, first, last; x15)
         .endif
@@ -628,12 +644,17 @@ share:  adrl    x9, g_pool
         .endif
         .ifdef  CPM5
         .ifdef  Q35
+        .ifdef  Q35_Q8
+        and     x2, x2, #~31                    // (its file of 8-bit rows: no other kind)
+        b       matmul8_range
+        .else
         tst     x2, #4                          // (Qwen3.5: bit 4 for 5-bit rows too)
         and     x13, x2, #16
         and     x2, x2, #~31
         b.ne    matmul6_range
         cbnz    x13, matmul5_range
         b       matmul4_range
+        .endif
         .else
         tst     x2, #4                          // (MiniCPM5: bit 2 for 6-bit rows, bit 3
         and     x2, x2, #~15                    // for vectors that lay quantised)

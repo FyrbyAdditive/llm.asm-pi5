@@ -4,7 +4,10 @@
 // the images for MiniCPM5-1B and MiniCPM5-2B (MODEL=cpm5-1b, cpm5-2b;
 // docs/DESIGN.md, D27), where engine/lfm3mm.s is in LFM3's, with that file's
 // exports and two more; and in Qwen3.5's (assembled with Q35; D28), which
-// have Q5_K rows besides and take a token's embedding from a 6-bit row.
+// have Q5_K rows besides and take a token's embedding from a 6-bit row. And
+// in Qwen3-4B's (MODEL=4b; D30), whose file has MiniCPM5's two kinds of row:
+// its embedding is the output layer's 6-bit rows too (an emb_row6 of its own
+// for emb_row4), and its rotation is engine/lfm3x.s's.
 //
 // A 4-bit row is K/2 bytes of codes and then 16 bytes for each 256 weights:
 // twelve of 6-bit scales sc and minima m, one of each for a sub-block of 32
@@ -71,6 +74,7 @@
 //   void  emb_row6(const void *row, float *out, u64 K)
 //                              a 6-bit row as floats: the embedding is the
 //                              output layer
+// (Qwen3-4B's image has an emb_row6 in their place and no 5-bit rows.)
 // K is a multiple of 256, K <= MAX_K.
 //
 // Numerics: llama.cpp's on a CPU for these rows (D27). The vector as its
@@ -121,11 +125,17 @@
 // likewise. PF4, PF6: how far ahead a row's bytes are asked for.
 // The 2B's chunk is its own: a prompt at 69.75 tok/s with 16384, 68.45 with
 // the 1B's, whose own prompt is 186.2 with 24576 and 182.5 with 16384
-// (docs/RPI5.md, 21 Dec 2026).
+// (docs/RPI5.md, 21 Dec 2026). Qwen3-4B's rows are up to 9,728 wide, so
+// both its chunks are 24,576, the least in whole 8,192s that holds two; not
+// timed.
+        .ifdef  Q3_4B
+        .equ    MAX_K, 9728
+        .else
         .ifdef  Q35
         .equ    MAX_K, 9216                     // (Qwen3.5-4B's feed-forward)
         .else
         .equ    MAX_K, 8192
+        .endif
         .endif
         .ifdef  CPM5_2B
         .equ    CHUNK4, 16384
@@ -135,6 +145,10 @@
         .equ    SCR4, 32768
         .endif
         .equ    SMALL4, 6
+        .ifdef  Q3_4B
+        .equ    CHUNK6, 24576
+        .equ    SCR6, 32768
+        .else
         .ifdef  Q35_4B
         .equ    CHUNK6, 20480                   // (two of its feed-forward's rows)
         .equ    SCR6, 28672
@@ -147,8 +161,14 @@
         .equ    SCR6, 24576
         .endif
         .endif
+        .endif
         .equ    FL6, 80
         .equ    XS_ROW, BATCH * 4
+        .ifdef  Q3_4B                           // g_xs: Qwen3-4B's in whole 4 KiB, so that
+        .equ    XS_SIZE, (MAX_K / 32 * XS_ROW + 4095) & ~4095   // one add finds g_xd from it
+        .else
+        .equ    XS_SIZE, MAX_K / 32 * XS_ROW
+        .endif
         .equ    FL4, 80
         .equ    PF4, 3072
         .equ    EACH4, 16384                    // weights at a time for a decoded token and one guess
@@ -870,9 +890,9 @@ rows4x4:
         mov     x10, x0
         add     x14, x3, x2
         mov     x16, x7
-        add     x17, x7, #(MAX_K / 32 * XS_ROW) >> 12, lsl #12      // g_xd
-        .if     (MAX_K / 32 * XS_ROW) & 0xfff
-        add     x17, x17, #(MAX_K / 32 * XS_ROW) & 0xfff
+        add     x17, x7, #XS_SIZE >> 12, lsl #12                    // g_xd
+        .if     XS_SIZE & 0xfff
+        add     x17, x17, #XS_SIZE & 0xfff
         .endif
         movi    v0.2d, #0
         movi    v1.2d, #0
@@ -1384,12 +1404,74 @@ rows6x4:
         b.ne    1b
 5:      ret
 
+        .ifdef  Q3_4B
+// ----------------------------------------------------------------------------
+// void emb_row6(const void *row, float *out, u64 K)
+// llama.cpp's dequantize_row_q6_K: a weight is (d x sc) x (q - 32), each
+// product rounded. Three sixteens of the row's bytes are four sixteens of
+// weights (six6), sixteen m of them weights 32l + 4m + t at 4l + t, with
+// sub-block l's scale; the first four sixteens of a half have its even
+// scales and the last four its odd ones, and a 256 is two halves.
+// x9 the row's scales, x10 its d, x11 the fours of sixteens to go.
+// ----------------------------------------------------------------------------
+.macro  emb6 r, o
+        sxtl    v2.8h, v\r\().8b
+        sxtl2   v3.8h, v\r\().16b
+        sxtl    v4.4s, v2.4h
+        sxtl2   v5.4s, v2.8h
+        sxtl    v20.4s, v3.4h
+        sxtl2   v21.4s, v3.8h
+        scvtf   v4.4s, v4.4s, #2                // (four times the value)
+        scvtf   v5.4s, v5.4s, #2
+        scvtf   v20.4s, v20.4s, #2
+        scvtf   v21.4s, v21.4s, #2
+        fmul    v4.4s, v4.4s, v1.s[0]
+        fmul    v5.4s, v5.4s, v1.s[1]
+        fmul    v20.4s, v20.4s, v1.s[2]
+        fmul    v21.4s, v21.4s, v1.s[3]
+        str     q4, [x1, #\o]
+        str     q5, [x1, #\o + 128]
+        str     q20, [x1, #\o + 256]
+        str     q21, [x1, #\o + 384]
+.endm
+fn emb_row6
+        add     x9, x0, x2, lsr #1
+        add     x9, x9, x2, lsr #2
+        add     x10, x9, x2, lsr #4
+        lsr     x11, x2, #6
+        movi    v24.16b, #0xfc
+        movi    v25.16b, #0x0f
+1:      tst     x11, #3
+        b.ne    2f
+        ldr     h0, [x10], #2                   // the 256's d
+        fcvt    s0, h0
+2:      ldr     s1, [x9], #4                    // four sub-blocks' scales
+        sxtl    v1.8h, v1.8b
+        sxtl    v1.4s, v1.4h
+        scvtf   v1.4s, v1.4s
+        fmul    v1.4s, v1.4s, v0.s[0]           // d sc
+        six6    x0, 0
+        add     x0, x0, #48
+        emb6    17, 0
+        emb6    18, 16
+        emb6    19, 32
+        emb6    16, 48
+        add     x1, x1, #64                     // the half's last four sixteens,
+        tbz     x11, #0, 3f                     // or the next half
+        add     x1, x1, #384
+3:      subs    x11, x11, #1
+        b.ne    1b
+        ret
+
+        .else
         .ifdef  Q35
 // ----------------------------------------------------------------------------
 // void emb_row6(const void *row, float *out, u64 K)
 // A 6-bit row as floats, as llama.cpp's dequantize_row_q6_K has a weight:
 // (d x sc) x (q - 32), each product rounded. Qwen3.5's embedding is its
-// output layer, whose rows these are.
+// output layer, whose rows these are. (Qwen3-4B's image has the routine
+// above, written on its branch before this one was known to it: the same
+// floats in fewer bytes, and not yet tried in these images.)
 // ----------------------------------------------------------------------------
 // e6 r, m: sixteen m of the half from v\r, by its sub-blocks' scales v26-v29.
 .macro  e6 r, m
@@ -1562,6 +1644,7 @@ fn rope_pairs
         b       1b
 4:      ret
         .endif
+        .endif
 
         .balign 16
 k_magic:
@@ -1586,6 +1669,6 @@ k_five: .byte   0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3
         .global g_xt
 g_xt:   .space  (MAX_K + MAX_K / 8) * (BATCH + 4)
         .global g_xs
-g_xs:   .space  MAX_K / 32 * XS_ROW
+g_xs:   .space  XS_SIZE
         .global g_xd
 g_xd:   .space  MAX_K / 256 * XS_ROW

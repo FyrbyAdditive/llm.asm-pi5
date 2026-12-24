@@ -1,0 +1,6 @@
+Based on the mathematical operation you requested, here is the step-by-step breakdown:
+
+1.  **Perform the addition**:
+    $$12345 + 678 = 13023$$
+
+2

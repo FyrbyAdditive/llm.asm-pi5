@@ -668,7 +668,11 @@ fn generate
         mov     x14, x0
 21:     sub     x14, x14, #4
         cmp     x14, x11
+        .ifdef  NGRAM
+        b.ls    .Ltable                         // (MiniCPM5-1B: or what its table has)
+        .else
         b.ls    22f
+        .endif
         ldp     w15, w16, [x14, #-4]
         cmp     w16, w23
         ccmp    w15, w13, #0, eq
@@ -758,6 +762,27 @@ fn generate
         ldp     x19, x20, [sp, #16]
         ldp     x29, x30, [sp], #144
         ret
+
+        .ifdef  NGRAM
+// MiniCPM5-1B (D33): where the conversation has not had the last two tokens
+// together before, what its table of likely next tokens has after the last
+// three (engine/ngram.s), one guess or two or none, in a repeat's place.
+// Here, and not in generate, so that nothing that was timed where it lies
+// moves.
+        .pushsection .last, "ax"
+.Ltable:
+        add     x1, x21, #1
+        bl      ngram_guess
+        add     x1, x0, #1
+        ldr     x11, [x19, #CTX_HIST]
+        add     x0, x11, x21, lsl #2
+        ldr     x15, [x19, #CTX_MAX_SEQ]
+        sub     x15, x15, x21
+        cmp     x15, x1
+        csel    x1, x15, x1, lo
+        b       22b
+        .popsection
+        .endif
 
 // poll: x0 = non-zero if the turn's poll routine says to stop. On the Pi the
 // fan is looked after here too.
@@ -946,10 +971,10 @@ t_cmd:          .asciz  "/clear"
         .ifdef  Q35
 s_ban1:         .asciz  "\n==============================================================\n  llm.asm-pi | Qwen3.5 on bare metal, pure A64 assembly\n  cores : "
         .else
-        .ifdef  CPM5
+        .ifdef  MC5
 s_ban1:         .asciz  "\n==============================================================\n  llm.asm-pi | MiniCPM5 on bare metal, pure A64 assembly\n  cores : "
         .else
-        .ifdef  LFM3
+        .ifdef  TOK_BOS                         // (LFM3's: Qwen3-4B's image has LFM3 too)
 s_ban1:         .asciz  "\n==============================================================\n  llm.asm-pi | LFM3 on bare metal, pure A64 assembly\n  cores : "
         .else
 s_ban1:         .asciz  "\n==============================================================\n  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly\n  cores : "
@@ -999,22 +1024,38 @@ s_no_model:     .asciz  "\nfatal: no model (pass it as the initrd)\n"
         .endif
         .endif
         .ifdef  Q35
+        .ifdef  Q35_Q8
+        .ifdef  Q35_MTP
+s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v14 Qwen3.5 model\n"
+        .else
+s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v12 Qwen3.5 model\n"
+        .endif
+        .else
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v9 Qwen3.5 model\n"
+        .endif
         .else
-        .ifdef  CPM5
+        .ifdef  MC5
+        .ifdef  NGRAM
+s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v13 MiniCPM5 file\n"     // (as long as the other)
+        .else
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v8 MiniCPM5 model\n"
+        .endif
         .else
-        .ifdef  LFM3
+        .ifdef  TOK_BOS
         .ifdef  LFM3_MTP
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v12 LFM3 model with the head\n"
         .else
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v7 LFM3 model\n"
         .endif
         .else
+        .ifdef  Q3_4B
+s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v11 Qwen3-4B model\n"
+        .else
         .ifdef  Q4K
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v4 Qwen3 Q4_K model\n"
         .else
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v2 Qwen3 Q8_0 model\n"
+        .endif
         .endif
         .endif
         .endif

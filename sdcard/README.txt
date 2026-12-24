@@ -2,18 +2,18 @@ llm.asm-pi: Qwen3 chat on a Raspberry Pi 5, on bare metal
 ==========================================================
 
 This card boots a Raspberry Pi 5 straight into a chat with a Qwen3 language
-model: Qwen3-0.6B, or Qwen3-1.7B if the card was made for it. There is no
-operating system on it. The program that runs the model is 25 KB of AArch64
-assembly on the Pi's four Cortex-A76 cores. The same files work from a USB
-stick or an NVMe drive, with the program built for that.
+model: Qwen3-0.6B, or Qwen3-1.7B or Qwen3-4B if the card was made for it.
+There is no operating system on it. The program that runs the model is 25 to
+29 KB of AArch64 assembly on the Pi's four Cortex-A76 cores. The same files
+work from a USB stick or an NVMe drive, with the program built for that.
 
 What you need
 -------------
 - A Raspberry Pi 5 with 8 GB or 16 GB of memory, its own 27 W power supply
   and a heat sink. It was built and measured on a 16 GB board and checked
   on an 8 GB one; Qwen3-1.7B has a program for each (RAM=8 builds the
-  8 GB board's). On two other supplies the 16 GB board stopped at the
-  first question.
+  8 GB board's). Qwen3-4B needs the 16 GB board. On two other supplies
+  the 16 GB board stopped at the first question.
 - The Pi's boot loader dated 4 Aug 2026 or later. With a monitor and no
   card in, the top of the screen gives its date. On an older one a reply
   now and then comes slower; Raspberry Pi Imager has a card that updates it.
@@ -39,7 +39,8 @@ first, with nothing printed. After some seconds:
   ...
   asm-llm>
 
-The line "model :" reads 613 MiB for Qwen3-0.6B and 1081 MiB for Qwen3-1.7B.
+The line "model :" reads 613 MiB for Qwen3-0.6B, 1081 MiB for Qwen3-1.7B
+and 2389 MiB for Qwen3-4B.
 Type a message and press Enter. Commands:
 
   /clear     start a new conversation
@@ -51,7 +52,8 @@ Type a message and press Enter. Commands:
 
 After each reply two lines show the speed. On the board it was measured on, at
 2.9 GHz, Qwen3-0.6B reads a prompt at about 165 tokens a second and writes
-the reply at about 28; Qwen3-1.7B at about 55 and 15.
+the reply at about 28; Qwen3-1.7B at about 55 and 15. Qwen3-4B has not
+been measured.
 
 Settings
 --------
@@ -79,9 +81,11 @@ What is on the card, and whose it is
                          translation of it by Jordan Ritter,
                          github.com/jpr5/llm.asm. MIT licence.
   LICENSE.txt            that licence, with both copyright notices.
-  model.asmbin           Qwen3-0.6B or Qwen3-1.7B by Alibaba Cloud's Qwen
-                         team, Apache-2.0 licence, weights rounded to 8 or
-                         4 bits and repacked.
+  model.asmbin           Qwen3-0.6B, Qwen3-1.7B or Qwen3-4B by Alibaba
+                         Cloud's Qwen team, Apache-2.0 licence, weights
+                         rounded to 8 or 4 bits and repacked (Qwen3-4B: the
+                         Qwen team's own 4-bit file, repacked, a changed
+                         copy of it).
   bcm2712-rpi-5-b.dtb    the board's description, from Raspberry Pi's
                          firmware, built from its Linux kernel's sources
                          (GPL-2.0).

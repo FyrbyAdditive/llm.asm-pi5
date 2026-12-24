@@ -1,0 +1,6 @@
+Let's walk through the code step by step to determine what it prints.
+
+We have a function `f(x)` that does the following:
+
+```python
+def

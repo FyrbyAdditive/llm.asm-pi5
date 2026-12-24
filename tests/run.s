@@ -33,6 +33,10 @@
 // guesses a pass, and a line more says how many guesses were made and how
 // many were the token that came:
 //   GUESSES:10,7
+// Assembled with NGRAM (MiniCPM5-1B's image, D33), the reply is decoded as
+// generate does it there as well: a token with the two that followed it and
+// the one before it the last time, or else with what its table has, one
+// guess or two or none (engine/ngram.s), and the same line more.
 // With THINK 4, in the build for LFM3 with our head (LFM3_MTP; D31), the
 // head alone, for tests/lfm3_head.py: PROMPT names a file of records, each a
 // u32 and a stream of dim floats, the model's after its final norm at a
@@ -180,6 +184,12 @@ decode: mov     x26, #0                         // tokens generated
         mov     x24, #0
         mov     x28, #0
         .endif
+        .ifdef  NGRAM
+        mov     x21, #0                         // the same four
+        mov     x22, #0
+        mov     x24, #0
+        mov     x28, #0
+        .endif
         cbnz    x20, 52f                        // (the ids' last logits are noted)
 5:      bl      note
 52:     ldr     x0, [x19, #CTX_LOGITS]          // decode, greedy
@@ -238,12 +248,63 @@ decode: mov     x26, #0                         // tokens generated
         cinc    x1, x1, eq
         bl      row_logits
         .else
+        .ifdef  NGRAM
+        ldr     x11, [x19, #CTX_HIST]           // as generate (kernel.s) does: the last
+        cmp     x25, x22                        // pass's row, if it guessed this token
+        b.hi    53f                             // here
+        ldr     w12, [x11, x25, lsl #2]
+        cmp     w12, w27
+        b.ne    53f
+        add     x28, x28, #1
+        b       57f
+53:     add     x0, x11, x25, lsl #2            // or a pass: the token, and the two that
+        str     w27, [x0]                       // followed it and the one before it the
+        mov     x1, #3                          // last time they came together,
+        ldur    w13, [x0, #-4]
+        mov     x14, x0
+54:     sub     x14, x14, #4
+        cmp     x14, x11
+        b.ls    55f
+        ldp     w15, w16, [x14, #-4]
+        cmp     w16, w27
+        ccmp    w15, w13, #0, eq
+        b.ne    54b
+        ldr     w15, [x14, #4]
+        str     w15, [x0, #4]
+        ldr     w15, [x14, #8]
+        str     w15, [x0, #8]
+        b       56f
+55:     add     x1, x25, #1                     // or else what the table has after the
+        bl      ngram_guess                     // last three (engine/ngram.s)
+        add     x1, x0, #1
+        ldr     x11, [x19, #CTX_HIST]
+        add     x0, x11, x25, lsl #2
+56:     ldr     x15, [x19, #CTX_MAX_SEQ]
+        sub     x15, x15, x25
+        cmp     x15, x1
+        csel    x1, x15, x1, lo
+        mov     x21, x25
+        add     x22, x25, x1
+        sub     x22, x22, #1
+        add     x24, x24, x1
+        sub     x24, x24, #1
+        mov     x2, x25
+        mov     x3, #4
+        mov     x4, #0
+        bl      forward_n
+57:     sub     x0, x25, x21
+        cmp     x20, #0                         // every logit, if they are noted
+        mov     x1, #1
+        cinc    x1, x1, eq
+        bl      row_logits
+        .else
         mov     x0, x27
         mov     x1, x25
         cmp     x20, #0                         // every logit, if they are noted
         mov     x2, #1
         cinc    x2, x2, eq
         bl      forward
+        .endif
         .endif
         add     x25, x25, #1
         b       5b
@@ -256,6 +317,13 @@ decode: mov     x26, #0                         // tokens generated
         mov     x2, x26
         bl      csv
         .ifdef  MTP
+        adrl    x1, scratch
+        stp     w24, w28, [x1]
+        adr     x0, s_guess
+        mov     x2, #2
+        bl      csv
+        .endif
+        .ifdef  NGRAM
         adrl    x1, scratch
         stp     w24, w28, [x1]
         adr     x0, s_guess
@@ -710,6 +778,9 @@ s_guess:        .asciz  "GUESSES:"
         .endif
         .ifdef  LFM3_MTP
 s_head:         .asciz  "HEAD:"
+        .endif
+        .ifdef  NGRAM
+s_guess:        .asciz  "GUESSES:"
         .endif
 s_nl:           .asciz  "\n"
 s_same:         .asciz  "SAME\n"

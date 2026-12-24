@@ -2,24 +2,63 @@
 // File layout from alesha-pro/llm.asm shared/constants.inc (MIT); the context
 // struct is ours.
 
+// Qwen3-4B's image (D30) is assembled with Q3_4B beside MiniCPM5's symbols:
+// that engine and its rows, and Qwen3's tokens and turn, which has no first
+// token (TOK_BOS). MC5: MiniCPM5's symbols without it, which is MiniCPM5
+// itself and Qwen3.5 (D28), whose images have those symbols too.
+        .ifdef  CPM5
+        .ifndef Q3_4B
+        .equ    MC5, 1
+        .endif
+        .endif
+// Q3TOK: Qwen3's pieces as llama.cpp has them (engine/tokenizer.s), and EMB6:
+// a token's embedding is its 6-bit row of the output layer (emb_row6,
+// engine/cpm5mm.s, where each has its own). Both are Qwen3-4B's and Qwen3.5's.
+        .ifdef  Q3_4B
+        .equ    Q3TOK, 1
+        .equ    EMB6, 1
+        .endif
+        .ifdef  Q35
+        .equ    Q3TOK, 1
+        .equ    EMB6, 1
+        .endif
+
 // --- .asmbin header (128 bytes) ---
         .equ    ASMBIN_MAGIC, 0x4c4d5341        // "ASML"
         .ifdef  LFM3                            // the image for LFM3-1.7B (D22):
+        .ifdef  Q3_4B                           // (or for Qwen3-4B, D30: MiniCPM5's rows,
+        .equ    ASMBIN_VERSION, 11              // the embedding the output layer and a
+        .equ    ASMBIN_FLAGS, 1231              // head's two norms (1024), tools/qwen3_export.py)
+        .else
         .ifdef  Q35                             // (or for Qwen3.5, D28: its recurrent
         .ifdef  Q35_MTP                         // layers besides, 5-bit and 8-bit rows
-        .equ    ASMBIN_VERSION, 10              // (256), tools/q35_export.py; or with
-        .equ    ASMBIN_FLAGS, 975               // the head, D29: rows of floats, and
-        .equ    HDR_OFF_HEAD, 120               // a u32, the head's place in 64s (512))
+        .ifdef  Q35_Q8                          // (256), tools/q35_export.py; or with
+        .equ    ASMBIN_VERSION, 14              // the head, D29: rows of floats, and
+        .equ    ASMBIN_FLAGS, 3023              // a u32, the head's place in 64s (512);
+        .else                                   // or both the head and, D32, every
+        .equ    ASMBIN_VERSION, 10              // matrix 8-bit rows (2048), which is
+        .equ    ASMBIN_FLAGS, 975               // version 14: another branch's file
+        .endif                                  // has 13)
+        .equ    HDR_OFF_HEAD, 120
+        .else
+        .ifdef  Q35_Q8                          // (or, D32: every matrix 8-bit rows
+        .equ    ASMBIN_VERSION, 12              // (2048))
+        .equ    ASMBIN_FLAGS, 2511
         .else
         .equ    ASMBIN_VERSION, 9
         .equ    ASMBIN_FLAGS, 463
+        .endif
         .endif
         .equ    HDR_SSM, 112                    // two u32: those layers' value heads and
                                                 // key heads
         .else
         .ifdef  CPM5                            // (or for MiniCPM5, D27: llama.cpp's
-        .equ    ASMBIN_VERSION, 8               // arithmetic as well, the vendor's Q4_K
-        .equ    ASMBIN_FLAGS, 207               // and Q6_K rows, tools/cpm5_export.py)
+        .ifdef  NGRAM                           // arithmetic as well, the vendor's Q4_K
+        .equ    ASMBIN_VERSION, 13              // and Q6_K rows, tools/cpm5_export.py;
+        .else                                   // MiniCPM5-1B's, D33, has after them a
+        .equ    ASMBIN_VERSION, 8               // table of likely next tokens, which is
+        .endif                                  // version 13: engine/ngram.s)
+        .equ    ASMBIN_FLAGS, 207
         .else
         .ifdef  LFM3_MTP                        // (or with our head after it, D31: a head
         .equ    ASMBIN_VERSION, 12              // of our own (2048), and a u32, its place
@@ -28,6 +67,7 @@
         .else
         .equ    ASMBIN_VERSION, 7               // its own layers, 4-bit rows with a scale
         .equ    ASMBIN_FLAGS, 79                // per 32 (64), tools/lfm3_export.py
+        .endif
         .endif
         .endif
         .endif
@@ -74,7 +114,8 @@
         .equ    TOKH_CLS, 32                    // each code point's class: a u16 page number
         .equ    CLS_PAGES, 0x2200               // per 256, then the pages, a byte each
         .equ    TOKH_VT, 40                     // u32 token of a whole piece, by the FNV-1a
-        .equ    VT_MASK, 0x3ffff                // of its bytes; HT_EMPTY: none
+        .equ    VT_MASK, 0x3ffff                // of its bytes; HT_EMPTY: none (v11: no
+                                                // such table, and 0 here)
         .equ    C_OTHER, 0                      // the classes
         .equ    C_LETTER, 1
         .equ    C_NUMBER, 2
@@ -103,7 +144,7 @@
         .equ    TOK_NL, 198
         .equ    TOK_NL2, 271
         .else
-        .ifdef  CPM5
+        .ifdef  MC5
 // --- MiniCPM5: chat template tokens ---
         .equ    TOK_BOS, 0
         .equ    TOK_IM_START, 130072
@@ -114,8 +155,9 @@
         .equ    TOK_ASSISTANT, 130071
         .equ    TOK_NL, 220
         .equ    TOK_NL2, 130063
-        .else
+        .endif
         .ifdef  LFM3
+        .ifndef CPM5
 // --- LFM3: chat template tokens, and what the file does not say ---
         .equ    TOK_BOS, 124894
         .equ    TOK_IM_START, 124899
@@ -130,7 +172,9 @@
         .equ    KIND_NEAR, 2                    // or over the last WINDOW
         .equ    WINDOW, 256
         .equ    TAPS, 7                         // of the convolution, the newest last
-        .else
+        .endif
+        .endif
+        .ifndef TOK_BOS
 // --- Qwen3 chat template tokens ---
         .equ    TOK_IM_START, 151644
         .equ    TOK_IM_END, 151645
@@ -140,7 +184,6 @@
         .equ    TOK_ASSISTANT, 77091
         .equ    TOK_NL, 198
         .equ    TOK_NL2, 271
-        .endif
         .endif
         .endif
 

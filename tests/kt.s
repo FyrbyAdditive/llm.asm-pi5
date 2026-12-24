@@ -6,7 +6,8 @@
 // with the oracle's bytes; op 40 is this tree's own, for tests/head2.py, and
 // with LFM3 ops 9, 10, 12, 26 to 30 and 41 on are its routines, which
 // tests/lfm3_kernel.py holds to NumPy (46 is its output layer in two stages;
-// 47 to 56 are Qwen3.5's, for tests/q35_kernel.py). The
+// 47 to 56 are Qwen3.5's, for tests/q35_kernel.py; 57 is MiniCPM5-1B's table
+// of likely next tokens, for tests/ngram.py). The
 // record layout is the one the vectors in
 // tests/expected/kernels were recorded with (jpr5/llm.asm aarch64/tests):
 //
@@ -217,7 +218,7 @@ h_rope_apply:
         call    rope32
         b       after
         .endif
-        .ifdef  CPM5                            // a0 heads of 128, a1 cos, a2 sin, a3 heads
+        .ifdef  MC5                             // a0 heads of 128, a1 cos, a2 sin, a3 heads
         buf     x0, OUT_OFF
         buf     x1, A0
         ldr     x2, [x19, #A3]
@@ -318,6 +319,13 @@ h_quant4:                                       // output: K values, K/32 scales
         call    quant_x
         buf     x0, OUT_OFF
         ldr     x2, [x19, #A1]
+        .ifdef  Q35_Q8                          // (8-bit rows' image: K values, K/32 scales as floats)
+        adrl    x1, g_xt
+        bl      copy
+        ldr     x2, [x19, #A1]
+        adrl    x1, g_xd
+        lsr     x2, x2, #3
+        .else
         .ifdef  LFM3
         adrl    x1, g_xt
         add     x2, x2, x2, lsr #3
@@ -328,6 +336,7 @@ h_quant4:                                       // output: K values, K/32 scales
         ldr     x2, [x19, #A1]
         adrl    x1, g_xsum
         lsr     x2, x2, #3
+        .endif
         .endif
         bl      copy
         b       after
@@ -350,6 +359,9 @@ h_matmul4:                                      // a0: 2, Q4_K rows
         ldr     x4, [x19, #A5]
         mov     x5, #1
         mov     x6, #0
+        .ifdef  Q35_Q8                          // (8-bit rows, whatever a0)
+        call    matmul8_range
+        .else
         .ifdef  CPM5
         ldr     x9, [x19, #A0]                  // a0 6: 6-bit rows
         tbz     x9, #2, 1f
@@ -364,6 +376,7 @@ h_matmul4:                                      // a0: 2, Q4_K rows
         .endif
         .endif
         call    matmul4_range
+        .endif
         b       after
         .ifdef  LFM3
 h_matmul4n:                                     // a0 vectors of K, one after another;
@@ -396,6 +409,7 @@ h_matmul4n:                                     // a0 vectors of K, one after an
         adrl    x9, g_ctx                       // a7 and a8 the turn; a6 1: 6-bit rows
         ldp     x10, x11, [x19, #A6 + 8]
         stp     x10, x11, [x9, #CTX_TURN_I]
+        .ifndef Q35_Q8
         ldr     x9, [x19, #A6]
         cbz     x9, 2f
         .ifdef  Q35
@@ -409,7 +423,12 @@ h_matmul4n:                                     // a0 vectors of K, one after an
         b       after
 2:
         .endif
+        .endif
+        .ifdef  Q35_Q8                          // (8-bit rows, whatever a6)
+        call    matmul8_range
+        .else
         call    matmul4_range
+        .endif
         b       after
         .endif
         .endif
@@ -441,7 +460,10 @@ h_emb:                                          // a0 a row, a1 K
         buf     x0, A0
         buf     x1, OUT_OFF
         ldr     x2, [x19, #A1]
-        .ifdef  Q35
+        .ifdef  Q35_Q8
+        call    emb_row8
+        .else
+        .ifdef  EMB6
         call    emb_row6
         .else
         .ifdef  CPM5
@@ -450,7 +472,24 @@ h_emb:                                          // a0 a row, a1 K
         call    emb_row
         .endif
         .endif
+        .endif
         b       after
+        .ifdef  NGRAM
+h_ngram:                                        // a0 the table as the file has it, a1 how many questions; the
+        adrl    x9, g_ctx                       // output area is a question each 32 bytes: how many tokens
+        buf     x10, A0                         // there are, a u64, which becomes the answer; the last three
+        str     x10, [x9, #CTX_TOK_EMB]         // tokens; two more, which become the guesses; four bytes
+        str     xzr, [x9, #CTX_VOCAB]           // (no embedding before the table)
+        buf     x22, OUT_OFF
+        ldr     x23, [x19, #A1]
+1:      cbz     x23, after
+        add     x0, x22, #16
+        ldr     x1, [x22]
+        call    ngram_guess
+        str     x0, [x22], #32
+        sub     x23, x23, #1
+        b       1b
+        .endif
         .ifndef CPM5                            // (MiniCPM5's is 6-bit rows as a layer's)
 h_out:                                          // a0 rows, a1 x, a2 K, a3 N; out [N], then g_x8
         adrl    x9, g_ctx
@@ -798,6 +837,7 @@ h_l2n:                                          // a0 128 floats, a1 eps
         call    l2n
         b       after
         .ifndef Q35_MTP
+        .ifndef Q35_Q8                          // (its 8-bit rows are h_matmul4's)
 h_q8:                                           // a0 rows, a1 x, a2 how many rows, a3 K, a4 fused
         buf     x0, A0
         buf     x1, A1
@@ -807,7 +847,9 @@ h_q8:                                           // a0 rows, a1 x, a2 how many ro
         ldr     x5, [x19, #A4]
         call    q8_rows
         b       after
+        .endif
         .else
+        .ifndef Q35_Q8                          // (8-bit rows with the head: h_matmul4's too)
 h_q8v:                                          // a0 x, a1 K
         buf     x0, A0
         buf     x1, OUT_OFF
@@ -833,6 +875,7 @@ h_f32:                                          // a0 rows, a1 x, a2 how many ro
         ldr     x5, [x19, #A4]
         call    f32_rows
         b       after
+        .endif
         .endif
 h_gate_mul:                                     // a0 floats, a1 as many gates, a2 how many
         buf     x0, OUT_OFF
@@ -891,6 +934,9 @@ ops:
         .endif
         op      43, h_emb
         op      45, h_attn
+        .ifdef  NGRAM
+        op      57, h_ngram
+        .endif
         .ifdef  Q35
         op      42, h_sigm
         op      47, h_gdn
@@ -900,11 +946,15 @@ ops:
         op      52, h_soft
         op      53, h_gate_mul
         .ifdef  Q35_MTP
+        .ifndef Q35_Q8
         op      54, h_f32
         op      55, h_q8v
         op      56, h_q8d
+        .endif
         .else
+        .ifndef Q35_Q8
         op      51, h_q8
+        .endif
         .endif
         .endif
         .ifndef CPM5

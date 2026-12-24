@@ -34,6 +34,10 @@
 // (Unicode's M) is a letter, which the file's table has it as, the long s is
 // no s after an apostrophe, and no piece is looked up whole; tok_chat writes
 // Qwen3's turn, which has no token before it, with Qwen3.5's tokens.
+// Assembled with Q3_4B (MODEL=4b; D30) it is Qwen3's as llama.cpp has it,
+// which that image's tokens are held to: the same pieces but for the marks,
+// and Qwen3's turn with Qwen3's tokens. Q3TOK (engine/constants.inc) is
+// either.
 // ============================================================================
 
         .arch   armv8.2-a+dotprod
@@ -280,7 +284,7 @@ fn tok_encode
         bl      span
         b       .Lemit
 .Lnumbers:
-        .ifdef  Q35                             // (Qwen3.5: one number a piece)
+        .ifdef  Q3TOK                           // (Qwen3.5, Qwen3-4B: one number a piece)
         b       .Lemit
         .endif
         mov     w16, #2                         // two more at most
@@ -320,7 +324,7 @@ fn tok_encode
         cmp     x16, x24
         csel    x26, x16, x9, hi
 
-        .ifdef  Q35                             // (Qwen3.5: every piece is merged)
+        .ifdef  Q3TOK                           // (Qwen3.5, Qwen3-4B: every piece is merged)
 .Lemit: sub     x16, x26, x24
         .else
 .Lemit: mov     w9, #0x9dc5                     // is the piece a token? FNV-1a
@@ -449,7 +453,7 @@ chr:    ldrb    w12, [x9]
 // low: w12 a letter of either case to its small one; the long s is an s.
 // Uses x13.
 low:
-        .ifndef Q35
+        .ifndef Q3TOK                           // (Qwen3.5, Qwen3-4B: it is not)
         cmp     w12, #0x17f
         b.ne    1f
         mov     w12, #'s'
