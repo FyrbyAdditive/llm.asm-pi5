@@ -161,7 +161,7 @@ $(T)/ser: tests/ser.s serial.s macros.inc
 
 # The 4B's feed-forward's rows are the widest, and only its image opens two of
 # them at a time (engine/cpm5mm.s, CHUNK6). The 0.8B's image with the head
-# opens 8,192 bytes of 6-bit rows at a time, too few for a batch on rows of
+# opens 8,192 weights of 6-bit rows at a time, too few for a batch on rows of
 # the 2B's width (6144), which no matrix of its file has: --narrow leaves
 # those cases out of that image's kernel test and no other's (78 of the 84
 # cases on 6-bit rows are run). A check is not narrowed without a word: asked

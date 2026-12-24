@@ -1,0 +1,94 @@
+Qwen3.5-0.8B and -2B with the head, a guess's listed rows two ahead and the 0.8B's chunk of 8,192 (engine/q35.s, gl_range; engine/cpm5mm.s, rows6l and CHUNK6; the branch q35-list-chunk; D29), on the computer, 24 Dec 2026, two models' suites side by side: model, suite, exit status, checks passed, checks failed
+On main (356c3fd) with the change, the build directory removed first:
+q35-0.8b-mtp test exit 0 ok 319 fail 0
+q35-0.8b-mtp test-qemu exit 0 ok 24 fail 0
+q35-0.8b-mtp test-serial exit 0 ok 11 fail 0
+q35-0.8b-mtp test-a76 exit 0 ok 19 fail 0
+q35-2b-mtp test exit 0 ok 319 fail 0
+q35-2b-mtp test-qemu exit 0 ok 24 fail 0
+q35-2b-mtp test-serial exit 0 ok 11 fail 0
+q35-2b-mtp test-a76 exit 0 ok 19 fail 0
+
+The kernel test's lines for 6-bit rows (tests/q35_kernel.py; --narrow for MODEL=q35-0.8b-mtp alone), natively and on an emulated Cortex-A76:
+q35-0.8b-mtp ok Qwen3.5's 6-bit rows: 78 cases, every bit NumPy's
+q35-0.8b-mtp ok Qwen3.5's 6-bit rows: 78 cases, every bit NumPy's
+q35-2b-mtp ok Qwen3.5's 6-bit rows: 84 cases, every bit NumPy's
+q35-2b-mtp ok Qwen3.5's 6-bit rows: 84 cases, every bit NumPy's
+
+The head's guesses over the prompts at five thread counts, from make test (tests/parity.py), as before the change:
+q35-0.8b-mtp ok the head's guesses 2090 made, 1490 the token that came
+q35-2b-mtp ok the head's guesses 2095 made, 1485 the token that came
+
+Every image main's tree (356c3fd) and the branch's build, from nothing: 361 and 361 (fourteen models: BOARD=virt and virt-llm; BOARD=rpi5 with DISK=sd, usb and nvme, DISPLAY=1 and 0, EXACT=0 and 1, and RAM=8 as well for all but the 0.6B; and for the default model the probe's four, the kernel bench's two, the loader, its shim and the stage at EL3). 309 the same in CRC and size, each. The 52 that differ are the two models' 26 each, 656 bytes more: name, main's bytes and CRC, the branch's bytes and CRC.
+rpi5-q35-0.8b-mtp-8gb-exact 38296 1da230aa 38952 dfad56f6
+rpi5-q35-0.8b-mtp-8gb-noscreen-exact 36384 860593a3 37040 e06b1b6a
+rpi5-q35-0.8b-mtp-8gb-noscreen 36384 860593a3 37040 e06b1b6a
+rpi5-q35-0.8b-mtp-8gb-nvme-exact 39664 7c5c245c 40320 f6a4fc0b
+rpi5-q35-0.8b-mtp-8gb-nvme-noscreen-exact 37816 39c1d149 38472 2da5ad32
+rpi5-q35-0.8b-mtp-8gb-nvme-noscreen 37816 39c1d149 38472 2da5ad32
+rpi5-q35-0.8b-mtp-8gb-nvme 39664 7c5c245c 40320 f6a4fc0b
+rpi5-q35-0.8b-mtp-8gb-usb-exact 40056 b253cbe1 40712 527167e5
+rpi5-q35-0.8b-mtp-8gb-usb-noscreen-exact 38208 9e4ca948 38864 0c5efabb
+rpi5-q35-0.8b-mtp-8gb-usb-noscreen 38208 9e4ca948 38864 0c5efabb
+rpi5-q35-0.8b-mtp-8gb-usb 40056 b253cbe1 40712 527167e5
+rpi5-q35-0.8b-mtp-8gb 38296 1da230aa 38952 dfad56f6
+rpi5-q35-0.8b-mtp-exact 38296 b644b3f5 38952 b5e522b5
+rpi5-q35-0.8b-mtp-noscreen-exact 36384 c0e78917 37040 58054880
+rpi5-q35-0.8b-mtp-noscreen 36384 c0e78917 37040 58054880
+rpi5-q35-0.8b-mtp-nvme-exact 39664 df697b1b 40320 eb130fcd
+rpi5-q35-0.8b-mtp-nvme-noscreen-exact 37816 135c3276 38472 621113f9
+rpi5-q35-0.8b-mtp-nvme-noscreen 37816 135c3276 38472 621113f9
+rpi5-q35-0.8b-mtp-nvme 39664 df697b1b 40320 eb130fcd
+rpi5-q35-0.8b-mtp-usb-exact 40056 072a6b5b 40712 fe0749df
+rpi5-q35-0.8b-mtp-usb-noscreen-exact 38208 33f06c84 38864 54d65b82
+rpi5-q35-0.8b-mtp-usb-noscreen 38208 33f06c84 38864 54d65b82
+rpi5-q35-0.8b-mtp-usb 40056 072a6b5b 40712 fe0749df
+rpi5-q35-0.8b-mtp 38296 b644b3f5 38952 b5e522b5
+rpi5-q35-2b-mtp-8gb-exact 38296 6b52679b 38952 8e9df214
+rpi5-q35-2b-mtp-8gb-noscreen-exact 36384 c3896f9a 37040 2923c63e
+rpi5-q35-2b-mtp-8gb-noscreen 36384 c3896f9a 37040 2923c63e
+rpi5-q35-2b-mtp-8gb-nvme-exact 39664 2acdcc0a 40320 ff4af93b
+rpi5-q35-2b-mtp-8gb-nvme-noscreen-exact 37816 3188ada7 38472 e21076e3
+rpi5-q35-2b-mtp-8gb-nvme-noscreen 37816 3188ada7 38472 e21076e3
+rpi5-q35-2b-mtp-8gb-nvme 39664 2acdcc0a 40320 ff4af93b
+rpi5-q35-2b-mtp-8gb-usb-exact 40056 3fba8290 40712 a48a0e0a
+rpi5-q35-2b-mtp-8gb-usb-noscreen-exact 38208 baffbff7 38864 589c4f9a
+rpi5-q35-2b-mtp-8gb-usb-noscreen 38208 baffbff7 38864 589c4f9a
+rpi5-q35-2b-mtp-8gb-usb 40056 3fba8290 40712 a48a0e0a
+rpi5-q35-2b-mtp-8gb 38296 6b52679b 38952 8e9df214
+rpi5-q35-2b-mtp-exact 38296 8169a697 38952 757ba456
+rpi5-q35-2b-mtp-noscreen-exact 36384 e17b0938 37040 a2e064ea
+rpi5-q35-2b-mtp-noscreen 36384 e17b0938 37040 a2e064ea
+rpi5-q35-2b-mtp-nvme-exact 39664 e64b771c 40320 8f5aec44
+rpi5-q35-2b-mtp-nvme-noscreen-exact 37816 290a9202 38472 1b5c1294
+rpi5-q35-2b-mtp-nvme-noscreen 37816 290a9202 38472 1b5c1294
+rpi5-q35-2b-mtp-nvme 39664 e64b771c 40320 8f5aec44
+rpi5-q35-2b-mtp-usb-exact 40056 6dc596fb 40712 579e8a1a
+rpi5-q35-2b-mtp-usb-noscreen-exact 38208 fc0cc163 38864 45674e73
+rpi5-q35-2b-mtp-usb-noscreen 38208 fc0cc163 38864 45674e73
+rpi5-q35-2b-mtp-usb 40056 6dc596fb 40712 579e8a1a
+rpi5-q35-2b-mtp 38296 8169a697 38952 757ba456
+virt-llm-q35-0.8b-mtp 34324 f29dad97 34980 b63b1bd7
+virt-llm-q35-2b-mtp 34324 f29dad97 34980 20a8b0fc
+virt-q35-0.8b-mtp 34324 b1c898b7 34980 f56e2ef7
+virt-q35-2b-mtp 34324 b1c898b7 34980 63fd85dc
+
+The 4B's image with the head and the two of the 8-bit file, the same in main's tree and the branch's: name, bytes, CRC.
+rpi5-q35-4b-mtp 38280 baf83bcb
+rpi5-q35-4b-mtp-8gb 38280 f9ed0caf
+rpi5-q35-0.8b-q8 30184 389ff738
+rpi5-q35-0.8b-mtp-q8 31496 1cccdd5e
+
+The boards' images (the tree's with the file's name changed in fat.s and nothing else; main's and the branch's), test-qemu in each tree: tree, model, exit status, checks passed, checks failed; then each image's bytes and CRC
+tm08m q35-0.8b-mtp test-qemu exit 0 ok 24 fail 0
+tl08m q35-0.8b-mtp test-qemu exit 0 ok 24 fail 0
+tm2bm q35-2b-mtp test-qemu exit 0 ok 24 fail 0
+tl2bm q35-2b-mtp test-qemu exit 0 ok 24 fail 0
+tm08m DISK=usb 40056 e168f497
+tm08m RAM=8 38296 95268d0a
+tl08m DISK=usb 40712 1845d613
+tl08m RAM=8 38952 5729eb56
+tm2bm DISK=usb 40056 bfd190f5
+tm2bm RAM=8 38296 0fb358d2
+tl2bm DISK=usb 40712 858a8c14
+tl2bm RAM=8 38952 ea7ccd5d
