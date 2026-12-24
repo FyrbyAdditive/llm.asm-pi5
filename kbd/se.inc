@@ -4,16 +4,18 @@
 //
 // t_keys and t_altgr: as kbd/uk.inc.
 //
-// The two dead keys type their own character and join nothing: the key
-// beside Backspace an acute accent (U+00B4), with Shift a grave accent; the
-// key beside Enter's top a diaeresis (U+00A8), with Shift a circumflex, with
-// AltGr a tilde. So a letter with one of those marks cannot be typed; the
-// layout's own letters, a with a ring and a and o with a diaeresis, have
-// their keys. With AltGr: what is printed on the keys, and no more (the
-// euro sign on both E and 5).
+// The two dead keys: the key beside Backspace an acute accent (U+00B4), with
+// Shift a grave accent; the key beside Enter's top a diaeresis (U+00A8),
+// with Shift a circumflex, with AltGr a tilde. All five are dead, as on
+// Microsoft's layout and xkeyboard-config's: kbd.s joins one with the next
+// letter, and with Space it is typed alone. t_dead: the five as kbd.s's
+// t_join has its columns: grave, acute, circumflex, tilde, diaeresis. With
+// AltGr: what is printed on the keys, and no more (the euro sign on both E
+// and 5).
 
         .equ    ALTGR, 1
         .equ    LATIN, 1
+        .equ    DEAD, 1
 
 t_keys: .ascii  "abcdefghijklmnopqrstuvwxyz"    // 0x04
         .ascii  "1234567890"                    // 0x1e
@@ -35,3 +37,4 @@ t_altgr:
         .byte   0x2d, 0x5c, 0x30, '~',  0x64, '|'
         .byte   0x08, 0x80, 0x10, 0xb5          // E: the euro sign; M: the micro sign
         .byte   0
+t_dead: .byte   0x60, 0xb4, 0x5e, 0x7e, 0xa8

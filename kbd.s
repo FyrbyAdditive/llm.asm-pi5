@@ -49,8 +49,13 @@
 // the euro sign's three; Shift, and AltGr where the layout has it. Not
 // looked at: Ctrl, the left Alt, the GUI keys, Caps Lock and the other
 // locks, the arrows and everything past key number 0x38 but ISO's extra key,
-// the number pad. A dead key types its own character (kbd/se.inc,
-// kbd/es.inc).
+// the number pad.
+//
+// A dead key (the Swedish and the Spanish layouts have them) types nothing
+// and waits for the next key that types something: with a letter that has
+// the accent in Latin-1 it is that letter, with Space the accent alone, with
+// Backspace nothing, and with anything else the accent and then that key's
+// own character. Only in a layout that has one (DEAD).
 //
 // The controller's part is xhci.inc, as in usb.s. g_kbd is its state and the
 // keyboard's.
@@ -83,6 +88,7 @@
         .equ    K_KEY, 0x13c                    // and its number, a byte; 0: none
         .equ    K_UP, 0x13d                     // a byte: a keyboard is set up
         .equ    K_SKIP, 0x13e                   // a byte, a bit a port: what is there is not tried
+        .equ    K_DEAD, 0x13f                   // a byte: the dead key that waits, 1 to 5; 0: none
         .equ    K_PSC, 0x140                    // our port's register
 
         .section .last, "ax"                    // link.ld: behind everything, so that what an
@@ -98,6 +104,21 @@
         .endif
         .ifdef  KBD_ES
         .include "kbd/es.inc"
+        .endif
+        .ifdef  DEAD
+// The letters that take an accent, and each one's row: the Latin-1 capital
+// with the grave, the acute, the circumflex, the tilde, the diaeresis (the
+// layout's t_dead has the accents in that order), or 0. The small letter is
+// 0x20 on. Y's last is the small one's less that, since Latin-1 has no
+// capital for it.
+t_base: .ascii  "AEIOUYN"
+t_join: .byte   0xc0, 0xc1, 0xc2, 0xc3, 0xc4
+        .byte   0xc8, 0xc9, 0xca, 0, 0xcb
+        .byte   0xcc, 0xcd, 0xce, 0, 0xcf
+        .byte   0xd2, 0xd3, 0xd4, 0xd5, 0xd6
+        .byte   0xd9, 0xda, 0xdb, 0, 0xdc
+        .byte   0, 0xdd, 0, 0, 0xdf
+        .byte   0, 0, 0, 0xd1, 0
         .endif
         .balign 4
 
@@ -445,7 +466,7 @@ next:   ldr     x9, [x19, #U_EVQ]
 // a key pressed: its bytes join the queue, and it is the key that repeats,
 // first in half a second. The key that repeats does so no more once a report
 // is without it. A report that says only that too many keys are down (a 1
-// in each place) is passed over. Uses x0-x7, x9-x12, x17.
+// in each place) is passed over. Uses x0-x12, x17.
 report: mov     x17, x30
         mov     x6, x0
         mov     x7, x1
@@ -533,7 +554,10 @@ take:   ldr     x0, [x19, #K_Q]
 
 // key: w0 = the bytes (one to three, the first the lowest; 0: none) of the
 // key number w0 held with the modifiers w1 (bits 1 and 5 Shift, bit 6
-// AltGr), in the layout's tables (kbd/). Uses x9, x10.
+// AltGr), in the layout's tables (kbd/). With DEAD, a dead key gives none
+// and is remembered, and the key after it gives what the two make; if they
+// make nothing the accent's bytes go to the queue from here, and the key's
+// own are given. Uses x9, x10; with DEAD x2, x8, x11 and x12 too, and put's.
 key:
         .ifdef  ALTGR
         tbz     w1, #6, 2f
@@ -559,6 +583,56 @@ key:
         csel    x10, x0, x10, ne
         ldrb    w0, [x10, x9]
 4:
+        .ifdef  DEAD
+        cbz     w0, 6f                          // a key that types nothing leaves a dead key waiting
+        ldrb    w10, [x19, #K_DEAD]
+        adr     x9, t_dead - 1
+        cbnz    w10, 42f
+        mov     w10, #5                         // one of the layout's dead keys: it waits
+41:     ldrb    w11, [x9, x10]
+        cmp     w11, w0
+        b.eq    43f
+        subs    w10, w10, #1
+        b.ne    41b
+        b       utf
+43:     strb    w10, [x19, #K_DEAD]
+        b       5f
+42:     strb    wzr, [x19, #K_DEAD]             // one waits, w10 which
+        ldrb    w11, [x9, x10]                  // its own character
+        cmp     w0, #0x7f                       // Backspace: it is forgotten
+        b.eq    5f
+        cmp     w0, #' '                        // Space: the accent alone
+        b.ne    44f
+        mov     w0, w11
+        b       utf
+44:     and     w12, w0, #0xffffffdf            // a letter as its capital: its row
+        adr     x9, t_base
+        mov     w2, #7
+45:     subs    w2, w2, #1
+        b.lo    46f
+        ldrb    w8, [x9, x2]
+        cmp     w8, w12
+        b.ne    45b
+        add     w2, w2, w2, lsl #2
+        add     w2, w2, w10
+        adr     x9, t_join - 1
+        ldrb    w2, [x9, x2]
+        cbz     w2, 46f
+        eor     w12, w12, w0                    // small or capital, as the key was
+        orr     w2, w2, w12
+        cmp     w2, #0xdf                       // (the capital Y with a diaeresis)
+        b.eq    46f
+        mov     w0, w2
+        b       utf
+46:     mov     w2, w0                          // they make nothing: the accent, and then the
+        mov     x8, x30                         // key's own
+        mov     w0, w11
+        bl      utf
+        bl      put
+        mov     w0, w2
+        mov     x30, x8
+utf:
+        .endif
         .ifdef  LATIN
         tbz     w0, #7, 6f
         cmp     w0, #0x80

@@ -21,7 +21,14 @@ Microsoft's layout types it, and the less-than sign in xkeyboard-config's.
 Every key number from 0 to 255 is pressed alone with each set of modifiers. A character is its UTF-8 bytes; Enter is
 a carriage return and Backspace 0x7f; a key number that is not a character's types nothing. Ctrl, the left Alt and
 the GUI keys change nothing. With AltGr a key types what is printed for it, or nothing; on the US layout AltGr
-changes nothing. A dead key types its own character. Then what a report means: a key number the report before did
+changes nothing. Then the dead keys of the Swedish and the Spanish layouts, which type nothing and wait for the next
+key that types something: every dead key before every key number, plain, with Shift and with AltGr. With a letter
+that has the accent it is that letter (the pairs are written here, each accent's letters and what they become:
+the ones Latin-1 has, which are the ones Microsoft's two layouts join but the capital Y with a diaeresis); with Space
+the accent alone; with Backspace nothing; with any other key, another dead key too, the accent and then that key's
+own character, as those layouts type it. A key that types nothing leaves the dead key waiting, and so does a
+report that only changes Shift. The Swedish tilde is dead; the Spanish one, on 4 with AltGr, is typed at once, as
+xkeyboard-config's es has it. Then what a report means: a key number the report before did
 not have is a key pressed, each one of a report in its order; a report of 1s (too many keys) is passed over; the
 last key pressed repeats after half a second and then 32 times a second until a report is without it; bytes that do
 not fit the queue of eight are dropped, a whole key at a time."""
@@ -51,6 +58,12 @@ LAYOUTS = {
            {"º": "\\", "1": "|", "2": "@", "3": "#", "4": "~", "5": "€", "6": "¬", "e": "€", "`": "[", "+": "]",
             "´": "{", "ç": "}"}),
 }
+# a layout's dead keys, as the characters printed on them; and for each accent the letters it joins, each before
+# what the two make. PAIRS: how many of them a layout has, counted by hand: 10 + 12 + 10 + 11 + 6, and without the tilde's
+DEAD = {"se": "´`¨^~", "es": "`^´¨"}
+JOIN = {"`": "aàeèiìoòuùAÀEÈIÌOÒUÙ", "´": "aáeéiíoóuúyýAÁEÉIÍOÓUÚYÝ", "^": "aâeêiîoôuûAÂEÊIÎOÔUÛ",
+        "¨": "aäeëiïoöuüyÿAÄEËIÏOÖUÜ", "~": "aãnñoõAÃNÑOÕ"}
+PAIRS = {"se": 49, "es": 43}
 SHIFT, ALTGR = 0x22, 0x40
 DELAY, PERIOD = 500000, 31250           # microseconds
 
@@ -70,6 +83,7 @@ class Keyboard:
             self.altgr = {k: altgr[c.decode()].encode() for k, c in self.plain.items() if c.decode() in altgr}
             assert len(self.altgr) == len(altgr) + (self.plain[0x32].decode() in altgr)   # 0x31 is 0x32 again
         self.before, self.queue, self.held, self.due = bytes(8), b"", None, 0
+        self.dead, self.waits, self.joined = DEAD.get(name, ""), None, 0
 
     def key(self, k, mods):
         if self.altgr is not None and mods & ALTGR:
@@ -80,6 +94,26 @@ class Keyboard:
         if len(self.queue) <= 5:
             self.queue += b
 
+    def typed(self, b):
+        """What the key whose own bytes are b types, as one piece or two: nothing if it is a dead key, which waits."""
+        c = b.decode()
+        if self.waits is None:
+            if c in self.dead:
+                self.waits = c
+                return []
+            return [b]
+        accent, self.waits = self.waits, None
+        if c == " ":
+            return [accent.encode()]
+        if c == "\x7f":
+            return []
+        letters = JOIN[accent]
+        at = letters.find(c)
+        if at >= 0 and at % 2 == 0:
+            self.joined += 1
+            return [letters[at + 1].encode()]
+        return [accent.encode(), b]
+
     def step(self, t, report):
         if report is None:
             if self.held and t >= self.due:
@@ -88,9 +122,9 @@ class Keyboard:
         elif report[2] != 1:
             for k in report[2:]:
                 b = self.key(k, report[0]) if k >= 4 and k not in self.before[2:] else b""
-                if b:
-                    self.held, self.due = (k, b), t + DELAY
-                    self.put(b)
+                for piece in self.typed(b) if b else []:
+                    self.held, self.due = (k, piece), t + DELAY
+                    self.put(piece)
             if self.held and self.held[0] not in report[2:]:
                 self.held = None
             self.before = report
@@ -133,6 +167,39 @@ def cases(name):
     yield "the held key repeats", hold
     yield "a held key types nothing if it has no bytes", [(0, press(0, a)), (ms, press(0, a, 0x29)),
                                                           (600 * ms | 1 << 63, None), (700 * ms | 1 << 63, None)]
+    kb = Keyboard(name)
+    dead = [(k, m) for m, table in ((0, kb.plain), (0x02, kb.shift), (0x40, kb.altgr or {}))
+            for k, v in sorted(table.items()) if v and v.decode() in kb.dead and k != ANSI]
+    assert len(dead) == len(kb.dead)
+    if dead:
+        sp, bs, esc, e, y = 0x2c, 0x2a, 0x29, 0x08, 0x1c
+        recs = []
+        for dk, dm in dead:                     # Space after each: what still waits is typed alone
+            for mods in (0, 0x02, 0x40):
+                for k in range(256):
+                    recs += [(t, press(dm, dk)), (t + ms, press(dm)), (t + 2 * ms, press(mods, k)), (t + 3 * ms, press(mods)),
+                             (t + 4 * ms, press(0, sp)), (t + 5 * ms, press(0))]
+                    t += 6 * ms
+        yield "every dead key, then every key number", recs
+        (k1, m1), (k2, m2) = dead[0], dead[1]
+        yield "a dead key, then Space, Backspace, itself, another", [
+            (0, press(m1, k1)), (ms, press(m1)), (2 * ms, press(0, sp)), (3 * ms, press(0)),
+            (4 * ms, press(m1, k1)), (5 * ms, press(m1)), (6 * ms, press(0, bs)), (7 * ms, press(0)), (8 * ms, press(0, e)),
+            (9 * ms, press(0)), (10 * ms, press(m1, k1)), (11 * ms, press(m1)), (12 * ms, press(m1, k1)), (13 * ms, press(m1)),
+            (14 * ms, press(0, e)), (15 * ms, press(0)), (16 * ms, press(m1, k1)), (17 * ms, press(m1)),
+            (18 * ms, press(m2, k2)), (19 * ms, press(m2)), (20 * ms, press(0, e)), (21 * ms, press(0))]
+        yield "a dead key waits through Shift and a key that types nothing", [
+            (0, press(m1, k1)), (ms, press(0)), (2 * ms, press(0x02)), (3 * ms, press(0x02, e)), (4 * ms, press(0x20)),
+            (5 * ms, press(0)), (6 * ms, press(m1, k1)), (7 * ms, press(m1)), (8 * ms, press(0, esc)), (9 * ms, press(0)),
+            (10 * ms, press(0, 0x3a)), (11 * ms, press(0)), (12 * ms, press(0, e)), (13 * ms, press(0)),
+            (14 * ms, press(m1, k1, e)), (15 * ms, press(0)), (16 * ms, press(m1, e, k1)), (17 * ms, press(0)),
+            (18 * ms, press(0, e)), (19 * ms, press(0))]
+        yield "a held dead key does not repeat, the letter after it does", [
+            (0, press(m1, k1)), (600 * ms | 1 << 63, None), (700 * ms | 1 << 63, None), (701 * ms, press(m1)),
+            (702 * ms, press(0, e)), (1100 * ms | 1 << 63, None), (1203 * ms | 1 << 63, None), (1235 * ms | 1 << 63, None),
+            (1300 * ms, press(0)), (1400 * ms, press(m1, k1)), (1401 * ms, press(0)), (1402 * ms, press(0, y + 1)),
+            (1903 * ms | 1 << 63, None), (1904 * ms, press(0)), (1905 * ms, press(m1, k1)), (1906 * ms, press(0)),
+            (1907 * ms, press(0, sp)), (2408 * ms | 1 << 63, None), (2409 * ms, press(0))]
     wide = [k for k, v in sorted(Keyboard(name).plain.items()) if len(v) == 2][:6]
     if len(wide) >= 4:
         yield "more than the queue holds", [(0, press(0, *wide)), (ms, press(0)), (2 * ms, press(0, a, b, c, d, 0x08, 0x09))]
@@ -154,6 +221,9 @@ def main():
         kb = Keyboard(args.layout)
         want = [kb.step(t & ~(1 << 63), r) for t, r in records]
         typed = sum(1 for w in want if w)
+        if name.startswith("every dead key") and kb.joined != PAIRS[args.layout]:
+            failed += 1
+            print("  FAIL  %s: the test's own pairs: %d joined, %d counted by hand" % (args.layout, kb.joined, PAIRS[args.layout]))
         if p.returncode or got != want:
             failed += 1
             n = next((i for i, (a, b) in enumerate(zip(got, want)) if a != b), min(len(got), len(want)))
@@ -162,7 +232,8 @@ def main():
                 records[n][1].hex() if n < len(records) and records[n][1] else "no report",
                 got[n] if n < len(got) else None, want[n] if n < len(want) else None))
         else:
-            print("  ok    %s: %-42s %d reports, %d of them typed" % (args.layout, name, len(records), typed))
+            print("  ok    %s: %-42s %d reports, %d of them typed%s" % (
+                args.layout, name, len(records), typed, ", %d pairs joined" % kb.joined if kb.joined else ""))
     return 1 if failed else 0
 
 
