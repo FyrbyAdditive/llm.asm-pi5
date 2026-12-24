@@ -154,8 +154,13 @@
         .equ    SCR6, 28672
         .else
         .ifdef  Q35_MTP
-        .equ    CHUNK6, 12288                   // (with the head: two of the 2B's)
-        .equ    SCR6, 16384
+        .ifdef  Q35_2B
+        .equ    CHUNK6, 12288                   // (with the head: two of the 2B's
+        .equ    SCR6, 16384                     // widest rows,
+        .else
+        .equ    CHUNK6, 8192                    // and of the 0.8B's)
+        .equ    SCR6, 12288
+        .endif
         .else
         .equ    CHUNK6, 16384
         .equ    SCR6, 24576
@@ -1215,6 +1220,11 @@ open6:  mov     x10, sp
 // from there: v2 and v4 the even sixteens' sums of the two halves, a lane
 // each, v3 and v5 the odd ones', four times over.
 // Uses x3, x6, x8, x9, x12-x16, v0, v2-v7, v16-v25.
+// With GUESS_AHEAD (the head's images but the 4B's), rows6l too: the same for
+// a row of the head's list (engine/q35.s, gl_range), after which the next row
+// is not the one read.
+// The bytes it asks for are x17 on from the ones it reads, the same place in
+// a row further down the list, where rows6 asks for those PF6 on.
 .macro  four6 acc, w, x
         six6    x12, \w
         ldr     q20, [x13, #\x]
@@ -1226,7 +1236,8 @@ open6:  mov     x10, sp
         sdot    v\acc\().4s, v19.16b, v22.16b
         sdot    v\acc\().4s, v16.16b, v23.16b
 .endm
-rows6:  mov     x16, x30
+.macro  rows6m list
+        mov     x16, x30
         bl      row6
         mov     x30, x16
         add     x13, x2, x2, lsr #3
@@ -1240,9 +1251,17 @@ rows6:  mov     x16, x30
         mov     x14, x15
         mov     x13, x8
         movi    d0, #0
-2:      prfm    pldl2keep, [x12, #PF6]
+2:
+        .if     \list
+        add     x9, x12, x17
+        prfm    pldl2keep, [x9]
+        prfm    pldl2keep, [x9, #64]
+        prfm    pldl2keep, [x9, #128]
+        .else
+        prfm    pldl2keep, [x12, #PF6]
         prfm    pldl2keep, [x12, #PF6 + 64]
         prfm    pldl2keep, [x12, #PF6 + 128]
+        .endif
         movi    v2.2d, #0
         movi    v3.2d, #0
         movi    v4.2d, #0
@@ -1279,6 +1298,16 @@ rows6:  mov     x16, x30
         subs    x6, x6, #1
         b.ne    1b
         ret
+.endm
+        .ifdef  GUESS_AHEAD
+        .globl  rows6                           // (gl_range's too, for rows that follow one another)
+        .endif
+rows6:
+        rows6m  0
+        .ifdef  GUESS_AHEAD
+fn rows6l
+        rows6m  1
+        .endif
 
 // rows6x4: the same for the four vectors from x7, of which the first x13 are
 // there; a vector's out is x26 bytes after the one before's. x17: the
