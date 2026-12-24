@@ -1,0 +1,879 @@
+An optional USB keyboard (make KBD=us, uk, se or es; D35), the branch usb-kbd on the computer, after the dead keys of the Swedish and the Spanish layouts were made to join the next letter (24 Dec 2026). No board was used.
+
+Every image the Makefile builds without KBD, built from nothing in a copy of the branch's tree (d40a7f2), as in tests/logs/2026-12-24-host-usb-kbd.log: 352 images and nine other things, no build failed. The list, CRC-32, size and name, is the same in every one of its 361 lines as main's (4f0664c, the tag no-kbd), which is that log's; it is below once more.
+The branch's four images with KBD, built from nothing in the same copy, are listed after it. us and uk are the bytes they were. se and es are 28,268 bytes where they were 28,032: the dead keys, 236 bytes. The first 25,144 bytes of each of the four are the card image without KBD (2fe4c516) but for 17 bytes, as before. The keyboard's probe (rpi5-kbd-us/kbprobe.img) is the bytes it was, a7e0d8f0, 9,924.
+
+The suites, one at a time, on the branch's tree (d40a7f2):
+make test exit 0 ok 416 fail 0 (112 of them the keyboard's keys: 12 checks for us and for uk, 16 for se and for es, natively and under qemu-aarch64 -cpu cortex-a76)
+make test-kbd exit 0 ok 26 fail 0
+
+--- every image without KBD: main (4f0664c) and the branch (d40a7f2), the same list
+a38b434a  28728 rpi5-1.7b-8gb-exact/image.img
+413a7d55  26880 rpi5-1.7b-8gb-noscreen-exact/image.img
+9a101e12  26112 rpi5-1.7b-8gb-noscreen/image.img
+295300aa  30096 rpi5-1.7b-8gb-nvme-exact/image.img
+b6ce8aaa  28248 rpi5-1.7b-8gb-nvme-noscreen-exact/image.img
+51daa90a  27544 rpi5-1.7b-8gb-nvme-noscreen/image.img
+17338fe4  29392 rpi5-1.7b-8gb-nvme/image.img
+55f26dd4  30488 rpi5-1.7b-8gb-usb-exact/image.img
+c6db255c  28640 rpi5-1.7b-8gb-usb-noscreen-exact/image.img
+d5ab9610  27936 rpi5-1.7b-8gb-usb-noscreen/image.img
+f1686f93  29784 rpi5-1.7b-8gb-usb/image.img
+aef95a78  27960 rpi5-1.7b-8gb/image.img
+f5f279c5  28728 rpi5-1.7b-exact/image.img
+c573d286  26880 rpi5-1.7b-noscreen-exact/image.img
+7fb891a4  26112 rpi5-1.7b-noscreen/image.img
+9206a06d  30096 rpi5-1.7b-nvme-exact/image.img
+d851959c  28248 rpi5-1.7b-nvme-noscreen-exact/image.img
+7cfaa53d  27544 rpi5-1.7b-nvme-noscreen/image.img
+7b5c2e0c  29392 rpi5-1.7b-nvme/image.img
+14f14390  30488 rpi5-1.7b-usb-exact/image.img
+3fba6ef2  28640 rpi5-1.7b-usb-noscreen-exact/image.img
+3a1ee277  27936 rpi5-1.7b-usb-noscreen/image.img
+2e50be5f  29784 rpi5-1.7b-usb/image.img
+fde3ece8  27960 rpi5-1.7b/image.img
+39c3be10  29244 rpi5-4b-8gb-exact/image.img
+1e645638  27396 rpi5-4b-8gb-noscreen-exact/image.img
+1e645638  27396 rpi5-4b-8gb-noscreen/image.img
+5ae14bc1  30676 rpi5-4b-8gb-nvme-exact/image.img
+87c48468  28764 rpi5-4b-8gb-nvme-noscreen-exact/image.img
+87c48468  28764 rpi5-4b-8gb-nvme-noscreen/image.img
+5ae14bc1  30676 rpi5-4b-8gb-nvme/image.img
+51608cbb  31068 rpi5-4b-8gb-usb-exact/image.img
+4fc5c2a1  29220 rpi5-4b-8gb-usb-noscreen-exact/image.img
+4fc5c2a1  29220 rpi5-4b-8gb-usb-noscreen/image.img
+51608cbb  31068 rpi5-4b-8gb-usb/image.img
+39c3be10  29244 rpi5-4b-8gb/image.img
+28208525  29164 rpi5-4b-exact/image.img
+eacc9013  27316 rpi5-4b-noscreen-exact/image.img
+eacc9013  27316 rpi5-4b-noscreen/image.img
+b48ff7eb  30596 rpi5-4b-nvme-exact/image.img
+c5fe99b5  28684 rpi5-4b-nvme-noscreen-exact/image.img
+c5fe99b5  28684 rpi5-4b-nvme-noscreen/image.img
+b48ff7eb  30596 rpi5-4b-nvme/image.img
+b285a764  30988 rpi5-4b-usb-exact/image.img
+87568e89  29140 rpi5-4b-usb-noscreen-exact/image.img
+87568e89  29140 rpi5-4b-usb-noscreen/image.img
+b285a764  30988 rpi5-4b-usb/image.img
+28208525  29164 rpi5-4b/image.img
+a91e046d  29500 rpi5-cpm5-1b-8gb-exact/image.img
+80ee278e  27652 rpi5-cpm5-1b-8gb-noscreen-exact/image.img
+80ee278e  27652 rpi5-cpm5-1b-8gb-noscreen/image.img
+5d67c9e1  30932 rpi5-cpm5-1b-8gb-nvme-exact/image.img
+1015fa4c  29020 rpi5-cpm5-1b-8gb-nvme-noscreen-exact/image.img
+1015fa4c  29020 rpi5-cpm5-1b-8gb-nvme-noscreen/image.img
+5d67c9e1  30932 rpi5-cpm5-1b-8gb-nvme/image.img
+1c4f1467  31324 rpi5-cpm5-1b-8gb-usb-exact/image.img
+c0ed9a4e  29476 rpi5-cpm5-1b-8gb-usb-noscreen-exact/image.img
+c0ed9a4e  29476 rpi5-cpm5-1b-8gb-usb-noscreen/image.img
+1c4f1467  31324 rpi5-cpm5-1b-8gb-usb/image.img
+a91e046d  29500 rpi5-cpm5-1b-8gb/image.img
+716b1fbd  29500 rpi5-cpm5-1b-exact/image.img
+205b284d  27652 rpi5-cpm5-1b-noscreen-exact/image.img
+205b284d  27652 rpi5-cpm5-1b-noscreen/image.img
+8b27c18d  30932 rpi5-cpm5-1b-nvme-exact/image.img
+569aa18a  29020 rpi5-cpm5-1b-nvme-noscreen-exact/image.img
+569aa18a  29020 rpi5-cpm5-1b-nvme-noscreen/image.img
+8b27c18d  30932 rpi5-cpm5-1b-nvme/image.img
+c5e3d45a  31324 rpi5-cpm5-1b-usb-exact/image.img
+6c8876f2  29476 rpi5-cpm5-1b-usb-noscreen-exact/image.img
+6c8876f2  29476 rpi5-cpm5-1b-usb-noscreen/image.img
+c5e3d45a  31324 rpi5-cpm5-1b-usb/image.img
+716b1fbd  29500 rpi5-cpm5-1b/image.img
+5f576ed5  29500 rpi5-cpm5-2b-8gb-exact/image.img
+0368db36  27652 rpi5-cpm5-2b-8gb-noscreen-exact/image.img
+0368db36  27652 rpi5-cpm5-2b-8gb-noscreen/image.img
+728be96c  30932 rpi5-cpm5-2b-8gb-nvme-exact/image.img
+515e220a  29020 rpi5-cpm5-2b-8gb-nvme-noscreen-exact/image.img
+515e220a  29020 rpi5-cpm5-2b-8gb-nvme-noscreen/image.img
+728be96c  30932 rpi5-cpm5-2b-8gb-nvme/image.img
+8c3d1f06  31324 rpi5-cpm5-2b-8gb-usb-exact/image.img
+1e29d55a  29476 rpi5-cpm5-2b-8gb-usb-noscreen-exact/image.img
+1e29d55a  29476 rpi5-cpm5-2b-8gb-usb-noscreen/image.img
+8c3d1f06  31324 rpi5-cpm5-2b-8gb-usb/image.img
+5f576ed5  29500 rpi5-cpm5-2b-8gb/image.img
+c5dcd176  29500 rpi5-cpm5-2b-exact/image.img
+e6bfa6fc  27652 rpi5-cpm5-2b-noscreen-exact/image.img
+e6bfa6fc  27652 rpi5-cpm5-2b-noscreen/image.img
+a6a6ef8e  30932 rpi5-cpm5-2b-nvme-exact/image.img
+2eb47aac  29020 rpi5-cpm5-2b-nvme-noscreen-exact/image.img
+2eb47aac  29020 rpi5-cpm5-2b-nvme-noscreen/image.img
+a6a6ef8e  30932 rpi5-cpm5-2b-nvme/image.img
+bb5add5a  31324 rpi5-cpm5-2b-usb-exact/image.img
+41b76f31  29476 rpi5-cpm5-2b-usb-noscreen-exact/image.img
+41b76f31  29476 rpi5-cpm5-2b-usb-noscreen/image.img
+bb5add5a  31324 rpi5-cpm5-2b-usb/image.img
+c5dcd176  29500 rpi5-cpm5-2b/image.img
+ef8d0a96  25848 rpi5-exact/image.img
+e9e81dc6  32104 rpi5-lfm3-8gb-exact/image.img
+0d8657d9  30240 rpi5-lfm3-8gb-noscreen-exact/image.img
+0d8657d9  30240 rpi5-lfm3-8gb-noscreen/image.img
+555770bd  33536 rpi5-lfm3-8gb-nvme-exact/image.img
+6cf87786  31672 rpi5-lfm3-8gb-nvme-noscreen-exact/image.img
+6cf87786  31672 rpi5-lfm3-8gb-nvme-noscreen/image.img
+555770bd  33536 rpi5-lfm3-8gb-nvme/image.img
+648b1c72  33928 rpi5-lfm3-8gb-usb-exact/image.img
+31e74fc5  32064 rpi5-lfm3-8gb-usb-noscreen-exact/image.img
+31e74fc5  32064 rpi5-lfm3-8gb-usb-noscreen/image.img
+648b1c72  33928 rpi5-lfm3-8gb-usb/image.img
+e9e81dc6  32104 rpi5-lfm3-8gb/image.img
+92f4a35f  32104 rpi5-lfm3-exact/image.img
+4ca88f00  30240 rpi5-lfm3-noscreen-exact/image.img
+4ca88f00  30240 rpi5-lfm3-noscreen/image.img
+6d5aecdd  33536 rpi5-lfm3-nvme-exact/image.img
+8486b09c  31672 rpi5-lfm3-nvme-noscreen-exact/image.img
+8486b09c  31672 rpi5-lfm3-nvme-noscreen/image.img
+6d5aecdd  33536 rpi5-lfm3-nvme/image.img
+e17e5c5c  33928 rpi5-lfm3-usb-exact/image.img
+dcb12d3d  32064 rpi5-lfm3-usb-noscreen-exact/image.img
+dcb12d3d  32064 rpi5-lfm3-usb-noscreen/image.img
+e17e5c5c  33928 rpi5-lfm3-usb/image.img
+92f4a35f  32104 rpi5-lfm3/image.img
+93164e20  24000 rpi5-noscreen-exact/image.img
+dee46da5  23296 rpi5-noscreen/image.img
+affc6bd8  27216 rpi5-nvme-exact/image.img
+366e122b  25368 rpi5-nvme-noscreen-exact/image.img
+0794d073  24664 rpi5-nvme-noscreen/image.img
+888901b7  26512 rpi5-nvme/image.img
+6c25819e  14912 rpi5-nvme/probe.img
+a46f2871  36248 rpi5-q35-0.8b-8gb-exact/image.img
+30742e92  34400 rpi5-q35-0.8b-8gb-noscreen-exact/image.img
+30742e92  34400 rpi5-q35-0.8b-8gb-noscreen/image.img
+3a328de2  37616 rpi5-q35-0.8b-8gb-nvme-exact/image.img
+90c4a048  35768 rpi5-q35-0.8b-8gb-nvme-noscreen-exact/image.img
+90c4a048  35768 rpi5-q35-0.8b-8gb-nvme-noscreen/image.img
+3a328de2  37616 rpi5-q35-0.8b-8gb-nvme/image.img
+b5975a34  38008 rpi5-q35-0.8b-8gb-usb-exact/image.img
+b56aeb2f  36160 rpi5-q35-0.8b-8gb-usb-noscreen-exact/image.img
+b56aeb2f  36160 rpi5-q35-0.8b-8gb-usb-noscreen/image.img
+b5975a34  38008 rpi5-q35-0.8b-8gb-usb/image.img
+a46f2871  36248 rpi5-q35-0.8b-8gb/image.img
+5e0325e5  36248 rpi5-q35-0.8b-exact/image.img
+93f40660  38280 rpi5-q35-0.8b-mtp-8gb-exact/image.img
+6b1f1e7c  36368 rpi5-q35-0.8b-mtp-8gb-noscreen-exact/image.img
+6b1f1e7c  36368 rpi5-q35-0.8b-mtp-8gb-noscreen/image.img
+34802959  39648 rpi5-q35-0.8b-mtp-8gb-nvme-exact/image.img
+d4f719cb  37800 rpi5-q35-0.8b-mtp-8gb-nvme-noscreen-exact/image.img
+d4f719cb  37800 rpi5-q35-0.8b-mtp-8gb-nvme-noscreen/image.img
+34802959  39648 rpi5-q35-0.8b-mtp-8gb-nvme/image.img
+1b1b1e00  40040 rpi5-q35-0.8b-mtp-8gb-usb-exact/image.img
+e6bf2a83  38192 rpi5-q35-0.8b-mtp-8gb-usb-noscreen-exact/image.img
+e6bf2a83  38192 rpi5-q35-0.8b-mtp-8gb-usb-noscreen/image.img
+1b1b1e00  40040 rpi5-q35-0.8b-mtp-8gb-usb/image.img
+93f40660  38280 rpi5-q35-0.8b-mtp-8gb/image.img
+0ee2a3f3  38280 rpi5-q35-0.8b-mtp-exact/image.img
+aa102ca2  36368 rpi5-q35-0.8b-mtp-noscreen-exact/image.img
+aa102ca2  36368 rpi5-q35-0.8b-mtp-noscreen/image.img
+97e8019b  39648 rpi5-q35-0.8b-mtp-nvme-exact/image.img
+839b6ad6  37800 rpi5-q35-0.8b-mtp-nvme-noscreen-exact/image.img
+839b6ad6  37800 rpi5-q35-0.8b-mtp-nvme-noscreen/image.img
+97e8019b  39648 rpi5-q35-0.8b-mtp-nvme/image.img
+32f71619  31496 rpi5-q35-0.8b-mtp-q8-8gb-exact/image.img
+3ceb5aa4  29648 rpi5-q35-0.8b-mtp-q8-8gb-noscreen-exact/image.img
+3ceb5aa4  29648 rpi5-q35-0.8b-mtp-q8-8gb-noscreen/image.img
+607ac36e  32880 rpi5-q35-0.8b-mtp-q8-8gb-nvme-exact/image.img
+f1e5d8a6  31016 rpi5-q35-0.8b-mtp-q8-8gb-nvme-noscreen-exact/image.img
+f1e5d8a6  31016 rpi5-q35-0.8b-mtp-q8-8gb-nvme-noscreen/image.img
+607ac36e  32880 rpi5-q35-0.8b-mtp-q8-8gb-nvme/image.img
+1490d856  33288 rpi5-q35-0.8b-mtp-q8-8gb-usb-exact/image.img
+26799080  31424 rpi5-q35-0.8b-mtp-q8-8gb-usb-noscreen-exact/image.img
+26799080  31424 rpi5-q35-0.8b-mtp-q8-8gb-usb-noscreen/image.img
+1490d856  33288 rpi5-q35-0.8b-mtp-q8-8gb-usb/image.img
+32f71619  31496 rpi5-q35-0.8b-mtp-q8-8gb/image.img
+1cccdd5e  31496 rpi5-q35-0.8b-mtp-q8-exact/image.img
+7ff7dba9  29648 rpi5-q35-0.8b-mtp-q8-noscreen-exact/image.img
+7ff7dba9  29648 rpi5-q35-0.8b-mtp-q8-noscreen/image.img
+ad9b9dbf  32880 rpi5-q35-0.8b-mtp-q8-nvme-exact/image.img
+154277fe  31016 rpi5-q35-0.8b-mtp-q8-nvme-noscreen-exact/image.img
+154277fe  31016 rpi5-q35-0.8b-mtp-q8-nvme-noscreen/image.img
+ad9b9dbf  32880 rpi5-q35-0.8b-mtp-q8-nvme/image.img
+85f988b9  33288 rpi5-q35-0.8b-mtp-q8-usb-exact/image.img
+5594e6b5  31424 rpi5-q35-0.8b-mtp-q8-usb-noscreen-exact/image.img
+5594e6b5  31424 rpi5-q35-0.8b-mtp-q8-usb-noscreen/image.img
+85f988b9  33288 rpi5-q35-0.8b-mtp-q8-usb/image.img
+1cccdd5e  31496 rpi5-q35-0.8b-mtp-q8/image.img
+ee067fe7  40040 rpi5-q35-0.8b-mtp-usb-exact/image.img
+c468c1a6  38192 rpi5-q35-0.8b-mtp-usb-noscreen-exact/image.img
+c468c1a6  38192 rpi5-q35-0.8b-mtp-usb-noscreen/image.img
+ee067fe7  40040 rpi5-q35-0.8b-mtp-usb/image.img
+0ee2a3f3  38280 rpi5-q35-0.8b-mtp/image.img
+8c5e4653  34400 rpi5-q35-0.8b-noscreen-exact/image.img
+8c5e4653  34400 rpi5-q35-0.8b-noscreen/image.img
+34dea5f2  37616 rpi5-q35-0.8b-nvme-exact/image.img
+79a5cbb3  35768 rpi5-q35-0.8b-nvme-noscreen-exact/image.img
+79a5cbb3  35768 rpi5-q35-0.8b-nvme-noscreen/image.img
+34dea5f2  37616 rpi5-q35-0.8b-nvme/image.img
+c85ec3db  30184 rpi5-q35-0.8b-q8-8gb-exact/image.img
+993fb012  28336 rpi5-q35-0.8b-q8-8gb-noscreen-exact/image.img
+993fb012  28336 rpi5-q35-0.8b-q8-8gb-noscreen/image.img
+c7ffb295  31568 rpi5-q35-0.8b-q8-8gb-nvme-exact/image.img
+4478de75  29720 rpi5-q35-0.8b-q8-8gb-nvme-noscreen-exact/image.img
+4478de75  29720 rpi5-q35-0.8b-q8-8gb-nvme-noscreen/image.img
+c7ffb295  31568 rpi5-q35-0.8b-q8-8gb-nvme/image.img
+800e4316  31960 rpi5-q35-0.8b-q8-8gb-usb-exact/image.img
+64e05ce8  30112 rpi5-q35-0.8b-q8-8gb-usb-noscreen-exact/image.img
+64e05ce8  30112 rpi5-q35-0.8b-q8-8gb-usb-noscreen/image.img
+800e4316  31960 rpi5-q35-0.8b-q8-8gb-usb/image.img
+c85ec3db  30184 rpi5-q35-0.8b-q8-8gb/image.img
+389ff738  30184 rpi5-q35-0.8b-q8-exact/image.img
+754eb2ce  28336 rpi5-q35-0.8b-q8-noscreen-exact/image.img
+754eb2ce  28336 rpi5-q35-0.8b-q8-noscreen/image.img
+b51fe9a4  31568 rpi5-q35-0.8b-q8-nvme-exact/image.img
+085a50d0  29720 rpi5-q35-0.8b-q8-nvme-noscreen-exact/image.img
+085a50d0  29720 rpi5-q35-0.8b-q8-nvme-noscreen/image.img
+b51fe9a4  31568 rpi5-q35-0.8b-q8-nvme/image.img
+584e5e25  31960 rpi5-q35-0.8b-q8-usb-exact/image.img
+950f3b00  30112 rpi5-q35-0.8b-q8-usb-noscreen-exact/image.img
+950f3b00  30112 rpi5-q35-0.8b-q8-usb-noscreen/image.img
+584e5e25  31960 rpi5-q35-0.8b-q8-usb/image.img
+389ff738  30184 rpi5-q35-0.8b-q8/image.img
+5352dedb  38008 rpi5-q35-0.8b-usb-exact/image.img
+160e0504  36160 rpi5-q35-0.8b-usb-noscreen-exact/image.img
+160e0504  36160 rpi5-q35-0.8b-usb-noscreen/image.img
+5352dedb  38008 rpi5-q35-0.8b-usb/image.img
+5e0325e5  36248 rpi5-q35-0.8b/image.img
+1331c3ea  36248 rpi5-q35-2b-8gb-exact/image.img
+6dd91bc0  34400 rpi5-q35-2b-8gb-noscreen-exact/image.img
+6dd91bc0  34400 rpi5-q35-2b-8gb-noscreen/image.img
+8c3f6400  37616 rpi5-q35-2b-8gb-nvme-exact/image.img
+4499beaf  35768 rpi5-q35-2b-8gb-nvme-noscreen-exact/image.img
+4499beaf  35768 rpi5-q35-2b-8gb-nvme-noscreen/image.img
+8c3f6400  37616 rpi5-q35-2b-8gb-nvme/image.img
+2548217f  38008 rpi5-q35-2b-8gb-usb-exact/image.img
+a622d9dc  36160 rpi5-q35-2b-8gb-usb-noscreen-exact/image.img
+a622d9dc  36160 rpi5-q35-2b-8gb-usb-noscreen/image.img
+2548217f  38008 rpi5-q35-2b-8gb-usb/image.img
+1331c3ea  36248 rpi5-q35-2b-8gb/image.img
+6117366f  36248 rpi5-q35-2b-exact/image.img
+9a9d37a4  38280 rpi5-q35-2b-mtp-8gb-exact/image.img
+ee64e3ea  36368 rpi5-q35-2b-mtp-8gb-noscreen-exact/image.img
+ee64e3ea  36368 rpi5-q35-2b-mtp-8gb-noscreen/image.img
+c940b2c5  39648 rpi5-q35-2b-mtp-8gb-nvme-exact/image.img
+f24ccd2d  37800 rpi5-q35-2b-mtp-8gb-nvme-noscreen-exact/image.img
+f24ccd2d  37800 rpi5-q35-2b-mtp-8gb-nvme-noscreen/image.img
+c940b2c5  39648 rpi5-q35-2b-mtp-8gb-nvme/image.img
+0eb19cf9  40040 rpi5-q35-2b-mtp-8gb-usb-exact/image.img
+ce2ff3ef  38192 rpi5-q35-2b-mtp-8gb-usb-noscreen-exact/image.img
+ce2ff3ef  38192 rpi5-q35-2b-mtp-8gb-usb-noscreen/image.img
+0eb19cf9  40040 rpi5-q35-2b-mtp-8gb-usb/image.img
+9a9d37a4  38280 rpi5-q35-2b-mtp-8gb/image.img
+7a5f1d20  38280 rpi5-q35-2b-mtp-exact/image.img
+64f0f160  36368 rpi5-q35-2b-mtp-noscreen-exact/image.img
+64f0f160  36368 rpi5-q35-2b-mtp-noscreen/image.img
+1ed36840  39648 rpi5-q35-2b-mtp-nvme-exact/image.img
+6e7da756  37800 rpi5-q35-2b-mtp-nvme-noscreen-exact/image.img
+6e7da756  37800 rpi5-q35-2b-mtp-nvme-noscreen/image.img
+1ed36840  39648 rpi5-q35-2b-mtp-nvme/image.img
+c94ed8d2  40040 rpi5-q35-2b-mtp-usb-exact/image.img
+93206dce  38192 rpi5-q35-2b-mtp-usb-noscreen-exact/image.img
+93206dce  38192 rpi5-q35-2b-mtp-usb-noscreen/image.img
+c94ed8d2  40040 rpi5-q35-2b-mtp-usb/image.img
+7a5f1d20  38280 rpi5-q35-2b-mtp/image.img
+ee667a71  34400 rpi5-q35-2b-noscreen-exact/image.img
+ee667a71  34400 rpi5-q35-2b-noscreen/image.img
+26841b36  37616 rpi5-q35-2b-nvme-exact/image.img
+61b9adaa  35768 rpi5-q35-2b-nvme-noscreen-exact/image.img
+61b9adaa  35768 rpi5-q35-2b-nvme-noscreen/image.img
+26841b36  37616 rpi5-q35-2b-nvme/image.img
+7d33be0e  38008 rpi5-q35-2b-usb-exact/image.img
+76ad29bf  36160 rpi5-q35-2b-usb-noscreen-exact/image.img
+76ad29bf  36160 rpi5-q35-2b-usb-noscreen/image.img
+7d33be0e  38008 rpi5-q35-2b-usb/image.img
+6117366f  36248 rpi5-q35-2b/image.img
+e3534f61  36248 rpi5-q35-4b-8gb-exact/image.img
+f421974a  34400 rpi5-q35-4b-8gb-noscreen-exact/image.img
+f421974a  34400 rpi5-q35-4b-8gb-noscreen/image.img
+53d43a5e  37616 rpi5-q35-4b-8gb-nvme-exact/image.img
+481e02b6  35768 rpi5-q35-4b-8gb-nvme-noscreen-exact/image.img
+481e02b6  35768 rpi5-q35-4b-8gb-nvme-noscreen/image.img
+53d43a5e  37616 rpi5-q35-4b-8gb-nvme/image.img
+9101dad2  38008 rpi5-q35-4b-8gb-usb-exact/image.img
+7804d9ef  36160 rpi5-q35-4b-8gb-usb-noscreen-exact/image.img
+7804d9ef  36160 rpi5-q35-4b-8gb-usb-noscreen/image.img
+9101dad2  38008 rpi5-q35-4b-8gb-usb/image.img
+e3534f61  36248 rpi5-q35-4b-8gb/image.img
+a4e6eae8  36248 rpi5-q35-4b-exact/image.img
+f9ed0caf  38280 rpi5-q35-4b-mtp-8gb-exact/image.img
+cfd0219f  36368 rpi5-q35-4b-mtp-8gb-noscreen-exact/image.img
+cfd0219f  36368 rpi5-q35-4b-mtp-8gb-noscreen/image.img
+fb1f7c6c  39648 rpi5-q35-4b-mtp-8gb-nvme-exact/image.img
+7919dfd4  37800 rpi5-q35-4b-mtp-8gb-nvme-noscreen-exact/image.img
+7919dfd4  37800 rpi5-q35-4b-mtp-8gb-nvme-noscreen/image.img
+fb1f7c6c  39648 rpi5-q35-4b-mtp-8gb-nvme/image.img
+f39bbc64  40040 rpi5-q35-4b-mtp-8gb-usb-exact/image.img
+969b77f5  38192 rpi5-q35-4b-mtp-8gb-usb-noscreen-exact/image.img
+969b77f5  38192 rpi5-q35-4b-mtp-8gb-usb-noscreen/image.img
+f39bbc64  40040 rpi5-q35-4b-mtp-8gb-usb/image.img
+f9ed0caf  38280 rpi5-q35-4b-mtp-8gb/image.img
+baf83bcb  38280 rpi5-q35-4b-mtp-exact/image.img
+19f1cf4e  36368 rpi5-q35-4b-mtp-noscreen-exact/image.img
+19f1cf4e  36368 rpi5-q35-4b-mtp-noscreen/image.img
+4f8bdc91  39648 rpi5-q35-4b-mtp-nvme-exact/image.img
+47f5a062  37800 rpi5-q35-4b-mtp-nvme-noscreen-exact/image.img
+47f5a062  37800 rpi5-q35-4b-mtp-nvme-noscreen/image.img
+4f8bdc91  39648 rpi5-q35-4b-mtp-nvme/image.img
+7abc8f10  40040 rpi5-q35-4b-mtp-usb-exact/image.img
+8ed5dd26  38192 rpi5-q35-4b-mtp-usb-noscreen-exact/image.img
+8ed5dd26  38192 rpi5-q35-4b-mtp-usb-noscreen/image.img
+7abc8f10  40040 rpi5-q35-4b-mtp-usb/image.img
+baf83bcb  38280 rpi5-q35-4b-mtp/image.img
+08beb484  34400 rpi5-q35-4b-noscreen-exact/image.img
+08beb484  34400 rpi5-q35-4b-noscreen/image.img
+23602f88  37616 rpi5-q35-4b-nvme-exact/image.img
+0f1678a1  35768 rpi5-q35-4b-nvme-noscreen-exact/image.img
+0f1678a1  35768 rpi5-q35-4b-nvme-noscreen/image.img
+23602f88  37616 rpi5-q35-4b-nvme/image.img
+accfd447  38008 rpi5-q35-4b-usb-exact/image.img
+521d66c4  36160 rpi5-q35-4b-usb-noscreen-exact/image.img
+521d66c4  36160 rpi5-q35-4b-usb-noscreen/image.img
+accfd447  38008 rpi5-q35-4b-usb/image.img
+a4e6eae8  36248 rpi5-q35-4b/image.img
+776b16d6  27608 rpi5-usb-exact/image.img
+753f73e5  25760 rpi5-usb-noscreen-exact/image.img
+38a55fea  25056 rpi5-usb-noscreen/image.img
+10263f72  26904 rpi5-usb/image.img
+a19e47cb  15312 rpi5-usb/probe.img
+cb2447bc   4096 rpi5/el3.img
+2fe4c516  25144 rpi5/image.img
+86f092d3  17664 rpi5/kbench.img
+5480d126    456 rpi5/loader.img
+bfbb4143  13536 rpi5/probe.img
+dd304428    208 rpi5/shim.img
+ad6d6cd1  24052 virt-1.7b/image.img
+b8ac62b0  25256 virt-4b/image.img
+dc83e6cd  25592 virt-cpm5-1b/image.img
+6b09bf81  25592 virt-cpm5-2b/image.img
+d17afe00  28196 virt-lfm3/image.img
+8c78ad5f  24052 virt-llm-1.7b/image.img
+293efb4e  25256 virt-llm-4b/image.img
+7608d7b3  25592 virt-llm-cpm5-1b/image.img
+c1828eff  25592 virt-llm-cpm5-2b/image.img
+0dc17330  28196 virt-llm-lfm3/image.img
+132e6d92  27556 virt-llm-q35-0.8b-mtp-q8/image.img
+1ebac46f  34308 virt-llm-q35-0.8b-mtp/image.img
+4db762c1  26244 virt-llm-q35-0.8b-q8/image.img
+49745e88  32276 virt-llm-q35-0.8b/image.img
+1ebac46f  34308 virt-llm-q35-2b-mtp/image.img
+49745e88  32276 virt-llm-q35-2b/image.img
+804396d5  34308 virt-llm-q35-4b-mtp/image.img
+4b97498a  32276 virt-llm-q35-4b/image.img
+0eee3c85  21172 virt-llm/image.img
+507b58b2  27556 virt-q35-0.8b-mtp-q8/image.img
+5deff14f  34308 virt-q35-0.8b-mtp/image.img
+0ee257e1  26244 virt-q35-0.8b-q8/image.img
+0a216ba8  32276 virt-q35-0.8b/image.img
+5deff14f  34308 virt-q35-2b-mtp/image.img
+0a216ba8  32276 virt-q35-2b/image.img
+c316a3f5  34308 virt-q35-4b-mtp/image.img
+08c27caa  32276 virt-q35-4b/image.img
+4dbb09a5  21172 virt/image.img
+29fca90f  15892 virt/kbench.img
+7e3988d9  10288 virt/probe.img
+
+--- the branch's images with KBD (d40a7f2)
+ac330aa8  28268 rpi5-kbd-es/image.img
+88832de7  28268 rpi5-kbd-se/image.img
+64b1d75d  28012 rpi5-kbd-uk/image.img
+c84d20e2  27928 rpi5-kbd-us/image.img
+
+--- make test
+as -march=armv8.2-a+dotprod -I. tests/kb.s -o build/test/kb-us.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_RPI5=1 --defsym KBD_US=1 kbd.s -o build/test/kbd-us.o
+objcopy --globalize-symbol=report --globalize-symbol=again --globalize-symbol=take --globalize-symbol=g_kbd build/test/kbd-us.o
+ld -static build/test/kb-us.o build/test/kbd-us.o -o build/test/kb-us
+as -march=armv8.2-a+dotprod -I. tests/kb.s -o build/test/kb-uk.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_RPI5=1 --defsym KBD_UK=1 kbd.s -o build/test/kbd-uk.o
+objcopy --globalize-symbol=report --globalize-symbol=again --globalize-symbol=take --globalize-symbol=g_kbd build/test/kbd-uk.o
+ld -static build/test/kb-uk.o build/test/kbd-uk.o -o build/test/kb-uk
+as -march=armv8.2-a+dotprod -I. tests/kb.s -o build/test/kb-se.o
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_RPI5=1 --defsym KBD_SE=1 kbd.s -o build/test/kbd-se.o
+objcopy --globalize-symbol=report --globalize-symbol=again --globalize-symbol=take --globalize-symbol=g_kbd build/test/kbd-se.o
+ld -static build/test/kb-se.o build/test/kbd-se.o -o build/test/kb-se
+== kernel vectors, native
+  ok    fast_expf_avx2       expf4 (two calls): 3000 cases
+  ok    fast_expf_scalar     expf1: 2534 cases
+  ok    fast_sincos_f64      sincos64: 3500 cases
+  skip  fast_sincosf         dropped: no caller
+  ok    log_f64              log64: 3010 cases
+  ok    exp_f64              exp64: 3073 cases
+  ok    init_rope_freqs      rope_init: 310 cases
+  ok    compute_rope_cs      rope_cs: 400 cases
+  ok    rope_apply_avx2      rope_apply: 400 cases
+  ok    rmsnorm_avx2         rmsnorm: 500 cases
+  ok    softmax_avx2         softmax: 342 cases
+  ok    silu_mul_avx2        silu_mul: 400 cases
+  ok    vec_add_avx2         vec_add: 300 cases
+  ok    argmax_f32           argmax: 542 cases
+  ok    sample_top_p         sample_top_p: 327 cases
+  skip  matmul_set_fp16      dropped: one format, fp16 scales
+  ok    quantize_x_q8_0      quant_x: 600 cases
+  ok    dequant_row_q8_0     dequant_row: 250 cases (250 cases not applicable: fp32 scales or a -128 weight)
+  ok    matmul_q8_0_range    matmul_range: 269 cases (489 cases not applicable: fp32 scales or a -128 weight)
+  ok    dot_f32_avx2         dot2_f32: 500 cases
+  ok    saxpy_f32_avx2       saxpy2_f32: 500 cases
+  skip  syscalls_str         dropped: oracle's Linux helpers
+  skip  syscalls_write       dropped: oracle's Linux helpers
+  skip  contract_a64         dropped: oracle's own register contracts
+  skip  sigmoid_mul_avx2     dropped: Qwen3.5
+  skip  scale_f32_avx2       dropped: Qwen3.5
+  skip  test_math            dropped: oracle's own test binary
+  skip  quantize_x_q4        the 1.7B build's (MODEL=1.7b)
+  skip  matmul_q4k_range     the 1.7B build's (MODEL=1.7b)
+== kernel vectors, qemu-aarch64 -cpu cortex-a76
+  ok    fast_expf_avx2       expf4 (two calls): 3000 cases
+  ok    fast_expf_scalar     expf1: 2534 cases
+  ok    fast_sincos_f64      sincos64: 3500 cases
+  skip  fast_sincosf         dropped: no caller
+  ok    log_f64              log64: 3010 cases
+  ok    exp_f64              exp64: 3073 cases
+  ok    init_rope_freqs      rope_init: 310 cases
+  ok    compute_rope_cs      rope_cs: 400 cases
+  ok    rope_apply_avx2      rope_apply: 400 cases
+  ok    rmsnorm_avx2         rmsnorm: 500 cases
+  ok    softmax_avx2         softmax: 342 cases
+  ok    silu_mul_avx2        silu_mul: 400 cases
+  ok    vec_add_avx2         vec_add: 300 cases
+  ok    argmax_f32           argmax: 542 cases
+  ok    sample_top_p         sample_top_p: 327 cases
+  skip  matmul_set_fp16      dropped: one format, fp16 scales
+  ok    quantize_x_q8_0      quant_x: 600 cases
+  ok    dequant_row_q8_0     dequant_row: 250 cases (250 cases not applicable: fp32 scales or a -128 weight)
+  ok    matmul_q8_0_range    matmul_range: 269 cases (489 cases not applicable: fp32 scales or a -128 weight)
+  ok    dot_f32_avx2         dot2_f32: 500 cases
+  ok    saxpy_f32_avx2       saxpy2_f32: 500 cases
+  skip  syscalls_str         dropped: oracle's Linux helpers
+  skip  syscalls_write       dropped: oracle's Linux helpers
+  skip  contract_a64         dropped: oracle's own register contracts
+  skip  sigmoid_mul_avx2     dropped: Qwen3.5
+  skip  scale_f32_avx2       dropped: Qwen3.5
+  skip  test_math            dropped: oracle's own test binary
+  skip  quantize_x_q4        the 1.7B build's (MODEL=1.7b)
+  skip  matmul_q4k_range     the 1.7B build's (MODEL=1.7b)
+== matmul kernels, verification build (EXACT=1), native and qemu-aarch64 -cpu cortex-a76
+  ok    quantize_x_q8_0      quant_x: 600 cases
+  ok    matmul_q8_0_range    matmul_range: 371 cases (387 cases not applicable: fp32 scales or a -128 weight)
+  ok    matmul_q8_0_range    matmul_range: 371 cases (387 cases not applicable: fp32 scales or a -128 weight)
+== the output layer in two stages against the kernel's logits, native and qemu-aarch64 -cpu cortex-a76
+head2: 126 cases, 0 failed; 74.6% of rows redone, 0.3% where one row stands out
+head2: 126 cases, 0 failed; 74.6% of rows redone, 0.3% where one row stands out
+head2: 126 cases, 0 failed; 74.6% of rows redone, 0.3% where one row stands out
+== the model's file from card images (fat.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    mbr, one piece               status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    mbr, as a card is sold       status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    gpt, three pieces            status 0, 300000 bytes, 9 reads, 1 starts, 1 stops
+  ok    gpt, its entries elsewhere   status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    directory in pieces          status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    a deleted one before it      status 0, 1000 bytes, 5 reads, 1 starts, 1 stops
+  ok    no file of the name          status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no room for the table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no room for the file         status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no sectors to a cluster      status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no sectors in a table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    a FAT16 volume               status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no partition table           status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    call 1 fails                 status 0, 300000 bytes, 5 reads, 2 starts, 1 stops
+  ok    call 2 fails                 status 0, 300000 bytes, 6 reads, 2 starts, 1 stops
+  ok    call 3 fails                 status 0, 300000 bytes, 7 reads, 2 starts, 1 stops
+  ok    call 4 fails                 status 0, 300000 bytes, 8 reads, 2 starts, 1 stops
+  ok    call 5 fails                 status 0, 300000 bytes, 9 reads, 2 starts, 1 stops
+  ok    call 6 fails                 status 0, 300000 bytes, 10 reads, 2 starts, 1 stops
+  ok    the last read and all after  status 1, 0 bytes, 5 reads, 2 starts, 1 stops
+  ok    every call fails             status 1, 0 bytes, 0 reads, 2 starts, 1 stops
+  ok    every call from the third    status 1, 0 bytes, 2 reads, 2 starts, 1 stops
+  ok    mbr, one piece               status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    mbr, as a card is sold       status 0, 300000 bytes, 5 reads, 1 starts, 1 stops
+  ok    gpt, three pieces            status 0, 300000 bytes, 9 reads, 1 starts, 1 stops
+  ok    gpt, its entries elsewhere   status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    directory in pieces          status 0, 300000 bytes, 7 reads, 1 starts, 1 stops
+  ok    a deleted one before it      status 0, 1000 bytes, 5 reads, 1 starts, 1 stops
+  ok    no file of the name          status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no room for the table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no room for the file         status 1, 0 bytes, 8 reads, 2 starts, 1 stops
+  ok    no sectors to a cluster      status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no sectors in a table        status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    a FAT16 volume               status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    no partition table           status 1, 0 bytes, 4 reads, 2 starts, 1 stops
+  ok    call 1 fails                 status 0, 300000 bytes, 5 reads, 2 starts, 1 stops
+  ok    call 2 fails                 status 0, 300000 bytes, 6 reads, 2 starts, 1 stops
+  ok    call 3 fails                 status 0, 300000 bytes, 7 reads, 2 starts, 1 stops
+  ok    call 4 fails                 status 0, 300000 bytes, 8 reads, 2 starts, 1 stops
+  ok    call 5 fails                 status 0, 300000 bytes, 9 reads, 2 starts, 1 stops
+  ok    call 6 fails                 status 0, 300000 bytes, 10 reads, 2 starts, 1 stops
+  ok    the last read and all after  status 1, 0 bytes, 5 reads, 2 starts, 1 stops
+  ok    every call fails             status 1, 0 bytes, 0 reads, 2 starts, 1 stops
+  ok    every call from the third    status 1, 0 bytes, 2 reads, 2 starts, 1 stops
+== the screen's pixels (fbcon.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    640x480, a line                      622592 bytes
+  ok    640x400, no margin                   520192 bytes
+  ok    1280x720, every character            1851392 bytes
+  ok    1280x800, twice the size             2056192 bytes
+  ok    1920x1080, text moving up            4155392 bytes
+  ok    800x600, a pitch with padding        1006592 bytes
+  ok    801x601, odd margins                 970994 bytes
+  ok    a full line, then a newline          622592 bytes
+  ok    a full line and one more             622592 bytes
+  ok    the last cell, no move yet           622592 bytes
+  ok    the last cell and one more           622592 bytes
+  ok    backspace                            622592 bytes
+  ok    UTF-8 and control bytes              622592 bytes
+  ok    noise, 1280x800                      2056192 bytes
+  ok    noise, 720x576                       837632 bytes
+  ok    320x200, no screen                   136192 bytes
+  ok    639x480, no screen                   621632 bytes
+  ok    640x399, no screen                   518912 bytes
+  ok    0x0, no screen                       8192 bytes
+  ok    1920x1080 at 3: 80 x 22              4155392 bytes
+  ok    1920x1080 at 4: 60 x 16, noise       4155392 bytes
+  ok    1920x1080 at 1: 80 x 25, small       4155392 bytes
+  ok    1280x720 at 2: 80 x 22               1851392 bytes
+  ok    2560x1440 at 5: 64 x 18              7380992 bytes
+  ok    801x601 at 7: 14 x 5, odd margins    1008256 bytes
+  ok    640x480 at 8: 10 x 3                 622592 bytes
+  ok    1920x1080 at 99 is at 8: 30 x 8      4155392 bytes
+  ok    640x400 at 6, a full line and the last cell 520192 bytes
+  ok    1920x1080, larger twice, then text   4155392 bytes
+  ok    1920x1080, smaller to 1 and no further 4155392 bytes
+  ok    1280x800, larger to 8 and no further 2056192 bytes
+  ok    640x480 at 3, smaller, larger, smaller 622592 bytes
+  ok    a stray pixel in the margin goes with a size 622592 bytes
+  ok    320x200, no screen, a size asked     136192 bytes
+  ok    640x480, a character paints its cell only 622592 bytes
+  ok    640x480, a move paints the text only 622592 bytes
+  ok    1920x1080, a character paints its cell only 4155392 bytes
+  ok    1920x1080, a move paints the text only 4155392 bytes
+  ok    640x480, a line                      622592 bytes
+  ok    640x400, no margin                   520192 bytes
+  ok    1280x720, every character            1851392 bytes
+  ok    1280x800, twice the size             2056192 bytes
+  ok    1920x1080, text moving up            4155392 bytes
+  ok    800x600, a pitch with padding        1006592 bytes
+  ok    801x601, odd margins                 970994 bytes
+  ok    a full line, then a newline          622592 bytes
+  ok    a full line and one more             622592 bytes
+  ok    the last cell, no move yet           622592 bytes
+  ok    the last cell and one more           622592 bytes
+  ok    backspace                            622592 bytes
+  ok    UTF-8 and control bytes              622592 bytes
+  ok    noise, 1280x800                      2056192 bytes
+  ok    noise, 720x576                       837632 bytes
+  ok    320x200, no screen                   136192 bytes
+  ok    639x480, no screen                   621632 bytes
+  ok    640x399, no screen                   518912 bytes
+  ok    0x0, no screen                       8192 bytes
+  ok    1920x1080 at 3: 80 x 22              4155392 bytes
+  ok    1920x1080 at 4: 60 x 16, noise       4155392 bytes
+  ok    1920x1080 at 1: 80 x 25, small       4155392 bytes
+  ok    1280x720 at 2: 80 x 22               1851392 bytes
+  ok    2560x1440 at 5: 64 x 18              7380992 bytes
+  ok    801x601 at 7: 14 x 5, odd margins    1008256 bytes
+  ok    640x480 at 8: 10 x 3                 622592 bytes
+  ok    1920x1080 at 99 is at 8: 30 x 8      4155392 bytes
+  ok    640x400 at 6, a full line and the last cell 520192 bytes
+  ok    1920x1080, larger twice, then text   4155392 bytes
+  ok    1920x1080, smaller to 1 and no further 4155392 bytes
+  ok    1280x800, larger to 8 and no further 2056192 bytes
+  ok    640x480 at 3, smaller, larger, smaller 622592 bytes
+  ok    a stray pixel in the margin goes with a size 622592 bytes
+  ok    320x200, no screen, a size asked     136192 bytes
+  ok    640x480, a character paints its cell only 622592 bytes
+  ok    640x480, a move paints the text only 622592 bytes
+  ok    1920x1080, a character paints its cell only 4155392 bytes
+  ok    1920x1080, a move paints the text only 4155392 bytes
+== the fan's speed (fan.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    as the firmware leaves it    0 looks
+  ok    no fan                       5 looks
+  ok    a fan                        5 looks
+  ok    it stops and starts          13 looks
+  ok    between two looks            10 looks
+  ok    the curve, a second apart    22 looks
+  ok    the curve, from the top      22 looks
+  ok    once a second                10 looks
+  ok    the first look, at time 0    2 looks
+  ok    a long time on               3 looks
+  ok    at random, 0                 500 looks
+  ok    at random, 1                 500 looks
+  ok    at random, 2                 500 looks
+  ok    at random, 3                 500 looks
+  ok    as the firmware leaves it    0 looks
+  ok    no fan                       5 looks
+  ok    a fan                        5 looks
+  ok    it stops and starts          13 looks
+  ok    between two looks            10 looks
+  ok    the curve, a second apart    22 looks
+  ok    the curve, from the top      22 looks
+  ok    once a second                10 looks
+  ok    the first look, at time 0    2 looks
+  ok    a long time on               3 looks
+  ok    at random, 0                 500 looks
+  ok    at random, 1                 500 looks
+  ok    at random, 2                 500 looks
+  ok    at random, 3                 500 looks
+== the LLM port's frames, with bytes lost (serial.s), native and qemu-aarch64 -cpu cortex-a76
+  ok    nothing                        3 words, 11 bytes sent, 1 frames
+  ok    every frame, idle              8242 words, 226 bytes sent, 16 frames
+  ok    every frame, busy              8242 words, 131 bytes sent, 16 frames
+  ok    every frame, a byte a poll     340 words, 98 bytes sent, 9 frames
+  ok    frames that fail               24054 words, 139 bytes sent, 17 frames
+  ok    one poll, many frames          195 words, 117 bytes sent, 11 frames
+  ok    one busy poll, 16 frames and more 569 words, 1014 bytes sent, 126 frames
+  ok    a generation's poll            566 words, 589 bytes sent, 47 frames
+  ok    bytes lost in a frame          2083 words, 54 bytes sent, 6 frames
+  ok    lost, and its zero with them   2085 words, 62 bytes sent, 7 frames
+  ok    lost, then a zero first        528 words, 38 bytes sent, 4 frames
+  ok    lost before a zero             39 words, 65 bytes sent, 7 frames
+  ok    lost between two frames        45 words, 76 bytes sent, 8 frames
+  ok    lost after too many bytes      3083 words, 46 bytes sent, 5 frames
+  ok    lost at the last byte that fits 2077 words, 38 bytes sent, 4 frames
+  ok    lost, and then nothing         59 words, 38 bytes sent, 4 frames
+  ok    lost, nothing, then a zero first 60 words, 38 bytes sent, 4 frames
+  ok    lost in a generation's poll    178 words, 215 bytes sent, 15 frames
+  ok    lost with nothing collected    29 words, 54 bytes sent, 6 frames
+  ok    lost at every byte             72 words, 203 bytes sent, 25 frames
+  ok    a UART of 32 bytes, 0          227514 words, 2354 bytes sent, 241 frames
+  ok    a UART of 32 bytes, 1          148456 words, 4636 bytes sent, 564 frames
+  ok    a UART of 32 bytes, 2          61615 words, 6428 bytes sent, 797 frames
+  ok    a UART of 32 bytes, 3          59456 words, 6551 bytes sent, 812 frames
+  ok    a UART of 32 bytes, 4          43295 words, 7331 bytes sent, 916 frames
+  ok    a UART of 32 bytes, 5          30580 words, 6986 bytes sent, 870 frames
+  ok    words at random, 0             60000 words, 23187 bytes sent, 2898 frames
+  ok    words at random, 1             60000 words, 31043 bytes sent, 3880 frames
+  ok    words at random, 2             60000 words, 109155 bytes sent, 13644 frames
+  ok    nothing                        3 words, 11 bytes sent, 1 frames
+  ok    every frame, idle              8242 words, 226 bytes sent, 16 frames
+  ok    every frame, busy              8242 words, 131 bytes sent, 16 frames
+  ok    every frame, a byte a poll     340 words, 98 bytes sent, 9 frames
+  ok    frames that fail               24054 words, 139 bytes sent, 17 frames
+  ok    one poll, many frames          195 words, 117 bytes sent, 11 frames
+  ok    one busy poll, 16 frames and more 569 words, 1014 bytes sent, 126 frames
+  ok    a generation's poll            566 words, 589 bytes sent, 47 frames
+  ok    bytes lost in a frame          2083 words, 54 bytes sent, 6 frames
+  ok    lost, and its zero with them   2085 words, 62 bytes sent, 7 frames
+  ok    lost, then a zero first        528 words, 38 bytes sent, 4 frames
+  ok    lost before a zero             39 words, 65 bytes sent, 7 frames
+  ok    lost between two frames        45 words, 76 bytes sent, 8 frames
+  ok    lost after too many bytes      3083 words, 46 bytes sent, 5 frames
+  ok    lost at the last byte that fits 2077 words, 38 bytes sent, 4 frames
+  ok    lost, and then nothing         59 words, 38 bytes sent, 4 frames
+  ok    lost, nothing, then a zero first 60 words, 38 bytes sent, 4 frames
+  ok    lost in a generation's poll    178 words, 215 bytes sent, 15 frames
+  ok    lost with nothing collected    29 words, 54 bytes sent, 6 frames
+  ok    lost at every byte             72 words, 203 bytes sent, 25 frames
+  ok    a UART of 32 bytes, 0          227514 words, 2354 bytes sent, 241 frames
+  ok    a UART of 32 bytes, 1          148456 words, 4636 bytes sent, 564 frames
+  ok    a UART of 32 bytes, 2          61615 words, 6428 bytes sent, 797 frames
+  ok    a UART of 32 bytes, 3          59456 words, 6551 bytes sent, 812 frames
+  ok    a UART of 32 bytes, 4          43295 words, 7331 bytes sent, 916 frames
+  ok    a UART of 32 bytes, 5          30580 words, 6986 bytes sent, 870 frames
+  ok    words at random, 0             60000 words, 23187 bytes sent, 2898 frames
+  ok    words at random, 1             60000 words, 31043 bytes sent, 3880 frames
+  ok    words at random, 2             60000 words, 109155 bytes sent, 13644 frames
+== a USB keyboard's keys in each layout (kbd.s, kbd/), native and qemu-aarch64 -cpu cortex-a76
+  ok    us: every key number, plain                    512 reports, 52 of them typed
+  ok    us: every key number, Shift                    1536 reports, 156 of them typed
+  ok    us: every key number, AltGr                    512 reports, 52 of them typed
+  ok    us: every key number, AltGr and Shift          1024 reports, 104 of them typed
+  ok    us: every key number, Ctrl, Alt, GUI           4096 reports, 416 of them typed
+  ok    us: two keys in one report                     3 reports, 2 of them typed
+  ok    us: a key joins the ones held                  6 reports, 4 of them typed
+  ok    us: Shift comes and goes under a key           5 reports, 2 of them typed
+  ok    us: too many keys                              5 reports, 3 of them typed
+  ok    us: the held key repeats                       21 reports, 12 of them typed
+  ok    us: a held key types nothing if it has no bytes 4 reports, 3 of them typed
+  ok    us: more than the queue holds                  3 reports, 2 of them typed
+  ok    us: every key number, plain                    512 reports, 52 of them typed
+  ok    us: every key number, Shift                    1536 reports, 156 of them typed
+  ok    us: every key number, AltGr                    512 reports, 52 of them typed
+  ok    us: every key number, AltGr and Shift          1024 reports, 104 of them typed
+  ok    us: every key number, Ctrl, Alt, GUI           4096 reports, 416 of them typed
+  ok    us: two keys in one report                     3 reports, 2 of them typed
+  ok    us: a key joins the ones held                  6 reports, 4 of them typed
+  ok    us: Shift comes and goes under a key           5 reports, 2 of them typed
+  ok    us: too many keys                              5 reports, 3 of them typed
+  ok    us: the held key repeats                       21 reports, 12 of them typed
+  ok    us: a held key types nothing if it has no bytes 4 reports, 3 of them typed
+  ok    us: more than the queue holds                  3 reports, 2 of them typed
+  ok    uk: every key number, plain                    512 reports, 52 of them typed
+  ok    uk: every key number, Shift                    1536 reports, 156 of them typed
+  ok    uk: every key number, AltGr                    512 reports, 2 of them typed
+  ok    uk: every key number, AltGr and Shift          1024 reports, 4 of them typed
+  ok    uk: every key number, Ctrl, Alt, GUI           4096 reports, 366 of them typed
+  ok    uk: two keys in one report                     3 reports, 2 of them typed
+  ok    uk: a key joins the ones held                  6 reports, 4 of them typed
+  ok    uk: Shift comes and goes under a key           5 reports, 2 of them typed
+  ok    uk: too many keys                              5 reports, 3 of them typed
+  ok    uk: the held key repeats                       21 reports, 12 of them typed
+  ok    uk: a held key types nothing if it has no bytes 4 reports, 3 of them typed
+  ok    uk: more than the queue holds                  3 reports, 2 of them typed
+  ok    uk: every key number, plain                    512 reports, 52 of them typed
+  ok    uk: every key number, Shift                    1536 reports, 156 of them typed
+  ok    uk: every key number, AltGr                    512 reports, 2 of them typed
+  ok    uk: every key number, AltGr and Shift          1024 reports, 4 of them typed
+  ok    uk: every key number, Ctrl, Alt, GUI           4096 reports, 366 of them typed
+  ok    uk: two keys in one report                     3 reports, 2 of them typed
+  ok    uk: a key joins the ones held                  6 reports, 4 of them typed
+  ok    uk: Shift comes and goes under a key           5 reports, 2 of them typed
+  ok    uk: too many keys                              5 reports, 3 of them typed
+  ok    uk: the held key repeats                       21 reports, 12 of them typed
+  ok    uk: a held key types nothing if it has no bytes 4 reports, 3 of them typed
+  ok    uk: more than the queue holds                  3 reports, 2 of them typed
+  ok    se: every key number, plain                    512 reports, 50 of them typed
+  ok    se: every key number, Shift                    1536 reports, 150 of them typed
+  ok    se: every key number, AltGr                    512 reports, 12 of them typed
+  ok    se: every key number, AltGr and Shift          1024 reports, 24 of them typed
+  ok    se: every key number, Ctrl, Alt, GUI           4096 reports, 362 of them typed
+  ok    se: two keys in one report                     3 reports, 2 of them typed
+  ok    se: a key joins the ones held                  6 reports, 4 of them typed
+  ok    se: Shift comes and goes under a key           5 reports, 2 of them typed
+  ok    se: too many keys                              5 reports, 3 of them typed
+  ok    se: the held key repeats                       21 reports, 12 of them typed
+  ok    se: a held key types nothing if it has no bytes 4 reports, 3 of them typed
+  ok    se: every dead key, then every key number      23040 reports, 4415 of them typed, 49 pairs joined
+  ok    se: a dead key, then Space, Backspace, itself, another 22 reports, 6 of them typed
+  ok    se: a dead key waits through Shift and a key that types nothing 20 reports, 5 of them typed, 4 pairs joined
+  ok    se: a held dead key does not repeat, the letter after it does 19 reports, 7 of them typed, 1 pairs joined
+  ok    se: more than the queue holds                  3 reports, 2 of them typed
+  ok    se: every key number, plain                    512 reports, 50 of them typed
+  ok    se: every key number, Shift                    1536 reports, 150 of them typed
+  ok    se: every key number, AltGr                    512 reports, 12 of them typed
+  ok    se: every key number, AltGr and Shift          1024 reports, 24 of them typed
+  ok    se: every key number, Ctrl, Alt, GUI           4096 reports, 362 of them typed
+  ok    se: two keys in one report                     3 reports, 2 of them typed
+  ok    se: a key joins the ones held                  6 reports, 4 of them typed
+  ok    se: Shift comes and goes under a key           5 reports, 2 of them typed
+  ok    se: too many keys                              5 reports, 3 of them typed
+  ok    se: the held key repeats                       21 reports, 12 of them typed
+  ok    se: a held key types nothing if it has no bytes 4 reports, 3 of them typed
+  ok    se: every dead key, then every key number      23040 reports, 4415 of them typed, 49 pairs joined
+  ok    se: a dead key, then Space, Backspace, itself, another 22 reports, 6 of them typed
+  ok    se: a dead key waits through Shift and a key that types nothing 20 reports, 5 of them typed, 4 pairs joined
+  ok    se: a held dead key does not repeat, the letter after it does 19 reports, 7 of them typed, 1 pairs joined
+  ok    se: more than the queue holds                  3 reports, 2 of them typed
+  ok    es: every key number, plain                    512 reports, 50 of them typed
+  ok    es: every key number, Shift                    1536 reports, 150 of them typed
+  ok    es: every key number, AltGr                    512 reports, 13 of them typed
+  ok    es: every key number, AltGr and Shift          1024 reports, 26 of them typed
+  ok    es: every key number, Ctrl, Alt, GUI           4096 reports, 363 of them typed
+  ok    es: two keys in one report                     3 reports, 2 of them typed
+  ok    es: a key joins the ones held                  6 reports, 4 of them typed
+  ok    es: Shift comes and goes under a key           5 reports, 2 of them typed
+  ok    es: too many keys                              5 reports, 3 of them typed
+  ok    es: the held key repeats                       21 reports, 12 of them typed
+  ok    es: a held key types nothing if it has no bytes 4 reports, 3 of them typed
+  ok    es: every dead key, then every key number      18432 reports, 3532 of them typed, 43 pairs joined
+  ok    es: a dead key, then Space, Backspace, itself, another 22 reports, 6 of them typed
+  ok    es: a dead key waits through Shift and a key that types nothing 20 reports, 5 of them typed, 4 pairs joined
+  ok    es: a held dead key does not repeat, the letter after it does 19 reports, 7 of them typed, 1 pairs joined
+  ok    es: more than the queue holds                  3 reports, 2 of them typed
+  ok    es: every key number, plain                    512 reports, 50 of them typed
+  ok    es: every key number, Shift                    1536 reports, 150 of them typed
+  ok    es: every key number, AltGr                    512 reports, 13 of them typed
+  ok    es: every key number, AltGr and Shift          1024 reports, 26 of them typed
+  ok    es: every key number, Ctrl, Alt, GUI           4096 reports, 363 of them typed
+  ok    es: two keys in one report                     3 reports, 2 of them typed
+  ok    es: a key joins the ones held                  6 reports, 4 of them typed
+  ok    es: Shift comes and goes under a key           5 reports, 2 of them typed
+  ok    es: too many keys                              5 reports, 3 of them typed
+  ok    es: the held key repeats                       21 reports, 12 of them typed
+  ok    es: a held key types nothing if it has no bytes 4 reports, 3 of them typed
+  ok    es: every dead key, then every key number      18432 reports, 3532 of them typed, 43 pairs joined
+  ok    es: a dead key, then Space, Backspace, itself, another 22 reports, 6 of them typed
+  ok    es: a dead key waits through Shift and a key that types nothing 20 reports, 5 of them typed, 4 pairs joined
+  ok    es: a held dead key does not repeat, the letter after it does 19 reports, 7 of them typed, 1 pairs joined
+  ok    es: more than the queue holds                  3 reports, 2 of them typed
+== source checks
+  ok    no svc in engine/ or smp.s
+  ok    x18 unused
+  ok    nothing from the dropped list
+  ok    no absolute relocations
+== parity with the oracle, verification build (EXACT=1)
+  ok    phase1-cache-64  threads=1  34 prompt, 64 generated tokens, 273 bytes
+  ok    phase1-cache-64  threads=4  34 prompt, 64 generated tokens, 273 bytes
+  ok    en-concise-64    threads=1  25 prompt, 53 generated tokens, 272 bytes
+  ok    en-concise-64    threads=4  25 prompt, 53 generated tokens, 272 bytes
+  ok    ru-utf8-64       threads=1  33 prompt, 64 generated tokens, 403 bytes
+  ok    ru-utf8-64       threads=4  33 prompt, 64 generated tokens, 403 bytes
+  ok    logic-math-96    threads=1  39 prompt, 96 generated tokens, 288 bytes
+  ok    logic-math-96    threads=4  39 prompt, 96 generated tokens, 288 bytes
+  ok    think-mode-192   threads=1  18 prompt, 192 generated tokens, 581 bytes
+  ok    think-mode-192   threads=4  18 prompt, 192 generated tokens, 581 bytes
+== parity with the oracle, shipped sdot kernel
+  ok    phase1-cache-64  threads=1  34 prompt, 64 generated tokens, 273 bytes
+  ok    phase1-cache-64  threads=2  34 prompt, 64 generated tokens, 273 bytes
+  ok    phase1-cache-64  threads=3  34 prompt, 64 generated tokens, 273 bytes
+  ok    phase1-cache-64  threads=4  34 prompt, 64 generated tokens, 273 bytes
+  ok    phase1-cache-64  threads=8  34 prompt, 64 generated tokens, 273 bytes
+  ok    en-concise-64    threads=1  25 prompt, 53 generated tokens, 272 bytes
+  ok    en-concise-64    threads=2  25 prompt, 53 generated tokens, 272 bytes
+  ok    en-concise-64    threads=3  25 prompt, 53 generated tokens, 272 bytes
+  ok    en-concise-64    threads=4  25 prompt, 53 generated tokens, 272 bytes
+  ok    en-concise-64    threads=8  25 prompt, 53 generated tokens, 272 bytes
+  ok    ru-utf8-64       threads=1  33 prompt, 64 generated tokens, 403 bytes
+  ok    ru-utf8-64       threads=2  33 prompt, 64 generated tokens, 403 bytes
+  ok    ru-utf8-64       threads=3  33 prompt, 64 generated tokens, 403 bytes
+  ok    ru-utf8-64       threads=4  33 prompt, 64 generated tokens, 403 bytes
+  ok    ru-utf8-64       threads=8  33 prompt, 64 generated tokens, 403 bytes
+  ok    logic-math-96    threads=1  39 prompt, 96 generated tokens, 288 bytes
+  ok    logic-math-96    threads=2  39 prompt, 96 generated tokens, 288 bytes
+  ok    logic-math-96    threads=3  39 prompt, 96 generated tokens, 288 bytes
+  ok    logic-math-96    threads=4  39 prompt, 96 generated tokens, 288 bytes
+  ok    logic-math-96    threads=8  39 prompt, 96 generated tokens, 288 bytes
+  ok    think-mode-192   threads=1  18 prompt, 192 generated tokens, 581 bytes
+  ok    think-mode-192   threads=2  18 prompt, 192 generated tokens, 581 bytes
+  ok    think-mode-192   threads=3  18 prompt, 192 generated tokens, 581 bytes
+  ok    think-mode-192   threads=4  18 prompt, 192 generated tokens, 581 bytes
+  ok    think-mode-192   threads=8  18 prompt, 192 generated tokens, 581 bytes
+== a batch and a token at a time: the same logits and cache, both kernels
+  ok    phase1-cache-64  threads=1  34 tokens in 1 batch and one at a time: the same logits and cache
+  ok    phase1-cache-64  threads=4  34 tokens in 1 batch and one at a time: the same logits and cache
+  ok    en-concise-64    threads=1  25 tokens in 1 batch and one at a time: the same logits and cache
+  ok    en-concise-64    threads=4  25 tokens in 1 batch and one at a time: the same logits and cache
+  ok    ru-utf8-64       threads=1  33 tokens in 1 batch and one at a time: the same logits and cache
+  ok    ru-utf8-64       threads=4  33 tokens in 1 batch and one at a time: the same logits and cache
+  ok    logic-math-96    threads=1  39 tokens in 1 batch and one at a time: the same logits and cache
+  ok    logic-math-96    threads=4  39 tokens in 1 batch and one at a time: the same logits and cache
+  ok    think-mode-192   threads=1  18 tokens in 1 batch and one at a time: the same logits and cache
+  ok    think-mode-192   threads=4  18 tokens in 1 batch and one at a time: the same logits and cache
+  ok    three-batches    threads=1  137 tokens in 3 batches and one at a time: the same logits and cache
+  ok    three-batches    threads=4  137 tokens in 3 batches and one at a time: the same logits and cache
+  ok    phase1-cache-64  threads=4  34 tokens in 1 batch and one at a time: the same logits and cache
+  ok    en-concise-64    threads=4  25 tokens in 1 batch and one at a time: the same logits and cache
+  ok    ru-utf8-64       threads=4  33 tokens in 1 batch and one at a time: the same logits and cache
+  ok    logic-math-96    threads=4  39 tokens in 1 batch and one at a time: the same logits and cache
+  ok    think-mode-192   threads=4  18 tokens in 1 batch and one at a time: the same logits and cache
+  ok    three-batches    threads=4  137 tokens in 3 batches and one at a time: the same logits and cache
+exit 0
+
+--- make test-kbd
+as -march=armv8.2-a+dotprod -I. --defsym BOARD_VIRT=1 --defsym KBD=1 --defsym KBD_US=1 --defsym RP1=0xfe00000 kbd.s -o build/test/kbq/kbd.o
+objcopy --globalize-symbol=g_kbd build/test/kbq/kbd.o build/test/kbq/kbd-probe.o
+ld -T link.ld --no-warn-rwx-segments build/test/kbq/boot.o build/test/kbq/fdt.o build/test/kbq/drivers.o build/test/kbq/runtime.o build/test/kbq/kbprobe.o build/test/kbq/kbd-probe.o -o build/test/kbq/kbprobe.elf
+objcopy -O binary build/test/kbq/kbprobe.elf build/test/kbq/kbprobe.img
+python3 tests/kbd_qemu.py --image build/test/kbq/kbprobe.img
+  ok    the probe starts
+  ok    no keyboard: said, the ports' registers shown
+  ok    no keyboard: said again five seconds on
+  ok    full speed, controller 0 port 1: found and set up
+  ok    a: its two reports
+  ok    a: the byte 61
+  ok    Shift-a, Enter, Shift-2, Backspace: 41 0d 40 7f
+  ok    Shift-a: Shift's bit in the report
+  ok    the right Alt with a (a US keyboard has no AltGr), Ctrl with b: 61 62
+  ok    x held 2 s: 49 times, give or take what an emulator's clock does (50)
+  ok    pulled out: gone
+  ok    and none again
+  ok    high speed, controller 1 port 2: found and set up
+  ok    q, Shift-/: 71 3f
+  ok    pulled out: gone
+  ok    a network adapter in controller 1 port 1: endpoint 0's packet put right, then given up on
+  ok    pulled out: the port is looked at again
+  ok    a mouse in controller 0 port 1: given up on, the port passed over
+  ok    and left alone
+  ok    a keyboard in port 2 beside it: found
+  ok    z: 7a
+  ok    c on the serial port: over to lines
+  ok    h i Backspace ! Enter on the keyboard: echoed, the line 68 21
+  ok    ok on the serial port: the line 6f 6b
+  ok    r Enter on the keyboard: a reset, and the probe starts again
+  ok    with the keyboard there from the start: found (the mouse passed over first)
+all ok
+exit 0
