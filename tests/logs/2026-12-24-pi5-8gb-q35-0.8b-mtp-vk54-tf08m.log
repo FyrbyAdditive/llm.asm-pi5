@@ -1,0 +1,57 @@
+
+loader: send
+
+[hw.py: sent 38522 bytes, bootargs: threads=4]
+loader: ok
+
+[p8c.py: threads=4: READY (1, 4, 2048) after 7.2 s]
+
+[p8c.py: phase1-cache-64: prompt 34 tok in 195057518 ns, 64 generated in 2121220000 ns, reason 1]
+### The Difference Between L1, L2, and L3 Caches
+
+In computer architecture, **L1**, **L2**, and **L3** refer to levels of **Level 1** (L1) to **Level 3** (L3) **L1** (L1)
+
+[p8c.py: en-concise-64: prompt 25 tok in 156513834 ns, 64 generated in 2383486611 ns, reason 1]
+A CPU cache acts as a tiny, fast memory subsystem that stores frequently accessed data and instructions to prevent them from being read from slower main memory. It uses a hierarchy of levels—L1, L2, and L3—to store data in a way that minimizes latency and improves performance. Finally, it is managed
+
+[p8c.py: ru-utf8-64: prompt 31 tok in 179565611 ns, 64 generated in 2763324018 ns, reason 1]
+Стек вызовов — это механизм, в котором процессор не просто выполняет инструкции, а динамически распределяет потоки выполнения между разными процессорами, создавая эффект параллельной работы. Когда один процессор выполняет задачу, он выделяет его на другой процессор, который затем выполняет ту же задачу
+
+[p8c.py: logic-math-96: prompt 39 tok in 214661723 ns, 96 generated in 3081347074 ns, reason 1]
+To find out how many apples Alice has, let's break down the events step by step:
+
+1.  **Start with Alice's initial amount**: Alice starts with **3** apples.
+2.  **Add what Bob gives her**: Bob gives her **4** more apples.
+    *   Calculation: $3 + 4 = 7$ apples.
+3.  **Subtract what she eats**: Alice eats **2** apples.
+   
+
+[p8c.py: think-mode-192: prompt 20 tok in 131499426 ns, 192 generated in 5320294630 ns, reason 1]
+Thinking Process:
+
+1.  **Analyze the Request:** The user is asking for the result of the multiplication of two numbers: 17 and 23.
+
+2.  **Identify the Mathematical Operation:** Multiplication.
+3.  **Perform the Calculation:**
+    *   17 * 23
+    *   Break it down: (10 + 7) * 23 = 10 * 23 + 7 * 23 = 230 + 161 = 391.
+    *   Alternatively:
+        *   17 * 20 = 340
+        *   17 * 3 = 51
+        *   340 + 51 = 391.
+    *   Alternatively:
+        *   17 * 23 = 
+
+[p8c.py: numbers-48: prompt 69 tok in 360648852 ns, 48 generated in 1311059426 ns, reason 1]
+Based on the request, here is the list of dates and numbers:
+
+**Dates**
+1. 2026-12-20
+2. 2026-12-21
+3
+
+[p8c.py: long-prompt-32: prompt 711 tok in 3530103778 ns, 32 generated in 1056909907 ns, reason 1]
+To find the total of the given sequence, let's first analyze the pattern of the numbers.
+
+### Step 1: Analyze the Sequence
+The sequence
