@@ -1,0 +1,1 @@
+A CPU cache acts as a small, fast memory subsystem that stores frequently accessed data to reduce the time it takes to retrieve information from the main memory. It minimizes the number of bus cycles required to access data, significantly speeding up computer operations. Finally, it provides a temporary buffer that protects the main memory from errors and

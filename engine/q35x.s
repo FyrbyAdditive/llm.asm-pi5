@@ -416,6 +416,7 @@ fn q8_dots
         .endif
 
         .ifdef  Q35_MTP
+        .ifndef Q35_Q8                          // (the file of 8-bit rows has none of floats)
 // ----------------------------------------------------------------------------
 // void f32_rows(const float *W, const float *x, float *out, u64 rows, u64 K,
 //               u64 alone)
@@ -468,6 +469,7 @@ fn f32_rows
         subs    x3, x3, #1
         b.ne    3b
         ret
+        .endif
         .endif
 
 // ----------------------------------------------------------------------------

@@ -233,7 +233,8 @@ engine/cpm5mm.s (assembled for these models)
     (as above: ggml_gemv_q5_K_8x4_q8_K, ggml_gemm_q5_K_8x4_q8_K), reached
     this tree's way.
 
-engine/q35q8.s (in the image for Qwen3.5-0.8B's file of 8-bit weights only)
+engine/q35q8.s (in the images for Qwen3.5-0.8B's file of 8-bit weights and
+for that file with the head only)
     Rewritten from llama.cpp (as above:
     ggml/src/ggml-cpu/arch/arm/repack.cpp, ggml_gemv_q8_0_4x4_q8_0,
     ggml_gemm_q8_0_4x4_q8_0 and ggml_quantize_mat_q8_0_4x4;
@@ -247,8 +248,9 @@ tools/q35_export.py
 
 tests/q35_kernel.py (test-time only)
     Ours. The recordings in tests/expected/q35-0.8b, q35-2b and q35-4b, and
-    in q35-0.8b-mtp, q35-2b-mtp and q35-4b-mtp, and in q35-0.8b-q8, are
-    llama.cpp's tokens and hashes of its logits, by tests/lfm3_record.py.
+    in q35-0.8b-mtp, q35-2b-mtp and q35-4b-mtp, and in q35-0.8b-q8 and
+    q35-0.8b-mtp-q8, are llama.cpp's tokens and hashes of its logits, by
+    tests/lfm3_record.py.
 
 Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B are Alibaba Cloud's Qwen team's,
 under the Apache License 2.0 (huggingface.co/Qwen/Qwen3.5-0.8B, Qwen3.5-2B,
@@ -258,7 +260,9 @@ made from are unsloth's, under the same licence
 with the head, Qwen3.5-0.8B-MTP-GGUF, Qwen3.5-2B-MTP-GGUF and
 Qwen3.5-4B-MTP-GGUF). The 0.8B's file of 8-bit weights
 (MODEL=q35-0.8b-q8) is unsloth's too, Qwen3.5-0.8B-Q8_0.gguf of
-Qwen3.5-0.8B-GGUF.
+Qwen3.5-0.8B-GGUF, and so is that file with the head
+(MODEL=q35-0.8b-mtp-q8), the file of the same name of
+Qwen3.5-0.8B-MTP-GGUF.
 No file of any is in this repository: `make MODEL=q35-0.8b model` fetches
 unsloth's file and writes it out again in this engine's layout: every weight
 that file's, in another order, with a table of each position's rotations

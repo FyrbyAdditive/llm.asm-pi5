@@ -23,7 +23,10 @@
 // and it imports par_eh, argmax, f32_rows, q8v and q8_dots, not q8_rows.
 // For the file of 8-bit rows (MODEL=q35-0.8b-q8; D32, .asmbin v12) every
 // matrix is a matmul of one kind of row, beta|alpha too, and the embedding's
-// row is emb_row8's (q35q8.s): no emb_row6 and no q8_rows.
+// row is emb_row8's (q35q8.s): no emb_row6 and no q8_rows. That file with
+// the head (MODEL=q35-0.8b-mtp-q8, .asmbin v14) is both: head_n, par_gl and
+// argmax as the other files with the head, and of the rest none, since the
+// head's first matrix is a matmul of the same rows too (eh).
 //
 // Three layers of four are recurrent (a Gated DeltaNet) and the fourth is
 // attention; each is followed by a feed-forward block, and both are added to
@@ -787,12 +790,14 @@ fn forward_n
         subs    x11, x11, #8
         b.ne    63b
 62:     bl      eh
+        .ifndef Q35_Q8                          // (there the matmul left the cursor at it)
         ldr     x24, [x19, #CTX_HEAD]           // the head's layer, behind its norms and
         add     x9, x25, x25, lsl #1            // first matrix
         add     x24, x24, x9, lsl #2
         add     x9, x25, x25, lsr #4
         mul     x9, x9, x25
         add     x24, x24, x9, lsl #1
+        .endif
         ldr     x22, [x19, #CTX_N_LAYERS]
         b       15b
 
@@ -1132,7 +1137,11 @@ out:    ldr     x1, [x19, #CTX_X]
         ldr     x2, [x19, #CTX_LOGITS]
         mov     x5, #1
 outs:   ldr     x0, [x19, #CTX_EMB]             // (x5 vectors from x1, x6 apart, to x2)
+        .ifdef  Q35_Q8
+        mov     x4, x25                         // (8-bit rows there)
+        .else
         orr     x4, x25, #4
+        .endif
         b       par_matmul4
 
         .ifdef  Q35_MTP
@@ -1208,19 +1217,28 @@ r_final:
 
 // r_hcat: the head's input for the row in hand, where gate is: its token's
 // embedding through enorm, then through hnorm the stream before it, the row
-// before's or the kept one; and both as eh_proj takes them, behind.
+// before's or the kept one; and both as eh_proj takes them, behind (the
+// file of 8-bit rows: not that, eh's matmul does it).
 r_hcat: push2   x29, x30
         ldr     x9, [x19, #CTX_HIST]
         ldr     w0, [x9, x20, lsl #2]
+        .ifdef  Q35_Q8
+        add     x9, x25, x25, lsr #4
+        .else
         lsr     x9, x25, #1
         add     x9, x9, x25, lsr #2
         add     x9, x9, x25, lsr #4
         add     x9, x9, x25, lsr #7
+        .endif
         ldr     x10, [x19, #CTX_EMB]
         madd    x0, x0, x9, x10
         ldr     x1, [x19, #CTX_GATE]
         mov     x2, x25
+        .ifdef  Q35_Q8
+        bl      emb_row8
+        .else
         bl      emb_row6
+        .endif
         ldr     x0, [x19, #CTX_GATE]
         mov     x1, x0
         ldr     x2, [x19, #CTX_HEAD]
@@ -1239,15 +1257,32 @@ r_hcat: push2   x29, x30
         add     x2, x2, x25, lsl #2
         mov     x3, x25
         ldr     s0, [x19, #CTX_RMS_EPS]
+        .ifdef  Q35_Q8
+        pop2    x29, x30
+        b       rmsnorm
+        .else
         bl      rmsnorm
         ldr     x0, [x19, #CTX_GATE]
         add     x1, x0, x25, lsl #3
         lsl     x2, x25, #1
         pop2    x29, x30
         b       q8v
+        .endif
 
 // eh: every row's x = eh_proj on its input as r_hcat left it: the pool's, a
-// share of the matrix's rows a core (eh_range).
+// share of the matrix's rows a core (eh_range). In the file of 8-bit rows it
+// is a matmul as any other, dim rows of 2 dim, the cursor at it.
+        .ifdef  Q35_Q8
+eh:     ldr     x24, [x19, #CTX_HEAD]
+        add     x9, x25, x25, lsl #1
+        add     x24, x24, x9, lsl #2
+        ldr     x1, [x19, #CTX_GATE]
+        ldr     x2, [x19, #CTX_X]
+        mov     x3, x25
+        lsl     x4, x25, #1
+        mov     x5, #0
+        b       matmul
+        .else
 eh:     stp     x29, x30, [sp, #-32]!
         ldr     x9, [x19, #CTX_HEAD]
         add     x10, x25, x25, lsl #1
@@ -1258,6 +1293,7 @@ eh:     stp     x29, x30, [sp, #-32]!
         bl      par_eh
         ldp     x29, x30, [sp], #32
         ret
+        .endif
         .endif
 
 // each: call x9 once for every row, with the context's buffers and x20 set
@@ -1690,7 +1726,11 @@ fn gl_range
         ldr     x2, [x19, #CTX_DIM]
         mov     x5, #1
         mov     x6, #0
+        .ifdef  Q35_Q8
+        bl      matmul8_range
+        .else
         bl      matmul6_range
+        .endif
         add     x22, x22, #1
         b       1b
 9:      ldp     x23, x24, [sp, #48]
@@ -1699,6 +1739,7 @@ fn gl_range
         ldp     x29, x30, [sp], #64
         ret
 
+        .ifndef Q35_Q8
 fn eh_range
         adrl    x9, g_ctx
         ldp     x10, x5, [x0]
@@ -1714,6 +1755,7 @@ fn eh_range
         sub     x3, x4, x3
         mov     x4, x12
         b       q8_dots
+        .endif
         .endif
 
 // ----------------------------------------------------------------------------

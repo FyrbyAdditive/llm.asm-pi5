@@ -300,6 +300,7 @@ fn par_gdn
         mov     x3, #8
         b       run
         .ifdef  Q35_MTP
+        .ifndef Q35_Q8                          // (8-bit rows with the head: a matmul)
 // ----------------------------------------------------------------------------
 // void par_eh(const u64 *regs, u64 rows)
 // The head's first matrix on a pass's rows (the images for a file with the
@@ -310,6 +311,7 @@ fn par_eh
         mov     x2, x1
         mov     x3, #10
         b       run
+        .endif
 
 // ----------------------------------------------------------------------------
 // void par_gl(-, u64 rows)
@@ -591,8 +593,10 @@ share:  adrl    x9, g_pool
         cmp     x12, #8
         b.eq    gdn_range                       // (registers, -, -, first, last)
         .ifdef  Q35_MTP
+        .ifndef Q35_Q8
         cmp     x12, #10
         b.eq    eh_range                        // (registers, -, -, first, last)
+        .endif
         cmp     x12, #12
         b.eq    gl_range                        // (-, -, -, first, last; x15)
         .endif

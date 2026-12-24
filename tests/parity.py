@@ -62,7 +62,7 @@ def main():
             else:
                 print(f"  ok    {p['name']:16s} threads={t}  {p['prompt_tokens']} prompt, "
                       f"{p['gen_tokens']} generated tokens, {len(want['text'])} bytes")
-    if made or os.environ.get("REFS", "").endswith("-mtp"):
+    if made or "-mtp" in os.environ.get("REFS", ""):
         # No oracle says which tokens a head guesses, and a wrong guess costs time and no token: so what is held is
         # that half of them are the token that came, which a head that is read or run wrongly does not reach.
         bad = 2 * right < made or not made

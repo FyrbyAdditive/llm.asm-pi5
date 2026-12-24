@@ -32,9 +32,14 @@
         .else
         .ifdef  Q35                             // (or for Qwen3.5, D28: its recurrent
         .ifdef  Q35_MTP                         // layers besides, 5-bit and 8-bit rows
-        .equ    ASMBIN_VERSION, 10              // (256), tools/q35_export.py; or with
-        .equ    ASMBIN_FLAGS, 975               // the head, D29: rows of floats, and
-        .equ    HDR_OFF_HEAD, 120               // a u32, the head's place in 64s (512))
+        .ifdef  Q35_Q8                          // (256), tools/q35_export.py; or with
+        .equ    ASMBIN_VERSION, 14              // the head, D29: rows of floats, and
+        .equ    ASMBIN_FLAGS, 3023              // a u32, the head's place in 64s (512);
+        .else                                   // or both the head and, D32, every
+        .equ    ASMBIN_VERSION, 10              // matrix 8-bit rows (2048), which is
+        .equ    ASMBIN_FLAGS, 975               // version 14: another branch's file
+        .endif                                  // has 13)
+        .equ    HDR_OFF_HEAD, 120
         .else
         .ifdef  Q35_Q8                          // (or, D32: every matrix 8-bit rows
         .equ    ASMBIN_VERSION, 12              // (2048))
