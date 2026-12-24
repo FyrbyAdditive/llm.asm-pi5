@@ -608,6 +608,7 @@ Tim Ellis, 24 Dec 2026: "push 2.2". It is the folder `v2.2/` at the Hub's commit
 
   Five prompts are few: most of the three points is the Russian one. On the wide sets the gain over version 2.1 is about two points.
 - **One figure above is put right.** The first guess on held-out prompts is right 63.2% of the time with version 2.2 (63.25), not 63.3%.
+- **Version 1's card names both.** Tim Ellis, 24 Dec 2026: "yep", to a line in the note at the top of the root card. At the Hub's commit `45a319ded185e92687931738f32331b0c1adebdb` that note points to `v2.1/` and `v2.2/`, and the root `README.md` (29,642 bytes), `SHA256SUMS` and `MANIFEST.json` follow. No file under `v2.1/` or `v2.2/` moved, nor version 1's weights or token list, so a `HEAD_URL` at an earlier commit serves the same bytes.
 - No board has run version 2.2, and its card says so. The fourth list is still being recorded for a head after it.
 
 ### For Tim Ellis to say
