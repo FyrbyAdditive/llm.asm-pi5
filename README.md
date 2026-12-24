@@ -21,7 +21,7 @@ These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsin
 | Model | Image, bytes | Prompt, tok/s | Decode, tok/s |
 | --- | --- | --- | --- |
 | [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF), Q4_0 | 32,104, built with `RAM=8` | 111.66 | 16.42 |
-| [MiniCPM5-1B](https://huggingface.co/openbmb/MiniCPM5-1B-GGUF), Q4_K_M | 29,500, built with `RAM=8` | 198.85 | 29.00 |
+| [MiniCPM5-1B](https://huggingface.co/openbmb/MiniCPM5-1B-GGUF), Q4_K_M | 29,724, built with `RAM=8` | 198.62 | 28.99 |
 | [MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B-GGUF), Q4_K_M | 29,500, built with `RAM=8` | 72.45 | 11.41 |
 | [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), Q8_0 | 25,144, the same image on both boards | 166.74 | 27.83 |
 | [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), Q4_K | 27,960, built with `RAM=8` | 55.54 | 14.93 |
@@ -40,7 +40,7 @@ These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsin
 | Model | Image, bytes | Prompt, tok/s | Decode, tok/s |
 | --- | --- | --- | --- |
 | [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF), Q4_0 | 32,104 | 111.98 | 16.58 |
-| [MiniCPM5-1B](https://huggingface.co/openbmb/MiniCPM5-1B-GGUF), Q4_K_M | 29,500 | 197.73 | 28.97 |
+| [MiniCPM5-1B](https://huggingface.co/openbmb/MiniCPM5-1B-GGUF), Q4_K_M | 29,724 | 197.85 | 28.95 |
 | [MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B-GGUF), Q4_K_M | 29,500 | 72.13 | 11.41 |
 | [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), Q8_0 | 25,144 | 164.89 | 28.18 |
 | [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), Q4_K | 27,960 | 55.22 | 15.65 |

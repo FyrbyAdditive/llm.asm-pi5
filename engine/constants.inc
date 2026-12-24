@@ -53,8 +53,12 @@
                                                 // key heads
         .else
         .ifdef  CPM5                            // (or for MiniCPM5, D27: llama.cpp's
-        .equ    ASMBIN_VERSION, 8               // arithmetic as well, the vendor's Q4_K
-        .equ    ASMBIN_FLAGS, 207               // and Q6_K rows, tools/cpm5_export.py)
+        .ifdef  NGRAM                           // arithmetic as well, the vendor's Q4_K
+        .equ    ASMBIN_VERSION, 13              // and Q6_K rows, tools/cpm5_export.py;
+        .else                                   // MiniCPM5-1B's, D33, has after them a
+        .equ    ASMBIN_VERSION, 8               // table of likely next tokens, which is
+        .endif                                  // version 13: engine/ngram.s)
+        .equ    ASMBIN_FLAGS, 207
         .else
         .equ    ASMBIN_VERSION, 7               // its own layers, 4-bit rows with a scale
         .equ    ASMBIN_FLAGS, 79                // per 32 (64), tools/lfm3_export.py

@@ -56,15 +56,17 @@ Q35     := $(filter q35-0.8b q35-2b q35-4b q35-0.8b-mtp q35-2b-mtp q35-4b-mtp q3
 MTP     := $(filter %-mtp %-mtp-q8,$(MODEL))
 Q35Q8   := $(filter %-q8,$(MODEL))
 MC      := $(filter cpm5-1b cpm5-2b,$(MODEL))
+# NG: MiniCPM5-1B, whose image has a table of likely next tokens (engine/ngram.s; D33).
+NG      := $(filter cpm5-1b,$(MODEL))
 Q34     := $(filter 4b,$(MODEL))
 CPM     := $(MC)$(Q34)$(Q35)
 LFM     := $(filter lfm3,$(MODEL))$(CPM)
 Q4K     := $(filter 1.7b,$(MODEL))$(LFM)
 V       := $(if $(CPM),-$(CPM),$(if $(LFM),-lfm3,$(if $(Q4K),-1.7b)))
-QSYM    := $(if $(Q4K),Q4K) $(if $(LFM),LFM3) $(if $(CPM),CPM5) $(if $(filter cpm5-2b,$(MODEL)),CPM5_2B) \
+QSYM    := $(if $(Q4K),Q4K) $(if $(LFM),LFM3) $(if $(CPM),CPM5) $(if $(filter cpm5-2b,$(MODEL)),CPM5_2B) $(if $(NG),NGRAM) \
            $(if $(Q35),Q35) $(if $(filter q35-2b%,$(MODEL)),Q35_2B) $(if $(filter q35-4b%,$(MODEL)),Q35_4B) $(if $(MTP),Q35_MTP) $(if $(Q35Q8),Q35_Q8) $(if $(Q34),Q3_4B)
 K4      := $(if $(Q35Q8),q35q8,$(if $(CPM),cpm5mm,$(if $(LFM),lfm3mm,$(if $(Q4K),matmul4))))
-ENGINE  := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(Q35),q35x) $(if $(CPM),,head2) tokenizer $(if $(Q35),q35,$(if $(CPM),cpm5,$(if $(LFM),lfm3,transformer)))
+ENGINE  := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(Q35),q35x) $(if $(CPM),,head2) tokenizer $(if $(Q35),q35,$(if $(CPM),cpm5,$(if $(LFM),lfm3,transformer))) $(if $(NG),ngram)
 FILE    := models/$(if $(Q35Q8),qwen3.5-0.8b$(if $(MTP),-mtp)-q8_0,$(if $(Q35),$(Q35:q35-%=qwen3.5-%)-q4_k_m,$(if $(Q34),qwen3-4b-q4_k_m,$(if $(MC),mini$(MC)-q4_k_m,$(if $(LFM),lfm3-1.7b-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0)))))).asmbin
 export REFS := $(if $(CPM),$(CPM),$(if $(LFM),lfm3,$(if $(Q4K),1.7b)))
 # What the tests compare with, and the check of the 4-bit kernel: the oracle's
@@ -112,9 +114,9 @@ $(T)/kt.o: tests/kt.s macros.inc engine/constants.inc
 
 $(T)/run.o: tests/run.s macros.inc engine/constants.inc
 	@mkdir -p $(T)
-	$(AS) $(ASFLAGS) $(if $(MTP),--defsym Q35_MTP=1) $< -o $@
+	$(AS) $(ASFLAGS) $(if $(MTP),--defsym Q35_MTP=1) $(if $(NG),--defsym NGRAM=1) $< -o $@
 
-KERNELS := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(Q35),q35x) $(if $(CPM),,head2)
+KERNELS := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(Q35),q35x) $(if $(CPM),,head2) $(if $(NG),ngram)
 $(T)/kt: $(T)/kt.o $(KERNELS:%=$(T)/%.o)
 	ld -static $^ -o $@
 
@@ -177,6 +179,11 @@ else ifneq ($(CPM),)
 	@python3 tests/cpm5_kernel.py --driver $(T)/kt --run "$(A76)"
 	@python3 tests/lfm3_kernel.py --shared --driver $(T)/kt
 	@python3 tests/lfm3_kernel.py --shared --driver $(T)/kt --run "$(A76)"
+ifneq ($(NG),)
+	@echo "== MiniCPM5-1B's table of likely next tokens against Python, native and $(A76)"
+	@python3 tests/ngram.py --driver $(T)/kt --table $(NG_TABLE) --model $(FILE)
+	@python3 tests/ngram.py --driver $(T)/kt --table $(NG_TABLE) --run "$(A76)"
+endif
 else ifneq ($(LFM),)
 	@echo "== LFM3's routines against NumPy, native and $(A76)"
 	@python3 tests/lfm3_kernel.py --driver $(T)/kt
@@ -208,6 +215,10 @@ ifneq ($(LFM),)
 	@python3 tests/parity.py --run $(T)/run --model $(FILE) --threads 1,2,3,4,8
 	@echo "== every logit $(ORACLE): the prompts, and the conversations to their last turn"
 	@python3 tests/lfm3_record.py --verify --run $(T)/run --model $(FILE)
+ifneq ($(NG),)
+	@echo "== the guesses a reply's passes take: the table's and the repeats', as Python counts them"
+	@python3 tests/ngram.py --table $(NG_TABLE) --guesses $(T)/run --model $(FILE)
+endif
 else
 	@echo "== parity with $(ORACLE), verification build (EXACT=1)"
 	@python3 tests/parity.py --run $(T)/run-exact --model $(FILE) --threads 1,4
@@ -410,6 +421,10 @@ CPM_2B   := $(filter cpm5-2b,$(MODEL))
 CPM_NAME := MiniCPM5-$(if $(CPM_2B),2B,1B)
 CPM_URL  := https://huggingface.co/openbmb/$(CPM_NAME)-GGUF/resolve/$(if $(CPM_2B),8ad02b786ab81e33d465e1c80562640c55ab2877,5385560dd3e232bcc3577fd9442c332cad2facbd)
 CPM_GGUF := models/mini$(MC)-gguf/$(CPM_NAME)-Q4_K_M.gguf
+# MiniCPM5-1B's file has a table of likely next tokens besides (D33), which is
+# in the tree: tools/ngram/cpm5-1b.tsv, counted by tools/ngram_table.py from
+# the replies in tools/ngram/cpm5-1b.jsonl.
+NG_TABLE := $(if $(NG),tools/ngram/cpm5-1b.tsv)
 CPM_SHA  := $(if $(CPM_2B),ec2d5801640099e97d8d7e8003ad4d81f336e757811f03a26173dddf386602fd,81b64d05a23b17b34c475f42b3e72fbde62d4b92cc34541f7a8031d0752deafa)
 # Qwen3-4B: the Qwen team's file of 4-bit and 6-bit weights (2.5 GB) and this
 # tree's exporter, tools/qwen3_export.py.
@@ -468,13 +483,13 @@ model:
 	python3 tools/q35_export.py $(Q35_GGUF) $(FILE)
 	@echo "$(FILE_SHA)  $(FILE)" | sha256sum -c -
 else ifneq ($(CPM),)
-FILE_SHA := $(if $(CPM_2B),22ccfe66448237f7d13067ad37f590a304e6faefd61113b96e5baa986d8e27b1,eb60ebf68cece56dd958bf27ae0047e286819ca86e5fc204c9d8ab67d8911707)
+FILE_SHA := $(if $(CPM_2B),22ccfe66448237f7d13067ad37f590a304e6faefd61113b96e5baa986d8e27b1,b07548fd33a7245d1feaf43b3d093d047c7e69197dac5523c97667f142d0ec55)
 model:
 	@mkdir -p $(dir $(CPM_GGUF))
 	@test -s $(CPM_GGUF) || { echo "fetching $(notdir $(CPM_GGUF))"; curl -L --fail -C - -o $(CPM_GGUF).part $(CPM_URL)/$(notdir $(CPM_GGUF)) \
 	  && mv $(CPM_GGUF).part $(CPM_GGUF); }
 	@echo "$(CPM_SHA)  $(CPM_GGUF)" | sha256sum -c -
-	python3 tools/cpm5_export.py $(CPM_GGUF) $(FILE)
+	python3 tools/cpm5_export.py $(CPM_GGUF) $(FILE) $(NG_TABLE)
 	@echo "$(FILE_SHA)  $(FILE)" | sha256sum -c -
 else ifneq ($(LFM),)
 FILE_SHA := d536699c0803c136514478fd989f6d8b62806ba4d8c9bf21b246c752e6583771
