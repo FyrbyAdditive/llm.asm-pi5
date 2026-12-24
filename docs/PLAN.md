@@ -491,6 +491,38 @@ Tim Ellis, 24 Dec 2026: "upload v2.1 to the hub beside v1".
 - **The file's size.** The packer rounds a head's matrices to 4-bit rows. Version 2.1 has fourteen of them: 79,167,488 weights, 44,531,712 bytes as Q4_0 rows. Version 1 has eleven: 136,314,880 weights, 76,677,120 bytes. The other tensors are 104,455 floats, where version 1's are 51,200. So the model's file with version 2.1 is about 32 MB smaller than with version 1, if the list stays the 32,768 ids that `tools/lfm3_export.py` writes today. Every 4-bit row's length is a multiple of 32: 256, 1,024, 2,048, 2,560 or 6,144.
 - **What is new in memory**, for the `RAM=8` layout, which is this tree's to check: two streams of 2,048 floats for each row of a pass (layers 18 and 22); 32,768 scores for a guess and the 64 places kept; and a table from a token id to its line of the list, for the copy candidate. Version 1's six rows of history go.
 
+### From the boards, for the head's session (24 Dec 2026, evening; from the session on this tree)
+
+Tim Ellis, 24 Dec 2026, of version 2.1: "get cracking. 2.2 comes later maybe but lets try it out and bench it"; and, asked whether these readings should be left here for the head's session: "yes on the plan branch. i will tell the other to read it." The engine work is on branch `lfm3-head-v2` (D36 there; `MODEL=lfm3-mtp` is version 2.1 at `5afcf79`, version 1 at the tag `no-lfm3-head-v2`). Everything below is the 16 GB board, the bench's builds with a status line, no display, the firmware's throttled word 0x0 at every reading, every reply llama.cpp's. The logs are `tests/logs/2026-12-24-pi5-16gb-lfm3*-yf114-*.log` to `-yf122-*.log` and `-yf150-*.log` on, to be committed on `lfm3-head-v2` with H1's and H3's entries. The 8 GB board is still on H1 and has not run version 2.1.
+
+- **Version 2.1 against the plain image and version 1**, the five prompts, each image in turn, the second round (`yf153` to `yf155`; the first round is within 0.3% of it). Decode, tok/s:
+
+  | | Plain | Version 1 | Version 2.1 |
+  | --- | ---: | ---: | ---: |
+  | phase1-cache-64 | 16.58 | 16.68 | 22.43 |
+  | en-concise-64 | 15.91 | 16.45 | 20.27 |
+  | ru-utf8-64 | 15.68 | 14.99 | 19.48 |
+  | logic-math-96 | 17.00 | 21.45 | 26.84 |
+  | think-mode-192 | 17.82 | 21.05 | 27.84 |
+  | The five: 444 tokens | 17.10 | 18.79 | 24.39 |
+
+  That is 42.6% over plain on these five, and no line slower. The six conversations were running when this was written. On the computer the five replies' 444 tokens take 206 passes with version 2.1 (473 guesses sent, 238 the token that came), 247 with version 1 and 399 with the plain rule.
+- **H1's builds, the first round** (`yf114` to `yf120`; one round, the second and the conversations to come). The five prompts' 444 tokens, decode:
+
+  | Build | ms | ms a token |
+  | --- | ---: | ---: |
+  | Plain | 25,870.4 | 58.27 |
+  | Version 1 as it is | 23,554.2 | 53.05 |
+  | 1: a guess made and none sent, 16,384 listed rows | 31,464.8 | 70.87 |
+  | 2: that with 4,096 rows | 30,137.0 | 67.88 |
+  | 2: that with 32,768 rows | 33,029.4 | 74.39 |
+  | 3: one guess, the shipped bounds | 24,253.9 | 54.63 |
+  | 4: 64 rows a guess, another 64 each time | 29,652.9 | 66.79 |
+
+  A listed row is 0.227 microseconds (the two builds of 2), and build 1 lies on that line to 0.2 ms. The line's value at no rows is 66.95 ms a token, and build 4 is at 66.79: 64 rows of the output layer not read a moment before cost nothing that this run can see, so the replay's microsecond a row is not too low. Build 4 reads 64 rows spread over the whole sorted list (sets of every 256th entry), not 64 neighbours as this plan's table has it. What the line's value at no rows says of the head's weights needs the plain image's passes taken apart, since the plain rule sends guesses too; that is the fit's to do.
+- **The release's vectors: 509 of 510 guesses are the engine's.** At position 32, the third guess, the reference's token 16905 is 70th by the engine's narrow table (4.217 where the 64th has 4.256), so its row is not read and the engine guesses nothing there. The engine sums a 4-bit row as llama.cpp's kernel does, a fused float32 chain, and the reference sums another way; a last bit then moves an 8-bit rounding and the scores differ by up to about 0.04. Leads otherwise agree within 0.065 and shares within 0.009. The engine's test allows it at one position in a hundred. Vectors computed in llama.cpp's order of sums would let the test hold every guess; that is the head's session's to do or to leave.
+- **Not the head's: a prompt read 1% slower in version 2.1's image** (145 tokens in 1,345.5 ms where the plain image takes 1,331.5 and version 1's 1,333.1). The engine copied the two layers' streams for every row of a prompt's last batch, and the head reads the last row's alone. A fix is written on the computer and not yet timed.
+
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
