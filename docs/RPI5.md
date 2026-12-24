@@ -5863,3 +5863,47 @@ The 16 GB board from the stick through the loader, the second round (`tests/logs
 
 *Not done.* The tree's own image with this setting and the change of the entry above on a board: the builds timed have neither together.
 
+**LFM3's head: the plan's four scratch builds of version 1's image, timed on both boards (25 Dec 2026; D36; the plan's H1).** Nothing in the tree changes. The builds were for two prices that the replay behind version 2's settings assumed and no log could give: a guess that is made and not sent, and a row of the output layer that was not read a moment before.
+
+*The builds.* Version 1's image at the tag `no-lfm3-head-v2` (`7759d60`) in the bench's form (a status line, the file's name on its medium), with the plain image and version 1's as they are beside them; each passed `make test-qemu` (20 checks) in its source. They are scratch builds and not in the tree.
+
+| Build | Change |
+|---|---|
+| 1 | `LEAD_FIRST` 2000 in `engine/constants.inc`, which is 250 logits: a guess made at every token and none sent, so every pass is one row |
+| 2 | Build 1 with `GUESS_ROWS` 4,096, and with 32,768 (build 1 has 16,384) |
+| 3 | `GUESSES` 1: passes of one row and of two |
+| 4 | Build 1 reading 64 listed rows a guess, another 64 at every guess: the list as 256 sets of every 256th entry (22 lines in `engine/lfm3.s`) |
+
+The images are 35,048 bytes for the 16 GB board (build 4: 35,128) and 33,288 with `RAM=8` (33,368); crc32, the 16 GB board's then the 8 GB board's: version 1 `b84ef072`, `7995006f`; build 1 `ecde064e`, `babf7979`; build 2 `3f34ca9a`, `e19d55d2` and `0c4c59a9`, `175c2391`; build 3 `62f95f1e`, `ed1d4492`; build 4 `c62ae49d`, `d817321f`; the plain image `d88cee57`, `a6151b10`.
+
+*On the boards.* No display; throttled word 0x0 at every reading; every reply llama.cpp's tokens. The 8 GB board with `RAM=8` from the card: the eleven lines (3,854 decoded tokens) twice round, the seven images one after another (`tests/logs/2026-12-24-pi5-8gb-lfm3-vk123-h1p.log`, `-lfm3-mtp-vk124-h1v.log`, `-vk125-h11.log`, `-vk126-h12a.log`, `-vk127-h12b.log`, `-vk128-h13.log`, `-vk129-h14.log`; the second round `-vk130-h1p.log` to `-vk136-h14.log`, whose figures these are; the first is within 0.1% of it). The 16 GB board from the stick through the loader: the five prompts (444 tokens) once (`tests/logs/2026-12-24-pi5-16gb-lfm3-yf114-h1p.log`, `-lfm3-mtp-yf115-h1v.log` to `-yf120-h14.log`), and the six conversations (3,410 tokens) once for the plain image, version 1 and builds 1 and 2 (`-lfm3-yf121-h1p.log`, `-lfm3-mtp-yf122-h1v.log`, `-yf176-h11.log`, `-yf177-h12a.log`, `-yf178-h12b.log`). Decode; the 8 GB board's seconds and tok/s are the bench's totals, which reckon a reply at the rate the image prints, its first token left out, and ms a token is on both boards a log's own times over its tokens, 0.6% less than those totals make it:
+
+| | 8 GB, eleven lines: s | tok/s | ms a token | 16 GB, five prompts: ms | ms a token | 16 GB, conversations: ms | ms a token |
+|---|---|---|---|---|---|---|---|
+| Plain | 215.1 | 17.92 | 55.48 | 25,870.4 | 58.27 | 182,012.0 | 53.38 |
+| Version 1 as it is | 225.3 | 17.10 | 58.11 | 23,554.2 | 53.05 | 190,967.6 | 56.00 |
+| 1 | 278.4 | 13.84 | 71.79 | 31,464.8 | 70.87 | 246,314.1 | 72.23 |
+| 2, 4,096 rows | 267.0 | 14.43 | 68.86 | 30,137.0 | 67.88 | 236,067.0 | 69.23 |
+| 2, 32,768 rows | 291.7 | 13.21 | 75.24 | 33,029.4 | 74.39 | 258,330.1 | 75.76 |
+| 3 | 227.8 | 16.92 | 58.75 | 24,253.9 | 54.63 | not run | |
+| 4 | 263.0 | 14.65 | 67.83 | 29,652.9 | 66.79 | not run | |
+
+*The four numbers.*
+
+| | 8 GB, eleven lines | 16 GB, five prompts | 16 GB, conversations |
+|---|---|---|---|
+| A listed row, from build 2's two: microseconds | 0.222 | 0.227 | 0.228 |
+| That line at no rows, ms a token | 67.95 | 66.95 | 68.30 |
+| Build 1 above the line at its 16,384 rows, ms | 0.19 | 0.20 | 0.21 |
+| Build 4 against the line at no rows, ms | -0.12 | -0.16 | not run |
+| Build 1 over the plain image, ms a token | 16.31 | 12.60 | 18.86 |
+| Build 3 over version 1 as it is, ms a token | 0.64 | 1.58 | not run |
+
+A listed row costs the same on both boards. Build 4's 64 rows, never the ones read the guess before, cost nothing either board can see, so the microsecond a chosen row that the replay assumed is on the safe side. Build 1 over the plain image is not the price of a guess as it stands: the plain image's rule after a repeat sends guesses of its own (the five replies' 444 tokens take it 399 passes), and its passes have to be taken apart first. The head's session did that with its replay (`docs/PLAN.md`, "H1's builds against the replay"): scaled to the plain image, the replay has each of these builds on the 16 GB board's five prompts within 3%, and they put the head's weights at about 0.044 ms for a million weights a row, between the replay's two readings.
+
+*The two boards side by side.* The five prompts are the same text on both; the 8 GB board's five, out of its eleven lines, are 59.54, 55.52, 70.79, 67.87, 74.20, 57.86 and 66.83 ms a token in the table's order. Against the 16 GB board's that is -0.1%, -0.0%, -0.3% and +0.1% for builds 1, 2 and 4, where every pass is one row; +2.2% for the plain image, +4.7% for version 1 and +5.9% for build 3, which send guesses. The six conversations: -0.4%, -0.3% and -0.5% for builds 1 and 2, +2.9% for the plain image, +4.4% for version 1. The boards are level where every pass is one row, the head's guess and its listed rows included: build 2's line at no rows is 66.96 ms a token over the 8 GB board's five prompts and 66.95 over the other's. They are apart where passes have several rows, and further the more of those there are: that points at those passes, not at the head or at a one-row pass, for what the 8 GB board loses with a head. The 16 GB board's five prompts are one round; a later chain has the plain image's at 26,036.1 ms (`-lfm3-yf234-h1p.log`), which makes its +2.2% here +1.5%.
+
+*Not run, and not needed.* The plan asked for both boards. The 16 GB board had one round of the five prompts, and builds 3 and 4 did not run its conversations. Nothing waits for them: the builds were for the replay's prices and the replay has them from these; no constant of the tree is taken from them (H4's are timed themselves, on both boards); and the replay, with nothing fitted again, was then held to the boards with version 2. The 16 GB board's five prompts over the plain image: +42.1% in the replay for version 2.1 and +42.6% on the board, +45.5% and +45.7% for version 2.2; the 8 GB board's eleven lines with version 2.2: +37.4% and +36.0% (the branch `plan-lfm3-head-v2` at `7a9eea5`).
+
+*Not done.* The replay's costs fitted to these logs a turn at a time: the head's session's.
+
