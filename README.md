@@ -26,12 +26,12 @@ These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsin
 | [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), Q8_0 | 25,144, the same image on both boards | 166.74 | 27.83 |
 | [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), Q4_K | 27,960, built with `RAM=8` | 55.54 | 14.93 |
 | [Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF), Q4_K_M ¹ | 29,244, built with `RAM=8` | 38.02 | 5.61 |
-| [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q4_K_M | 36,248, built with `RAM=8` | 181.35 | 21.91 |
+| [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q4_K_M | 36,264, built with `RAM=8` | 181.28 | 21.88 |
 | [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q8_0 | 30,184, built with `RAM=8` | 174.81 | 15.10 |
-| [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q4_K_M | 38,280, built with `RAM=8` | 173.47 | 29.72 |
+| [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q4_K_M | 38,296, built with `RAM=8` | 174.24 | 29.70 |
 | [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q8_0 | 31,496, built with `RAM=8` | 171.51 | 20.02 |
-| [Qwen3.5-2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF), Q4_K_M | 36,248, built with `RAM=8` | 86.23 | 10.38 |
-| [Qwen3.5-2B with MTP](https://huggingface.co/unsloth/Qwen3.5-2B-MTP-GGUF), Q4_K_M | 38,280, built with `RAM=8` | 81.99 | 12.35 |
+| [Qwen3.5-2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF), Q4_K_M | 36,264, built with `RAM=8` | 86.48 | 10.38 |
+| [Qwen3.5-2B with MTP](https://huggingface.co/unsloth/Qwen3.5-2B-MTP-GGUF), Q4_K_M | 38,296, built with `RAM=8` | 82.41 | 12.36 |
 | [Qwen3.5-4B](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF), Q4_K_M | 36,248, built with `RAM=8` | 34.86 | 4.50 |
 | [Qwen3.5-4B with MTP](https://huggingface.co/unsloth/Qwen3.5-4B-MTP-GGUF), Q4_K_M | 38,280, built with `RAM=8` | 33.60 | 6.27 |
 
@@ -45,12 +45,12 @@ These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsin
 | [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), Q8_0 | 25,144 | 164.89 | 28.18 |
 | [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), Q4_K | 27,960 | 55.22 | 15.65 |
 | [Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF), Q4_K_M | 29,164 | 36.73 | 6.02 |
-| [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q4_K_M | 36,248 | 179.80 | 21.65 |
+| [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q4_K_M | 36,264 | 180.85 | 21.67 |
 | [Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q8_0 | 30,184 | 174.45 | 15.04 |
-| [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q4_K_M | 38,280 | 171.93 | 29.33 |
+| [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q4_K_M | 38,296 | 172.95 | 29.47 |
 | [Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q8_0 | 31,496 | 169.87 | 19.89 |
-| [Qwen3.5-2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF), Q4_K_M | 36,248 | 85.65 | 10.34 |
-| [Qwen3.5-2B with MTP](https://huggingface.co/unsloth/Qwen3.5-2B-MTP-GGUF), Q4_K_M | 38,280 | 81.79 | 12.47 |
+| [Qwen3.5-2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF), Q4_K_M | 36,264 | 85.64 | 10.34 |
+| [Qwen3.5-2B with MTP](https://huggingface.co/unsloth/Qwen3.5-2B-MTP-GGUF), Q4_K_M | 38,296 | 82.41 | 12.46 |
 | [Qwen3.5-4B](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF), Q4_K_M | 36,248 | 34.62 | 4.74 |
 | [Qwen3.5-4B with MTP](https://huggingface.co/unsloth/Qwen3.5-4B-MTP-GGUF), Q4_K_M | 38,280 | 33.49 | 6.57 |
 

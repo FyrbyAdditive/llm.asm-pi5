@@ -1,0 +1,58 @@
+
+loader: send
+
+[hw.py: sent 36490 bytes, bootargs: threads=4]
+loader: ok
+
+[p8c.py: threads=4: READY (1, 4, 2048) after 15.2 s]
+
+[p8c.py: phase1-cache-64: prompt 34 tok in 393272593 ns, 64 generated in 6069073648 ns, reason 1]
+### The Hierarchy of CPU Caches
+
+Modern CPUs rely on **caches** to bridge the gap between the extremely fast speed of the CPU cores and the slower speed of main system memory (RAM). Because RAM is significantly slower than the CPU, the CPU cannot process instructions fast enough to keep up with the data it
+
+[p8c.py: en-concise-64: prompt 25 tok in 312525352 ns, 64 generated in 6068112611 ns, reason 1]
+A CPU cache is a small, high-speed memory component that stores frequently accessed data and instructions to speed up processing. When the processor needs information, it first checks the cache before accessing the slower main system memory. If the data is found in the cache, it is retrieved instantly; otherwise, the system fetches the data
+
+[p8c.py: ru-utf8-64: prompt 31 tok in 360857630 ns, 57 generated in 5434296796 ns, reason 0]
+Стек вызовов — это последовательная очередь команд, которые выполняются в порядке их поступления в процессор. Каждый новый запрос добавляется в конец стека, а выполнение предыдущих команд завершается только после того, как все команды в стеке будут обработаны.
+
+[p8c.py: logic-math-96: prompt 39 tok in 432161833 ns, 96 generated in 9062103093 ns, reason 1]
+To find out how many apples Alice has, let's break down the steps logically:
+
+1.  **Start with the initial amount**: Alice begins with **3** apples.
+2.  **Add the apples given by Bob**: Bob gives her **4** more apples.
+    $$3 + 4 = 7$$
+    So, after receiving the apples, she has 7 apples.
+3.  **Subtract the apples eaten**: She then
+
+[p8c.py: think-mode-192: prompt 20 tok in 261391741 ns, 192 generated in 17454373648 ns, reason 1]
+Thinking Process:
+
+1.  **Analyze the Request:** The user is asking for the product of two numbers: 17 and 23.
+
+2.  **Identify the Operation:** Multiplication (17 * 23).
+
+3.  **Perform the Calculation:**
+    *   Method 1: Standard multiplication.
+        *   17 * 20 = 340
+        *   17 * 3 = 51
+        *   340 + 51 = 391
+    *   Method 2: Breakdown.
+        *   17 * 23 = 17 * (20 + 3) = 340 + 51 = 391.
+    *   Method 3: Mental math approximation (not needed for exactness).
+    *   Method 
+
+[p8c.py: numbers-48: prompt 69 tok in 736466611 ns, 48 generated in 4334171833 ns, reason 1]
+Here is the step-by-step calculation and the final list:
+
+1.  **Add the numbers**:
+    $$12345 + 678 = 13023$$
+
+2.  **List
+
+[p8c.py: long-prompt-32: prompt 711 tok in 7073538278 ns, 32 generated in 3006707889 ns, reason 1]
+To find the total, we can break the long sequence of numbers into smaller, manageable chunks to make the addition easier.
+
+**The sequence is:**
+`

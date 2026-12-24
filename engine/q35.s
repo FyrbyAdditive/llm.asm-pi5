@@ -1653,9 +1653,26 @@ matmul: push2   x29, x30
 // batch, as each1 calls it, with forward_n's x20 to x26 and x29, which each
 // left at regs, and a copy of the context on this core's stack, whose row
 // buffers are this core's to move.
+// The 0.8B's and the 2B's images on their 4-bit files put the frame's foot on
+// a line of 64 bytes, and the caller's sp at its 104: from one place in four
+// of a line a prompt's rows are slower there, and it is where the caller's
+// stack leaves the frame. The 4B's images gain nothing by it and the file of
+// 8-bit rows was not timed with it: theirs is where the caller's stack is.
 // ----------------------------------------------------------------------------
+        .ifndef Q35_4B
+        .ifndef Q35_Q8
+        .equ    EACH_LINE, 1
+        .endif
+        .endif
 fn each_range
+        .ifdef  EACH_LINE
+        mov     x9, sp
+        sub     x10, x9, #112 + CTX_SIZE
+        and     x10, x10, #~63
+        mov     sp, x10
+        .else
         sub     sp, sp, #112 + CTX_SIZE
+        .endif
         stp     x29, x30, [sp]
         stp     x19, x20, [sp, #16]
         stp     x21, x22, [sp, #32]
@@ -1663,6 +1680,9 @@ fn each_range
         stp     x25, x26, [sp, #64]
         stp     x27, x28, [sp, #80]
         str     x1, [sp, #96]
+        .ifdef  EACH_LINE
+        str     x9, [sp, #104]
+        .endif
         add     x19, sp, #112                   // a context of this core's own
         adrl    x9, g_ctx
         mov     x10, #CTX_SIZE - 8
@@ -1693,7 +1713,12 @@ fn each_range
         ldp     x21, x22, [sp, #32]
         ldp     x19, x20, [sp, #16]
         ldp     x29, x30, [sp]
+        .ifdef  EACH_LINE
+        ldr     x9, [sp, #104]
+        mov     sp, x9
+        .else
         add     sp, sp, #112 + CTX_SIZE
+        .endif
         ret
 
         .ifdef  Q35_MTP
