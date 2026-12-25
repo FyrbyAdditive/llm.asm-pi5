@@ -28,11 +28,29 @@
 // each prompt, after each token that went alone, and at each pick of the
 // reply:
 //   LOGITS:7,8,9
-// Assembled with Q35_MTP (the images for a file with the head, D29), the
+// Assembled with MTP (the images for a file with a head, D29 and D31), the
 // reply is decoded as generate does it there, a token with the head's
 // guesses a pass, and a line more says how many guesses were made and how
 // many were the token that came:
 //   GUESSES:10,7
+// Assembled with NGRAM (MiniCPM5-1B's image, D33), the reply is decoded as
+// generate does it there as well: a token with the two that followed it and
+// the one before it the last time, or else with what its table has, one
+// guess or two or none (engine/ngram.s), and the same line more.
+// With THINK 4, in the build for LFM3 with our head (LFM3_MTP; D31, D36),
+// the head alone, for tests/lfm3_head.py: PROMPT names a file of records,
+// each two u32, how many tokens and flags, then the tokens, a conversation
+// whose last token is the newest pick; and then three streams of dim floats,
+// the model's at the row that token was picked from: after its final norm
+// and after the two layers the head takes. With bit 31 of the flags there
+// are no streams: the tokens but the last go through the model as a prompt,
+// and the streams are what the engine kept of that. head_n is called with
+// the flags' low byte, and a line on stderr for each record has how many
+// guesses it made, how many tokens the last guess was read from, the
+// guesses, the first four values' bits of the last vector the head gave the
+// output layer, those tokens and their logits' bits, and the first sixteen
+// values' bits of each of the three streams:
+//   HEAD:2,66,11,12,1065353216,...
 // An exclamation mark in the place of a slash ends a prompt that is taken
 // back, as generate (kernel.s) takes back one that is stopped: it goes in, in
 // batches, and the part after it starts at the position it started at. No
@@ -127,6 +145,10 @@ _start: ldr     x9, [sp]
         bl      number
         mov     x4, x0
         mov     x20, #0
+        .ifdef  LFM3_MTP
+        cmp     x4, #4
+        b.eq    states
+        .endif
         cmp     x4, #2
         b.hs    ids
         ldr     x0, [x28, #32]                  // prompt
@@ -159,9 +181,15 @@ _start: ldr     x9, [sp]
         b.lo    4b
 
 decode: mov     x26, #0                         // tokens generated
-        .ifdef  Q35_MTP
+        .ifdef  MTP
         mov     x21, #0                         // the last pass's first position, and its last
         mov     x22, #0                         // guess's; guesses made, and right
+        mov     x24, #0
+        mov     x28, #0
+        .endif
+        .ifdef  NGRAM
+        mov     x21, #0                         // the same four
+        mov     x22, #0
         mov     x24, #0
         mov     x28, #0
         .endif
@@ -189,7 +217,7 @@ decode: mov     x26, #0                         // tokens generated
         cmp     x26, x23
         ccmp    x25, x9, #2, lo
         b.hs    6f                              // enough, or the context is full
-        .ifdef  Q35_MTP
+        .ifdef  MTP
         ldr     x11, [x19, #CTX_HIST]           // as generate (kernel.s) does with the
         cmp     x25, x22                        // head: the last pass's row, if it guessed
         b.hi    53f                             // this token here
@@ -223,12 +251,63 @@ decode: mov     x26, #0                         // tokens generated
         cinc    x1, x1, eq
         bl      row_logits
         .else
+        .ifdef  NGRAM
+        ldr     x11, [x19, #CTX_HIST]           // as generate (kernel.s) does: the last
+        cmp     x25, x22                        // pass's row, if it guessed this token
+        b.hi    53f                             // here
+        ldr     w12, [x11, x25, lsl #2]
+        cmp     w12, w27
+        b.ne    53f
+        add     x28, x28, #1
+        b       57f
+53:     add     x0, x11, x25, lsl #2            // or a pass: the token, and the two that
+        str     w27, [x0]                       // followed it and the one before it the
+        mov     x1, #3                          // last time they came together,
+        ldur    w13, [x0, #-4]
+        mov     x14, x0
+54:     sub     x14, x14, #4
+        cmp     x14, x11
+        b.ls    55f
+        ldp     w15, w16, [x14, #-4]
+        cmp     w16, w27
+        ccmp    w15, w13, #0, eq
+        b.ne    54b
+        ldr     w15, [x14, #4]
+        str     w15, [x0, #4]
+        ldr     w15, [x14, #8]
+        str     w15, [x0, #8]
+        b       56f
+55:     add     x1, x25, #1                     // or else what the table has after the
+        bl      ngram_guess                     // last three (engine/ngram.s)
+        add     x1, x0, #1
+        ldr     x11, [x19, #CTX_HIST]
+        add     x0, x11, x25, lsl #2
+56:     ldr     x15, [x19, #CTX_MAX_SEQ]
+        sub     x15, x15, x25
+        cmp     x15, x1
+        csel    x1, x15, x1, lo
+        mov     x21, x25
+        add     x22, x25, x1
+        sub     x22, x22, #1
+        add     x24, x24, x1
+        sub     x24, x24, #1
+        mov     x2, x25
+        mov     x3, #4
+        mov     x4, #0
+        bl      forward_n
+57:     sub     x0, x25, x21
+        cmp     x20, #0                         // every logit, if they are noted
+        mov     x1, #1
+        cinc    x1, x1, eq
+        bl      row_logits
+        .else
         mov     x0, x27
         mov     x1, x25
         cmp     x20, #0                         // every logit, if they are noted
         mov     x2, #1
         cinc    x2, x2, eq
         bl      forward
+        .endif
         .endif
         add     x25, x25, #1
         b       5b
@@ -240,7 +319,14 @@ decode: mov     x26, #0                         // tokens generated
         ldr     x1, [x19, #CTX_GEN]
         mov     x2, x26
         bl      csv
-        .ifdef  Q35_MTP
+        .ifdef  MTP
+        adrl    x1, scratch
+        stp     w24, w28, [x1]
+        adr     x0, s_guess
+        mov     x2, #2
+        bl      csv
+        .endif
+        .ifdef  NGRAM
         adrl    x1, scratch
         stp     w24, w28, [x1]
         adr     x0, s_guess
@@ -358,6 +444,129 @@ ids:    mov     x20, x4
         cmp     x9, x24
         b.lo    4b
         b       decode
+
+        .ifdef  LFM3_MTP
+// states: the head on a file of records (THINK 4). x20 the record in hand,
+// x24 the file's end, x21 its tokens, x22 its flags, x23 dim, x26 the
+// tokens gone through the model, x27 head_n's count, x28 the line's length.
+states: adrl    x19, g_ctx
+        mov     x0, #-100
+        ldr     x1, [x28, #32]
+        mov     x2, #0
+        mov     x8, #SYS_OPENAT
+        svc     #0
+        tbnz    x0, #63, fail
+        mov     x4, x0
+        adrl    x1, scratch
+        mov     x8, #SYS_FSTAT
+        svc     #0
+        adrl    x9, scratch
+        ldr     x24, [x9, #48]
+        mov     x0, #0
+        mov     x1, x24
+        mov     x2, #1
+        mov     x3, #2
+        mov     x5, #0
+        mov     x8, #SYS_MMAP
+        svc     #0
+        tbnz    x0, #63, fail
+        mov     x20, x0
+        add     x24, x0, x24
+        ldr     x23, [x19, #CTX_DIM]
+1:      cmp     x20, x24
+        b.hs    9f
+        ldp     w21, w22, [x20], #8
+        ldr     x11, [x19, #CTX_HIST]
+        mov     x13, #0
+2:      ldr     w14, [x20], #4
+        str     w14, [x11, x13, lsl #2]
+        add     x13, x13, #1
+        cmp     x13, x21
+        b.lo    2b
+        tbnz    w22, #31, 4f
+        ldr     x12, [x19, #CTX_HP]             // the record's streams: the kept one's
+        mov     x13, x23                        // place, and a pass's first row's two
+        bl      take
+        ldr     x12, [x19, #CTX_TAPS]
+        str     x12, [x19, #CTX_HTAP]
+        lsl     x13, x23, #1
+        bl      take
+        b       6f
+4:      mov     x26, #0                         // or the model's own: a prompt, in batches
+5:      ldr     x9, [x19, #CTX_HIST]
+        add     x0, x9, x26, lsl #2
+        sub     x1, x21, #1
+        sub     x1, x1, x26
+        mov     x2, x26
+        mov     x3, #2
+        mov     x4, x26
+        bl      forward_n
+        add     x26, x26, x0
+        sub     x9, x21, #1
+        cmp     x26, x9
+        b.lo    5b
+6:      ldr     x9, [x19, #CTX_HK]
+        str     wzr, [x9]
+        sub     x0, x21, #1
+        mov     x1, #1
+        and     x2, x22, #0xff
+        bl      head_n
+        mov     x27, x0
+        adrl    x9, parts                       // the line
+        ldr     x10, [x19, #CTX_HK]
+        ldr     w11, [x10]
+        stp     w27, w11, [x9]
+        mov     x28, #2
+        ldr     x12, [x19, #CTX_HIST]
+        add     x12, x12, x21, lsl #2
+        mov     x13, x27
+        bl      put
+        ldr     x12, [x19, #CTX_XB]
+        mov     x13, #4
+        bl      put
+        ldr     x10, [x19, #CTX_HK]
+        ldr     w13, [x10]
+        add     x12, x10, #HK_TOK
+        bl      put
+        ldr     x10, [x19, #CTX_HK]
+        ldr     w13, [x10]
+        add     x12, x10, #HK_VAL
+        bl      put
+        ldr     x12, [x19, #CTX_HP]
+        mov     x13, #16
+        bl      put
+        ldr     x12, [x19, #CTX_HTAP]
+        mov     x13, #16
+        bl      put
+        ldr     x12, [x19, #CTX_HTAP]
+        add     x12, x12, x23, lsl #2
+        mov     x13, #16
+        bl      put
+        adr     x0, s_head
+        adrl    x1, parts
+        mov     x2, x28
+        bl      csv
+        b       1b
+9:      bl      smp_stop
+        mov     x0, #0
+        b       exit
+
+// take: x13 words of the record to x12. put: x13 words from x12 to the line.
+take:   cbz     x13, 2f
+1:      ldr     w14, [x20], #4
+        str     w14, [x12], #4
+        subs    x13, x13, #1
+        b.ne    1b
+2:      ret
+put:    adrl    x9, parts
+        cbz     x13, 2f
+1:      ldr     w14, [x12], #4
+        str     w14, [x9, x28, lsl #2]
+        add     x28, x28, #1
+        subs    x13, x13, #1
+        b.ne    1b
+2:      ret
+        .endif
 
 // both: the prompt's x24 tokens in batches, then one at a time.
 // x20, x21, x22 the first way's logits, keys and values; x25 pos, x26 where
@@ -594,7 +803,13 @@ cpu_off:
 s_prompt:       .asciz  "PROMPT_TOKENS:"
 s_gen:          .asciz  "GEN_TOKENS:"
 s_sums:         .asciz  "LOGITS:"
-        .ifdef  Q35_MTP
+        .ifdef  MTP
+s_guess:        .asciz  "GUESSES:"
+        .endif
+        .ifdef  LFM3_MTP
+s_head:         .asciz  "HEAD:"
+        .endif
+        .ifdef  NGRAM
 s_guess:        .asciz  "GUESSES:"
         .endif
 s_nl:           .asciz  "\n"

@@ -1,0 +1,38 @@
+LFM3-1.7B with our head (D36): version 2.2's own setting, a first bound of 0.30 and no rule after a repeat: the checks on the computer, 24 Dec 2026.
+Each line is a make target; ok and fail count its checks.
+
+MODEL=lfm3-mtp:
+lfm3-mtp test ok=295 fail=0 EXIT 0
+lfm3-mtp test-qemu ok=20 fail=0 EXIT 0
+lfm3-mtp test-serial ok=11 fail=0 EXIT 0
+lfm3-mtp test-a76 ok=19 fail=0 EXIT 0
+
+The plain model:
+lfm3 test ok=286 fail=0 EXIT 0
+lfm3 test-qemu ok=20 fail=0 EXIT 0
+
+The head's lines of make test (tests/parity.py --head at 1, 2, 3, 4 and 8 threads; tests/lfm3_head.py), MODEL=lfm3-mtp:
+  ok    the head's guesses   2320 made, 1225 the token that came
+== the head on its release's vectors: the reference's guesses and NumPy on the file's rows, native and qemu-aarch64 -cpu cortex-a76
+  ok    the file's rows    180 positions native: the guesses, the vector for the output layer, the tokens kept and their logits every bit NumPy's
+  ok    the reference      515 reads, 99 copy candidates: every guess the reference's and every read's tokens kept the release's; the leads within 0.000005 of the reference's and the shares within 0.0000005 (allowed 0.0001 and 0.00001)
+  ok    what is sent       467 guesses sent of the 489: the engine's are NumPy's
+  ok    the model's own    4 conversations through the model: the three streams within 0.0129 of the recorded ones' size (allowed 0.05), the first guess the reference's at all 3 with a lead of 1.0 or more
+  ok    the file's rows    24 positions under cortex-a76: the guesses, the vector for the output layer, the tokens kept and their logits every bit NumPy's
+  ok    the reference      69 reads, 15 copy candidates: every guess the reference's and every read's tokens kept the release's; the leads within 0.000005 of the reference's and the shares within 0.0000005 (allowed 0.0001 and 0.00001)
+  ok    what is sent       65 guesses sent of the 66: the engine's are NumPy's
+  ok    the model's own    4 conversations through the model: the three streams within 0.0154 of the recorded ones' size (allowed 0.05), the first guess the reference's at all 3 with a lead of 1.0 or more
+
+The same of make test-a76 (4 threads):
+  ok    the head's guesses   464 made, 245 the token that came
+  ok    the file's rows    180 positions under cortex-a76: the guesses, the vector for the output layer, the tokens kept and their logits every bit NumPy's
+  ok    the reference      515 reads, 99 copy candidates: every guess the reference's and every read's tokens kept the release's; the leads within 0.000005 of the reference's and the shares within 0.0000005 (allowed 0.0001 and 0.00001)
+  ok    what is sent       467 guesses sent of the 489: the engine's are NumPy's
+  ok    the model's own    4 conversations through the model: the three streams within 0.0129 of the recorded ones' size (allowed 0.05), the first guess the reference's at all 3 with a lead of 1.0 or more
+
+The images, bytes and crc32 (34436 before, 5c27262e and 5354c95c):
+lfm3-mtp BOARD=rpi5: 34372 33ef837c
+lfm3-mtp BOARD=rpi5 RAM=8: 34372 162cacbb
+
+Every other image, built from main (5232a82) and from this tree, crc32 and bytes: 361 the same, none different (the list is in
+2026-12-24-host-lfm3-head-v2.2.log, and is that one line for line).

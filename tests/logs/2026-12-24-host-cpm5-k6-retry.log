@@ -1,0 +1,4 @@
+MiniCPM5's 6-bit batch kernel with its four quarters written out (the branch k6-written-out's change to engine/cpm5mm.s), applied to main's code and to the branch cpm5-ngram's, on the computer, 24 Dec 2026, one suite at a time, before the 16 GB board's runs yf54 to yf65 and yf70 to yf73: tree, model, suite, exit status, checks passed, checks failed, seconds
+main with the change cpm5-1b test-qemu exit 0 ok 24 fail 0 93 s
+cpm5-ngram with the change cpm5-1b test-qemu exit 0 ok 24 fail 0 87 s
+main with the change cpm5-2b test-qemu exit 0 ok 24 fail 0 218 s

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """LFM3-1.7B from the vendor's GGUF (LFM3-1.7B-QAD-Q4_0.gguf) to .asmbin v7,
-the file the MODEL=lfm3 image reads (docs/DESIGN.md, D22 and D26).
+the file the MODEL=lfm3 image reads (docs/DESIGN.md, D22 and D26); or, with
+our head for multi-token prediction after it, to .asmbin v15, which the
+MODEL=lfm3-mtp image reads (D31; the head's version 2.3, D36).
 
-    lfm3_export.py IN.gguf OUT.asmbin
+    lfm3_export.py IN.gguf OUT.asmbin [HEAD.safetensors TOKENS]
 
 No weight is computed again: every layer matrix keeps the vendor's 4-bit
 codes and half-precision scales, laid out for engine/lfm3mm.s, and the
@@ -41,6 +43,35 @@ The file (all little-endian; engine/constants.inc has the offsets):
                             attention over the last 256: for each position
                             head_dim/2 cosines and then as many sines, float32
 
+With the head (version 15, flags 2127, and at byte 120 of the header a u32,
+the head's place in 64s), after the rotations, each part on a 64-byte
+boundary:
+
+  the head                  eight u32 and 32 zero bytes: how many tokens are
+                            listed, the narrow table's width, the block's
+                            feed-forward width, a later guess's width, the
+                            two layers whose streams it takes, the classes of
+                            a run's length, the guesses
+  the listed tokens         their ids, a u32 each, the most picked first
+  vectors [dim]             enorm, hnorm, cnorm (7), tap.18.norm,
+                            tap.22.norm, shared_head_norm, other, cgate (7);
+                            then cbias, 7 floats
+  eh_proj [dim x 3 dim], tap.18.proj and tap.22.proj [dim x dim]
+  the block                 laid out as a convolution layer above, its
+                            feed-forward 2,560 wide
+  pre.proj [256 x dim] and pre.rows [listed x 256]
+  guesses 2 and 3, each     vectors [dim]: enorm, hnorm, cnorm (7),
+                            post_norm; in [1,024 x 3 dim]; out [dim x 1,024]
+
+The head's file is 32-bit floats (its release's card names every tensor and
+says what a row computes). Its fourteen matrices are rounded here to the
+4-bit rows the layers have, each 32 weights as llama.cpp's
+quantize_row_q4_0_ref rounds them: the form the release's figures and test
+vectors are for. TOKENS is that release's list of the tokens the model picked
+in the replies the head was trained on, a line each, the most picked first:
+row i of pre.rows is the i-th token's, and the file has as many ids as that
+matrix has rows (engine/lfm3.s).
+
 An embedding row is the vendor's Q6_K: a weight is d x sc x (q - 32), d the
 scale of its 256, sc of its 16. The row has q - 32 a byte each, in the order
 engine/lfm3out.s takes them, 64 bytes for each four sixteens: byte
@@ -59,6 +90,7 @@ Host tool: Python 3 and numpy, nothing else. The GGUF reader below reads what
 this one file has.
 """
 import hashlib
+import json
 import struct
 import sys
 import unicodedata
@@ -67,6 +99,9 @@ import numpy as np
 
 MAGIC = 0x4C4D5341
 VERSION = 7
+VERSION_HEAD, FLAG_HEAD = 15, 2048
+HEAD_RANK, HEAD_FFN, HEAD_MID = 256, 2560, 1024         # the head's widths, which engine/constants.inc has too:
+HEAD_TAPS, HEAD_CLASSES, HEAD_GUESSES = (18, 22), 7, 3  # the narrow table's, the block's feed-forward, a later guess's
 POSITIONS = 8192                # the rotations' table
 FLAGS = 79
 HT_BITS = 19
@@ -177,6 +212,91 @@ def rows_q4(codes, scales):
     c = codes.reshape(rows, k // 128, 4, 4, 2, 4).transpose(0, 1, 3, 2, 4, 5)   # [four][i][l][half][t]
     packed = (c[:, :, :, :, 0, :] | (c[:, :, :, :, 1, :] ^ 8) << 4).reshape(rows, k // 2)
     return np.concatenate([packed, scales.view(np.uint8).reshape(rows, k // 16)], axis=1)
+
+
+def quant_q4(w):
+    """Float rows [rows, k] to Q4_0's parts, as llama.cpp's quantize_row_q4_0_ref: of each 32 the
+    value largest in size (the first of them) over -8 is the scale, a weight's code is its value over
+    the scale plus 8.5 cut to a whole number, 15 at most, and the scale is kept as a 16-bit float."""
+    rows, k = w.shape
+    b = np.ascontiguousarray(w, np.float32).reshape(rows, k // 32, 32)
+    i = np.abs(b).argmax(axis=2)[:, :, None]
+    d = np.take_along_axis(b, i, axis=2) / np.float32(-8)
+    with np.errstate(divide="ignore"):
+        inv = np.where(d != 0, np.float32(1) / d, np.float32(0)).astype(np.float32)
+    codes = np.minimum((b * inv + np.float32(8.5)).astype(np.int8), 15).astype(np.uint8)
+    return codes.reshape(rows, k), d.astype(np.float16).reshape(rows, k // 32)
+
+
+class Head:
+    """The head's file: safetensors, a u64 length, that many bytes of JSON, then the tensors."""
+
+    def __init__(self, path):
+        self.m = np.memmap(path, dtype=np.uint8, mode="r")
+        n = int(self.m[:8].view("<u8")[0])
+        self.at = 8 + n
+        self.t = json.loads(self.m[8:8 + n].tobytes())
+
+    def f32(self, name, *shape):
+        e = self.t[name]
+        if e["dtype"] != "F32" or tuple(e["shape"]) != shape:
+            sys.exit("%s: %s %r, expected F32 %r" % (name, e["dtype"], e["shape"], shape))
+        a, b = e["data_offsets"]
+        return self.m[self.at + a:self.at + b].view("<f4").reshape(shape)
+
+
+def head_section(h, tokens, dim):
+    """The head's part of the file."""
+    out = bytearray(struct.pack("<8I", len(tokens), HEAD_RANK, HEAD_FFN, HEAD_MID, *HEAD_TAPS, HEAD_CLASSES, HEAD_GUESSES))
+    out += b"\0" * 32 + np.asarray(tokens, "<u4").tobytes()
+
+    def pad():
+        out.extend(b"\0" * (-len(out) % 64))
+
+    def f(name, *shape):
+        return h.f32("nextn.%s.weight" % name, *shape).tobytes()
+
+    def q4(name, rows, k):
+        pad()
+        out.extend(rows_q4(*quant_q4(h.f32("nextn.%s.weight" % name, rows, k))).tobytes())
+
+    pad()
+    out += f("enorm", dim) + f("hnorm", dim) + f("cnorm", HEAD_CLASSES, dim)
+    for t in HEAD_TAPS:
+        out += f("tap.%d.norm" % t, dim)
+    out += f("shared_head_norm", dim) + f("other", dim) + f("cgate", HEAD_CLASSES, dim) + f("cbias", HEAD_CLASSES)
+    q4("eh_proj", dim, 3 * dim)
+    for t in HEAD_TAPS:
+        q4("tap.%d.proj" % t, dim, dim)
+    pad()
+    out += struct.pack("<I", 0) + b"\0" * 60
+    for n in ("attn_norm", "post_attention_norm", "ffn_norm", "post_ffw_norm"):
+        out += f(n, dim)
+    q4("shortconv.in_proj", 3 * dim, dim)
+    pad()
+    out += np.ascontiguousarray(h.f32("nextn.shortconv.conv.weight", dim, 7).T).tobytes()      # [tap][channel]
+    q4("shortconv.out_proj", dim, dim)
+    q4("ffn_gate", HEAD_FFN, dim)
+    out += rows_q4(*quant_q4(h.f32("nextn.ffn_up.weight", HEAD_FFN, dim))).tobytes()
+    q4("ffn_down", dim, HEAD_FFN)
+    q4("pre.proj", HEAD_RANK, dim)
+    q4("pre.rows", len(tokens), HEAD_RANK)
+    for d in range(2, HEAD_GUESSES + 1):
+        pad()
+        p = "depth.%d." % d
+        out += f(p + "enorm", dim) + f(p + "hnorm", dim) + f(p + "cnorm", HEAD_CLASSES, dim) + f(p + "post_norm", dim)
+        q4(p + "in", HEAD_MID, 3 * dim)
+        q4(p + "out", dim, HEAD_MID)
+    pad()
+    return bytes(out)
+
+
+def guess_tokens(path, vocab, rows):
+    """The list's first ids, as many as the narrow table has rows, each once and a token of the model's."""
+    ids = [int(line) for line in open(path) if line.strip()][:rows]
+    if len(ids) != rows or len(set(ids)) != len(ids) or min(ids) < 0 or max(ids) >= vocab:
+        sys.exit("%s: not %d different tokens" % (path, rows))
+    return ids
 
 
 # --- rotations --------------------------------------------------------------
@@ -372,7 +492,7 @@ def tokenizer(g, vocab, marks=False, whole=True, ranks=1 << 18):
 
 # --- the file ---------------------------------------------------------------
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 5):
         sys.exit(__doc__)
     g = Gguf(sys.argv[1])
     kv = g.kv
@@ -452,15 +572,22 @@ def main():
         sys.exit("the rotations are not the ones llama.cpp's were checked against")
     out.write(rot.tobytes())
     pad()
+    off_head = 0
+    if len(sys.argv) == 5:
+        off_head = out.tell()
+        h = Head(sys.argv[3])
+        rows = h.t["nextn.pre.rows.weight"]["shape"][0]
+        out.write(head_section(h, guess_tokens(sys.argv[4], vocab, rows), dim))
     size = out.tell()
 
     names = [t.decode() for t in kv["tokenizer.ggml.tokens"]]
     eos = (names.index("<|im_end|>"), names.index("<|endoftext|>"))
     out.seek(0)
-    out.write(struct.pack("<II8I2f4I7QI", MAGIC, VERSION, dim, hidden, layers, heads, n_kv, head_dim, vocab,
-                          POSITIONS, float(kv["lfm3.attention.layer_norm_rms_epsilon"]),
-                          float(kv["lfm3.rope.freq_base"]), eos[0], eos[1], (1 << HT_BITS) - 1, FLAGS,
-                          off_tok, off_emb, off_layers, off_rot, off_norm, size, 0, 0))
+    out.write(struct.pack("<II8I2f4I7QI", MAGIC, VERSION_HEAD if off_head else VERSION, dim, hidden, layers, heads,
+                          n_kv, head_dim, vocab, POSITIONS, float(kv["lfm3.attention.layer_norm_rms_epsilon"]),
+                          float(kv["lfm3.rope.freq_base"]), eos[0], eos[1], (1 << HT_BITS) - 1,
+                          FLAGS | (FLAG_HEAD if off_head else 0),
+                          off_tok, off_emb, off_layers, off_rot, off_norm, size, 0, off_head // 64))
     out.close()
     print("%s: %d bytes" % (sys.argv[2], size))
 

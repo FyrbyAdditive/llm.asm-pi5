@@ -1653,9 +1653,26 @@ matmul: push2   x29, x30
 // batch, as each1 calls it, with forward_n's x20 to x26 and x29, which each
 // left at regs, and a copy of the context on this core's stack, whose row
 // buffers are this core's to move.
+// The 0.8B's and the 2B's images on their 4-bit files put the frame's foot on
+// a line of 64 bytes, and the caller's sp at its 104: from one place in four
+// of a line a prompt's rows are slower there, and it is where the caller's
+// stack leaves the frame. The 4B's images gain nothing by it and the file of
+// 8-bit rows was not timed with it: theirs is where the caller's stack is.
 // ----------------------------------------------------------------------------
+        .ifndef Q35_4B
+        .ifndef Q35_Q8
+        .equ    EACH_LINE, 1
+        .endif
+        .endif
 fn each_range
+        .ifdef  EACH_LINE
+        mov     x9, sp
+        sub     x10, x9, #112 + CTX_SIZE
+        and     x10, x10, #~63
+        mov     sp, x10
+        .else
         sub     sp, sp, #112 + CTX_SIZE
+        .endif
         stp     x29, x30, [sp]
         stp     x19, x20, [sp, #16]
         stp     x21, x22, [sp, #32]
@@ -1663,6 +1680,9 @@ fn each_range
         stp     x25, x26, [sp, #64]
         stp     x27, x28, [sp, #80]
         str     x1, [sp, #96]
+        .ifdef  EACH_LINE
+        str     x9, [sp, #104]
+        .endif
         add     x19, sp, #112                   // a context of this core's own
         adrl    x9, g_ctx
         mov     x10, #CTX_SIZE - 8
@@ -1693,17 +1713,36 @@ fn each_range
         ldp     x21, x22, [sp, #32]
         ldp     x19, x20, [sp, #16]
         ldp     x29, x30, [sp]
+        .ifdef  EACH_LINE
+        ldr     x9, [sp, #104]
+        mov     sp, x9
+        .else
         add     sp, sp, #112 + CTX_SIZE
+        .endif
         ret
 
         .ifdef  Q35_MTP
 // ----------------------------------------------------------------------------
-// void eh_range(const u64 *regs, u64, u64, u64 r0, u64 r1)
-// A thread's part of eh: rows r0 <= r < r1 of the head's first matrix on
-// every row of the pass. regs: the matrix, and the pass's rows.
+// void gl_range(-, -, -, u64 r0, u64 r1)
+// A thread's part of a guess's listed rows: the output layer's rows that
+// CTX_GLIST's entries r0 <= r < r1 name, on the head's stream, each to its
+// entry's place behind the first GUESS_ROWS logits.
+// With GUESS_AHEAD (engine/constants.inc: the 0.8B's and the 2B's images on
+// their 4-bit files), entries that are rows one after another in the file,
+// and go on so for GUESS_AHEAD more, are read in one call as the first
+// GUESS_ROWS are (rows6, which asks for the bytes PF6 on). The others lie
+// apart: the bytes asked for as one of those is read are the ones of the
+// entry GUESS_AHEAD on (rows6l, engine/cpm5mm.s; its scales and d from here),
+// not the ones that follow it in the file, which nothing reads.
+// Without it (the 4B's image, the file of 8-bit rows), a row a call.
 // ----------------------------------------------------------------------------
 fn gl_range
+        .ifdef  GUESS_AHEAD
+        stp     x29, x30, [sp, #-80]!
+        stp     x25, x26, [sp, #64]
+        .else
         stp     x29, x30, [sp, #-64]!
+        .endif
         stp     x19, x20, [sp, #16]
         stp     x21, x22, [sp, #32]
         stp     x23, x24, [sp, #48]
@@ -1716,6 +1755,7 @@ fn gl_range
         ldr     x24, [x19, #CTX_LOGITS]
         mov     x9, #GUESS_ROWS
         add     x24, x24, x9, lsl #2
+        .ifndef GUESS_AHEAD
 1:      cmp     x22, x23
         b.hs    9f
         ldr     w3, [x21, x22, lsl #2]
@@ -1733,13 +1773,78 @@ fn gl_range
         .endif
         add     x22, x22, #1
         b       1b
+        .else
+        ldr     x26, [x19, #CTX_DIM]
+        lsr     x25, x26, #1                    // a row's bytes (as row6's)
+        add     x25, x25, x26, lsr #2
+        add     x25, x25, x26, lsr #4
+        add     x25, x25, x26, lsr #7
+1:      cmp     x22, x23
+        b.hs    9f
+        ldr     w3, [x21, x22, lsl #2]
+        add     x1, x24, x22, lsl #2
+        sub     x1, x1, x3, lsl #2
+        mov     x0, x20
+        mov     x2, x26
+        mov     x7, #0
+        mov     x4, x3
+        mov     x17, #0                         // (the thread's last: their own)
+3:      add     x9, x22, #GUESS_AHEAD           // x4: the row of entry x22
+        cmp     x9, x23
+        b.hs    5f
+        ldr     w9, [x21, x9, lsl #2]
+        add     x10, x4, #GUESS_AHEAD
+        cmp     x9, x10
+        b.ne    4f
+        add     x10, x22, #1
+        ldr     w11, [x21, x10, lsl #2]
+        add     x12, x4, #1
+        cmp     x11, x12
+        b.ne    4f
+        mov     x22, x10
+        mov     x4, x12
+        b       3b
+4:      cmp     x4, x3
+        b.hi    6f
+        sub     x9, x9, x3
+        mul     x17, x9, x25                    // from this row's bytes to that one's
+        madd    x10, x3, x25, x20
+        add     x10, x10, x17
+        add     x11, x10, x26, lsr #1
+        add     x11, x11, x26, lsr #2           // that one's scales and d, to its
+        prfm    pldl2keep, [x11]                // last byte
+        prfm    pldl2keep, [x11, #64]
+        prfm    pldl2keep, [x11, #128]
+        add     x10, x10, x25
+        sub     x10, x10, #1
+        prfm    pldl2keep, [x10]
+        b       7f
+5:      cmp     x4, x3
+        b.hi    6f
+7:      add     x4, x3, #1
+        bl      rows6l
+        add     x22, x22, #1
+        b       1b
+6:      bl      rows6                           // rows x3 <= r < x4, entries up to x22
+        b       1b
+        .endif
 9:      ldp     x23, x24, [sp, #48]
         ldp     x21, x22, [sp, #32]
         ldp     x19, x20, [sp, #16]
+        .ifdef  GUESS_AHEAD
+        ldp     x25, x26, [sp, #64]
+        ldp     x29, x30, [sp], #80
+        .else
         ldp     x29, x30, [sp], #64
+        .endif
         ret
 
         .ifndef Q35_Q8
+// ----------------------------------------------------------------------------
+// void eh_range(const u64 *regs, u64, u64, u64 r0, u64 r1)
+// A thread's part of eh: rows r0 <= r < r1 of the head's first matrix on
+// every row of the pass. regs: the matrix, and the pass's rows.
+// ----------------------------------------------------------------------------
 fn eh_range
         adrl    x9, g_ctx
         ldp     x10, x5, [x0]

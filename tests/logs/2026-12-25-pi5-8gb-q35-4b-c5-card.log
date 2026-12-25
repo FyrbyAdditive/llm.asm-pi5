@@ -1,0 +1,32 @@
+
+
+asm-llm> /bench
+A CPU cache is a small, high-speed memory layer placed between the processor and the main RAM to store frequently accessed data. When the CPU requests data, it first checks this cache; if the data is found (a "hit"), it is retrieved instantly, whereas a miss forces the CPU to wait for slower main memory. This mechanism significantly reduces access latency, allowing the processor to execute instructions much faster than it could with raw memory alone.
+[prefill] 25 tok in 758.57 ms (32.96 tok/s)
+[decode]  88 tok in 20107.27 ms (4.33 tok/s, cores=4) ctx=115/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters.
+To understand how modern CPUs manage speed, we must look at the hierarchy of memory and the concept of **cache locality**. The CPU is incredibly fast, but main memory (RAM) is significantly slower. To bridge this gap, CPUs use a multi-level caching system.
+
+Here is an explanation of L1, L2, and L3 caches, followed by why cache locality is critical for performance.
+
+### The CPU Cache Hierarchy
+
+Think of the cache hierarchy like a library system:
+*   **L1 Cache** is the librarian's desk (fastest, smallest).
+*   **L2 Cache** is the small
+[prefill] 34 tok in 976.91 ms (34.80 tok/s)
+[decode]  128 tok in 27784.68 ms (4.57 tok/s, cores=4) ctx=164/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> /bench
+A CPU cache is a small, high-speed memory layer placed between the processor and the main RAM to store frequently accessed data. When the CPU requests data, it first checks this cache; if the data is found (a "hit"), it is retrieved instantly, whereas a miss forces the CPU to wait for slower main memory. This mechanism significantly reduces access latency, allowing the processor to execute instructions much faster than it could with raw memory alone.
+[prefill] 25 tok in 761.61 ms (32.83 tok/s)
+[decode]  88 tok in 20260.01 ms (4.29 tok/s, cores=4) ctx=115/2048
+
+asm-llm> 

@@ -64,6 +64,9 @@
         .ifdef  Q35                             // (engine/q35x.s uses them)
         .global ll_expf, ll_vexp_k, ll_vexp
         .endif
+        .ifdef  LFM3_MTP                        // (engine/lfm3.s: a guess's share)
+        .global ll_expf
+        .endif
 
 // ----------------------------------------------------------------------------
 // ll_expf: s0 = expf(s0). Clobbers x9-x11, v1-v5.

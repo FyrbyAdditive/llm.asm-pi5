@@ -6,7 +6,8 @@
 // with the oracle's bytes; op 40 is this tree's own, for tests/head2.py, and
 // with LFM3 ops 9, 10, 12, 26 to 30 and 41 on are its routines, which
 // tests/lfm3_kernel.py holds to NumPy (46 is its output layer in two stages;
-// 47 to 56 are Qwen3.5's, for tests/q35_kernel.py). The
+// 47 to 56 are Qwen3.5's, for tests/q35_kernel.py; 57 is MiniCPM5-1B's table
+// of likely next tokens, for tests/ngram.py). The
 // record layout is the one the vectors in
 // tests/expected/kernels were recorded with (jpr5/llm.asm aarch64/tests):
 //
@@ -473,6 +474,22 @@ h_emb:                                          // a0 a row, a1 K
         .endif
         .endif
         b       after
+        .ifdef  NGRAM
+h_ngram:                                        // a0 the table as the file has it, a1 how many questions; the
+        adrl    x9, g_ctx                       // output area is a question each 32 bytes: how many tokens
+        buf     x10, A0                         // there are, a u64, which becomes the answer; the last three
+        str     x10, [x9, #CTX_TOK_EMB]         // tokens; two more, which become the guesses; four bytes
+        str     xzr, [x9, #CTX_VOCAB]           // (no embedding before the table)
+        buf     x22, OUT_OFF
+        ldr     x23, [x19, #A1]
+1:      cbz     x23, after
+        add     x0, x22, #16
+        ldr     x1, [x22]
+        call    ngram_guess
+        str     x0, [x22], #32
+        sub     x23, x23, #1
+        b       1b
+        .endif
         .ifndef CPM5                            // (MiniCPM5's is 6-bit rows as a layer's)
 h_out:                                          // a0 rows, a1 x, a2 K, a3 N; out [N], then g_x8
         adrl    x9, g_ctx
@@ -567,12 +584,44 @@ h_out2:                                         // a0 rows, a1 gain, a2 x, a3 N,
         mov     x2, #1
         mov     x3, #0
         call    head2_rows
+        .ifdef  OUT_ROWS                        // a6: which row of a pass the vector is, a7:
+        ldr     x23, [x19, #A4]                 // the pass's rows; the other rows are the
+        adrl    x9, h2x                         // vector's negative
+        buf     x10, A2
+        mov     x11, #0
+10:     ldr     s0, [x10, x11, lsl #2]
+        fneg    s0, s0
+        str     s0, [x9, x11, lsl #2]
+        add     x11, x11, #1
+        cmp     x11, x23
+        b.lo    10b
+        mov     x22, #0
+11:     adrl    x0, h2x
+        buf     x1, A2
+        ldr     x9, [x19, #A6]
+        cmp     x22, x9
+        csel    x0, x1, x0, eq
+        ldr     x1, [x19, #A4]
+        call    out_quant
+        mov     x0, x22
+        call    head2_prep
+        add     x22, x22, #1
+        ldr     x9, [x19, #A6 + 8]
+        cmp     x22, x9
+        b.lo    11b
+        buf     x0, A2                          // (what the listed rows are read with)
+        ldr     x1, [x19, #A4]
+        call    out_quant
+        mov     x22, #0
+1:      adrl    x0, h2o
+        .else
         buf     x0, A2
         ldr     x1, [x19, #A4]
         call    out_quant
         call    head2_prep
         mov     x22, #0
 1:      buf     x0, OUT_OFF
+        .endif
         ldr     x9, [x19, #A3]
         lsr     x9, x9, #2                      // fours of rows, in a5 shares
         ldr     x10, [x19, #A5]
@@ -588,6 +637,21 @@ h_out2:                                         // a0 rows, a1 gain, a2 x, a3 N,
         ldr     x9, [x19, #A5]
         cmp     x22, x9
         b.lo    1b
+        .ifdef  OUT_ROWS                        // the row's own out, where the record's is
+        adrl    x9, h2o
+        ldr     x10, [x19, #A3]
+        ldr     x11, [x19, #A6]
+        mul     x11, x11, x10
+        add     x9, x9, x11, lsl #2
+        buf     x12, OUT_OFF
+        mov     x11, #0
+12:     ldr     w13, [x9, x11, lsl #2]
+        str     w13, [x12, x11, lsl #2]
+        add     x11, x11, #1
+        cmp     x11, x10
+        b.lo    12b
+        ldr     x1, [x19, #A6]
+        .endif
         buf     x0, OUT_OFF
         call    head2_scan
         mov     x22, x0
@@ -610,6 +674,10 @@ h_out2:                                         // a0 rows, a1 gain, a2 x, a3 N,
         add     x9, x9, x10, lsl #2
         str     w22, [x9, #4]
         adrl    x10, g_h2l
+        .ifdef  OUT_ROWS
+        ldr     x11, [x19, #A6]
+        add     x10, x10, x11, lsl #9
+        .endif
         ldr     s0, [x10]
         mov     x11, #1
 3:      ldr     s1, [x10, #64]!
@@ -917,6 +985,9 @@ ops:
         .endif
         op      43, h_emb
         op      45, h_attn
+        .ifdef  NGRAM
+        op      57, h_ngram
+        .endif
         .ifdef  Q35
         op      42, h_sigm
         op      47, h_gdn
@@ -950,6 +1021,10 @@ ops:
 inbuf:  .space  IN_MAX
 spare:  .space  16384
 h2mem:  .space  32 << 20                        // head2_init's memory
+        .ifdef  OUT_ROWS
+h2x:    .space  4 * 4096                        // a vector's negative
+h2o:    .space  OUT_ROWS * 4 * 4096             // a pass's rows' out
+        .endif
         .ifdef  LFM3
         .global g_ctx
 g_ctx:  .space  CTX_SIZE                        // what out_range and attn_range read of it

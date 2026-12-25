@@ -157,9 +157,17 @@
 // 2026). On the Pi 5 with 8 GB (RAM8) the third lowers it as well: 14.91
 // tok/s with two, 14.71 with three, 14.51 with four, 8.42 with one (17 Dec
 // 2026). LFM3's first pass there: 16.09 with two, 16.07 with three, 15.97
-// with four (18 Dec 2026).
+// with four (18 Dec 2026). With our head (OUTN, the Makefile) the first pass
+// is one read for all of a pass's rows, two to four vectors' sums, and goes
+// to three there as well: the five prompts' replies at 25.25 tok/s, 23.46
+// with two; a prompt's 145 tokens take 2 ms more for it, which Tim Ellis
+// accepted (docs/RPI5.md, 25 Dec 2026; D36).
         .ifdef  RAM8
+        .ifdef  OUTN
+        .equ    ONE4, 3
+        .else
         .equ    ONE4, 2
+        .endif
         .else
         .equ    ONE4, 3
         .endif

@@ -306,6 +306,7 @@ def main():
     ap.add_argument("--run", default="", help="command prefix, e.g. qemu-aarch64 -cpu cortex-a76")
     ap.add_argument("--shared", action="store_true", help="only what MiniCPM5's images have of these")
     ap.add_argument("--head", type=int, default=128, help="a head's size in attention: 256 for Qwen3.5's images")
+    ap.add_argument("--rows", type=int, default=1, help="the rows whose output layer's first stage is one read (OUT_ROWS)")
     args = ap.parse_args()
     rng = np.random.default_rng(26)
     cases = []
@@ -434,8 +435,11 @@ def main():
                 x = (x * np.sign(exact[7])).astype(f32)                             # and they the largest, if the vector allows
                 q8, d8, _ = quant8(x)
                 exact = out_rows(q6, sc, d6, q8, d8)
-            case("output layer in two stages", f"{n} rows of {k} in {shares} shares, case {c}",
-                 record(46, [("b", 0), ("b", 1), ("b", 2), n, k, shares], [E, gain.tobytes(), x.tobytes()], 4 * n + 8), two(exact, n))
+            # as each row of a pass of each size, the other rows another vector (a driver built with OUT_ROWS)
+            ways = [(row, of) for of in range(1, args.rows + 1) for row in range(of)]
+            for row, of in ways if c == 0 else ways[(len(cases) + c) % len(ways):][:1]:
+                case("output layer in two stages", f"{n} rows of {k} in {shares} shares, case {c}" + (f", row {row} of {of}" if args.rows > 1 else ""),
+                     record(46, [("b", 0), ("b", 1), ("b", 2), n, k, shares, row, of], [E, gain.tobytes(), x.tobytes()], 4 * n + 8), two(exact, n))
 
     # attention: pos, tokens, window, where the turn's tokens start, the turn's tokens (0: alone), the way
     for pos, n, win, ti, tn, way in ((0, 1, 4096, 0, 0, "chunk"), (37, 1, 4096, 0, 0, "chunk"), (255, 1, 256, 0, 0, "chunk"),

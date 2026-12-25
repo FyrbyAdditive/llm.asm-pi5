@@ -3,11 +3,11 @@
 reply bytes and both token lists with the oracle's recordings in
 tests/expected/parity, at each thread count; where the recordings have
 texts for the tokenizer alone, each text's ids, once; and for a file with
-the head (D29), that half of its guesses over the prompts are the token that
-came.
+a head (D29; with --head, D31), that half of its guesses over the prompts
+are the token that came.
 
 Usage: parity.py --run build/test/run --model models/qwen3-0.6b-q8_0.asmbin
-                 [--threads 1,4] [--prefix "qemu-aarch64 -cpu cortex-a76"]
+                 [--threads 1,4] [--prefix "qemu-aarch64 -cpu cortex-a76"] [--head]
 """
 import argparse
 import json
@@ -26,6 +26,7 @@ def main():
     ap.add_argument("--model", required=True)
     ap.add_argument("--threads", default="1,4")
     ap.add_argument("--prefix", default="")
+    ap.add_argument("--head", action="store_true", help="the build has a head: its guesses are counted and held to a half")
     ap.add_argument("--expected", default=os.path.join(HERE, "expected", os.environ.get("REFS", ""), "parity"))
     args = ap.parse_args()
 
@@ -62,7 +63,7 @@ def main():
             else:
                 print(f"  ok    {p['name']:16s} threads={t}  {p['prompt_tokens']} prompt, "
                       f"{p['gen_tokens']} generated tokens, {len(want['text'])} bytes")
-    if made or "-mtp" in os.environ.get("REFS", ""):
+    if made or args.head or "-mtp" in os.environ.get("REFS", ""):
         # No oracle says which tokens a head guesses, and a wrong guess costs time and no token: so what is held is
         # that half of them are the token that came, which a head that is read or run wrongly does not reach.
         bad = 2 * right < made or not made
