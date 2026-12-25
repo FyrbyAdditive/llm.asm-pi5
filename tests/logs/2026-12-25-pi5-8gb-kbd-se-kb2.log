@@ -1,0 +1,90 @@
+
+loader: send
+
+[hw.py: sent 28541 bytes, bootargs: llm_port=text single_turn=1 max_tokens=24 print_tokens=1]
+loader: ok
+
+asm-llm> hello
+PROMPT_TOKENS:151644,872,198,14990,151645,198,151644,77091,198,151667,271,151668,271
+Hello! How can I assist you today?
+GEN_TOKENS:9707,0,2585,646,358,7789,498,3351,30
+[prefill] 13 tok in 86.75 ms (149.86 tok/s)
+[decode]  9 tok in 327.23 ms (24.45 tok/s, cores=4) ctx=0/2048
+
+asm-llm> räksmörgas
+PROMPT_TOKENS:151644,872,198,125245,2787,127846,1984,300,151645,198,151644,77091,198,151667,271,151668,271
+Räksmörgas är en samskap mellan en person och en samskap med en sams
+GEN_TOKENS:49,2305,2787,127846,1984,300,18593,662,274,4122,38834,53348,276,662,1697,11952,662,274,4122,38834,1774,662,274,4122
+[prefill] 17 tok in 115.78 ms (146.83 tok/s)
+[decode]  24 tok in 861.67 ms (26.69 tok/s, cores=4) ctx=0/2048
+
+asm-llm> abcd  xy
+PROMPT_TOKENS:151644,872,198,370,4130,151645,198,151644,77091,198,151667,271,151668,271
+The notation "abxy" is not a standard mathematical or scientific notation. It could be a typo or a misinterpret
+GEN_TOKENS:785,44197,330,370,4130,1,374,537,264,5297,35972,476,12344,44197,13,1084,1410,387,264,85105,476,264,5786,16897
+[prefill] 14 tok in 93.80 ms (149.25 tok/s)
+[decode]  24 tok in 868.18 ms (26.49 tok/s, cores=4) ctx=0/2048
+
+asm-llm> üé
+PROMPT_TOKENS:151644,872,198,2391,963,151645,198,151644,77091,198,151667,271,151668,271
+I'm sorry, but I can't understand the input you provided. Could you please provide the question or statement you'd
+GEN_TOKENS:40,2776,14589,11,714,358,646,944,3535,279,1946,498,3897,13,16503,498,4486,3410,279,3405,476,5114,498,4172
+[prefill] 14 tok in 98.87 ms (141.60 tok/s)
+[decode]  24 tok in 854.32 ms (26.92 tok/s, cores=4) ctx=0/2048
+
+asm-llm> hello, how are youy?
+PROMPT_TOKENS:151644,872,198,14990,11,1246,525,498,88,30,151645,198,151644,77091,198,151667,271,151668,271
+Hello! How are you today? 😊
+GEN_TOKENS:9707,0,2585,525,498,3351,30,26525,232
+[prefill] 19 tok in 120.44 ms (157.76 tok/s)
+[decode]  9 tok in 343.15 ms (23.31 tok/s, cores=4) ctx=0/2048
+
+asm-llm> hello
+PROMPT_TOKENS:151644,872,198,14990,151645,198,151644,77091,198,151667,271,151668,271
+Hello! How can I assist you today?
+GEN_TOKENS:9707,0,2585,646,358,7789,498,3351,30
+[prefill] 13 tok in 87.26 ms (148.98 tok/s)
+[decode]  9 tok in 331.51 ms (24.13 tok/s, cores=4) ctx=0/2048
+
+asm-llm> räksmörgas
+PROMPT_TOKENS:151644,872,198,125245,2787,127846,1984,300,151645,198,151644,77091,198,151667,271,151668,271
+Räksmörgas är en samskap mellan en person och en samskap med en sams
+GEN_TOKENS:49,2305,2787,127846,1984,300,18593,662,274,4122,38834,53348,276,662,1697,11952,662,274,4122,38834,1774,662,274,4122
+[prefill] 17 tok in 115.79 ms (146.82 tok/s)
+[decode]  24 tok in 861.68 ms (26.69 tok/s, cores=4) ctx=0/2048
+
+asm-llm> abxy
+PROMPT_TOKENS:151644,872,198,370,4130,151645,198,151644,77091,198,151667,271,151668,271
+The notation "abxy" is not a standard mathematical or scientific notation. It could be a typo or a misinterpret
+GEN_TOKENS:785,44197,330,370,4130,1,374,537,264,5297,35972,476,12344,44197,13,1084,1410,387,264,85105,476,264,5786,16897
+[prefill] 14 tok in 93.80 ms (149.25 tok/s)
+[decode]  24 tok in 868.31 ms (26.49 tok/s, cores=4) ctx=0/2048
+
+asm-llm> üé
+PROMPT_TOKENS:151644,872,198,2391,963,151645,198,151644,77091,198,151667,271,151668,271
+I'm sorry, but I can't understand the input you provided. Could you please provide the question or statement you'd
+GEN_TOKENS:40,2776,14589,11,714,358,646,944,3535,279,1946,498,3897,13,16503,498,4486,3410,279,3405,476,5114,498,4172
+[prefill] 14 tok in 98.88 ms (141.59 tok/s)
+[decode]  24 tok in 854.22 ms (26.93 tok/s, cores=4) ctx=0/2048
+
+asm-llm> hello, how are youy?
+PROMPT_TOKENS:151644,872,198,14990,11,1246,525,498,88,30,151645,198,151644,77091,198,151667,271,151668,271
+Hello! How are you today? 😊
+GEN_TOKENS:9707,0,2585,525,498,3351,30,26525,232
+[prefill] 19 tok in 120.32 ms (157.91 tok/s)
+[decode]  9 tok in 343.12 ms (23.32 tok/s, cores=4) ctx=0/2048
+
+asm-llm> /reboot
+RP1_UART 0000001c00030000
+
+loader: send
+
+[hw.py: 223.4 s: typed over serial: hello]
+
+[hw.py: 225.5 s: typed over serial: räksmörgas]
+
+[hw.py: 228.4 s: typed over serial: abxy]
+
+[hw.py: 231.5 s: typed over serial: üé]
+
+[hw.py: 234.5 s: typed over serial: hello, how are youy?]

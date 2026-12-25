@@ -1,0 +1,58 @@
+
+loader: send
+
+[hw.py: sent 25417 bytes, bootargs: llm_port=text single_turn=1 max_tokens=64 print_tokens=1]
+loader: ok
+
+asm-llm> Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters.
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+-
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12
+[prefill] 34 tok in 204.87 ms (165.96 tok/s)
+[decode]  64 tok in 2265.46 ms (27.81 tok/s, cores=4) ctx=0/2048
+
+asm-llm> Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters.
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+-
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12
+[prefill] 34 tok in 204.43 ms (166.32 tok/s)
+[decode]  64 tok in 2264.32 ms (27.82 tok/s, cores=4) ctx=0/2048
+
+asm-llm> Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters.
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+-
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12
+[prefill] 34 tok in 204.35 ms (166.38 tok/s)
+[decode]  64 tok in 2265.02 ms (27.81 tok/s, cores=4) ctx=0/2048
+
+asm-llm> Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters.
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+-
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12
+[prefill] 34 tok in 204.48 ms (166.28 tok/s)
+[decode]  64 tok in 2265.32 ms (27.81 tok/s, cores=4) ctx=0/2048
+
+asm-llm> /reboot
+RP1_UART 0000001c00030000
+
+loader: send

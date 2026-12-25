@@ -11,6 +11,7 @@ This is a port of [llm.asm](https://github.com/alesha-pro/llm.asm) by Alexey Fat
 - **Every token is the reference engine's** for both Qwen 3 variants, LFM3, MiniCPM5 and Qwen3.5.
 - **8.4 seconds** from restart to prompt with the model on SSD.
 - **Optional HDMI display** costs about 1.5% of performance
+- **Optional USB keyboard support** (`KBD=us`, `uk`, `se` or `es`) costs about 3 KB and no measurable performance
 - **Second serial port with a framed protocol for programs** with a Python client `tools/llmserial.py`.
 ## Benchmarks
 

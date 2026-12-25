@@ -1,0 +1,64 @@
+
+loader: send
+
+[hw.py: sent 28541 bytes, bootargs: llm_port=text single_turn=1 max_tokens=64 print_tokens=1]
+loader: ok
+
+asm-llm> ok
+PROMPT_TOKENS:151644,872,198,562,151645,198,151644,77091,198,151667,271,151668,271
+Hello! How can I assist you today?
+GEN_TOKENS:9707,0,2585,646,358,7789,498,3351,30
+[prefill] 13 tok in 88.22 ms (147.37 tok/s)
+[decode]  9 tok in 334.20 ms (23.94 tok/s, cores=4) ctx=0/2048
+
+asm-llm> Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters.
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+-
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12
+[prefill] 34 tok in 204.65 ms (166.14 tok/s)
+[decode]  64 tok in 2264.57 ms (27.82 tok/s, cores=4) ctx=0/2048
+
+asm-llm> Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters.
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+-
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12
+[prefill] 34 tok in 204.54 ms (166.23 tok/s)
+[decode]  64 tok in 2264.36 ms (27.82 tok/s, cores=4) ctx=0/2048
+
+asm-llm> Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters.
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+The **L1, L2, and L3 CPU caches** are **levels of memory cache** in a CPU architecture, each designed to store data and instructions that are frequently accessed. Here's a breakdown of their differences and the importance of **cache locality**:
+
+---
+
+### **1. L1 Cache**
+-
+GEN_TOKENS:785,3070,43,16,11,444,17,11,323,444,18,13940,53588,334,525,3070,42564,315,4938,6500,334,304,264,13940,17646,11,1817,6188,311,3553,821,323,11221,429,525,13814,24758,13,5692,594,264,29985,315,862,11799,323,279,12650,315,3070,9360,68087,334,1447,44364,14374,3070,16,13,444,16,19479,1019,12
+[prefill] 34 tok in 204.33 ms (166.40 tok/s)
+[decode]  64 tok in 2267.47 ms (27.78 tok/s, cores=4) ctx=0/2048
+
+asm-llm> okExplain the difference between L1, L2, aknd kL3 kCPUk cakcheks aknd kwhyk cakchek lockalikty kmatkterks.
+PROMPT_TOKENS:151644,872,198,562,840,20772,279,6672,1948,444,16,11,444,17,11,17324,303,595,43,18,595,31615,74,272,585,331,21167,17324,303,595,34634,74,272,585,331,1225,5296,278,1579,1881,595,8470,74,465,2787,13,151645,198,151644,77091,198,151667,271,151668,271
+L1, L2, L3, kCPUk cakcheks, kmatkterks, kwhyk cakchek lockalikty, kmatkterks, kwhyk cakchek lockalikty, kmatkterks, kwhyk cak
+GEN_TOKENS:43,16,11,444,17,11,444,18,11,595,31615,74,272,585,331,21167,11,595,8470,74,465,2787,11,595,34634,74,272,585,331,1225,5296,278,1579,1881,11,595,8470,74,465,2787,11,595,34634,74,272,585,331,1225,5296,278,1579,1881,11,595,8470,74,465,2787,11,595,34634,74,272,585
+[prefill] 55 tok in 332.03 ms (165.65 tok/s)
+[decode]  64 tok in 1718.04 ms (36.67 tok/s, cores=4) ctx=0/2048
+
+asm-llm> kkkk/reboot
+PROMPT_TOKENS:151644,872,198,19196,19196,10758,4619,151645,198,151644,77091,198,151667,271,151668,271
+I'm sorry, but I can't process any commands related to the topic. Please try again or ask something else.
+GEN_TOKENS:40,2776,14589,11,714,358,646,944,1882,894,11293,5435,311,279,8544,13,5209,1430,1549,476,2548,2494,770,13
+[prefill] 16 tok in 104.43 ms (153.21 tok/s)
+[decode]  24 tok in 899.79 ms (25.56 tok/s, cores=4) ctx=0/2048
+
+asm-llm> kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk

@@ -101,6 +101,7 @@ Each row replaces the `make BOARD=rpi5` of step 1 and the `make ... card` of ste
 | A USB stick in a blue socket, no card | `make BOARD=rpi5 DISK=usb` | `make BOARD=rpi5 DISK=usb card CARD=/media/you/STICK` |
 | An NVMe SSD on the PCIe connector, no card | `make BOARD=rpi5 DISK=nvme` | `make BOARD=rpi5 DISK=nvme card CARD=/media/you/SSD` |
 | No screen: serial only, a monitor stays dark | `make BOARD=rpi5 DISPLAY=0` | `make BOARD=rpi5 DISPLAY=0 card CARD=/media/you/CARD` |
+| A USB keyboard to type on, Swedish layout (`us`, `uk` and `es` are the others); a card only | `make BOARD=rpi5 KBD=se` | `make BOARD=rpi5 KBD=se card CARD=/media/you/CARD` |
 | Qwen3-1.7B, on a 16 GB Pi; a card of 2 GB or more and 6 GB free | `make BOARD=rpi5 MODEL=1.7b` and `make MODEL=1.7b model` | `make BOARD=rpi5 MODEL=1.7b card CARD=/media/you/CARD` |
 | Qwen3-1.7B, on an 8 GB Pi; the same card and space | `make BOARD=rpi5 MODEL=1.7b RAM=8` and `make MODEL=1.7b model` | `make BOARD=rpi5 MODEL=1.7b RAM=8 card CARD=/media/you/CARD` |
 | LFM3-1.7B, on a 16 GB Pi; a card of 2 GB or more and 3 GB free | `make BOARD=rpi5 MODEL=lfm3` and `make MODEL=lfm3 model` | `make BOARD=rpi5 MODEL=lfm3 card CARD=/media/you/CARD` |
