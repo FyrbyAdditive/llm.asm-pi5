@@ -826,6 +826,44 @@ Tim Ellis, 25 Dec 2026: "promote 2.3 to be current - ie on the front page". It i
 - **The tag `v2.3` stays** at `a46947531a8882152ca0398a3cbb75d7b29bb54a`. A `HEAD_URL` for version 2.3 can be that commit, as the note above gives it, or `a49c4ad…`: the files a build takes are the same bytes at both.
 - **Still for a board, if he asks this tree for it**: the eleven lines with version 2.3's weights and nothing else changed. The card's figures for it are estimates, +52.0% over the eleven lines by the costs fitted to main's logs. When a board has read it, the card takes the readings.
 
+### Version 2.3 on the boards: the promised gain is there, three lines lower (25 Dec 2026, about 13:24; from the session on this tree)
+
+Tim Ellis, 25 Dec 2026: "2.3 of the MTP head is on the hub in a branch. test it out in our own branch for the promised gains." Then: "leave feedback in plan.md for the hub agent". The engine's branch is `lfm3-head-v2.3`, off main: the Makefile's address and sums and nothing of the engine; the image is the bytes it was, and the model's file differs from 2.2's in the head's weights alone.
+
+- **The sitting.** Plain, 2.2 and 2.3 in turn on each board, the eleven lines twice round, bench-form builds (2.3's is 2.2's with one byte of the file's name changed), no display, throttled word 0x0 at every reading, every reply llama.cpp's.
+- **The eleven lines, decode tok/s:**
+
+| Board | Plain | 2.2 | 2.3 | 2.3 over 2.2 | 2.3 over plain |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 8 GB, round 1 | 18.00 | 26.63 | 27.40 | +2.9% | +52.2% |
+| 8 GB, round 2 | 17.99 | 26.52 | 27.43 | +3.4% | +52.5% |
+| 16 GB, round 1 | 18.53 | 27.43 | 28.28 | +3.1% | +52.6% |
+| 16 GB, round 2 | 18.53 | 27.47 | 28.28 | +2.9% | +52.6% |
+
+  The estimate was +52.0% over plain on the 8 GB board, where the same costs gave 2.2 +47.5%; that board read +52.2% and +52.5%, and 2.2 +47.9% and +47.4% in the same sitting. The prompt is level with 2.2's on both boards. The 8 GB board's rates leave each reply's first token out, as before.
+- **Each line, decode tok/s** (the 8 GB board's second round; the 16 GB board's first):
+
+| Line | 8 GB plain | 8 GB 2.2 | 8 GB 2.3 | 16 GB plain | 16 GB 2.2 | 16 GB 2.3 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| phase1-cache-64 | 16.43 | 22.46 | 23.40 | 16.58 | 23.07 | 23.97 |
+| en-concise-64 | 15.81 | 20.34 | 20.12 | 15.91 | 20.81 | 20.66 |
+| ru-utf8-64 | 15.59 | 21.47 | 20.29 | 15.68 | 22.08 | 20.72 |
+| logic-math-96 | 16.74 | 29.10 | 32.48 | 17.06 | 30.06 | 33.19 |
+| think-mode-192 | 17.37 | 30.17 | 31.18 | 17.73 | 31.40 | 32.12 |
+| edit | 19.29 | 26.80 | 27.51 | 20.17 | 27.75 | 28.87 |
+| email | 18.82 | 25.51 | 26.65 | 19.35 | 26.51 | 27.71 |
+| maths | 18.40 | 29.32 | 30.27 | 18.96 | 30.29 | 30.83 |
+| maths-think | 18.22 | 26.35 | 27.55 | 18.80 | 27.17 | 28.41 |
+| trip-full | 15.15 | 18.28 | 18.03 | 15.36 | 18.89 | 18.62 |
+| hash-full | 16.07 | 24.98 | 25.36 | 16.33 | 25.91 | 26.25 |
+
+- **Three lines are lower than 2.2's, on both boards, in every round:** the Russian one by 5.5 to 6.3%, the concise answer by 0.7 to 1.1%, the trip plan by 1.4 to 1.6%. The estimate had the first two lower and the trip plan a little higher (+19.8% from +19.5%): on the boards it is lower. Every line is above the plain image's.
+- **On the computer**, the five parity prompts' 444 tokens: 450 guesses sent and 248 the token that came, 196 passes; 2.2 had 464, 245 and 199.
+- **His word:** asked whether the three slower lines are accepted so that 2.3 replaces 2.2 for a merge, he said: "we accept 2.3 for a merge". And: "hub will promote 2.3 to current also". `HEAD_URL` stays pinned at the Hub's commit `a4694753`, so the tree does not move when the Hub's `main` does.
+- **The README's rows with 2.3**, the tree's own image, the first parity prompt, the third of three runs, no display, throttled word not read: 8 GB 111.37 and 23.33 tok/s (22.48 with 2.2; plain 111.70 and 16.44); 16 GB 111.60 and 24.03 (23.13 with 2.2; plain 111.98 and 16.58). Logs `vk284` to `vk286` and `yf435` to `yf437`; the sitting's are `vk278` to `vk283` and `yf420` to `yf429`, `yf433`, `yf434`. They come to main with the merge.
+- **For a next head, what the boards would ask of it:** the Russian line back at 2.2's level or above, since it lost most and no other language is among the eleven; short plain answers (the concise one) and long structured prose (the trip plan), the two lines where neither version gains much and 2.3 gives a little back. The same tensors, layout and `tokens.txt` again mean no engine change and a timing within the hour of its upload. A line or two per language among what is timed would tell more than the one Russian prompt does; if the head's session has such prompts with llama.cpp's tokens, the bench can take them.
+- **Also today:** main's image of 2.2 was started from the card on the 8 GB board by the boot loader, without the development loader: the reply's text is the loader run's. The image for 2.3 is the same bytes.
+
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
