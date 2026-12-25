@@ -5907,3 +5907,38 @@ A listed row costs the same on both boards. Build 4's 64 rows, never the ones re
 
 *Not done.* The replay's costs fitted to these logs a turn at a time: the head's session's.
 
+**LFM3 with our head: the tree's code over the eleven lines, both boards, a line at a time against the plain image (25 Dec 2026; D36; the plan's H3).** Nothing in the tree changes. H3's accept asks for the eleven lines on both boards; the entries before this one timed the parts as they went in, and this is the whole: version 2.2's weights, a pass's frame in `.bss`, version 2.2's own setting.
+
+*The builds.* The bench's form of the tree's code (a status line, the file's name on its medium), the image with the head and the plain image: 36,388 bytes for the 16 GB board (crc32 `42066e7f`; the plain image's `d88cee57`) and 34,564 with `RAM=8` (`1d3b8e67`; `a6151b10`). The tree's own image is 34,372.
+
+*On the boards.* No display; throttled word 0x0 at every reading; every reply llama.cpp's tokens. The eleven lines are the five prompts and the six conversations, 586 prompt tokens and 3,854 decoded; each image in turn, twice round, and the figures are the second round's.
+
+The 16 GB board from the stick through the loader (`tests/logs/2026-12-24-pi5-16gb-lfm3-yf323-h1p.log` and `-lfm3-mtp-yf325-h9b.log` for the prompts, `tests/logs/2026-12-25-pi5-16gb-lfm3-yf349-h1p.log` and `-lfm3-mtp-yf351-h9b.log` for the conversations; the first round `-yf320-h1p.log`, `-yf322-h9b.log`, `-yf346-h1p.log`, `-yf348-h9b.log`): decode 151,401.4 ms, 25.46 tok/s, where the plain image has 208,796.4 ms, 18.46; the prompts 5,652.4 ms and 5,639.3. The first round: 151,080.6 ms and 208,694.1. One run is not counted: `tests/logs/2026-12-24-pi5-16gb-lfm3-yf340-h1p.log`, the plain image's conversations, where the third line of the email conversation did not reach the image (the bench's, as `yf65` on 24 Dec); the chain was started again as `yf346`.
+
+The 8 GB board with `RAM=8` from the card (`tests/logs/2026-12-25-pi5-8gb-lfm3-vk188-h1p.log`, `-lfm3-mtp-vk190-h9b.log`; the first round `tests/logs/2026-12-24-pi5-8gb-lfm3-vk185-h1p.log`, `tests/logs/2026-12-25-pi5-8gb-lfm3-mtp-vk187-h9b.log`), by the bench's totals: decode 158.1 s, 24.38 tok/s, where the plain image has 215.1 s, 17.92; the five prompts' 145 tokens in 1.338 s and 1.336. The first round is the same to 0.1 s.
+
+Each line, decode tok/s. The 16 GB board's five prompts are the rate the image prints and its conversations their tokens over their turns' times; the 8 GB board's are the bench's.
+
+| | 16 GB, plain | 16 GB, with the head | | 8 GB, plain | 8 GB, with the head | |
+|---|---|---|---|---|---|---|
+| phase1-cache-64 | 16.58 | 22.10 | +33.3% | 16.42 | 21.29 | +29.7% |
+| en-concise-64 | 15.91 | 20.73 | +30.3% | 15.80 | 19.73 | +24.9% |
+| ru-utf8-64 | 15.67 | 20.99 | +34.0% | 15.58 | 20.33 | +30.5% |
+| logic-math-96 | 16.99 | 27.51 | +61.9% | 16.69 | 26.39 | +58.1% |
+| think-mode-192 | 17.83 | 28.14 | +57.8% | 17.32 | 27.01 | +55.9% |
+| edit | 20.17 | 25.97 | +28.8% | 19.20 | 24.30 | +26.6% |
+| email | 19.35 | 24.75 | +27.9% | 18.76 | 23.54 | +25.5% |
+| maths | 18.96 | 27.56 | +45.4% | 18.31 | 26.43 | +44.3% |
+| maths-think | 18.61 | 25.22 | +35.5% | 18.12 | 24.31 | +34.2% |
+| trip-full | 15.36 | 18.46 | +20.2% | 15.14 | 17.69 | +16.8% |
+| hash-full | 16.33 | 24.56 | +50.4% | 16.07 | 23.41 | +45.7% |
+| The eleven | 18.46 | 25.46 | +37.9% | 17.92 | 24.38 | +36.0% |
+
+No line is slower than the plain image on either board. A prompt is 0.4% under the plain image's on the 16 GB board over the five prompts (145 tokens in 1,336.2 ms and 1,331.3) and 0.2% on the 8 GB one, as the frame's entry left it.
+
+*Against version 1's image* (the entry before this one): its eleven lines were 17.10 tok/s on the 8 GB board, under the plain image, and on the 16 GB board its five prompts and six conversations took 214,521.8 ms, 17.97 tok/s, where the plain image beside it took 207,882.4.
+
+*Against the replay.* The head's session's replay, fitted to the 8 GB board before any of version 2 ran, has +37.4% for these eleven lines there with version 2.1's setting, where the board had +36.0% (the branch `plan-lfm3-head-v2` at `7a9eea5`).
+
+*Not done.* The tree's own image on a board: these are the bench's builds. The one read of the output layer for a pass's rows (the plan's H2) is not in this code.
+
