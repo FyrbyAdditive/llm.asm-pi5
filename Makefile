@@ -10,7 +10,7 @@
 #                   tests/expected/lfm3, llama.cpp's tokens and a hash of its
 #                   logits (tests/lfm3_record.py).
 #   MODEL=lfm3-mtp  LFM3-1.7B with our head for multi-token prediction (D31; the
-#                   head's version 2.2, D36): the same tokens, checked against
+#                   head's version 2.3, D36): the same tokens, checked against
 #                   the same recording, from a file of its own with the head's
 #                   tensors after the model's.
 #   MODEL=cpm5-1b   the same for MiniCPM5-1B, and MODEL=cpm5-2b for MiniCPM5-2B
@@ -80,7 +80,7 @@ QSYM    := $(if $(Q4K),Q4K) $(if $(LFM),LFM3) $(if $(CPM),CPM5) $(if $(filter cp
            $(if $(LMTP),LFM3_MTP) $(if $(HEADS),MTP) $(if $(OUTN),OUTN)
 K4      := $(if $(Q35Q8),q35q8,$(if $(CPM),cpm5mm,$(if $(LFM),lfm3mm,$(if $(Q4K),matmul4))))
 ENGINE  := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(Q35),q35x) $(if $(CPM),,head2) tokenizer $(if $(Q35),q35,$(if $(CPM),cpm5,$(if $(LFM),lfm3,transformer))) $(if $(NG),ngram)
-FILE    := models/$(if $(Q35Q8),qwen3.5-0.8b$(if $(MTP),-mtp)-q8_0,$(if $(Q35),$(Q35:q35-%=qwen3.5-%)-q4_k_m,$(if $(Q34),qwen3-4b-q4_k_m,$(if $(MC),mini$(MC)-q4_k_m,$(if $(LFM),lfm3-1.7b$(if $(LMTP),-mtp-v2.2)-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0)))))).asmbin
+FILE    := models/$(if $(Q35Q8),qwen3.5-0.8b$(if $(MTP),-mtp)-q8_0,$(if $(Q35),$(Q35:q35-%=qwen3.5-%)-q4_k_m,$(if $(Q34),qwen3-4b-q4_k_m,$(if $(MC),mini$(MC)-q4_k_m,$(if $(LFM),lfm3-1.7b$(if $(LMTP),-mtp-v2.3)-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0)))))).asmbin
 export REFS := $(if $(CPM),$(CPM),$(if $(LFM),lfm3,$(if $(Q4K),1.7b)))
 # What the tests compare with, and the check of the 4-bit kernel: the oracle's
 # vectors for Q4_K rows, NumPy for LFM3's. Of the oracle's vectors LFM3's
@@ -442,16 +442,16 @@ LFM_GGUF := models/lfm3-1.7b-gguf/LFM3-1.7B-QAD-Q4_0.gguf
 LFM_SHA  := 43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452
 LFM_TERMS := $(dir $(LFM_GGUF))LICENSE
 LFM_TERMS_SHA := 4d28ca14dedc0b3d0fcc2b3339f0e79931faa33874f3d24f522183a8fc70068c
-# With MODEL=lfm3-mtp the file has our head after the model (D31): version 2.2
-# (D36) of its release on Hugging Face, the Hub's tag v2.2. It is fetched at
-# a fixed commit, where the same files lie in the folder v2.2.
+# With MODEL=lfm3-mtp the file has our head after the model (D31): version 2.3
+# (D36) of its release on Hugging Face, the Hub's tag v2.3, fetched at that
+# tag's commit.
 # The weights (0.3 GB) and the list of tokens go into the file; the vectors
 # are what tests/lfm3_head.py holds the engine's head to.
-HEAD_URL := https://huggingface.co/FyrbyAdditive/LFM3-1.7B-MTP-head/resolve/7e5a2beced192a3bb350ed2d7367e5f296ccfdfb/v2.2
-HEAD_DIR := models/lfm3-mtp-head-v2.2
-HEAD_SUMS := 8e9c5972999adee797f8c8681fc3da104cbaa6255ba748036c146e166b2deb1a head.safetensors \
+HEAD_URL := https://huggingface.co/FyrbyAdditive/LFM3-1.7B-MTP-head/resolve/a46947531a8882152ca0398a3cbb75d7b29bb54a
+HEAD_DIR := models/lfm3-mtp-head-v2.3
+HEAD_SUMS := 3c9aeebab5765ba37fc91c771217776448439c74ccfed42d0bc5b87d714f0e49 head.safetensors \
              037158b8776b8cde14ce07a983876a09559694c4ca5ee18aa719e83019216cb2 tokens.txt \
-             44e694fbf34ae7b2297bc2477f545cf056c24de1b195bf4bd71f92fa682beea2 vectors/MANIFEST.json \
+             23bece91360a5e43a631fd9c0ba6dd1c23cdfb98fff0f42af837dd167812e02e vectors/MANIFEST.json \
              53c6a3101ad667908d3f72733571a9efadb1283e35350794ed9957d4293fb2d8 vectors/h.f32 \
              52e83b59474088af0bb36902c7e493a884d3d445c937f3221ee1a4b07bf5ba02 vectors/tap-18.f32 \
              f7ffe71dd8008158ef7413d2cb49fc8f998b55e8af0ff72c84c394af641e044c vectors/tap-22.f32
@@ -533,7 +533,7 @@ model:
 	python3 tools/cpm5_export.py $(CPM_GGUF) $(FILE) $(NG_TABLE)
 	@echo "$(FILE_SHA)  $(FILE)" | sha256sum -c -
 else ifneq ($(LFM),)
-FILE_SHA := $(if $(LMTP),916d019dd06f18d70b687214e85fd8d280baa49b40167a69b1f8dae689f3b1d2,d536699c0803c136514478fd989f6d8b62806ba4d8c9bf21b246c752e6583771)
+FILE_SHA := $(if $(LMTP),4b0df0e7ae4f83fe0c1ea55efeb3f28e8a6f22fb355936cb7cc53d1268478fce,d536699c0803c136514478fd989f6d8b62806ba4d8c9bf21b246c752e6583771)
 model:
 	@mkdir -p $(dir $(LFM_GGUF))
 	@test -s $(LFM_GGUF) || { echo "fetching $(notdir $(LFM_GGUF))"; curl -L --fail -C - -o $(LFM_GGUF).part $(LFM_URL)/$(notdir $(LFM_GGUF)) \

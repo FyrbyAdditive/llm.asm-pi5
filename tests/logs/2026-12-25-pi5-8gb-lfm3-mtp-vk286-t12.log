@@ -1,0 +1,51 @@
+
+loader: send
+
+[hw.py: sent 34966 bytes, bootargs: threads=4]
+loader: ok
+
+[p8c.py: threads=4: READY (1, 4, 2048) after 14.3 s]
+
+[p8c.py: phase1-cache-64: prompt 33 tok in 296321463 ns, 64 generated in 2700596722 ns, reason 1]
+# L1, L2, L3 CPU Caches: Differences and Why Locality Matters
+
+## The Hierarchy
+
+| Level | Size | Speed | Location | Typical Latency |
+|-------|------|-------|----------|-----------------|
+| **L1** | Small (e.g., 32–128 KB
+
+[p8c.py: en-concise-64: prompt 23 tok in 218006759 ns, 64 generated in 3132972222 ns, reason 1]
+The CPU cache is a small, fast memory located close to the processor that stores frequently accessed data (like instructions and variables) to reduce the need to fetch it from slower main memory. When the CPU needs a piece of data, it first checks the cache; if it’s not there, it retrieves it from main memory
+
+[p8c.py: ru-utf8-64: prompt 33 tok in 295556297 ns, 64 generated in 3114501759 ns, reason 1]
+Стек вызовов — это линейная структура данных, где каждая функция сохраняет свои локальные переменные и состояние на стеке, и при возврате из функции данные «выталкиваются» обратно в предыдущую функцию, освоб
+
+[p8c.py: logic-math-96: prompt 38 tok in 343426130 ns, 60 generated in 1831655481 ns, reason 0]
+Alice starts with 3 apples.  
+Bob gives her 4 more, so she now has \(3 + 4 = 7\) apples.  
+She then eats 2 apples, leaving her with \(7 - 2 = 5\) apples.  
+
+**Answer:** 5 apples.
+
+[p8c.py: think-mode-192: prompt 18 tok in 186315685 ns, 192 generated in 6128923574 ns, reason 1]
+We need to compute 17 * 23. That's straightforward multiplication. 17 * 23 = 17 * (20 + 3) = 17*20 + 17*3 = 340 + 51 = 391. Alternatively, 23*17 = 23*10 + 23*7 = 230 + 161 = 391. So answer is 391.
+
+Thus final answer: \boxed{391}.</think>To find the product of 17 and 23, we can use the distributive property of multiplication:
+
+\[
+17 \times 23 = 17 \times (20 + 3) = (17 \times 20) + (17 \times 3)
+\]
+
+Calculate each term:
+
+- \(17 \times 20 = 340\)
+- \(17 \times 3 = 51\)
+
+Add the results:
+
+\[
+340 + 51 = 391
+\]
+
+Thus, \(17 \

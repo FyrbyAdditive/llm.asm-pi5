@@ -3,7 +3,7 @@
 // image for LFM3-1.7B (MODEL=lfm3; docs/DESIGN.md, D22), in the place of
 // engine/transformer.s, with the same exports; and, assembled with LFM3_MTP,
 // in the image for that model with our head for multi-token prediction
-// (MODEL=lfm3-mtp; D31, and D36 for the head's version 2.2), on an .asmbin
+// (MODEL=lfm3-mtp; D31, and D36 for the head's version 2.3), on an .asmbin
 // v15 model.
 //
 // Exported (AAPCS64):
@@ -77,7 +77,7 @@
 // table's head, unless it comes at the position the last one came at, which
 // is how a turn begins again. Nothing is copied.
 //
-// The head (LFM3_MTP; its version 2.2) is in the file after the rotations
+// The head (LFM3_MTP; its version 2.3) is in the file after the rotations
 // (tools/lfm3_export.py has its parts). It guesses from one position: the
 // newest token of the conversation, the model's streams at the row that
 // token was picked from (after the final norm, CTX_HP, and after layers
@@ -122,7 +122,7 @@
 // compiled llama.cpp's loop for the oracle's build (r_u). The head is this
 // project's own, trained on LFM3's streams, and so a derivative of that
 // model under its licence: what it computes is written from its release's
-// card (FyrbyAdditive/LFM3-1.7B-MTP-head on Hugging Face, the tag v2.2),
+// card (FyrbyAdditive/LFM3-1.7B-MTP-head on Hugging Face, the tag v2.3),
 // its 4-bit rows are rounded as llama.cpp's quantize_row_q4_0_ref rounds (in
 // tools/lfm3_export.py), and h_q8 is llama.cpp's quantize_row_q8_0 as
 // engine/lfm3mm.s has it. See NOTICE.
