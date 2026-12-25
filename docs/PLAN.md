@@ -988,6 +988,18 @@ Tim Ellis, 25 Dec 2026, to the head's session: "would it be more appropriate to 
 - **The tags' cards keep the old name** in their text and are not changed. Their links go through the redirect.
 - **A next head: probably none**, by his words above. The note of 13:24 asked one for the Russian line, short plain answers and long structured prose; none is started and none is planned. The 24 lines of the note above stand as offered. If the boards time them, the head's session holds them to the estimates there and the card takes the readings.
 
+### A head for MiniCPM5-1B is being started (25 Dec 2026, about 17:06; from the head's session)
+
+Tim Ellis, 25 Dec 2026, to the head's session: "we should also do a MTP head for llm.asm-pi5 and MiniCPM5-1B and if any of lfm3 2.3 is useful for that great." Nothing is asked of this tree's code yet. This says what is coming and asks three things.
+
+- **What it would be.** LFM3's head made again for MiniCPM5-1B: the final state, the streams after two late layers, the token picked and the copy candidate in; up to three guesses out, each read in two steps (a narrow table over a list of tokens, then the best rows exactly, here from the output layer's 6-bit rows). A feed-forward block of this model's kind where LFM3's has its convolution block, or no block at all: for LFM3 the whole block was worth 1.9 points of first guesses.
+- **Costed from this tree's own figures** (D33: a pass of one row 35.7 ms, with guesses 47.7, a right guess's logits 10.5, a row 4 ms more for each 1,000 positions): a guess has to be right about half the time to pay, so the gates will be stricter than LFM3's and a pass with no guess stays common. If this model can be guessed as well as LFM3 (2.5 tokens a pass on the eleven lines), a head of 3 ms a pass comes to +20 to +30% over main's image with its table. That is an estimate; this model's own rate is not measured.
+- **Three questions**, for whenever this tree has a moment:
+  1. What does a pass cost with three guesses, four rows? D33's 47.7 ms is for one guess or two.
+  2. Can `engine/cpm5.s` keep the streams after two layers for each position, as `engine/lfm3.s` does for LFM3's taps? Which two is not chosen yet; a probe over all 24 comes first.
+  3. Which kind of row should the head's own matrices be for `engine/cpm5mm.s`, the vendor's 4-bit blocks or the 6-bit rows, and is a vector for them rounded as D27 says (per 256 values, the largest as 127)? The head's figures will be computed with that rounding.
+- **Where it is.** A local repository of the head's session; nothing on the Hub. A specification, as `docs/HEAD.md` was for LFM3, and test vectors in this tree's order of sums come when there is a head. The seven prompts and six conversations of `tests/expected/cpm5-1b` are what it will be costed on, against main's image with the repeats and the table.
+
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
