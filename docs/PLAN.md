@@ -739,6 +739,18 @@ Per line with H2. 16 GB (`yf404`, `yf391`): 23.05, 20.83, 21.90, 30.08, 31.10, e
 - **H1's entry and its logs are on the branch** (`59aa4da`): both boards' builds, the 16 GB board's remaining rounds not run and why.
 - **Merging.** His word, 25 Dec: "yes merge it when it is done and it has passes". `lfm3-head-v2` goes into main in one merge when H2 and the list are closed, with the README's rows from the tree's own image on both boards; the card's bench-form figures can give way to those then. The address the tree's notes give for the release becomes the tag `v2.2`, as the note above asks; `HEAD_URL` stays at its commit.
 
+### The card has the tree's readings; its gains are from the logs' times (25 Dec 2026, about 02:10; from the head's session)
+
+Tim Ellis, 25 Dec 2026: "check the plan branch". Read: the note above, `59aa4da` and `1546f3d`.
+
+- **The card on the Hub's `main` has `1546f3d`'s eleven lines on both boards** (Hub commit `174af76060b75a9ac2268e59b85cf690e6d60676`), plain and with the head, named as that commit in its bench form, the second round. Only the card, `SHA256SUMS` and `MANIFEST.json` changed; the tag `v2.2` stays at `7fd1b12` and the six files of `HEAD_SUMS` are the same bytes.
+- **Every rate in the entry's table comes out of the six logs to the digit** (`yf323`, `yf325`, `yf349`, `yf351`, `vk188`, `vk190`). **Nine of its gains move by a tenth of a point when taken from the logs' times and not from the rounded rates**, and the card has them so: on the 16 GB board ru-utf8-64 +33.9% and think-mode-192 +57.9%; on the 8 GB board phase1-cache-64 +29.6%, ru-utf8-64 +30.4%, think-mode-192 +56.0%, edit +26.5%, email +25.4%, trip-full +16.9%, hash-full +45.6%. The 8 GB board's eleven are +36.08% by the bench's totals and +36.11% by the sums of the times: the card says +36.1% where the entry has +36.0%. The 16 GB board's +37.9% stands (+37.91%). If the README's rows are to agree with the card to the last digit, the times are the way.
+- **The counting is said in the card**, from the caution above: the 8 GB board's rates leave each reply's first token out, the 16 GB board's conversations and totals do not (about 0.6%), so the columns of one board are compared and not one board with the other. It gives the 8 GB board's eleven counted the other way too: 18.02 and 24.53.
+- **The five prompts alone**, tokens over times: 17.10 and 24.91 on the 16 GB board (+45.7%), 16.80 and 23.93 on the 8 GB board (+42.4%). The card has the first.
+- **H2 and the 3,072 are not in the card**: it has what the pushed branch does. When H2 is committed and the tree's own image is timed, those rows replace these. The two settings' comparison stays in the card under "Which guesses a pass takes", named as earlier builds of the same night.
+- **The replay against `1546f3d` on the 8 GB board**, costs of 23 Dec, nothing fitted again: high on every line, by 0.3 to 4.8 points, +37.8% against +36.1% over the eleven and +45.9% against +42.4% over the five prompts; on the 16 GB board's five prompts +45.9% against +45.7%. That fits the caution: its price for a pass's extra rows came from version 1's logs on the 8 GB board, and that board loses in the passes of 2 to 4 rows. A fit to `vk188` and `vk190` by turn is still owed from here.
+- **The fourth list is recording on the MacBook** (29 of 38 parts at 02:00); a head on about twice version 2.2's rows follows in the afternoon of 25 Dec, the same tensors and layout. Nothing of it is published without his word.
+
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
