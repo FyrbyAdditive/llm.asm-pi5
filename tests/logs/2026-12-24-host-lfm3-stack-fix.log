@@ -1,0 +1,182 @@
+LFM3-1.7B with our head (D36): a pass's frame in .bss, the checks on the computer and the places on the stack, 24 Dec 2026.
+Each line is a make target; ok and fail count its checks.
+
+MODEL=lfm3-mtp:
+lfm3-mtp test ok=295 fail=0 EXIT 0
+lfm3-mtp test-qemu ok=20 fail=0 EXIT 0
+lfm3-mtp test-serial ok=11 fail=0 EXIT 0
+lfm3-mtp test-a76 ok=19 fail=0 EXIT 0
+
+The plain model:
+lfm3 test ok=286 fail=0 EXIT 0
+lfm3 test-qemu ok=20 fail=0 EXIT 0
+
+The images, bytes and crc32 (34388 before, 060b1764 and 45c6cc32):
+lfm3-mtp BOARD=rpi5: 34436 5c27262e
+lfm3-mtp BOARD=rpi5 RAM=8: 34436 5354c95c
+
+Every other image, built from main (5232a82) and from this tree, crc32 and bytes: 361 the same, none different (the list is in
+2026-12-24-host-lfm3-head-v2.2.log, and is that one line for line).
+
+# The stack pointer on each core and the context's words in the three LFM3 images, under QEMU (KVM, 4 cores), read with gdb's
+# hardware breakpoints: 24 Dec 2026. Images: the plain one (MODEL=lfm3), version 1's (lfm3-mtp at 356c3fd's branch) and
+# version 2.1's at 5480d79, each built for QEMU's virt board; one prompt as a boot argument, 60 stops at the routine named.
+# A count, the routine, gdb's thread (1 is the calling core), sp at the routine's entry, sp mod 64. each_range's frame begins
+# 544 bytes under its entry in the plain image and 576 in the two others: mod 64, 32 less and the same.
+== plain: each_range
+     15 each_range thread 4 sp 40261000 sp%64 0
+     15 each_range thread 3 sp 40251000 sp%64 0
+     15 each_range thread 2 sp 40241000 sp%64 0
+     15 each_range thread 1 sp 40230e50 sp%64 16
+      1 forward_n thread 1 sp 40230f40 sp%64 0 x3 2
+== plain: matmul4_range
+     21 matmul4_range thread 3 sp 40250fa0 sp%64 32
+     13 matmul4_range thread 2 sp 40240fa0 sp%64 32
+      9 matmul4_range thread 4 sp 40260fa0 sp%64 32
+      9 matmul4_range thread 1 sp 40230e30 sp%64 48
+      2 matmul4_range thread 4 sp 40261000 sp%64 0
+      2 matmul4_range thread 3 sp 40251000 sp%64 0
+      2 matmul4_range thread 2 sp 40241000 sp%64 0
+      2 matmul4_range thread 1 sp 40230e90 sp%64 16
+      1 forward_n thread 1 sp 40230f40 sp%64 0 x3 2
+== version-1: each_range
+     15 each_range thread 4 sp 40261000 sp%64 0
+     15 each_range thread 3 sp 40251000 sp%64 0
+     15 each_range thread 2 sp 40241000 sp%64 0
+     15 each_range thread 1 sp 40230e20 sp%64 32
+      1 forward_n thread 1 sp 40230f40 sp%64 0 x3 2
+== version-1: matmul4_range
+     16 matmul4_range thread 1 sp 40230e00 sp%64 0
+     15 matmul4_range thread 4 sp 40260fa0 sp%64 32
+     11 matmul4_range thread 3 sp 40250fa0 sp%64 32
+     10 matmul4_range thread 2 sp 40240fa0 sp%64 32
+      2 matmul4_range thread 4 sp 40261000 sp%64 0
+      2 matmul4_range thread 3 sp 40251000 sp%64 0
+      2 matmul4_range thread 2 sp 40241000 sp%64 0
+      2 matmul4_range thread 1 sp 40230e60 sp%64 32
+      1 forward_n thread 1 sp 40230f40 sp%64 0 x3 2
+== version-2.1: each_range
+     15 each_range thread 4 sp 40261000 sp%64 0
+     15 each_range thread 3 sp 40251000 sp%64 0
+     15 each_range thread 2 sp 40241000 sp%64 0
+     15 each_range thread 1 sp 40230e00 sp%64 0
+      1 forward_n thread 1 sp 40230f40 sp%64 0 x3 2
+== version-2.1: matmul4_range
+     25 matmul4_range thread 1 sp 40230de0 sp%64 32
+     11 matmul4_range thread 2 sp 40240fa0 sp%64 32
+     10 matmul4_range thread 3 sp 40250fa0 sp%64 32
+      6 matmul4_range thread 4 sp 40260fa0 sp%64 32
+      2 matmul4_range thread 4 sp 40261000 sp%64 0
+      2 matmul4_range thread 3 sp 40251000 sp%64 0
+      2 matmul4_range thread 2 sp 40241000 sp%64 0
+      2 matmul4_range thread 1 sp 40230e40 sp%64 0
+      1 forward_n thread 1 sp 40230f40 sp%64 0 x3 2
+== the context's words at forward_n's first call: index, offset, plain, version 1, version 2.1
+  0    0              800               800               800
+  1    8             1e00              1e00              1e00
+  2   16               18                18                18
+  3   24               10                10                10
+  4   32                4                 4                 4
+  5   40               80                80                80
+  6   48            1f400             1f400             1f400
+  7   56              800               800               800
+  8   64              800               800               800
+  9   72              200               200               200
+ 10   80            1e7e4             1e7e4             1e7e4
+ 11   88            1e7df             1e7df             1e7df
+ 12   96 497424003727c5ac  497424003727c5ac  497424003727c5ac
+ 13  104                0                 0                 0
+ 14  112         480000c0          480000c0          480000c0
+ 15  120         480004c0          480004c0          480004c0
+ 16  128         4807d500          4807d500          4807d500
+ 17  136         48149940          48149940          48149940
+ 18  144         48a53b40          48a53b40          48a53b40
+ 19  152         595e7b40          595e7b40          595e7b40
+ 20  160         8a9f2540          8a9f2540          8a9f2540
+ 21  168         8b300d00          8fd00d00          8df00d00
+ 22  176         8b302d00          8fd02d00          8df02d00
+ 23  184         8b304d00          8fd04d00          8df04d00
+ 24  192         8b306d00          8fd06d00          8df06d00
+ 25  200         8b307500          8fd07500          8df07500
+ 26  208         8b30ad00          8fd0ad00          8df0ad00
+ 27  216         8b300d00          8fd00d00          8df00d00
+ 28  224         8b30cd00          8fd0cd00          8df0cd00
+ 29  232         8b314500          8fd14500          8df14500
+ 30  240         8b810d00          90210d00          8e410d00
+ 31  248         8b88dd00          9028dd00          8e48dd00
+ 32  256                0                 0                 0
+ 33  264         8a9f4540          8a9f4540          8a9f4540
+ 34  272                0                 0                 0
+ 35  280         8b90ad00          9030ad00          8e50ad00
+ 36  288         8b912d00          90312d00          8e512d00
+ 37  296         8b91ad00          9031ad00          8e51ad00
+ 38  304         8b91cd40          9031cd40          8e51cd40
+ 39  312         8e91cd40          9331cd40          9151cd40
+ 40  320            1b000             1b000             1b000
+ 41  328         8adf4540          8adf4540          8adf4540
+ 42  336                0                 0                 0
+ 43  344         48949940          48949940          48949940
+ 44  352         48953b40          48953b40          48953b40
+ 45  360         9191cd40          9631cd40          9451cd40
+ 46  368                0                 0                 0
+ 47  376                0                 0                 0
+ 48  384                0                 0                 0
+ 49  392  706050403020100   706050403020100   706050403020100
+ 50  400  f0e0d0c0b0a0908   f0e0d0c0b0a0908   f0e0d0c0b0a0908
+ 51  408     151413121110      151413121110      151413121110
+ 52  416                0                 0                 0
+ 53  424                0          8b214580          8b214580
+ 54  432                           96794d40          94968d40
+ 55  440                                  0          9496ad40
+ 56  448                           96796d40          94a2ad40
+ 57  456                           96813d40                 0
+
+# The matmul's job (matmul4_range) by the rows of the pass it is under, the same way, one prompt of 18 rows and a reply of 4
+# tokens: the image with the head as committed before the change (version 2.2's file), and with the change (forward_n's
+# fields in .bss, 128 bytes on the stack; a pass of 4 rows or fewer has its matmuls' jobs 80 bytes deeper). A count,
+# the rows of the pass, gdb's thread (1 is the calling core), sp at the routine's entry, sp mod 64. A stop or two at a
+# pass's edge is counted under the pass before.
+== with the head, before the change: matmul4_range
+      2 forward_n rows 1 sp 40230f40
+      1 forward_n rows 18 sp 40230f40
+      1 forward_n rows 4 sp 40230f40
+     16 job rows 1 thread 1 sp 40230e40 sp%64 0
+     17 job rows 1 thread 4 sp 40261000 sp%64 0
+      1 job rows 1 thread 1 sp 40230e30 sp%64 48
+      1 job rows 18 thread 1 sp 40230e30 sp%64 48
+   5520 job rows 18 thread 1 sp 40230de0 sp%64 32
+   5520 job rows 18 thread 2 sp 40240fa0 sp%64 32
+   5520 job rows 18 thread 3 sp 40250fa0 sp%64 32
+   5520 job rows 18 thread 4 sp 40260fa0 sp%64 32
+     70 job rows 18 thread 2 sp 40241000 sp%64 0
+     70 job rows 18 thread 3 sp 40251000 sp%64 0
+     72 job rows 18 thread 1 sp 40230e40 sp%64 0
+     73 job rows 18 thread 4 sp 40261000 sp%64 0
+     72 job rows 4 thread 1 sp 40230e40 sp%64 0
+     72 job rows 4 thread 2 sp 40241000 sp%64 0
+     72 job rows 4 thread 4 sp 40261000 sp%64 0
+   7680 job rows 4 thread 1 sp 40230de0 sp%64 32
+   7680 job rows 4 thread 2 sp 40240fa0 sp%64 32
+   7680 job rows 4 thread 4 sp 40260fa0 sp%64 32
+== with the head, with the change: matmul4_range
+      2 forward_n rows 1 sp 40230f40
+      1 forward_n rows 18 sp 40230f40
+      1 forward_n rows 4 sp 40230f40
+     16 job rows 1 thread 1 sp 40230e40 sp%64 0
+     17 job rows 1 thread 3 sp 40251000 sp%64 0
+      1 job rows 1 thread 1 sp 40230e30 sp%64 48
+      2 job rows 18 thread 1 sp 40230e40 sp%64 0
+   5520 job rows 18 thread 2 sp 40240fa0 sp%64 32
+   5520 job rows 18 thread 3 sp 40250fa0 sp%64 32
+   5520 job rows 18 thread 4 sp 40260fa0 sp%64 32
+   5521 job rows 18 thread 1 sp 40230e30 sp%64 48
+     70 job rows 18 thread 1 sp 40230e90 sp%64 16
+     70 job rows 18 thread 2 sp 40241000 sp%64 0
+     70 job rows 18 thread 4 sp 40261000 sp%64 0
+     73 job rows 18 thread 3 sp 40251000 sp%64 0
+     72 job rows 4 thread 1 sp 40230e40 sp%64 0
+     72 job rows 4 thread 2 sp 40241000 sp%64 0
+     72 job rows 4 thread 3 sp 40251000 sp%64 0
+   7680 job rows 4 thread 1 sp 40230de0 sp%64 32
+   7680 job rows 4 thread 2 sp 40240fa0 sp%64 32
+   7680 job rows 4 thread 3 sp 40250fa0 sp%64 32

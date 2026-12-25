@@ -642,10 +642,10 @@ fn generate
         ldr     w12, [x11, x21, lsl #2]
         cmp     w12, w23
         b.eq    23f                             // then its row is this token's
-        .ifdef  Q35_MTP
+        .ifdef  MTP
 20:     str     w23, [x11, x21, lsl #2]         // a pass: the token, and when the
         ldr     s0, [x29, #F_TEMP]              // pick is greedy the head's guesses
-        fcmp    s0, #0.0                        // after it (engine/q35.s, head_n),
+        fcmp    s0, #0.0                        // after it (the engine's head_n),
         cset    x2, le                          // which first takes the rows of
         mov     x0, x21                         // the last pass that the picks
         mov     x1, #1                          // agreed to; after the prompt, one
@@ -703,7 +703,7 @@ fn generate
         add     x21, x21, #1
         b       12b
 13:
-        .ifdef  Q35_MTP
+        .ifdef  MTP
         ldr     w9, [x29, #F_PASS]              // the head's rows for what the picks
         ldr     x10, [x19, #CTX_MAX_SEQ]        // agreed to of the last pass, and its
         cmp     w9, #0                          // stream kept for the token after
@@ -1042,7 +1042,11 @@ s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v8 MiniCPM5 model\n"
         .endif
         .else
         .ifdef  TOK_BOS
+        .ifdef  LFM3_MTP
+s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v15 LFM3 model with the head\n"
+        .else
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v7 LFM3 model\n"
+        .endif
         .else
         .ifdef  Q3_4B
 s_bad_model:    .asciz  "\nfatal: not a complete .asmbin v11 Qwen3-4B model\n"

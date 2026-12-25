@@ -89,6 +89,17 @@ What is on the card, and whose it is
                          project's tools/lfm3_export.py: the same weights,
                          every one, laid out for this program, with a table
                          added that the program would otherwise compute.
+                         If the card was made for the program with the head
+                         (MODEL=lfm3-mtp; "model :" then reads 1116 MiB),
+                         the file also has, after the model, a head that
+                         guesses the next tokens: made by this project by
+                         training on LFM3-1.7B, begun in part from copies of
+                         the model's last layer, its numbers rounded to 4
+                         bits.
+                         As this project reads the licence the head is a
+                         Derivative Work of LFM3-1.7B, under the same
+                         licence. It changes how fast a reply is written
+                         and no word of it.
   MODEL-LICENSE.txt      the LFM Open License v1.0, as Liquid AI publishes
                          it. It covers model.asmbin and goes with every copy
                          of it.

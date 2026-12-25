@@ -60,8 +60,14 @@
         .endif                                  // version 13: engine/ngram.s)
         .equ    ASMBIN_FLAGS, 207
         .else
+        .ifdef  LFM3_MTP                        // (or with our head after it, D31: a head
+        .equ    ASMBIN_VERSION, 15              // of our own (2048), and a u32, its place
+        .equ    ASMBIN_FLAGS, 2127              // in 64s. Version 15 has the head's
+        .equ    HDR_OFF_HEAD, 120               // version 2, D36; 12 had its first)
+        .else
         .equ    ASMBIN_VERSION, 7               // its own layers, 4-bit rows with a scale
         .equ    ASMBIN_FLAGS, 79                // per 32 (64), tools/lfm3_export.py
+        .endif
         .endif
         .endif
         .endif
@@ -292,7 +298,58 @@
         .else                                   // LFM3's convolutions (engine/lfm3.s):
         .equ    CTX_RMAP, 392                   // a byte each: the places of the TAPS - 1 positions
         .equ    CTX_TPOS, 416                   // before the turn, then of the turn's RING; and
+        .ifdef  LFM3_MTP                        // the turn's first position
+        .equ    CTX_HEAD, 424                   // our head (D31, D36): its vectors in the file,
+                                                // after its list of tokens
+        .equ    CTX_HP, 432                     // [dim]: the stream after the final norm that the
+                                                // last logits were of
+        .equ    CTX_TAPS, 440                   // [BATCH][2][dim]: each row's stream after layers
+                                                // TAP_A and TAP_B, of the last pass that logits
+                                                // were wanted of
+        .equ    CTX_HK, 448                     // what a guess is read from (HK_ below)
+        .equ    CTX_HTAP, 456                   // the two of CTX_TAPS for the row the last logits
+                                                // were of
+        .ifdef  OUTN
+        .equ    CTX_LOG0, 464                   // [OUT_ROWS][vocab]: the logits of each row of a
+                                                // decoded token's pass; CTX_LOGITS is one of them
+        .equ    CTX_OUTN, 472                   // how many of the last pass's rows have had the
+                                                // output layer's first stage (outs, engine/lfm3.s)
+        .equ    CTX_SIZE, 480
+        .else
+        .equ    CTX_SIZE, 464
+        .endif
+        .equ    GUESSES, 3                      // tokens the head guesses after a decoded one, at
+        .equ    KEEP, GUESSES + 1               // most; a pass's rows are the token and its guesses
+        .ifdef  OUTN
+        .equ    OUT_ROWS, KEEP                  // the rows that have that stage together
+        .endif
+        .equ    HEAD_ROWS, 32768                // the tokens the file lists, which the head's narrow
+        .equ    HEAD_RANK, 256                  // table scores, a row of so many weights each
+        .equ    HEAD_KEPT, 64                   // of them the rows of the output layer a guess reads:
+                                                // the ones scored highest
+        .equ    HEAD_SLOTS, HEAD_KEPT + 2       // and the copy candidate's, and "none of the listed"
+        .equ    HEAD_FFN, 2560                  // the feed-forward width of the head's block
+        .equ    HEAD_MID, 1024                  // the width of a later guess's two matrices
+        .equ    TAP_A, 18                       // the layers whose streams the head takes
+        .equ    TAP_B, 22
+        .equ    RUN_MAX, 8                      // the longest run the copy candidate's scan counts
+        .equ    SHARE_FIRST, 30                 // a guess is sent where its share of the softmax over
+        .equ    SHARE_NEXT, 10                  // what was read is so many hundredths: a pass's
+                                                // first, and those after it
+        .equ    HK_TOK, 8                       // CTX_HK: u32 how many were read; from here their
+        .equ    HK_VAL, HK_TOK + HEAD_SLOTS * 4 // tokens, a u32 each (-1: none of the listed); from
+        .equ    HK_SIZE, HK_VAL + HEAD_SLOTS * 4        // here their logits
+        .equ    HV_CNORM, 2                     // the head's vectors [dim], counted from CTX_HEAD:
+        .equ    HV_TAP, 9                       // enorm, hnorm, a candidate's norm for each of the 7
+        .equ    HV_LAST, 11                     // classes of a run's length, the two layers'
+        .equ    HV_OTHER, 12                    // streams' norms, the head's last norm, "none of
+        .equ    HV_CGATE, 13                    // the listed", a candidate's gate for each class;
+        .equ    HV_BIAS, 20                     // then 7 floats, its bias for each
+        .equ    HD_POST, 9                      // a later guess's: enorm, hnorm, the 7, and the
+        .equ    HD_END, 10                      // norm of what it adds
+        .else
         .equ    CTX_SIZE, 424                   // the turn's first position
+        .endif
         .endif
         .endif
         .else

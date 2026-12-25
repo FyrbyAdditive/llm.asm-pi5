@@ -584,12 +584,44 @@ h_out2:                                         // a0 rows, a1 gain, a2 x, a3 N,
         mov     x2, #1
         mov     x3, #0
         call    head2_rows
+        .ifdef  OUT_ROWS                        // a6: which row of a pass the vector is, a7:
+        ldr     x23, [x19, #A4]                 // the pass's rows; the other rows are the
+        adrl    x9, h2x                         // vector's negative
+        buf     x10, A2
+        mov     x11, #0
+10:     ldr     s0, [x10, x11, lsl #2]
+        fneg    s0, s0
+        str     s0, [x9, x11, lsl #2]
+        add     x11, x11, #1
+        cmp     x11, x23
+        b.lo    10b
+        mov     x22, #0
+11:     adrl    x0, h2x
+        buf     x1, A2
+        ldr     x9, [x19, #A6]
+        cmp     x22, x9
+        csel    x0, x1, x0, eq
+        ldr     x1, [x19, #A4]
+        call    out_quant
+        mov     x0, x22
+        call    head2_prep
+        add     x22, x22, #1
+        ldr     x9, [x19, #A6 + 8]
+        cmp     x22, x9
+        b.lo    11b
+        buf     x0, A2                          // (what the listed rows are read with)
+        ldr     x1, [x19, #A4]
+        call    out_quant
+        mov     x22, #0
+1:      adrl    x0, h2o
+        .else
         buf     x0, A2
         ldr     x1, [x19, #A4]
         call    out_quant
         call    head2_prep
         mov     x22, #0
 1:      buf     x0, OUT_OFF
+        .endif
         ldr     x9, [x19, #A3]
         lsr     x9, x9, #2                      // fours of rows, in a5 shares
         ldr     x10, [x19, #A5]
@@ -605,6 +637,21 @@ h_out2:                                         // a0 rows, a1 gain, a2 x, a3 N,
         ldr     x9, [x19, #A5]
         cmp     x22, x9
         b.lo    1b
+        .ifdef  OUT_ROWS                        // the row's own out, where the record's is
+        adrl    x9, h2o
+        ldr     x10, [x19, #A3]
+        ldr     x11, [x19, #A6]
+        mul     x11, x11, x10
+        add     x9, x9, x11, lsl #2
+        buf     x12, OUT_OFF
+        mov     x11, #0
+12:     ldr     w13, [x9, x11, lsl #2]
+        str     w13, [x12, x11, lsl #2]
+        add     x11, x11, #1
+        cmp     x11, x10
+        b.lo    12b
+        ldr     x1, [x19, #A6]
+        .endif
         buf     x0, OUT_OFF
         call    head2_scan
         mov     x22, x0
@@ -627,6 +674,10 @@ h_out2:                                         // a0 rows, a1 gain, a2 x, a3 N,
         add     x9, x9, x10, lsl #2
         str     w22, [x9, #4]
         adrl    x10, g_h2l
+        .ifdef  OUT_ROWS
+        ldr     x11, [x19, #A6]
+        add     x10, x10, x11, lsl #9
+        .endif
         ldr     s0, [x10]
         mov     x11, #1
 3:      ldr     s1, [x10, #64]!
@@ -970,6 +1021,10 @@ ops:
 inbuf:  .space  IN_MAX
 spare:  .space  16384
 h2mem:  .space  32 << 20                        // head2_init's memory
+        .ifdef  OUT_ROWS
+h2x:    .space  4 * 4096                        // a vector's negative
+h2o:    .space  OUT_ROWS * 4 * 4096             // a pass's rows' out
+        .endif
         .ifdef  LFM3
         .global g_ctx
 g_ctx:  .space  CTX_SIZE                        // what out_range and attn_range read of it
