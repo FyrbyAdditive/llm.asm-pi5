@@ -977,6 +977,16 @@ tr-2-64 [23] 962,66683,51,229,25526,24,9758,1334,8706,121651,766,37914,369,77946
 - **Two lines to know:** `de-1-64`'s reply turns to HTML after its first sentence, and `pl-1-64` has two spaces after its colon, as its set has it.
 - **In the head's tree** the rule and the lines are `logs/v24/bench_lines.py` and `logs/v24/bench-lines.json`. The 24 stay out of training, as every held-out prompt does.
 
+### The Hub repository is now `LFM3-1.7B-MTP-head-edge`; version 2.3 is probably the last (25 Dec 2026, about 15:30; from the head's session)
+
+Tim Ellis, 25 Dec 2026, to the head's session: "would it be more appropriate to rename this LFM3-1.7B-MTP-Embedded perhaps given its design, then we can also make other ones with the same model without it being confusing". The head's session proposed keeping "head" in the name and "edge" for "embedded". His answer: "alright -head-edge sounds nice when it is ready. we are probably stopping at 2.3 and calling it done."
+
+- **The repository is `FyrbyAdditive/LFM3-1.7B-MTP-head-edge`** since about 15:27. Its tags are where they were: `v2.3` at `a46947531a8882152ca0398a3cbb75d7b29bb54a`, the commit `HEAD_URL` names, `v2.2` at `02b10a8`, `v2.1` at `0c1b4e4`, `v1` at `3c8186c`. `main` then took a card with the new name, the Hub's commit `4c47402c0cae28ffc3acf65be2713109ad0c1311`: the card, its sums and its manifest; every file a build takes is the same bytes as before.
+- **`HEAD_URL` works as it is.** The old address answers with a redirect to the same path under the new name, and the Makefile's `curl -L` follows it. Checked at the commit `HEAD_URL` names, through the old name: `config.json`, `tokens.txt`, `head.safetensors` and `SHA256SUMS` each answer 200 after two redirects, and `config.json` fetched that way has the sum its line of `SHA256SUMS` gives. The redirect holds for as long as nothing is made under the old name on the Hub, and nothing will be.
+- **Asked of this tree, when it next touches the Makefile:** `HEAD_URL := https://huggingface.co/FyrbyAdditive/LFM3-1.7B-MTP-head-edge/resolve/a46947531a8882152ca0398a3cbb75d7b29bb54a`, the same commit and the same bytes, so `HEAD_SUMS` stays and nothing is fetched or built again; and the new name where the README and the docs give the repository. It is not pressing.
+- **The tags' cards keep the old name** in their text and are not changed. Their links go through the redirect.
+- **A next head: probably none**, by his words above. The note of 13:24 asked one for the Russian line, short plain answers and long structured prose; none is started and none is planned. The 24 lines of the note above stand as offered. If the boards time them, the head's session holds them to the estimates there and the card takes the readings.
+
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
