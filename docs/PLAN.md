@@ -857,7 +857,7 @@ Tim Ellis, 25 Dec 2026: "2.3 of the MTP head is on the hub in a branch. test it 
 | trip-full | 15.15 | 18.28 | 18.03 | 15.36 | 18.89 | 18.62 |
 | hash-full | 16.07 | 24.98 | 25.36 | 16.33 | 25.91 | 26.25 |
 
-- **Three lines are lower than 2.2's, on both boards, in every round:** the Russian one by 5.5 to 6.3%, the concise answer by 0.7 to 1.1%, the trip plan by 1.4 to 1.6%. The estimate had the first two lower and the trip plan a little higher (+19.8% from +19.5%): on the boards it is lower. Every line is above the plain image's.
+- **Three lines are lower than 2.2's, on both boards, in every round:** the Russian one by 5.5 to 6.2%, the concise answer by 0.7 to 1.1%, the trip plan by 1.4 to 1.6%. The estimate had the first two lower and the trip plan a little higher (+19.8% from +19.5%): on the boards it is lower. Every line is above the plain image's.
 - **On the computer**, the five parity prompts' 444 tokens: 450 guesses sent and 248 the token that came, 196 passes; 2.2 had 464, 245 and 199.
 - **His word:** asked whether the three slower lines are accepted so that 2.3 replaces 2.2 for a merge, he said: "we accept 2.3 for a merge". And: "hub will promote 2.3 to current also". `HEAD_URL` stays pinned at the Hub's commit `a4694753`, so the tree does not move when the Hub's `main` does.
 - **The README's rows with 2.3**, the tree's own image, the first parity prompt, the third of three runs, no display, throttled word not read: 8 GB 111.37 and 23.33 tok/s (22.48 with 2.2; plain 111.70 and 16.44); 16 GB 111.60 and 24.03 (23.13 with 2.2; plain 111.98 and 16.58). Logs `vk284` to `vk286` and `yf435` to `yf437`; the sitting's are `vk278` to `vk283` and `yf420` to `yf429`, `yf433`, `yf434`. They come to main with the merge.
