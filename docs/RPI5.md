@@ -6027,3 +6027,17 @@ With three cores a prompt reads 2 ms longer on that board: 1.340 s for the five 
 
 *Not done.* The tree's own image over the eleven lines: those figures are the bench's builds'. A start from a card without the loader, and a display.
 
+**Started from the card on the 8 GB board: LFM3 with our head, and Qwen3.5-0.8B (25 Dec 2026).** Two images the README had as run through the development loader only. Tim Ellis put the card in the computer for it: "so you can test something that has not been booted from the card from the list".
+
+*How.* The tree's `RAM=8` card image as `kernel_2712.img` and its model's file as `model.asmbin` on the bench's card, copied by hand, the card's `config.txt` and `cmdline.txt` (`threads=4`) as the tree ships them; the files that were there kept under other names. The boot loader started the image; no development loader, no display. At the console: `/bench`, `/clear`, the README's first prompt, `/clear`, `/bench`. No tokens are printed in this form, so a reply is held to the text the same image wrote through the loader.
+
+*LFM3 with our head* (`MODEL=lfm3-mtp`, 34,740 bytes, crc32 `d5f2537d`, the model's file with version 2.2 of the head; `tests/logs/2026-12-25-pi5-8gb-lfm3-mtp-c1-card.log`). The banner: 4 cores, 2900 MHz, arena 1119 MiB, model 1116 MiB. The first prompt: 33 tokens in 296.21 ms, 111.41 tok/s, where the loader's run of that morning has 111.37; its reply's first 222 characters are that run's whole reply of 64 tokens, and it runs on to 128 tokens at 23.30 tok/s. `/bench` twice, the same reply both times: 23 tokens at 105.47 and 105.51 tok/s, 101 tokens at 20.30 and 20.35.
+
+*Qwen3.5-0.8B* (`MODEL=q35-0.8b`, 36,264 bytes, crc32 `d91f078a`; `tests/logs/2026-12-25-pi5-8gb-q35-0.8b-c2-card.log`). The banner: 4 cores, 2900 MHz, arena 3201 MiB, model 510 MiB. The first prompt: 34 tokens in 187.72 ms, 181.12 tok/s, where the README's row has 181.28; its reply's first 240 characters are the whole 64-token reply of a loader's run (`tests/logs/2026-12-22-pi5-8gb-q35-0.8b-ws1-s808.log`), and it runs on to 128 tokens at 20.97 tok/s. `/bench` twice, the same reply both times: 25 tokens at 166.06 and 165.52 tok/s, 82 tokens at 19.86 and 19.86.
+
+*The stick's `model.asmbin`* on the 16 GB board was MiniCPM5-1B's file of version 8 and is now main's, version 13 (the old one kept as `cpm1v8.asmbin`). Main's `DISK=usb` image of that model (31,548 bytes, crc32 `970d0917`) through the loader, the five prompts, every token llama.cpp's (`tests/logs/2026-12-25-pi5-16gb-cpm5-1b-yf419-main.log`): the first prompt 197.68 and 28.94 tok/s, where the README's row has 197.85 and 28.95.
+
+*With it.* The README's "Before you rely on it": the two images start from a card on the 8 GB board.
+
+*Not done.* The throttled word was not read: this form has no status line. The same two on the 16 GB board from a card; Qwen3.5-2B and -4B, the images with Qwen3.5's head and the 8-bit ones from a card on either board; a display.
+
