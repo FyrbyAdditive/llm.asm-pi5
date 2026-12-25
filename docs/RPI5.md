@@ -5694,6 +5694,38 @@ A prompt is read slower with it in every pair: by 0.29% and 0.28% on the 1B, 0.2
 
 *The run that stopped the chain.* `yf65`, the conversations a second time with the change, failed on `maths`: after its second turn the log shows the console's prompt, an empty line and the prompt again, and then the driver's `/reboot`. The conversation's third line did not reach the image. The driver waited for a reply, timed out (the conversation is marked at 324.2 s), restarted the board and went on to the next. The two turns before it were llama.cpp's, as were edit and email earlier in the run, and maths-think, trip-full and hash-full passed after the restart. Whether the line was lost in the adapter, in the driver or at the image's console is not found, and the run was not made again; the chain that followed began with the 2B's four runs, which passed.
 
+**LFM3 on the 8 GB board: a pass of two to four vectors asks for a row's bytes 3,072 ahead, not 4,096 (25 Dec 2026; D24).** One constant of the `RAM=8` image; the 16 GB board's image does not change by a byte. Tim Ellis, 25 Dec 2026, of this constant, found while timing a branch: "is prefix distance separate and mergable or not? if so do it".
+
+*What it was.* A decoded token's matmuls ask for a row's bytes some way ahead (`PF4`, `engine/lfm3mm.s`): 3,072 on the 16 GB board and 4,096 on the 8 GB one, each timed on its board on 18 and 19 Dec with one vector a pass on two cores. A pass of two to four vectors, a token with the guesses the rule after a repeat sends, goes two rows at a time on three cores (`rows4d`) and took the same number, which had not been timed for it.
+
+*On the 8 GB board*, the bench's builds of the tree's code (a status line, the file's name on the card), `RAM=8` from the card, with 4,096 and with 3,072 for that pass, one after the other, twice round; no display, throttled word 0x0 at every reading, every reply llama.cpp's. The five prompts (`tests/logs/2026-12-25-pi5-8gb-lfm3-vk195-h1p.log`, `-vk196-h10p.log`, `-vk200-h1p.log`, `-vk201-h10p.log`): replies at 16.64 and 16.61 tok/s with 4,096, 16.64 and 16.64 with 3,072. The eleven lines, five prompts and six conversations, 3,854 decoded tokens (`-vk210-h1p.log`, `-vk211-h10p.log`, `-vk215-h1p.log`, `-vk216-h10p.log`), by the bench's totals: 215.1 s in both rounds with 4,096; 214.0 and 214.1 s with 3,072, 18.00 tok/s from 17.92. The five prompts' 145 tokens are read in 1.336 s in all four runs. Each line, decode tok/s, round 1 and round 2:
+
+| | 4,096 | 3,072 |
+|---|---|---|
+| phase1-cache-64 | 16.43, 16.42 | 16.44, 16.45 |
+| en-concise-64 | 15.81, 15.80 | 15.81, 15.81 |
+| ru-utf8-64 | 15.59, 15.59 | 15.59, 15.59 |
+| logic-math-96 | 16.74, 16.67 | 16.73, 16.74 |
+| think-mode-192 | 17.37, 17.32 | 17.38, 17.37 |
+| edit | 19.20, 19.20 | 19.30, 19.29 |
+| email | 18.77, 18.77 | 18.82, 18.82 |
+| maths | 18.31, 18.31 | 18.45, 18.41 |
+| maths-think | 18.12, 18.12 | 18.22, 18.23 |
+| trip-full | 15.15, 15.14 | 15.15, 15.16 |
+| hash-full | 16.05, 16.07 | 16.06, 16.07 |
+
+No line is lower than its own two rounds with 4,096 show: one line of round 1 reads 16.73 against 16.74, and that line's two rounds with 4,096 are 16.74 and 16.67.
+
+*The 16 GB board keeps 3,072*, which is its value already. The pass with 2,048, 2,560 and 4,096 was timed there with the image of the branch `lfm3-head-v2` (LFM3 with a head that guesses tokens, not in this tree), whose replies are mostly such passes; from the stick through the loader, the five prompts twice round, no display, throttled word 0x0, every reply llama.cpp's (`tests/logs/2026-12-25-pi5-16gb-lfm3-mtp-yf370-h9b.log`, `-yf372-h11a.log`, `-yf373-h11b.log`, `-yf374-h11c.log`, `-yf377-h9b.log`, `-yf379-h11a.log`, `-yf380-h11b.log`, `-yf381-h11c.log`). Decode ms for 444 tokens: 3,072: 17,796.9 and 17,821.1; 2,048: 18,073.5 and 18,107.9; 2,560: 17,715.9 and 17,765.6; 4,096: 18,031.3 and 18,015.5. 2,560 is 0.3 to 0.5% ahead in total with single prompts either way by 0.6%: not a gain to change a constant for.
+
+*The change.* `PF4D` in `engine/lfm3mm.s`, 3,072 on both boards, is what `rows4d` asks ahead; `PF4` is one vector's, as before. The `RAM=8` image is 32,104 bytes as it was (crc32 `08e46c3e`, from `e9e81dc6`): two instructions' numbers.
+
+*The README's row for LFM3 on the 8 GB board.* The tree's `RAM=8` image with the file's name on the card in place of its own and nothing else changed (32,104 bytes, crc32 `01fe3f19`), from the card through the loader, no display, restarted at the console between runs; this form has no status line, so the throttled word was not read in these runs. Three runs of the five prompts, each reply the text it has in the runs above (`tests/logs/2026-12-25-pi5-8gb-lfm3-vk271-t10p.log`, `-vk272-t10p.log`, `-vk273-t10p.log`); the first prompt is the README's: prompt 111.57, 111.54 and 111.70 tok/s, decode 16.45, 16.45 and 16.44. The row takes the last: prompt 111.70 tok/s, from 111.66; decode 16.44, from 16.42.
+
+*What holds it.* The constant is in the `RAM=8` build alone, which the computer does not run: the board's replies above are the check of it. On the computer (`tests/logs/2026-12-25-host-lfm3-rows4d-ahead.log`): `make MODEL=lfm3 test`, `test-qemu`, `test-serial` and `test-a76`, 286, 20, 11 and 14 checks, none failed, every token llama.cpp's. All 361 images of the list built from this tree and from main's: 349 are byte for byte main's, the 16 GB board's LFM3 images among them, and the 12 that differ are LFM3's built with `RAM=8`, each the size it was.
+
+*To come.* The image of `lfm3-head-v2` takes the same constant when that branch is merged: on the 8 GB board its eleven lines were 0.8% faster with it in one round and 1.0% in the other.
+
 **LFM3 with our own head for multi-token prediction: an image, on a branch (23 Dec 2026; D31).** Tim Ellis: "i think the head of lfm3 is a derivative. we should be able to use normal LFM3 or LFM3 MTP. remember that and add enginer support for LFM3 head in brandh now." The head was trained on the computer in a repository of its own (`lfm3-mtp-head`); this is the image that runs it, `MODEL=lfm3-mtp`, beside the plain one. The branch is `lfm3-mtp`, off `q35-mtp`; the tag `no-lfm3-mtp` is the commit before it. Nothing here ran on a board.
 
 *What it is.* Section 7 of `docs/DESIGN.md` ("LFM3 with our head") has it whole. The head is two blocks of the model's convolution layer's kind after a matrix that joins a token's embedding with the stream it was picked from. In the file its matrices are 4-bit rows and each block is laid out as a layer, so `engine/lfm3.s`'s loop runs them as layers 24 and 25 with the routines a layer has, and no kernel is new. `generate` sends a decoded token through the model with the head's guesses after it, three at most, each only where its logit leads by 1.25 (0.5 after the first), in the place of the two the plain image looks for in the conversation. The model in the file is the plain file's, and a guess stands only where the model's own pick is the same token: every reply is the plain image's.
