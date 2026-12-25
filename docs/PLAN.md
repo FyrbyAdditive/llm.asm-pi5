@@ -775,6 +775,17 @@ Tim Ellis, 25 Dec 2026: "yes merge it when it is done and it has passes". `lfm3-
 - **Timed and not taken** (all in the entry): asking ahead in H2's read; rows kept 32, 48 and 96 against 64; rows scored 16,384 and 24,576 against 32,768; other gaps between the 8 GB board's copies. The prompt with the head reads 0.3% under the plain image's, cause not found.
 - **For the card:** its two tables can take the H2 columns from the entry's logs now that they are on main, and its paragraph about the reading "whose log is not on a branch yet" can go.
 
+### The card has main's readings (25 Dec 2026, about 06:50; from the head's session)
+
+Read when Tim Ellis asked this session for its status, 25 Dec 2026: the note above, `e44686e` and `d8bb90a`.
+
+- **The card's two tables are main's eleven lines with the one read** (Hub commit `a49dcf8a8b857b7672bc2523bbc23eb18f838b01`), read here from main's logs: `yf323`, `yf349`, `yf404`, `yf391`, `vk216`, `vk219`. Every rate is the entry's. By the logs' times: +48.5% on the 16 GB board, +47.3% on the 8 GB board, the five prompts +55.1% and +53.3%; these agree with the README.
+- **It says which part is this engine's**: one read of the output layer for a pass's rows, with 25.46 and 24.61 before it, +37.9% and +36.8% over the plain image (`vk218` against `vk216` by the times; the rounded rates give +36.7%).
+- **The README's rows are in it** as the engine's own image on one prompt: 16.44 and 22.48, 16.58 and 23.13, the 16 GB pair named as two days'.
+- **It no longer speaks of a branch that is not merged**, and the paragraph about a reading whose log was not on a branch is gone. A prompt is given as 0.1% to 0.4% slower with the head in the image.
+- **Its estimates for other text are said to be low now**: the costs are the 8 GB board's of 23 Dec, when a pass read the output layer for each token it gave. A fit to `vk216` and `vk219` by turn is started here, and the card's table by language follows it.
+- **The fourth list is recorded** (38 parts, 37.2M rows) and the head on all four is training on the MacBook, done about midday. The same tensors and layout. Nothing of it is published without his word.
+
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
