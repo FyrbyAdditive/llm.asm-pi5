@@ -74,6 +74,8 @@
         .else                                   // fastest with (docs/RPI5.md, 18 and 19
         .equ    PF4, 3072                       // Dec 2026)
         .endif
+        .equ    PF4D, 3072                      // two to four vectors, two rows at a time:
+                                                // this far on either board (25 Dec 2026)
 
 // A batch, on the chunk open4 left on the stack. rows4x4 and rows4x1: out
 // x1 [r] for rows x3 <= r < x4 of the chunk, of which x3 is the first; K x2;
@@ -430,8 +432,8 @@ rows4d: sub     x6, x4, x3                      // rows to do
         mov     x17, sp
         movi    v0.2d, #0
         movi    v1.2d, #0
-2:      prfm    pldl2keep, [x12, #PF4]
-        prfm    pldl2keep, [x9, #PF4]
+2:      prfm    pldl2keep, [x12, #PF4D]
+        prfm    pldl2keep, [x9, #PF4D]
         ldr     d28, [x15], #8                  // four sub-blocks: 128 weights of
         ldr     d29, [x16], #8                  // each row
         ldr     q10, [x17]
