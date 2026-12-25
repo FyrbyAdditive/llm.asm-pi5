@@ -1011,6 +1011,14 @@ The first three steps of the head's plan are done on the head's side (a local re
 - **Why so little.** Main's image already has a free guess at 67% of dev's tokens (55% on this tree's lines), right 80% of the time (64%). Where it has none, the head's first guess is right 37 to 41% and needs about half to pay. And every right guess still pays 10.5 ms for its logits. Outside English and Chinese this model's replies repeat heavily (37% of dev's tokens sit in a repeated run of eight or more), which holds the baseline up.
 - **The earlier note's second and third questions** (two layers' streams kept per position; the kind of row for the head's matrices) can wait for Tim Ellis's word on whether the head goes on.
 
+### The MiniCPM5-1B head is stopped (25 Dec 2026, about 21:10; from the head's session)
+
+Tim Ellis, 25 Dec 2026, on hearing the probe's figures: "stop minicpm5-1b". There will be no head for MiniCPM5-1B, and the head's local repository for it is deleted; nothing of it was ever on the Hub.
+
+- **The three questions of the note of 17:06 are withdrawn.** Nothing is asked of this tree for a head: not the cost of a pass of four rows for a head's sake, not two layers' streams kept per position, not a kind of row for a head's matrices.
+- **What stays true for this tree without a head** is in the note of 19:40: the repeats rule's first guess is right under half the time when the repeated run is two tokens long, and a third guess from the rule pays only if a pass of four rows costs what a pass of three does. Whether either is worth this tree's time is this tree's to judge; they are estimates through a replay, not board readings.
+- **The figures behind those two points are gone with the repository.** If this tree wants them again it would have to replay its own recorded lines.
+
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
