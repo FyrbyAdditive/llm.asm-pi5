@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""LFM3's head for multi-token prediction, version 2.2 (engine/lfm3.s; docs/DESIGN.md, D31 and D36),
+"""LFM3's head for multi-token prediction, version 2.3 (engine/lfm3.s; docs/DESIGN.md, D31 and D36),
 on its release's test vectors.
 
 No oracle says what the head guesses: llama.cpp has no head for this model,
@@ -40,8 +40,8 @@ listed", each one's lead and its share.
                     llama.cpp sums another way), and the first guess is the
                     reference's wherever its lead is CLEAR or more.
 
-Usage: lfm3_head.py --run build/test-lfm3-mtp/run --model models/lfm3-1.7b-mtp-v2.2-q4_0.asmbin
-                    [--vectors models/lfm3-mtp-head-v2.2/vectors] [--threads 4]
+Usage: lfm3_head.py --run build/test-lfm3-mtp/run --model models/lfm3-1.7b-mtp-v2.3-q4_0.asmbin
+                    [--vectors models/lfm3-mtp-head-v2.3/vectors] [--threads 4]
                     [--prefix "qemu-aarch64 -cpu cortex-a76"] [--rows 60]
 
 --rows: so many of the positions and no more, spread over the runs.
@@ -327,7 +327,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
     ap.add_argument("--model", required=True)
-    ap.add_argument("--vectors", default=os.path.join(HERE, "..", "models", "lfm3-mtp-head-v2.2", "vectors"))
+    ap.add_argument("--vectors", default=os.path.join(HERE, "..", "models", "lfm3-mtp-head-v2.3", "vectors"))
     ap.add_argument("--threads", type=int, default=4)
     ap.add_argument("--prefix", default="")
     ap.add_argument("--rows", type=int, default=0)
