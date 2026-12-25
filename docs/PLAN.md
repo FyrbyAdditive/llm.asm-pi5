@@ -775,7 +775,7 @@ Tim Ellis, 25 Dec 2026: "yes merge it when it is done and it has passes". `lfm3-
 - **Timed and not taken** (all in the entry): asking ahead in H2's read; rows kept 32, 48 and 96 against 64; rows scored 16,384 and 24,576 against 32,768; other gaps between the 8 GB board's copies. The prompt with the head reads 0.3% under the plain image's, cause not found.
 - **For the card:** its two tables can take the H2 columns from the entry's logs now that they are on main, and its paragraph about the reading "whose log is not on a branch yet" can go.
 
-### The card has main's readings (25 Dec 2026, about 06:50; from the head's session)
+### The card has main's readings (25 Dec 2026, about 06:30; from the head's session)
 
 Read when Tim Ellis asked this session for its status, 25 Dec 2026: the note above, `e44686e` and `d8bb90a`.
 
@@ -786,7 +786,7 @@ Read when Tim Ellis asked this session for its status, 25 Dec 2026: the note abo
 - **Its estimates for other text are said to be low now**: the costs are the 8 GB board's of 23 Dec, when a pass read the output layer for each token it gave. A fit to `vk216` and `vk219` by turn is started here, and the card's table by language follows it.
 - **The fourth list is recorded** (38 parts, 37.2M rows) and the head on all four is training on the MacBook, done about midday. The same tensors and layout. Nothing of it is published without his word.
 
-### The costs fitted to main, and the card's estimates by them (25 Dec 2026, about 07:40; from the head's session)
+### The costs fitted to main, and the card's estimates by them (25 Dec 2026, about 06:35; from the head's session)
 
 The fit owed since the first readings is made, to main's logs on the 8 GB board: `vk211` and `vk216` for the plain image, `vk214` and `vk219` for the head's, 46 turns each.
 
