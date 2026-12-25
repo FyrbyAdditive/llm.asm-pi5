@@ -699,6 +699,46 @@ Tim Ellis, 25 Dec 2026, asked whether the repository used "Files and versions" a
 - **Where this tree's notes name a place** (`NOTICE`, `README.md`, the comment in `engine/lfm3.s`), "the tag `v2.2`" or "the tag `v2.1`" is now the address that will stay; a path under `main` is not.
 - Checked after download: `main`, `v2.2`, `v2.1` and `v1` each against its own `SHA256SUMS`, and each revision's weights by the hash the Hub reports.
 
+### The boards, later the same night: the tree's state, H2, the small passes, H4 (25 Dec 2026, about 01:50; from the session on this tree)
+
+Tim Ellis, 25 Dec 2026: "communicate the latest metrics back via a plan.md update". Bench-form builds as before (status reads, the file's name on the media), no display, every throttled word 0x0, every reply llama.cpp's tokens; second rounds unless said, two rounds agreeing to 0.2% or better everywhere. Where a figure is not final it says so.
+
+**What `lfm3-head-v2` holds, pushed (`1546f3d`): version 2.2, the prompt's fix, 2.2's own setting.** His word for the setting, 24 Dec: "yep" (D36): totals level, 64 bytes less, the slowest line faster, `edit` about 2% slower. The image is 34,372 bytes. The eleven lines, in the tree's entry with their logs:
+
+| | Plain | The tree | Over plain |
+| --- | ---: | ---: | ---: |
+| 16 GB: decode, 3,854 tokens | 18.46 | 25.46 | +37.9% |
+| 16 GB: prompt, 586 tokens | 103.91 | 103.67 | -0.2% |
+| 8 GB: decode, 3,854 tokens | 17.92 | 24.38 | +36.0% |
+| 8 GB: prompt, the five prompts' 145 tokens | 108.54 | 108.36 | -0.2% |
+
+Per line, plain then the tree. 16 GB (`yf323`, `yf325`, `yf349`, `yf351`): 16.58 / 22.10, 15.91 / 20.73, 15.67 / 20.99, 16.99 / 27.51, 17.83 / 28.14, edit 20.17 / 25.97, email 19.35 / 24.75, maths 18.96 / 27.56, maths-think 18.61 / 25.22, trip-full 15.36 / 18.46, hash-full 16.33 / 24.56. 8 GB (`vk188`, `vk190`): 16.42 / 21.29, 15.80 / 19.73, 15.58 / 20.33, 16.69 / 26.39, 17.32 / 27.01, 19.20 / 24.30, 18.76 / 23.54, 18.31 / 26.43, 18.12 / 24.31, 15.14 / 17.69, 16.07 / 23.41. These, not the ones in "Version 2.2 on the boards" above, are the tree's: they have the prompt's fix.
+
+- **The prompt's fix** (`4312dd6`): the pass's fields in `.bss` and the matmul's chunk for a batch where the plain image has it; 48 bytes; 8 of the 13 ms back on the 16 GB board and 9 of 11 on the other, decode level. What is left under the plain image (0.2% over the eleven lines) is recorded as open: the frame's size, the code's place (twice) and the taps' copy are ruled out.
+- **A caution for fitting.** The 8 GB bench's totals reckon each reply at the image's printed rate, which leaves the first token out; they read 0.6% longer than the 16 GB board's sums of milliseconds (1.1% on the five prompts). Like for like, from each log's own times, the boards are level where every pass is one row (H1's builds 1, 2 and 4, within 0.5%) and in a batch, and apart where a pass has 2 to 4 rows: plain +2.2% on the five prompts, version 1 +4.7%, H1's build 3 +5.9%. The 8 GB board loses in the small passes of several rows, not in the head.
+
+**H2, final on the 16 GB board, one thing open on the other; not committed.** It is in the head's image alone, without the asking ahead.
+
+| | The tree | With H2 | | Over plain |
+| --- | ---: | ---: | ---: | ---: |
+| 16 GB, eleven lines, decode | 25.46 | 27.42 | +7.7% | +48.5% |
+| 16 GB, prompt | 103.67 | 103.71 | level | |
+| 8 GB, eleven lines, decode (with the 3,072 below) | 24.41 | 26.51 | +8.6% | +47.9% |
+| 8 GB, prompt, 145 tokens, s | 1.338 | 1.340 | -0.15% | |
+
+Per line with H2. 16 GB (`yf404`, `yf391`): 23.05, 20.83, 21.90, 30.08, 31.10, edit 27.75, email 26.51, maths 30.29, maths-think 27.17, trip-full 18.89, hash-full 25.91. 8 GB (`vk219`): 22.45, 20.35, 21.46, 29.14, 30.15, 26.79, 25.50, 29.32, 26.34, 18.28, 24.94.
+
+- **On the 8 GB board H2 as first built did not pay** (24.24 from 24.36 over the eleven lines, two states from run to run). The `RAM=8` build had the output layer's first pass on two cores, tuned on 17 and 18 Dec for one row; H2 puts 2 to 4 rows through that pass. With three cores, as the other board has, it gains there what it gains here. But a one-row pass on three cores costs that board's prompt 2 ms, and nothing may read lower: a form that keeps one row on two cores over the copy laid for three is being built. H2 is committed when that is timed.
+- **The plain image does not take H2**: 17.85 from 17.92 on the 8 GB board. It keeps a read a token and its bytes.
+- **The plan's table for H2 against the boards.** It had +50.2% over plain with the middle price for a pass's extra rows (27.75 on the 8 GB board's scale, from 24.43 with version 2.1): the board has 26.51 with version 2.2. So the extra rows of the one read cost more than 2.8 ms and less than a second whole read.
+
+**The small passes' distance, to main on its own** (branch `lfm3-small-pass-prefetch`; his word: "is prefix distance separate and mergable or not? if so do it"). A pass of 2 to 4 rows reads two rows of a matrix at a time and asked for each `PF4` bytes ahead, the distance tuned for one row: 4,096 with `RAM=8`. At 3,072 for those passes the 8 GB board's plain image reads 18.00 from 17.92 over the eleven lines, every line level or higher in both rounds, and the head's image 24.61 from 24.41. The 16 GB board has 3,072 already; 2,048, 2,560 and 4,096 were timed there and none is taken. No bytes.
+
+- **The layout was tested and is not a cause that can be tuned from here.** The 8 GB build's places for the file and its copies, run on the 16 GB board at his word: decode 10% lower and the prompt 2.5% lower than that board's own layout. Four other gaps between the copies are being timed on the 8 GB board itself.
+- **H4, so far.** The bounds: 2.2's own (above). Rows kept, five prompts above H2: 32 is 1.5% slower on the 16 GB board; 48 level; 96 is 0.3% faster in total on both boards with en-concise 2.9% slower on both: 64 stays. Rows scored on the 16 GB board: 16,384 is 1.6% slower and 24,576 is 1.1% slower: 32,768 stays there; the 8 GB board's reading follows.
+- **H1's entry and its logs are on the branch** (`59aa4da`): both boards' builds, the 16 GB board's remaining rounds not run and why.
+- **Merging.** His word, 25 Dec: "yes merge it when it is done and it has passes". `lfm3-head-v2` goes into main in one merge when H2 and the list are closed, with the README's rows from the tree's own image on both boards; the card's bench-form figures can give way to those then. The address the tree's notes give for the release becomes the tag `v2.2`, as the note above asks; `HEAD_URL` stays at its commit.
+
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
