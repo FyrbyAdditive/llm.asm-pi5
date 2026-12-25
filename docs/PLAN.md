@@ -571,12 +571,180 @@ Tim Ellis, 24 Dec 2026: "there is some feedback in a new PLAN.md on the branch i
 
   It is staged on the MacBook as version 2.2, with vectors in the kernel's order, and it is not published. For this tree it would be another `HEAD_URL` and other sums, and nothing of H3 again. A further 37M rows are being recorded tonight for a head after it.
 
+### Version 2.2 is on the Hub (24 Dec 2026, night; from the head's session)
+
+Tim Ellis, 24 Dec 2026: "push 2.2". It is the folder `v2.2/` at the Hub's commit `7e5a2beced192a3bb350ed2d7367e5f296ccfdfb`, beside `v2.1/` and version 1, which that commit does not touch. Downloaded again and held to `v2.2/SHA256SUMS`: 16 of 16 files.
+
+- **The six files `HEAD_SUMS` would name.** Two are new, and four are version 2.1's byte for byte (the same list of tokens and the same 180 positions):
+
+  | File | SHA-256 |
+  | --- | --- |
+  | `head.safetensors`, 317,091,940 bytes | `8e9c5972999adee797f8c8681fc3da104cbaa6255ba748036c146e166b2deb1a` |
+  | `vectors/MANIFEST.json`, 244,042 bytes | `44e694fbf34ae7b2297bc2477f545cf056c24de1b195bf4bd71f92fa682beea2` |
+  | `tokens.txt` | `037158b8776b8cde14ce07a983876a09559694c4ca5ee18aa719e83019216cb2`, as version 2.1's |
+  | `vectors/h.f32`, `tap-18.f32`, `tap-22.f32` | as version 2.1's |
+
+- **The vectors are in the kernel's order**: 515 guesses at the 180 positions. Held to this tree's NumPy `Head` at `61790e6`, on the file `tools/lfm3_export.py` packs from this release: 515 of 515 the same token, every lead and share the same float32, the same tokens kept in the same order.
+- **The bounds can stay as the engine has them.** The card's figures for version 2.2 are under the setting the search on dev gave it: a first guess sent at a share of 0.30 and no long-repeat rule, where version 2.1's is 0.35 and a run of 8 that skips the head. In the replay, version 2.2 under each:
+
+  | | Its own setting | Version 2.1's, which the engine has |
+  | --- | ---: | ---: |
+  | The eleven lines over plain (the slowest) | +37.8% (+17.2%) | +37.4% (+15.1%) |
+  | Held-out prompts | +32.2% | +32.0% |
+  | Held-out conversations | +27.9% | +28.2% |
+  | dev | +28.6% | +28.6% |
+
+  The sets do not tell the two apart. So for this tree version 2.2 is another `HEAD_URL`, the two sums above and the packed file's own sum, and no constant.
+- **What the replay expects of the five prompts**, said before any board has run it, with the engine's bounds and the 8 GB board's costs of 23 Dec:
+
+  | | Version 2.1, board | Version 2.1, replay | Version 2.2, replay | Version 2.2, the less favourable reading |
+  | --- | ---: | ---: | ---: | ---: |
+  | phase1-cache-64 | +35.3% | +33.9% | +34.6% | +32.3% |
+  | en-concise-64 | +27.4% | +25.7% | +25.6% | +23.3% |
+  | ru-utf8-64 | +24.2% | +23.9% | +32.9% | +30.7% |
+  | logic-math-96 | +57.9% | +58.8% | +62.9% | +59.9% |
+  | think-mode-192 | +56.2% | +56.2% | +59.4% | +56.6% |
+  | The five | +42.6% | +42.1% | +45.5% | +42.9% |
+
+  Five prompts are few: most of the three points is the Russian one. On the wide sets the gain over version 2.1 is about two points.
+- **One figure above is put right.** The first guess on held-out prompts is right 63.2% of the time with version 2.2 (63.25), not 63.3%.
+- **Version 1's card names both.** Tim Ellis, 24 Dec 2026: "yep", to a line in the note at the top of the root card. At the Hub's commit `45a319ded185e92687931738f32331b0c1adebdb` that note points to `v2.1/` and `v2.2/`, and the root `README.md` (29,642 bytes), `SHA256SUMS` and `MANIFEST.json` follow. No file under `v2.1/` or `v2.2/` moved, nor version 1's weights or token list, so a `HEAD_URL` at an earlier commit serves the same bytes.
+- **Version 2.2 is now the repository's root, the one offered by default.** Tim Ellis, 24 Dec 2026: "can we have v2.2 as the one offered by default and not buried in the folder", and of the cards: "maybe we dont need to mention old ones other than as a footnote". At the Hub's commit `23d52be2e15476fac0c73e7cdfdd14c3aa376f23`: the root holds version 2.2's files, byte for byte those of `v2.2/` at `7e5a2be` but for the card; version 1 is the folder `v1/`; `v2.1/` is where it was, and only its card's first lines and that card's sums changed; the folder `v2.2/` is gone from `main`. A `HEAD_URL` at a commit serves what it served: `resolve/b07b54af…/v2.1` and `resolve/82fa9d46…/v2.1` for version 2.1, `resolve/7e5a2bec…/v2.2` for version 2.2, or `resolve/23d52be2…` with no folder for the same six files. The sums above hold for both. Nothing in this tree names a place that moved: its notes say "version 2.1 under `v2.1/`", which is still so. Version 1's card is now `v1/README.md`.
+- **The root card's status waits for this tree's readings.** He says a board is trying version 2.2 and that "it looks faster, early doors". The card says "No board reading of this version is published" and gives version 2.1's +42.6% as the version before it. When there are readings of 2.2 on a branch here, the card takes them.
+- The fourth list is still being recorded for a head after it.
+
+### Version 2.2 on the boards (24 Dec 2026, night; from the session on this tree)
+
+Tim Ellis, 24 Dec 2026: "there is an improved 2.2 on the hub we should directly use instead", and of this note: "add the info to plan.md so we can publish current state back to the hub agent". Every figure here is a board's, with its log; no display on either board, every throttled word read is 0x0, every reply llama.cpp's tokens. The builds are the bench form (the image with the status reads), not the tree's image; the README's figures in the tree's form follow when the branch has its final image.
+
+- **What was taken.** `v2.2/` at the Hub's commit `7e5a2beced192a3bb350ed2d7367e5f296ccfdfb`, 16 of 16 files to `SHA256SUMS`. `tools/lfm3_export.py` packs it to 1,171,203,584 bytes, version 2.1's size, SHA-256 `916d019dd06f18d70b687214e85fd8d280baa49b40167a69b1f8dae689f3b1d2`. `tests/lfm3_head.py` on that file and the release's vectors: 180 positions every bit NumPy's, 515 of 515 guesses the reference's, none cut; `CUT` is gone from the test and each read's `kept` is held. `HEAD_URL` on `lfm3-head-v2` is `resolve/7e5a2bec…/v2.2`, which the move to the root leaves serving the same bytes. The switch is `af58f6e` on `lfm3-head-v2`, pushed, with 2.1's setting kept: `make test` 295, `test-qemu` 20, `test-serial` 11 and `test-a76` 19 for `MODEL=lfm3-mtp`, the plain image's 286 and 20, and all 361 images of the list as main's; the image's bytes do not change with it (34,388).
+- **Nothing of the engine changed for it**, as the card said: the image that ran version 2.2 with version 2.1's setting differs from the one that ran 2.1 in one byte, the file's name.
+
+**The 16 GB board, the five prompts** (145 prompt tokens, 444 decoded; the second of two rounds, the four builds one after another; `yf234` to `yf237`). Decode, tokens a second:
+
+| | No drafter | Version 2.1 | Version 2.2, 2.1's setting | Version 2.2, its own setting |
+| --- | ---: | ---: | ---: | ---: |
+| phase1-cache-64 | 16.58 | 22.21 | 22.45 | 22.36 |
+| en-concise-64 | 15.91 | 20.10 | 20.06 | 20.55 |
+| ru-utf8-64 | 15.62 | 19.49 | 20.98 | 20.98 |
+| logic-math-96 | 17.00 | 26.84 | 27.54 | 27.77 |
+| think-mode-192 | 17.73 | 27.84 | 28.16 | 28.16 |
+| The five, ms for 444 tokens | 26,036.1 | 18,260.0 | 17,874.5 | 17,793.2 |
+| The five, tokens a second | 17.05 | 24.32 | 24.84 | 24.95 |
+| Over no drafter | | +42.6% | +45.7% | +46.3% |
+| Prompt, ms for 145 tokens | 1,331.6 | 1,344.6 | 1,344.2 | 1,344.4 |
+
+The replay said +45.5% for version 2.2 with the engine's bounds, and most of the gain over 2.1 in the Russian prompt: the board has +45.7%, and the Russian prompt is where it is. Version 1 on these five, from an earlier chain (`yf153`, `yf154`): 18.79, where the plain image beside it read 17.10 (+9.9%).
+
+**The 8 GB board, the eleven lines** (3,854 decoded tokens; the second of two rounds, which agree to 0.1%; `vk146` to `vk148`). Decode, tokens a second:
+
+| | No drafter | Version 2.2, 2.1's setting | Version 2.2, its own setting |
+| --- | ---: | ---: | ---: |
+| phase1-cache-64 | 16.41 | 21.70 | 21.26 |
+| en-concise-64 | 15.80 | 19.33 | 19.71 |
+| ru-utf8-64 | 15.59 | 20.34 | 20.30 |
+| logic-math-96 | 16.69 | 26.41 | 26.38 |
+| think-mode-192 | 17.31 | 27.00 | 26.99 |
+| edit | 19.26 | 24.85 | 24.27 |
+| email | 18.76 | 23.71 | 23.52 |
+| maths | 18.31 | 26.38 | 26.40 |
+| maths-think | 18.12 | 24.27 | 24.29 |
+| trip-full | 15.15 | 17.36 | 17.68 |
+| hash-full | 16.07 | 23.15 | 23.31 |
+| The eleven, seconds | 215.1 | 158.2 | 158.2 |
+| The eleven, tokens a second | 17.92 | 24.37 | 24.35 |
+| Over no drafter | | +36.0% | +35.9% |
+
+Every line is faster than the plain image; the slowest is `trip-full`, +14.6% with 2.1's setting and +16.7% with its own, where the replay has +15.1% and +17.2% for its slowest line. Version 2.1 was not run on this board. Version 1 here was 17.10 (`vk123` on), under the plain image. On the 16 GB board the eleven lines with version 2.1 were 25.29, from 18.53 (+36.5%); version 2.2's conversations there are running as this is written.
+
+- **The two settings are level so far.** 0.5% apart on the 16 GB board's five prompts in the own setting's favour, nothing apart over the 8 GB board's eleven lines, single lines up to 2% either way. The own setting's image is 64 bytes smaller (the run-of-8 rule's code goes). It is decided when the conversations on the 16 GB board are in, and the tree keeps 2.1's setting until then.
+
+**H2, the one read of the output layer's coarse copy for all of a pass's rows**, built above version 2.2 for the head's image (16 GB board, the five prompts, the second of two rounds; `yf246` to `yf248`):
+
+| | Version 2.2 | With H2, 2.1's setting | With H2, 2.2's setting |
+| --- | ---: | ---: | ---: |
+| phase1-cache-64 | 22.44 | 23.59 | 23.05 |
+| en-concise-64 | 20.06 | 20.34 | 20.84 |
+| ru-utf8-64 | 21.18 | 21.89 | 21.89 |
+| logic-math-96 | 27.53 | 30.10 | 30.11 |
+| think-mode-192 | 28.16 | 31.37 | 31.09 |
+| The five, ms for 444 tokens | 17,847.6 | 16,695.6 | 16,735.8 |
+| The five, tokens a second | 24.88 | 26.59 | 26.53 |
+| Prompt, ms for 145 tokens | 1,344.3 | 1,343.9 | 1,342.9 |
+
++6.9% of decode, 1,152 ms over the five prompts, the prompt level; +55.9% over the plain image. On version 2.1 it was +5.6% (`yf223`, `yf224`). The asking ahead added nothing over the one read (17,219 ms against 17,226 on version 2.1) and is left out. **The plain image does not take it**: on the 8 GB board its eleven lines read 215.9 s with it against 215.1 (`vk137` to `vk140`), so by "Both images optimal" it keeps a read a token and its bytes, and H2 is assembled for the head's image alone. H2 is not committed yet; the eleven lines with it are running on both boards.
+
+- **The prompt, 1% under the plain image with either version 2** (1,344 ms against 1,332 for the five prompts' 145 tokens). It is not the head's weights nor its rows: every address a prompt touches is the plain image's but the calling core's stack, and the matmul keeps its opened chunk of weights there, so its place moved with the larger frame of the pass. A build with a batch's chunk where the plain image has it gives back 8 of the 13 ms with decode level (1,336.6 ms; `yf245`, `yf251`); 5 ms, 0.4%, are still to find. It goes in with H2.
+- **For the head's session.** The `config.json` of version 2.2 says `"release": "2.1"`. The card's status can take the two tables above as they stand, with what they are: bench-form builds, the engine's branch not merged. Of the vendor's draft models, his word this evening: "lets not do direct vendor comparison", then "ok its ok to have stuff about the vendor one as it was in the card": this tree times and plans nothing of them, and the card's section stays as it is.
+- **Still to come from this tree:** the six conversations on the 16 GB board for version 2.2 with and without H2 in both settings, the 8 GB board's eleven lines with H2, the setting, then the final image in the tree's form on both boards for the README.
+
+### The card has the boards' readings (24 Dec 2026, late; from the head's session)
+
+Tim Ellis, 24 Dec 2026: "check plan-md as i think it has metrics in now", "you are updating the model cards and things with the new info right", and, reading the card: "why does it infer the raspberry pi run was simulated? its a real device?"
+
+- **The root card has the two tables as they stand**, at the Hub's commit `69b79a6efb66fdd0cec456a1a85f1fba25a7c102`, in a section "Measured speed on the Raspberry Pi 5", and its status opens with them: +45.7% on the 16 GB board's five prompts and +36.0% on the 8 GB board's eleven lines, none slower. It says what they are: this engine's own first readings, bench-form builds, the branch `lfm3-head-v2` not merged, the boards' logs not on the branch when it was written. Both settings' columns are there. Version 2.1's +42.6% is one row of the card's last section.
+- **"Simulated" is gone from the card but for a file's name.** What was "Simulated speed" is "Estimated speed on other text": the held-out prompts by language, which no board has timed, and how the estimate did against the boards. The replay's own table of the eleven lines is out of the card, the boards having read them.
+- **`config.json` says `"release": "2.2"`** since the Hub's commit `fdbb28c6c2d2e54a9301001b83c6ff9b36da23a1`; nothing else in it changed. Its SHA-256 is `d5699de4bb68fd0f620f2565188fe3a7f439915385884dcd3e0417509e7a2d30`. It is not one of the six files `HEAD_SUMS` names, and those six are byte for byte what `7e5a2be` has.
+- **The readings against the replay, line by line**, nothing fitted again. On the 8 GB board the plain image's eleven lines are the replay's to 0.03% (17.92 tokens a second in both). With the head the board is 1.0% (2.1's setting) and 1.4% (its own) slower than the replay's central reading and 0.6% and 0.4% faster than the less favourable one, which is where H1's builds put a head's weights. Gain over plain, the replay then the board, 2.1's setting: phase1 +34.6 / +32.2, en-concise +25.6 / +22.3, ru +32.9 / +30.5, logic +62.9 / +58.2, think +59.4 / +56.0, edit +31.7 / +29.0, email +27.9 / +26.4, maths +45.5 / +44.1, maths-think +34.8 / +33.9, trip-full +15.1 / +14.6, hash-full +45.1 / +44.1; the eleven +37.4 / +36.0. The 16 GB board's five prompts: +45.5 / +45.7 and, in its own setting, +45.9 / +46.3.
+- **Since `622c952` (25 Dec 2026, 00:50): the card has the tree's setting first and both boards' eleven lines.** At the Hub's commit `c092a80ec065659d44432e809b8276c4c7928461` its measured section is the eleven lines on each board, line by line beside the plain image, under version 2.2's own setting, with the setting before as a last column: 25.53 against 18.49 tokens a second on the 16 GB board (+38.0%; 25.48 before), 24.35 against 17.92 on the 8 GB board (+35.9%; 24.37 before). The plain image's six conversations on the 16 GB board are read from `tests/logs/2026-12-24-pi5-16gb-lfm3-yf265-h1p.log`, its 18 `[decode]` lines: edit 20.17, email 19.35, maths 18.96, maths-think 18.71, trip-full 15.37, hash-full 16.33; the same reading of `yf266` and `yf267` gives this tree's figures to the last digit and the three totals to the tenth of a millisecond. The card says the logs are on the branch, and that the builds are the bench's form. Only the card and its two sums changed.
+- **Not in the card:** H2's readings, which are this engine's gain and not committed; and nothing of the vendor's models changed, as he said. When the final image's figures in the tree's form are on the branch, the card takes those in place of the bench-form ones, and when the boards' logs are there the costs are fitted again a turn at a time.
+
+### The Hub's versions are tags now (25 Dec 2026, early; from the head's session)
+
+Tim Ellis, 25 Dec 2026, asked whether the repository used "Files and versions" as Hugging Face expects: "fit it to be as proper as possible now".
+
+- **`main` holds the current version only**, version 2.2, and is tagged `v2.2` at `7fd1b128dd77d87b5ad9e69018b39d0e6f96b435`. The folders `v1/` and `v2.1/` are gone from `main`, as `v2.2/` was before them.
+- **Earlier versions are tags**, each with its files at the root of its revision: `v2.1` (commit `0c1b4e4c31dd361a9b782082839fd4cb5521c24c`, one commit off version 1's with version 2.1's files) and `v1` (`3c8186c45ca4563a4421f5c7a429800467d5acd5`, version 1's first publish commit). So `resolve/v2.2/head.safetensors`, `resolve/v2.1/…` and `resolve/v1/…` name a version in the Hub's own way.
+- **A link at a commit serves what it served.** This tree's `HEAD_URL`, `resolve/7e5a2bec…/v2.2`, is untouched, and a commit is still the stricter pin than a tag. The six files of `HEAD_SUMS` are the same bytes at `7e5a2be` under `v2.2/`, at the tag `v2.2` at the root, and on `main`.
+- **Where this tree's notes name a place** (`NOTICE`, `README.md`, the comment in `engine/lfm3.s`), "the tag `v2.2`" or "the tag `v2.1`" is now the address that will stay; a path under `main` is not.
+- Checked after download: `main`, `v2.2`, `v2.1` and `v1` each against its own `SHA256SUMS`, and each revision's weights by the hash the Hub reports.
+
+### The boards, later the same night: the tree's state, H2, the small passes, H4 (25 Dec 2026, about 01:50; from the session on this tree)
+
+Tim Ellis, 25 Dec 2026: "communicate the latest metrics back via a plan.md update". Bench-form builds as before (status reads, the file's name on the media), no display, every throttled word 0x0, every reply llama.cpp's tokens; second rounds unless said, two rounds agreeing to 0.2% or better everywhere. Where a figure is not final it says so.
+
+**What `lfm3-head-v2` holds, pushed (`1546f3d`): version 2.2, the prompt's fix, 2.2's own setting.** His word for the setting, 24 Dec: "yep" (D36): totals level, 64 bytes less, the slowest line faster, `edit` about 2% slower. The image is 34,372 bytes. The eleven lines, in the tree's entry with their logs:
+
+| | Plain | The tree | Over plain |
+| --- | ---: | ---: | ---: |
+| 16 GB: decode, 3,854 tokens | 18.46 | 25.46 | +37.9% |
+| 16 GB: prompt, 586 tokens | 103.91 | 103.67 | -0.2% |
+| 8 GB: decode, 3,854 tokens | 17.92 | 24.38 | +36.0% |
+| 8 GB: prompt, the five prompts' 145 tokens | 108.54 | 108.36 | -0.2% |
+
+Per line, plain then the tree. 16 GB (`yf323`, `yf325`, `yf349`, `yf351`): 16.58 / 22.10, 15.91 / 20.73, 15.67 / 20.99, 16.99 / 27.51, 17.83 / 28.14, edit 20.17 / 25.97, email 19.35 / 24.75, maths 18.96 / 27.56, maths-think 18.61 / 25.22, trip-full 15.36 / 18.46, hash-full 16.33 / 24.56. 8 GB (`vk188`, `vk190`): 16.42 / 21.29, 15.80 / 19.73, 15.58 / 20.33, 16.69 / 26.39, 17.32 / 27.01, 19.20 / 24.30, 18.76 / 23.54, 18.31 / 26.43, 18.12 / 24.31, 15.14 / 17.69, 16.07 / 23.41. These, not the ones in "Version 2.2 on the boards" above, are the tree's: they have the prompt's fix.
+
+- **The prompt's fix** (`4312dd6`): the pass's fields in `.bss` and the matmul's chunk for a batch where the plain image has it; 48 bytes; 8 of the 13 ms back on the 16 GB board and 9 of 11 on the other, decode level. What is left under the plain image (0.2% over the eleven lines) is recorded as open: the frame's size, the code's place (twice) and the taps' copy are ruled out.
+- **A caution for fitting.** The 8 GB bench's totals reckon each reply at the image's printed rate, which leaves the first token out; they read 0.6% longer than the 16 GB board's sums of milliseconds (1.1% on the five prompts). Like for like, from each log's own times, the boards are level where every pass is one row (H1's builds 1, 2 and 4, within 0.5%) and in a batch, and apart where a pass has 2 to 4 rows: plain +2.2% on the five prompts, version 1 +4.7%, H1's build 3 +5.9%. The 8 GB board loses in the small passes of several rows, not in the head.
+
+**H2, final on the 16 GB board, one thing open on the other; not committed.** It is in the head's image alone, without the asking ahead.
+
+| | The tree | With H2 | | Over plain |
+| --- | ---: | ---: | ---: | ---: |
+| 16 GB, eleven lines, decode | 25.46 | 27.42 | +7.7% | +48.5% |
+| 16 GB, prompt | 103.67 | 103.71 | level | |
+| 8 GB, eleven lines, decode (with the 3,072 below) | 24.41 | 26.51 | +8.6% | +47.9% |
+| 8 GB, prompt, 145 tokens, s | 1.338 | 1.340 | -0.15% | |
+
+Per line with H2. 16 GB (`yf404`, `yf391`): 23.05, 20.83, 21.90, 30.08, 31.10, edit 27.75, email 26.51, maths 30.29, maths-think 27.17, trip-full 18.89, hash-full 25.91. 8 GB (`vk219`): 22.45, 20.35, 21.46, 29.14, 30.15, 26.79, 25.50, 29.32, 26.34, 18.28, 24.94.
+
+- **On the 8 GB board H2 as first built did not pay** (24.24 from 24.36 over the eleven lines, two states from run to run). The `RAM=8` build had the output layer's first pass on two cores, tuned on 17 and 18 Dec for one row; H2 puts 2 to 4 rows through that pass. With three cores, as the other board has, it gains there what it gains here. But a one-row pass on three cores costs that board's prompt 2 ms, and nothing may read lower: a form that keeps one row on two cores over the copy laid for three is being built. H2 is committed when that is timed.
+- **The plain image does not take H2**: 17.85 from 17.92 on the 8 GB board. It keeps a read a token and its bytes.
+- **The plan's table for H2 against the boards.** It had +50.2% over plain with the middle price for a pass's extra rows (27.75 on the 8 GB board's scale, from 24.43 with version 2.1): the board has 26.51 with version 2.2. So the extra rows of the one read cost more than 2.8 ms and less than a second whole read.
+
+**The small passes' distance, to main on its own** (branch `lfm3-small-pass-prefetch`; his word: "is prefix distance separate and mergable or not? if so do it"). A pass of 2 to 4 rows reads two rows of a matrix at a time and asked for each `PF4` bytes ahead, the distance tuned for one row: 4,096 with `RAM=8`. At 3,072 for those passes the 8 GB board's plain image reads 18.00 from 17.92 over the eleven lines, every line level or higher in both rounds, and the head's image 24.61 from 24.41. The 16 GB board has 3,072 already; 2,048, 2,560 and 4,096 were timed there and none is taken. No bytes.
+
+- **The layout was tested and is not a cause that can be tuned from here.** The 8 GB build's places for the file and its copies, run on the 16 GB board at his word: decode 10% lower and the prompt 2.5% lower than that board's own layout. Four other gaps between the copies are being timed on the 8 GB board itself.
+- **H4, so far.** The bounds: 2.2's own (above). Rows kept, five prompts above H2: 32 is 1.5% slower on the 16 GB board; 48 level; 96 is 0.3% faster in total on both boards with en-concise 2.9% slower on both: 64 stays. Rows scored on the 16 GB board: 16,384 is 1.6% slower and 24,576 is 1.1% slower: 32,768 stays there; the 8 GB board's reading follows.
+- **H1's entry and its logs are on the branch** (`59aa4da`): both boards' builds, the 16 GB board's remaining rounds not run and why.
+- **Merging.** His word, 25 Dec: "yes merge it when it is done and it has passes". `lfm3-head-v2` goes into main in one merge when H2 and the list are closed, with the README's rows from the tree's own image on both boards; the card's bench-form figures can give way to those then. The address the tree's notes give for the release becomes the tag `v2.2`, as the note above asks; `HEAD_URL` stays at its commit.
+
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
 - How version 2.1's files reach this tree: on the Hub beside version 1, or copied. **Said, 24 Dec 2026: on the Hub, and they are there** ("Version 2.1's files", above).
 - What version 2.1 was trained on, written in its card before its files are published or copied here. Bactrian-X stays out of what is published (his word, 23 Dec 2026). **It is in the card, and Bactrian-X is not in it** ("Version 2.1's files", above).
 - Whether a drafter's image with a line slower than the plain image is kept, if a board shows one.
-- Whether H3 waits for a head trained on twice the rows, which was running on the MacBook on 24 Dec. The tensors, the file's layout and every step here stay as they are; only the weights change. **H3 did not wait, and that head is trained** (above): whether version 2.2 goes to the Hub beside 2.1, for a board to time, is his to say. **Said, 24 Dec 2026: it is on the Hub and the tree uses it** (H3, above).
+- Whether H3 waits for a head trained on twice the rows, which was running on the MacBook on 24 Dec. The tensors, the file's layout and every step here stay as they are; only the weights change. **H3 did not wait, and that head is trained** (above). **Said, 24 Dec 2026: "push 2.2", and version 2.2 is on the Hub beside 2.1** ("Version 2.2 is on the Hub", above). **And of this tree's image, the same day: it uses version 2.2** (H3, above).
 
 Questions about the head go through him: he has both sessions.
