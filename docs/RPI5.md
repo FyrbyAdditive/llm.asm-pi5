@@ -6088,3 +6088,9 @@ Against the plain image a reply is 52.6% faster on the 16 GB board and 52.5% on 
 
 *Not done.* A start from a card with version 2.3's file: the 8 GB board's start from a card (the entry before this one) was with version 2.2's, the same image. The 16 GB board from a card, and a display.
 
+**The head's repository on the Hub is `FyrbyAdditive/LFM3-1.7B-MTP-head-edge` (25 Dec 2026).** Renamed there that afternoon from `LFM3-1.7B-MTP-head`, at Tim Ellis's word to the head's session: "alright -head-edge sounds nice when it is ready. we are probably stopping at 2.3 and calling it done." To this session: "check plan.md for lfm3 hub repo rename". The note is on the branch `plan-lfm3-head-v2`.
+
+*What changed here.* The name, in `HEAD_URL` (the same commit of the tag `v2.3`, `a4694753`, so `HEAD_SUMS` and the model's file are what they were), in `NOTICE`, the README's two rows and its note, `docs/DESIGN.md` and a comment of `engine/lfm3.s`. Entries above this one keep the name the repository had when they were written; the old address answers with a redirect.
+
+*Checked.* `SHA256SUMS` fetched from the new address at that commit names the sums `HEAD_SUMS` has for `head.safetensors` and `tokens.txt`. The LFM3 images built before and after are the same bytes: `MODEL=lfm3-mtp` 34,740 (crc32 `1af2eb2b`), `RAM=8` 34,740 (`d5f2537d`), `DISK=usb` 36,564 (`0fb3cbff`); `MODEL=lfm3` 32,104 (`92f4a35f`), `RAM=8` 32,104 (`08e46c3e`). No suite was run: no byte of an image and no file a test reads changed.
+

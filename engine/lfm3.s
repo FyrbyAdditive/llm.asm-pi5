@@ -122,7 +122,7 @@
 // compiled llama.cpp's loop for the oracle's build (r_u). The head is this
 // project's own, trained on LFM3's streams, and so a derivative of that
 // model under its licence: what it computes is written from its release's
-// card (FyrbyAdditive/LFM3-1.7B-MTP-head on Hugging Face, the tag v2.3),
+// card (FyrbyAdditive/LFM3-1.7B-MTP-head-edge on Hugging Face, the tag v2.3),
 // its 4-bit rows are rounded as llama.cpp's quantize_row_q4_0_ref rounds (in
 // tools/lfm3_export.py), and h_q8 is llama.cpp's quantize_row_q8_0 as
 // engine/lfm3mm.s has it. See NOTICE.

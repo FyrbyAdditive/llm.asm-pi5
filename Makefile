@@ -447,7 +447,7 @@ LFM_TERMS_SHA := 4d28ca14dedc0b3d0fcc2b3339f0e79931faa33874f3d24f522183a8fc70068
 # tag's commit.
 # The weights (0.3 GB) and the list of tokens go into the file; the vectors
 # are what tests/lfm3_head.py holds the engine's head to.
-HEAD_URL := https://huggingface.co/FyrbyAdditive/LFM3-1.7B-MTP-head/resolve/a46947531a8882152ca0398a3cbb75d7b29bb54a
+HEAD_URL := https://huggingface.co/FyrbyAdditive/LFM3-1.7B-MTP-head-edge/resolve/a46947531a8882152ca0398a3cbb75d7b29bb54a
 HEAD_DIR := models/lfm3-mtp-head-v2.3
 HEAD_SUMS := 3c9aeebab5765ba37fc91c771217776448439c74ccfed42d0bc5b87d714f0e49 head.safetensors \
              037158b8776b8cde14ce07a983876a09559694c4ca5ee18aa719e83019216cb2 tokens.txt \
