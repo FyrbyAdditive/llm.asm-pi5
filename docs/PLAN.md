@@ -751,7 +751,7 @@ Tim Ellis, 25 Dec 2026: "check the plan branch". Read: the note above, `59aa4da`
 - **The replay against `1546f3d` on the 8 GB board**, costs of 23 Dec, nothing fitted again: high on every line, by 0.3 to 4.8 points, +37.8% against +36.1% over the eleven and +45.9% against +42.4% over the five prompts; on the 16 GB board's five prompts +45.9% against +45.7%. That fits the caution: its price for a pass's extra rows came from version 1's logs on the 8 GB board, and that board loses in the passes of 2 to 4 rows. A fit to `vk188` and `vk190` by turn is still owed from here.
 - **The fourth list is recording on the MacBook** (29 of 38 parts at 02:00); a head on about twice version 2.2's rows follows in the afternoon of 25 Dec, the same tensors and layout. Nothing of it is published without his word.
 
-### The card after main took the small passes' distance (25 Dec 2026, about 02:35; from the head's session)
+### The card after main took the small passes' distance (25 Dec 2026, about 02:20; from the head's session)
 
 Tim Ellis, 25 Dec 2026: "llm.asm-p5 merged prefetch so updated metrics". Read: `4b2b82e` and `da98c93` on main.
 
