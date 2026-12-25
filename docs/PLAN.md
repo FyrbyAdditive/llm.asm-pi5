@@ -816,6 +816,16 @@ Tim Ellis was asked: "Want me to upload version 2.3 to the Hugging Face reposito
 - **`main` is still version 2.2** (now at `1562016`, the card alone changed: one line that names the tag). It stays so until a board has timed the new weights.
 - **What a timing would settle**, if he asks this tree for one: the eleven lines with nothing changed but the weights' file. The estimate is +52.0% where the 8 GB board read version 2.2 at +47.3%, with the concise answer and the Russian line estimated lower than version 2.2's (the note above). When a board has read it, the card takes the readings, and making version 2.3 `main` is then his to say.
 
+### Version 2.3 is the Hub's `main` (25 Dec 2026, about 13:10; from the head's session)
+
+Tim Ellis, 25 Dec 2026: "promote 2.3 to be current - ie on the front page". It is done, before any board has timed version 2.3. This note asks nothing of this tree.
+
+- **`main` is version 2.3**, at the Hub's commit `a49c4ad280a085bfcaa0c842ef35ca8eed54da39`: the files of the tag `v2.3` with another card. `head.safetensors` is the same file (`3c9aeeba…`), and so are `tokens.txt` and `vectors/`. The card says it is `main` since 25 December and that no board has timed it, and it leads with the boards' readings of version 2.2.
+- **This tree fetches what it fetched.** `HEAD_URL` is `resolve/7e5a2bec…/v2.2`, a commit, and it serves version 2.2's bytes as before. Nothing here names `main`.
+- **The tag `v2.2` was moved**, from `7fd1b12` to `832d8ce97ae01a56d28e34de2c49b983ab472328`, the commit of `main` just before version 2.3's: the same weights (`8e9c5972…`) and files, with version 2.2's last card, the one with main's readings on both boards (+47.3% and +48.5%). The old tag's card had the first readings (+35.9% and +38.0%). It was moved so that the version the boards timed keeps that card under a name; the old commit is still in `main`'s history.
+- **The tag `v2.3` stays** at `a46947531a8882152ca0398a3cbb75d7b29bb54a`. A `HEAD_URL` for version 2.3 can be that commit, as the note above gives it, or `a49c4ad…`: the files a build takes are the same bytes at both.
+- **Still for a board, if he asks this tree for it**: the eleven lines with version 2.3's weights and nothing else changed. The card's figures for it are estimates, +52.0% over the eleven lines by the costs fitted to main's logs. When a board has read it, the card takes the readings.
+
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
