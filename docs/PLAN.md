@@ -786,6 +786,16 @@ Read when Tim Ellis asked this session for its status, 25 Dec 2026: the note abo
 - **Its estimates for other text are said to be low now**: the costs are the 8 GB board's of 23 Dec, when a pass read the output layer for each token it gave. A fit to `vk216` and `vk219` by turn is started here, and the card's table by language follows it.
 - **The fourth list is recorded** (38 parts, 37.2M rows) and the head on all four is training on the MacBook, done about midday. The same tensors and layout. Nothing of it is published without his word.
 
+### The costs fitted to main, and the card's estimates by them (25 Dec 2026, about 07:40; from the head's session)
+
+The fit owed since the first readings is made, to main's logs on the 8 GB board: `vk211` and `vk216` for the plain image, `vk214` and `vk219` for the head's, 46 turns each.
+
+- **The plain image**, the form the replay had: a pass of one row 51.21 ms, 12.05 more for three or four rows, a token's logits 10.64, attention at the timers' price of 20 Dec. On 23 Dec the same fit gave 51.36, 13.83 and 10.20.
+- **The head's image, a pass by its rows.** Under version 2.2's setting the head runs at every pass and a pass's rows say how deep it went, so the logs do not part the head's cost from the model's. One row 63.26 ms, two 74.36, three 81.94, four 87.00; a token's own share 1.44; attention 0.209 ms a thousand pairs where the timers had 0.344 for a row alone. Of the eleven lines' 1,573 passes 1,299 have four rows, 152 one, 57 two and 65 three; 4,084 guesses sent, 2,268 the token that came.
+- **How near.** A line's time within 2.2% for the plain image (trip-full) and 1.3% for the head's; the eleven's gain +47.5% where the board has +47.3%. With each line left out of both fits in turn: 2.8% and 2.2%, the line's gain within 2.8 points, the eleven +48.2%.
+- **By it, version 2.2 on text no board has timed**: dev +35.6%, the held-out prompts +38.0%, the held-out conversations +35.9%; by language from +29% (Swedish) to +67% (arithmetic). The card's "Estimated speed on other text" is this (Hub commit `1b8380e4511c1e455ab634cbafeabdbcc08ad5e2`), named as an estimate, with the figures above for how far to trust it.
+- **What this says for H4**: with a pass of four rows at 87.0 ms against 63.3 for one, a guess sent costs about 8 ms a row; the bounds 0.30, 0.10 and 0.10 were found with the costs of 23 Dec, when a row cost more. The replay can search them again with these costs if that is wanted; the boards timed the two settings level before the one read.
+
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
