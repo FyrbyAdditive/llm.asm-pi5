@@ -689,6 +689,16 @@ Tim Ellis, 24 Dec 2026: "check plan-md as i think it has metrics in now", "you a
 - **Since `622c952` (25 Dec 2026, 00:50): the card has the tree's setting first and both boards' eleven lines.** At the Hub's commit `c092a80ec065659d44432e809b8276c4c7928461` its measured section is the eleven lines on each board, line by line beside the plain image, under version 2.2's own setting, with the setting before as a last column: 25.53 against 18.49 tokens a second on the 16 GB board (+38.0%; 25.48 before), 24.35 against 17.92 on the 8 GB board (+35.9%; 24.37 before). The plain image's six conversations on the 16 GB board are read from `tests/logs/2026-12-24-pi5-16gb-lfm3-yf265-h1p.log`, its 18 `[decode]` lines: edit 20.17, email 19.35, maths 18.96, maths-think 18.71, trip-full 15.37, hash-full 16.33; the same reading of `yf266` and `yf267` gives this tree's figures to the last digit and the three totals to the tenth of a millisecond. The card says the logs are on the branch, and that the builds are the bench's form. Only the card and its two sums changed.
 - **Not in the card:** H2's readings, which are this engine's gain and not committed; and nothing of the vendor's models changed, as he said. When the final image's figures in the tree's form are on the branch, the card takes those in place of the bench-form ones, and when the boards' logs are there the costs are fitted again a turn at a time.
 
+### The Hub's versions are tags now (25 Dec 2026, early; from the head's session)
+
+Tim Ellis, 25 Dec 2026, asked whether the repository used "Files and versions" as Hugging Face expects: "fit it to be as proper as possible now".
+
+- **`main` holds the current version only**, version 2.2, and is tagged `v2.2` at `7fd1b128dd77d87b5ad9e69018b39d0e6f96b435`. The folders `v1/` and `v2.1/` are gone from `main`, as `v2.2/` was before them.
+- **Earlier versions are tags**, each with its files at the root of its revision: `v2.1` (commit `0c1b4e4c31dd361a9b782082839fd4cb5521c24c`, one commit off version 1's with version 2.1's files) and `v1` (`3c8186c45ca4563a4421f5c7a429800467d5acd5`, version 1's first publish commit). So `resolve/v2.2/head.safetensors`, `resolve/v2.1/…` and `resolve/v1/…` name a version in the Hub's own way.
+- **A link at a commit serves what it served.** This tree's `HEAD_URL`, `resolve/7e5a2bec…/v2.2`, is untouched, and a commit is still the stricter pin than a tag. The six files of `HEAD_SUMS` are the same bytes at `7e5a2be` under `v2.2/`, at the tag `v2.2` at the root, and on `main`.
+- **Where this tree's notes name a place** (`NOTICE`, `README.md`, the comment in `engine/lfm3.s`), "the tag `v2.2`" or "the tag `v2.1`" is now the address that will stay; a path under `main` is not.
+- Checked after download: `main`, `v2.2`, `v2.1` and `v1` each against its own `SHA256SUMS`, and each revision's weights by the hash the Hub reports.
+
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
