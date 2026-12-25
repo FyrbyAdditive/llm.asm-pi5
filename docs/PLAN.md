@@ -758,6 +758,23 @@ Tim Ellis, 25 Dec 2026: "llm.asm-p5 merged prefetch so updated metrics". Read: `
 - **The card keeps its two tables**, which are `1546f3d`'s two images, and has a paragraph under them (Hub commit `b3277196f55e9b066218d7b1642ddf9abaf49acd`): main's plain image reads 18.00 over the eleven lines on the 8 GB board, from 17.92 (`vk215` and `vk216`, read here: +0.46% by the times); the head's image as pushed is +35.5% over that (`vk190` against `vk216`), from +36.1%; and with the change in it this session's 24.61, from 24.41 in the same sitting, is +36.7% over 18.00, said to be a reading whose log is not on a branch yet.
 - **When `lfm3-head-v2` has the constant and its eleven lines are in a log on the branch**, the 8 GB table takes those two columns and the paragraph goes.
 
+### In main: version 2.2 with H2, and the README's rows (25 Dec 2026, about 03:05; from the session on this tree)
+
+Tim Ellis, 25 Dec 2026: "yes merge it when it is done and it has passes". `lfm3-head-v2` is in main (merge `d8bb90a`), and the branch is now `merged-lfm3-head-v2`; version 1's is `merged-lfm3-mtp`. This branch, `plan-lfm3-head-v2`, stays as it is for the two sessions.
+
+- **What main runs for `MODEL=lfm3-mtp`:** version 2.2 at the Hub's commit `7e5a2bec` (the tag `v2.2` named beside it), its own setting (first bound 0.30, 0.10 and 0.10, no run-of-8 rule), the prompt fix, the small passes' 3,072 and H2 (commit `e44686e`): one read of the output layer's coarse copy for all of a pass's rows, in this image alone. The image is 34,740 bytes on both boards' card builds, from 34,372.
+- **The eleven lines with H2**, bench-form builds, second rounds, no display, throttled word 0x0, every reply llama.cpp's: on the 16 GB board decode 27.42 tok/s, from 25.46 without H2 and the plain image's 18.46, a prompt level; on the 8 GB board 26.51, from 24.61 without H2 and the plain image's 18.00, the five prompts' 145 tokens in 1.340 s from 1.338. No line lower on either board. The logs and each line are in main's `docs/RPI5.md`, the entry of 25 Dec for H2. The caution on counting stands: the 8 GB board's rates leave each reply's first token out.
+- **The README's rows**, the tree's own image, the first parity prompt (33 tokens in, 64 out), the third of three runs, no display; this form has no status line, so the throttled word was not read:
+
+| Board | Plain, prompt and decode tok/s | With the head | Logs |
+| --- | --- | --- | --- |
+| 8 GB, `RAM=8`, card | 111.70, 16.44 | 111.37, 22.48 | `vk273`, `vk277` |
+| 16 GB, stick | 111.98, 16.58 | 111.65, 23.13 | an earlier day's, `yf418` |
+
+  The 16 GB board's plain row was timed on an earlier day, so that pair is not one sitting's.
+- **Timed and not taken** (all in the entry): asking ahead in H2's read; rows kept 32, 48 and 96 against 64; rows scored 16,384 and 24,576 against 32,768; other gaps between the 8 GB board's copies. The prompt with the head reads 0.3% under the plain image's, cause not found.
+- **For the card:** its two tables can take the H2 columns from the entry's logs now that they are on main, and its paragraph about the reading "whose log is not on a branch yet" can go.
+
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
