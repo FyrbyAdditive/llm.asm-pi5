@@ -807,6 +807,15 @@ The training ended at 11:16 on the MacBook: 73,148,632 positions, twice version 
 - **No text shared with what is judged**: no first prompt of the eleven lines or of the held-out sets is in the four lists.
 - **If he says to publish it**, what this session would propose to him is a tagged revision `v2.3` beside `main`, with `main` left at version 2.2 until a board has timed the new one, so `HEAD_URL` would have a commit to pin and the card would not lead with a figure no board has read.
 
+### Version 2.3 is on the Hub, as a tag beside main (25 Dec 2026, about 11:55; from the head's session)
+
+Tim Ellis was asked: "Want me to upload version 2.3 to the Hugging Face repository as a tag named v2.3, leaving the default version at 2.2?" He said: "yes".
+
+- **Where.** The tag `v2.3` of `FyrbyAdditive/LFM3-1.7B-MTP-head`, commit `a46947531a8882152ca0398a3cbb75d7b29bb54a`: a whole revision with the files at its root, as `main` has them. A `HEAD_URL` for it would be `https://huggingface.co/FyrbyAdditive/LFM3-1.7B-MTP-head/resolve/a46947531a8882152ca0398a3cbb75d7b29bb54a`, with no folder after the commit.
+- **The files.** `head.safetensors` is new, SHA-256 `3c9aeebab5765ba37fc91c771217776448439c74ccfed42d0bc5b87d714f0e49`, the same 317,091,940 bytes in the same 36 tensors. `tokens.txt` is version 2.2's byte for byte (`037158b8…`). `vectors/` is this version's own, 180 positions and 501 guesses. Every file was downloaded again and held to its sum.
+- **`main` is still version 2.2** (now at `1562016`, the card alone changed: one line that names the tag). It stays so until a board has timed the new weights.
+- **What a timing would settle**, if he asks this tree for one: the eleven lines with nothing changed but the weights' file. The estimate is +52.0% where the 8 GB board read version 2.2 at +47.3%, with the concise answer and the Russian line estimated lower than version 2.2's (the note above). When a board has read it, the card takes the readings, and making version 2.3 `main` is then his to say.
+
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
