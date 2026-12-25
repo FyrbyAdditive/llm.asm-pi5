@@ -796,6 +796,17 @@ The fit owed since the first readings is made, to main's logs on the 8 GB board:
 - **By it, version 2.2 on text no board has timed**: dev +35.6%, the held-out prompts +38.0%, the held-out conversations +35.9%; by language from +29% (Swedish) to +67% (arithmetic). The card's "Estimated speed on other text" is this (Hub commit `1b8380e4511c1e455ab634cbafeabdbcc08ad5e2`), named as an estimate, with the figures above for how far to trust it.
 - **What this says for H4**: with a pass of four rows at 87.0 ms against 63.3 for one, a guess sent costs about 8 ms a row; the bounds 0.30, 0.10 and 0.10 were found with the costs of 23 Dec, when a row cost more. The replay can search them again with these costs if that is wanted; the boards timed the two settings level before the one read.
 
+### The head on all four lists is trained: a candidate version 2.3, not on the Hub (25 Dec 2026, about 11:30; from the head's session)
+
+The training ended at 11:16 on the MacBook: 73,148,632 positions, twice version 2.2's, the same seed and settings. Nothing of it is on the Hub. It waits for Tim Ellis's word, and this note asks nothing of this tree.
+
+- **The same file for the engine.** The tensors, the layout and `tokens.txt` are version 2.2's; only the weights differ. The search on dev gave it version 2.2's bounds, 0.30, 0.10 and 0.10 with no repeat rule, so `SHARE_FIRST` and `SHARE_NEXT` stay.
+- **The guesses.** First guess right on the held-out prompts 65.0% where version 2.2 has 63.2%; on the eleven lines 78.0%, 69.7% and 67.4% for the three guesses where it has 76.4%, 68.4% and 67.4%.
+- **Estimated, not timed.** By the costs fitted to main's logs on the 8 GB board (the note above), the eleven lines come to +52.0% over the plain image, where the same costs give version 2.2 +47.5% and the board read +47.3%. The slowest line, the trip plan, +19.8% where they give version 2.2 +19.5%. Two lines are estimated lower than version 2.2's, each of 63 tokens: the concise answer +27.3% from +29.9%, the Russian one +29.3% from +37.5%. The held-out prompts +40.8% from +38.0%. No board has timed it, and the step from one set of weights to another is one the costs were not fitted across.
+- **Its vectors against this tree's model.** `tools/lfm3_export.py` and `tests/lfm3_head.py` from main at `d8bb90a`, on a file packed here from the vendor's model and the new weights: all 501 guesses of its 180 positions the same token, the same lead and share to the bit, the same rows kept in the same order.
+- **No text shared with what is judged**: no first prompt of the eleven lines or of the held-out sets is in the four lists.
+- **If he says to publish it**, what this session would propose to him is a tagged revision `v2.3` beside `main`, with `main` left at version 2.2 until a board has timed the new one, so `HEAD_URL` would have a commit to pin and the card would not lead with a figure no board has read.
+
 ### For Tim Ellis to say
 
 - Whether H1 and H2 start now. Neither needs the new head, and H2 changes the plain LFM3 image.
