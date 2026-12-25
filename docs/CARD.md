@@ -113,9 +113,9 @@ Each row replaces the `make BOARD=rpi5` of step 1 and the `make ... card` of ste
 
 With LFM3 the banner reads `LFM3 on bare metal` and `model : 1073 MiB, 24 layers`, and the prompt comes about 19 seconds after a restart. It has been started from a card and from a stick on both Pis, not from an SSD. An LFM3 card has eight files: its `README.txt` is that model's own, and `MODEL-LICENSE.txt` is Liquid AI's LFM Open License v1.0, which goes with the card if you hand it on ([NOTICE](../NOTICE)).
 
-With MiniCPM5 the banner reads `MiniCPM5 on bare metal` and `model : 665 MiB, 24 layers` (the 2B: `1498 MiB, 42 layers`), and the prompt comes about 14 seconds after a restart (the 2B: 23). Both have been started from a card and from a stick on the 8 GB Pi, not from an SSD. For a 16 GB Pi leave `RAM=8` out; that image has been timed there and not yet started from a card. A MiniCPM5 card's `README.txt` is that model's own.
+With MiniCPM5 the banner reads `MiniCPM5 on bare metal` and `model : 665 MiB, 24 layers` (the 2B: `1498 MiB, 42 layers`), and the prompt comes about 14 seconds after a restart (the 2B: 23). Both have been started from a card and from a stick on the 8 GB Pi, not from an SSD. For a 16 GB Pi leave `RAM=8` out; both images have been started there from a stick (`DISK=usb`) and not yet from a card. A MiniCPM5 card's `README.txt` is that model's own.
 
-With Qwen3-4B the banner reads `Qwen3 on bare metal` and `model : 2389 MiB, 36 layers`. It has not yet been started from a card: both its builds, this one and `RAM=8` for an 8 GB Pi, have run through the development loader only.
+With Qwen3-4B the banner reads `Qwen3 on bare metal` and `model : 2389 MiB, 36 layers`. The `RAM=8` build has been started from a card on an 8 GB Pi; this one, for a 16 GB Pi, has been started from a stick (`DISK=usb`) and not yet from a card.
 
 ## If it does not work
 

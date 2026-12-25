@@ -1,0 +1,125 @@
+
+  1.04 RPi: BOOTSYS release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  1.05 MFG_VER: 3
+  1.05 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev d04171 stc 1053104
+  1.06 AON_RESET: 00000000 PM_RSTS 00001000
+  1.06 POWER_OFF_ON_HALT: 0 WAIT_FOR_POWER_BUTTON 0 power-on-reset 1
+  1.07 EEPROM ID 0x852015
+  1.07 SFDP v1.0 Param v1.0 Capacity 4096KB
+  1.08 RP1_BOOT chip ID: 0x20001927
+  1.08 PCIEx1: PWR 0 DET_WAKE 0
+  1.08 part 00000000 reset_info 00000000
+  1.09 PMIC power-on reset-event 00000000 rtc 00000001 alarm 00000000 enabled 0
+  1.09 uSD voltage 3.3V
+  1.10 SDRAM_CONFIG: 14 board-rev 00000001
+  1.10 Initialising SDRAM rank 2 total-size: 64Gbit part: 0 (0x14 0x14) odt: 0
+  1.11 memsys_init: 0 64Gbit MCB 0x80015ff0: 7920
+  1.11 DDR 4267 Mbps dual-rank:1 byte-mode:0 size-gbit:64 part-config:0 odt:0 lpddr4x:1
+  1.82 RP1 FW: load 0
+  1.83 RP1_BOOT chip ID: 0x20001927
+  3.02 RP1 FW: load 1
+  3.27 SDC start - success
+  3.50 OTP boardrev d04171 bootrom a a
+  3.50 Customer key hash 0000000000000000000000000000000000000000000000000000000000000000
+  3.51 VC-JTAG unlocked
+  3.53 RP1_BOOT chip ID: 0x20001927
+
+  4.29 AB: P:N C:1
+  4.32 PCI2 init
+  4.32 PCI2 reset
+  4.34 PCI2 inbound window 3b000000 8192KB
+  4.37 PCIe scan 00001de4:00000001
+  4.37 RP1_CHIP_INFO 20001927
+
+  4.37 RPi: BOOTLOADER release VERSION:8f766213 DATE: 2026/12/02 TIME: 07:14:07
+  4.38 MFG_VER: 3
+  4.38 BOOTMODE: 0x06 partition 0 build-ts BUILD_TIMESTAMP=1796195647 serial 00000000 boardrev d04171 stc 4384069
+  4.39 EEPROM ID 0x852015
+  4.39 SFDP v1.0 Param v1.0 Capacity 4096KB
+  4.40 PCIEx1: PWR 0 DET_WAKE 0
+  4.40 M.2 PCIe HAT not detected.
+  4.40  state 03
+  4.41 usb_pd_init status 3
+  4.41 USB_PD CONFIG 0 41
+  4.45 XHCI-STOP
+  4.45 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.45 USBSTS 1
+  4.45 xHC0 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.46 xHC0 ports 3 slots 31 intrs 4
+  4.47 XHCI-STOP
+  4.47 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.48 USBSTS 1
+  4.48 xHC1 ver: 272 HCS: 03000440 140000f1 07ff000a HCC: 0240fe6d
+  4.49 xHC1 ports 3 slots 31 intrs 4
+  4.53 SD_OC: 0
+  4.53 Boot mode: SD (01) order f4
+  4.64 USB-PD: src-cap PDO object1 0x3e0191f4
+  4.64 Current 5000 mA
+  4.64 Voltage 5000 mV
+  9.16 SD HOST: 200000000 CTL0: 0x00800000 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  9.17 SD HOST: 200000000 CTL0: 0x00800f00 BUS: 400000 Hz actual: 390625 HZ div: 512 (256) status: 0x1fff0000 delay: 276
+  9.36 OCR c0ff8000 [280]
+CID: 00035344535236344786000000000194
+CSD: 400e0032db790001dbd37f800a404000
+  9.37 SD: bus-width: 4 spec: 2 SCR: 0x02458487 0x00000000
+  9.38 SD HOST: 200000000 CTL0: 0x00800f04 BUS: 50000000 Hz actual: 50000000 HZ div: 4 (2) status: 0x1fff0000 delay: 2
+  9.39 MBR: 0x00002000,124727296 type: 0x0c
+  9.39 MBR: 0x00000000,       0 type: 0x00
+  9.39 MBR: 0x00000000,       0 type: 0x00
+  9.40 MBR: 0x00000000,       0 type: 0x00
+  9.40 Trying partition: 0
+  9.41 type: 32 lba: 8192 'mkfs.fat' ' LLMASM     ' clusters 1948387 (64)
+  9.41 rsc 64 fat-sectors 15232 root dir cluster 2 sectors 0 entries 0
+  9.42 FAT32 clusters 1948387
+  9.43 [sdcard] autoboot.txt not found
+  9.43 Select partition rsts 0 C(boot_partition) 0 EEPROM config 0 result 1
+  9.43 Trying partition: 1
+  9.44 type: 32 lba: 8192 'mkfs.fat' ' LLMASM     ' clusters 1948387 (64)
+  9.44 rsc 64 fat-sectors 15232 root dir cluster 2 sectors 0 entries 0
+  9.45 FAT32 clusters 1948387
+  9.45 Read config.txt bytes      164 hnd 0x4
+  9.46 [sdcard] pieeprom.upd not found
+  9.46 usb_max_current_enable default 0 max-current 5000
+
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+==============================================================
+  llm.asm-pi | Qwen3.5 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 1241 MiB
+  model : 1270 MiB, 24 layers, ctx=2048
+==============================================================
+
+asm-llm> /bench
+A CPU cache is a small, high-speed memory area located inside the processor that stores frequently accessed data and instructions. It acts as a buffer between the slow main system memory and the CPU, significantly reducing the time the processor waits for data. By keeping the most critical information in this fast storage, the CPU can execute tasks much more quickly than it would with the slower main memory alone.
+[prefill] 25 tok in 323.98 ms (77.17 tok/s)
+[decode]  77 tok in 6161.69 ms (12.33 tok/s, cores=4) ctx=104/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters.
+### The Hierarchy of CPU Caches
+
+Modern CPUs rely on **cache memory** to speed up data access, bypassing the much slower main memory (RAM). The hierarchy of caches is designed to balance **speed** (latency) with **capacity**. As you move down the hierarchy, access times decrease, but the amount of data you can store increases.
+
+Here is the breakdown of L1, L2, and L3 caches, followed by an explanation of why **cache locality** is critical.
+
+---
+
+### 1. L1 Cache: The Speediest Layer
+The **L1 Cache** (Level 
+[prefill] 34 tok in 410.58 ms (82.81 tok/s)
+[decode]  128 tok in 9319.83 ms (13.63 tok/s, cores=4) ctx=164/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> /bench
+A CPU cache is a small, high-speed memory area located inside the processor that stores frequently accessed data and instructions. It acts as a buffer between the slow main system memory and the CPU, significantly reducing the time the processor waits for data. By keeping the most critical information in this fast storage, the CPU can execute tasks much more quickly than it would with the slower main memory alone.
+[prefill] 25 tok in 326.53 ms (76.56 tok/s)
+[decode]  77 tok in 6218.70 ms (12.22 tok/s, cores=4) ctx=104/2048
+
+asm-llm> 

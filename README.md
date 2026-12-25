@@ -60,6 +60,14 @@ These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsin
 
 Note that running a build built for a different board will lead to a performance loss at best, e.g. the 16 GB board's 1.7B image on the 8 GB board is 9.14 tok/s. At worst various 16 GB builds will just not run on the 8 GB model, so be sure to build the right one.
 
+About some of the rows:
+
+- **LFM3 with MTP** (`MODEL=lfm3-mtp`) is LFM3-1.7B with a head of this project's own training that guesses the next tokens. The replies are the plain image's, token for token; only the speed differs. The image runs the head's version 2.3. Over the log's five prompts and six conversations a reply is written at 28.28 tok/s on the 16 GB board against the plain image's 18.53, and at 27.43 against 17.99 on the 8 GB one; a prompt is read 0.3% slower (the log, 25 Dec 2026). The head is published at [FyrbyAdditive/LFM3-1.7B-MTP-head-edge](https://huggingface.co/FyrbyAdditive/LFM3-1.7B-MTP-head-edge); `make MODEL=lfm3-mtp model` fetches its files from there.
+- **Qwen3.5 with MTP** (`MODEL=q35-0.8b-mtp`, `q35-2b-mtp`, `q35-4b-mtp`) is a separate model file with a head that guesses the next tokens. Replies are written faster, most of all thinking and code (the 2B's thinking prompt at 18.15 tok/s against 10.93), and a prompt is read slower. It is not the plain file made faster: its replies differ. In some languages it is slower than the plain image, Polish on the 0.8B and the 2B for one. The figures by language are under [Speed](docs/RPI5.md#speed).
+- **[Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q8_0** (`MODEL=q35-0.8b-q8`) is a separate model file of 8-bit weights, half as large again as the Q4_K_M one, and its replies differ.
+- **[Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q8_0** (`MODEL=q35-0.8b-mtp-q8`) is that 8-bit file with the head added, a separate model file again. Here the replies are the same as the Q8_0 image's, token for token: only the speed differs, a reply written faster and a prompt read slower.
+- **[Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF), Q4_K_M** (`MODEL=4b`): nothing in it is tuned yet.
+
 | The model read from | Rate | Qwen3-0.6B, 614 MiB | A restart to the prompt |
 | --- | --- | --- | --- |
 | A microSD card | 94 MiB/s | 6.7 s | about 12 s |
@@ -74,15 +82,7 @@ Before you rely on it:
 - **Everything built and tuned separately for 8 GB and 16 GB devices.**
 - **With the official fan and heatsink added it will auto-magically overclock to 2.9 GHz.** This may or may not be a warranty issue and is on you to work out. Without a fan the image stays at 2.4 GHz.
 - **It needs a proper Pi 5 compatible power supply.**
-- **LFM3-1.7B, MiniCPM5 and the 8 GB build of Qwen3-1.7B** not started from an SSD but probably work.
-- **MiniCPM5-1B and MiniCPM5-2B** on the 16 GB board have only been timed through the development loader, not yet started from a card.
-- **Qwen3.5-0.8B** (`MODEL=q35-0.8b`) starts from a card on the 8 GB board; on the 16 GB board it has only been run through the development loader, with the model on a USB stick.
-- **Qwen3.5-2B and Qwen3.5-4B** (`MODEL=q35-2b`, `q35-4b`) have only been run through the development loader, with the model on a USB stick (16 GB) or a card (8 GB): not yet started from a card.
-- **LFM3 with MTP** (`MODEL=lfm3-mtp`) is LFM3-1.7B with a head of this project's own training that guesses the next tokens. The replies are the plain image's, token for token; only the speed differs. The image runs the head's version 2.3. Over the log's five prompts and six conversations a reply is written at 28.28 tok/s on the 16 GB board against the plain image's 18.53, and at 27.43 against 17.99 on the 8 GB one; a prompt is read 0.3% slower (the log, 25 Dec 2026). It starts from a card on the 8 GB board; on the 16 GB board it has only been run through the development loader, with the model on a USB stick. The head is published at [FyrbyAdditive/LFM3-1.7B-MTP-head-edge](https://huggingface.co/FyrbyAdditive/LFM3-1.7B-MTP-head-edge); `make MODEL=lfm3-mtp model` fetches its files from there.
-- **Qwen3.5 with MTP** (`MODEL=q35-0.8b-mtp`, `q35-2b-mtp`, `q35-4b-mtp`) is a separate model file with a head that guesses the next tokens. Replies are written faster, most of all thinking and code (the 2B's thinking prompt at 18.15 tok/s against 10.93), and a prompt is read slower. It is not the plain file made faster: its replies differ. In some languages it is slower than the plain image, Polish on the 0.8B and the 2B for one. The figures by language are under [Speed](docs/RPI5.md#speed).
-- **[Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q8_0** (`MODEL=q35-0.8b-q8`) is a separate model file of 8-bit weights, half as large again as the Q4_K_M one, and its replies differ. It has only been run through the development loader, with the model on a USB stick (16 GB) or a card (8 GB).
-- **[Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q8_0** (`MODEL=q35-0.8b-mtp-q8`) is that 8-bit file with the head added, a separate model file again. Here the replies are the same as the Q8_0 image's, token for token: only the speed differs, a reply written faster and a prompt read slower. It has only been run through the development loader, with the model on a USB stick (16 GB) or a card (8 GB).
-- **[Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B-GGUF), Q4_K_M** (`MODEL=4b`) has only been run through the development loader, with the model file on a USB stick (16 GB) or a card (8 GB), and nothing in it is tuned yet.
+- **Every image starts from a card on the 8 GB board and from a USB stick on the 16 GB board.** From an SSD only Qwen3-0.6B and Qwen3-1.7B have been started, on the 16 GB board; from a card on the 16 GB board only Qwen3-0.6B and LFM3-1.7B. The rest probably work.
 
 ## Start here
 

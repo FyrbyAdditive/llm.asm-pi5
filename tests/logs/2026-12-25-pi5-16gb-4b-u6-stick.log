@@ -1,0 +1,61 @@
+NOTICE:  BL31: v2.6(release):v2.6-243-ge4d6694234-dirty
+NOTICE:  BL31: Built : 15:34:41, Sep 28 2026
+
+==============================================================
+  llm.asm-pi | Qwen3 on bare metal, pure A64 assembly
+  cores : 4 online of 4
+  clock : 2900 MHz
+  arena : 3754 MiB
+  model : 2389 MiB, 36 layers, ctx=2048
+==============================================================
+
+asm-llm> /bench
+PROMPT_TOKENS:151644,872,198,840,20772,1246,264,13940,6500,4278,304,220,18,63594,22870,13,151645,198,151644,77091,198,151667,271,151668,271
+A CPU cache is a small, fast memory located on the CPU that stores frequently accessed data to speed up processing. It reduces the time needed to access data from main memory by keeping copies of frequently used data in faster, closer memory. The cache uses a hierarchy (like L1, L2, L3) to optimize performance by storing data that is likely to be used again soon.
+GEN_TOKENS:32,13940,6500,374,264,2613,11,4937,4938,7407,389,279,13940,429,10533,13814,24758,821,311,4628,705,8692,13,1084,25271,279,882,4362,311,2615,821,504,1887,4938,553,10282,10993,315,13814,1483,821,304,10596,11,12128,4938,13,576,6500,5711,264,28922,320,4803,444,16,11,444,17,11,444,18,8,311,29436,5068,553,27572,821,429,374,4363,311,387,1483,1549,5135,13
+[prefill] 25 tok in 686.51 ms (36.42 tok/s)
+[decode]  78 tok in 12588.05 ms (6.12 tok/s, cores=4) ctx=105/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> Explain the difference between L1, L2, and L3 CPU caches and why cache locality matters.
+PROMPT_TOKENS:151644,872,198,840,20772,279,6672,1948,444,16,11,444,17,11,323,444,18,13940,53588,323,3170,6500,68087,12850,13,151645,198,151644,77091,198,151667,271,151668,271
+Certainly! Here's an explanation of the differences between **L1**, **L2**, and **L3** CPU caches, and why **cache locality** is important in computer architecture.
+
+---
+
+## **1. What are CPU Caches?**
+
+CPU caches are small, fast memory units that are located on the CPU or very close to it. They are used to speed up data access by storing frequently used data and instructions. Since main memory (RAM) is much slower than the CPU, caches help reduce the time it takes for the CPU to access data.
+
+---
+
+## **2. L1, L2, and L3 Caches: What's the Difference?**
+
+### **L1 Cache (Level 1 Cache)**
+- **Size**: Very small, typically 32 KB to 64 KB per core.
+- **Speed**: Fastest of all cache levels.
+- **Purpose**: Used for the most frequently accessed data and instructions. It is the first level of cache, directly integrated into the CPU core.
+- **Access Time**: Very low (nanoseconds).
+- **Usage**: Stores data and instructions that are currently being processed.
+
+### **L2 Cache (Level 2 Cache)**
+- **Size**: Larger than L1, typically 256 KB to 1 MB per core.
+- **Speed**: Slower than L1 but faster than main memory.
+- **Purpose**: Acts as a buffer between L1 and main memory. It stores data
+GEN_TOKENS:95456,0,5692,594,458,16148,315,279,11799,1948,3070,43,16,97219,3070,43,17,97219,323,3070,43,18,334,13940,53588,11,323,3170,3070,9360,68087,334,374,2989,304,6366,17646,382,44364,565,3070,16,13,3555,525,13940,356,14242,30,56177,31615,53588,525,2613,11,4937,4938,8153,429,525,7407,389,279,13940,476,1602,3265,311,432,13,2379,525,1483,311,4628,705,821,2615,553,27572,13814,1483,821,323,11221,13,8704,1887,4938,320,33905,8,374,1753,28393,1091,279,13940,11,53588,1492,7949,279,882,432,4990,369,279,13940,311,2615,821,382,44364,565,3070,17,13,444,16,11,444,17,11,323,444,18,356,14242,25,3555,594,279,55080,30,56177,14374,3070,43,16,19479,320,4449,220,16,19479,8,1019,12,3070,1695,95518,15308,2613,11,11136,220,18,17,25016,311,220,21,19,25016,817,6200,624,12,3070,11056,95518,17288,477,315,678,6500,5866,624,12,3070,74033,95518,12199,369,279,1429,13814,24758,821,323,11221,13,1084,374,279,1156,2188,315,6500,11,5961,18250,1119,279,13940,6200,624,12,3070,6054,4120,95518,15308,3347,320,18759,75889,4292,12,3070,14783,95518,38302,821,323,11221,429,525,5023,1660,15233,382,14374,3070,43,17,19479,320,4449,220,17,19479,8,1019,12,3070,1695,95518,80808,1091,444,16,11,11136,220,17,20,21,25016,311,220,16,13339,817,6200,624,12,3070,11056,95518,6852,1202,1091,444,16,714,10596,1091,1887,4938,624,12,3070,74033,95518,48818,438,264,4147,1948,444,16,323,1887,4938,13,1084,10533,821
+[prefill] 34 tok in 926.67 ms (36.69 tok/s)
+[decode]  300 tok in 48655.23 ms (6.15 tok/s, cores=4) ctx=336/2048
+
+asm-llm> /clear
+[chat] history cleared
+
+asm-llm> /bench
+PROMPT_TOKENS:151644,872,198,840,20772,1246,264,13940,6500,4278,304,220,18,63594,22870,13,151645,198,151644,77091,198,151667,271,151668,271
+A CPU cache is a small, fast memory located on the CPU that stores frequently accessed data to speed up processing. It reduces the time needed to access data from main memory by keeping copies of frequently used data in faster, closer memory. The cache uses a hierarchy (like L1, L2, L3) to optimize performance by storing data that is likely to be used again soon.
+GEN_TOKENS:32,13940,6500,374,264,2613,11,4937,4938,7407,389,279,13940,429,10533,13814,24758,821,311,4628,705,8692,13,1084,25271,279,882,4362,311,2615,821,504,1887,4938,553,10282,10993,315,13814,1483,821,304,10596,11,12128,4938,13,576,6500,5711,264,28922,320,4803,444,16,11,444,17,11,444,18,8,311,29436,5068,553,27572,821,429,374,4363,311,387,1483,1549,5135,13
+[prefill] 25 tok in 688.57 ms (36.31 tok/s)
+[decode]  78 tok in 12611.21 ms (6.11 tok/s, cores=4) ctx=105/2048
+
+asm-llm> 
