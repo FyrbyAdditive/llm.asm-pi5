@@ -31,7 +31,8 @@
 // Imports: arena_alloc, par_matmul4, par_gu, par_attn, par_rows, par_silu,
 // par_out, par_head2, par_head2_rows; from the engine rmsnorm, rope_apply,
 // sigm (lfm3x.s), emb_row, out_quant, out_gain (lfm3out.s), head2_size,
-// head2_init, vec_add; with LFM3_MTP silu_mul and ll_expf (lfm3x.s).
+// head2_init, vec_add; with LFM3_MTP silu_mul and ll_expf (lfm3x.s); with
+// OUT_ROWS head2_prep, par_head2a and par_head2b in par_head2's place.
 //
 // A layer is one of two operators and then a feed-forward block, each added
 // to the stream through a norm of its own:
@@ -121,7 +122,7 @@
 // compiled llama.cpp's loop for the oracle's build (r_u). The head is this
 // project's own, trained on LFM3's streams, and so a derivative of that
 // model under its licence: what it computes is written from its release's
-// card (FyrbyAdditive/LFM3-1.7B-MTP-head on Hugging Face, v2.2/README.md),
+// card (FyrbyAdditive/LFM3-1.7B-MTP-head on Hugging Face, the tag v2.2),
 // its 4-bit rows are rounded as llama.cpp's quantize_row_q4_0_ref rounds (in
 // tools/lfm3_export.py), and h_q8 is llama.cpp's quantize_row_q8_0 as
 // engine/lfm3mm.s has it. See NOTICE.
@@ -268,7 +269,14 @@ fn model_init
         b.lo    21b
         ldr     x19, [x20, #CTX_VOCAB]
         lsl     x0, x19, #2
+        .ifdef  OUT_ROWS
+        mov     x9, #OUT_ROWS                   // (a place for each row of a decoded token's
+        mul     x0, x0, x9                      // pass)
+        .endif
         bl      alloc                           // logits
+        .ifdef  OUT_ROWS
+        str     x0, [x20, #CTX_LOG0]
+        .endif
         lsl     x0, x19, #2
         bl      alloc                           // probs
         add     x22, x22, #24                   // (three slots Qwen3's engine fills)
@@ -398,7 +406,10 @@ fn forward
 // are ever read, so only the row they come from goes on from there, and none
 // when no logits are wanted. Unless want_logits is 4: then every row goes
 // on, and row_logits does the tail below for one of them at a time
-// (want_logits bit 3 here).
+// (want_logits bit 3 here). With OUT_ROWS (engine/constants.inc: the image
+// with our head) a decoded token's pass with guesses does the tail's first
+// part for all its rows at its end, in one read of the output layer's coarse
+// copy (outs), and row_logits the rest for the row asked for.
 // x19 ctx, x20 position of the row in hand, x21 rows, x22 layer, x23 the
 // layer's norms, x24 cursor through its matrices, x25 dim, x26 bytes in a
 // head, x29 frame: the tokens at F_TOKENS, want_logits at F_WANT, the rows
@@ -517,6 +528,9 @@ fn forward_n
         ldr     x26, [x19, #CTX_HEAD_DIM]
         lsl     x26, x26, #2
         tbnz    x3, #3, 40f                     // row_logits: no pass
+        .ifdef  OUT_ROWS
+        str     xzr, [x19, #CTX_OUTN]
+        .endif
         adr     x9, r_embed
         bl      each
 
@@ -607,14 +621,41 @@ l_layer:
         .endif
         ldr     x9, [x29, #F_WANT]
         tst     x9, #3
+        .ifdef  OUT_ROWS
+        b.ne    40f
+        tbz     x9, #2, 5f                      // a decoded token's pass with guesses: the
+        cmp     x21, #1                         // final norm of every row and the output
+        ccmp    x21, #OUT_ROWS, #2, hi          // layer's first stage for them all, in one
+        b.hi    5f                              // read of its coarse copy (outs)
+        bl      outs
+        b       5f
+        .else
         b.eq    5f
+        .endif
 40:     bl      last                            // (there already, given a layer)
+        .ifdef  OUT_ROWS
+        ldr     x9, [x19, #CTX_OUTN]            // a row outs has done has its norm, and its
+        ldr     x23, [x29, #F_ROWS]             // logits a place of their own: x23 the row
+        ldr     x24, [x19, #CTX_LOG0]           // and one, or 0; x24 the place
+        cmp     x23, x9
+        csel    x23, x23, xzr, ls
+        cbz     x23, 44f
+        sub     x9, x23, #1
+        ldr     x10, [x19, #CTX_VOCAB]
+        mul     x9, x9, x10
+        add     x24, x24, x9, lsl #2
+        b       45f
+44:
+        .endif
         ldr     x0, [x19, #CTX_X]               // logits = E rmsnorm(x, final norm)
         mov     x1, x0
         ldr     x2, [x19, #CTX_FINAL_NORM]
         mov     x3, x25
         ldr     s0, [x19, #CTX_RMS_EPS]
         bl      rmsnorm
+        .ifdef  OUT_ROWS
+45:     str     x24, [x19, #CTX_LOGITS]
+        .endif
         .ifdef  LFM3_MTP
         ldr     x9, [x19, #CTX_X]               // kept for the head, and with it which of
         ldr     x10, [x19, #CTX_HP]             // the pass's rows this is, for its two
@@ -636,7 +677,19 @@ l_layer:
         ldr     x1, [x19, #CTX_LOGITS]
         ldr     x9, [x29, #F_WANT]              // 2: only the largest is wanted
         tbz     x9, #1, 41f
+        .ifdef  OUT_ROWS
+        cbnz    x23, 46f
+        mov     x0, #0                          // a row alone: both stages now
+        bl      head2_prep
+        mov     x0, x24
+        bl      par_head2a
+46:     mov     x0, x24                         // the second stage: the rows the first left
+        subs    x1, x23, #1                     // to it, by the kernel
+        csel    x1, x1, xzr, hs
+        bl      par_head2b
+        .else
         bl      par_head2
+        .endif
         b       42f
 41:     ldr     x0, [x19, #CTX_EMB]
         ldr     x2, [x19, #CTX_VOCAB]
@@ -1180,6 +1233,40 @@ taps:   ldr     x9, [x29, #F_WANT]
 3:      ret
         .endif
 
+        .ifdef  OUT_ROWS
+// outs: a decoded token's pass of x21 rows, every row through the last layer.
+// Each row's final norm, where it lies, and its part of the output layer's
+// first stage (head2_prep); then that stage for all of them in one read of
+// the coarse copy, each row's limits in its own place of CTX_LOG0. A row
+// whose pick is wanted has only the second stage left (row_logits): a pick
+// that agrees to a guess had the whole read again before. Uses x27, x28.
+outs:   mov     x28, x30
+        mov     x27, #0
+1:      ldr     x0, [x19, #CTX_X]
+        mov     x1, x0
+        ldr     x2, [x19, #CTX_FINAL_NORM]
+        mov     x3, x25
+        ldr     s0, [x19, #CTX_RMS_EPS]
+        bl      rmsnorm
+        ldr     x0, [x19, #CTX_X]
+        mov     x1, x25
+        bl      out_quant
+        mov     x0, x27
+        bl      head2_prep
+        ldr     x0, [x19, #CTX_ROW]
+        bl      shift
+        add     x27, x27, #1
+        cmp     x27, x21
+        b.lo    1b
+        ldr     x0, [x19, #CTX_ROW]
+        mneg    x0, x0, x21
+        bl      shift
+        str     x21, [x19, #CTX_OUTN]
+        ldr     x0, [x19, #CTX_LOG0]
+        mov     x30, x28
+        b       par_head2a
+        .endif
+
 // The helpers below belong to forward_n and use its registers.
 
 // kept: the layer has kept what it keeps of every row. Unless it is the
@@ -1578,9 +1665,18 @@ norm_heads:
 // batch, as each1 calls it, with forward_n's x20 to x26 and x29, which each
 // left at regs, and a copy of the context on this core's stack, whose row
 // buffers are this core's to move.
+// Where a pass's rows share a read of the output layer (OUT_ROWS) the context
+// is two words longer and the frame 64 bytes more, not 16: its foot, the copy
+// and the routines' stack under it keep their place in a line of 64 bytes,
+// where a prompt's rows were timed.
 // ----------------------------------------------------------------------------
+        .ifdef  OUT_ROWS
+        .equ    EACH_FRAME, 112 + ((CTX_SIZE - 16 + 15) & ~15) + 64
+        .else
+        .equ    EACH_FRAME, 112 + ((CTX_SIZE + 15) & ~15)
+        .endif
 fn each_range
-        sub     sp, sp, #112 + ((CTX_SIZE + 15) & ~15)
+        sub     sp, sp, #EACH_FRAME
         stp     x29, x30, [sp]
         stp     x19, x20, [sp, #16]
         stp     x21, x22, [sp, #32]
@@ -1618,7 +1714,7 @@ fn each_range
         ldp     x21, x22, [sp, #32]
         ldp     x19, x20, [sp, #16]
         ldp     x29, x30, [sp]
-        add     sp, sp, #112 + ((CTX_SIZE + 15) & ~15)
+        add     sp, sp, #EACH_FRAME
         ret
 
         .section .rodata

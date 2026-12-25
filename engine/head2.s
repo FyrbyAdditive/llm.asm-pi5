@@ -50,6 +50,10 @@
 // 2 GiB of memory its copy of the weights is in (docs/DESIGN.md, D11), so
 // that the first pass has the memory's whole rate; 0 keeps the copy together.
 //   u64  head2_scan(const float *out)    the rows to redo, listed; how many
+// With OUT_ROWS (engine/constants.inc: LFM3 with our head) a pass's rows have
+// the first pass together, one read of the coarse copy for all of them:
+// head2_prep(row) for each, 0 first, then head2_range with out [rows][N],
+// then head2_scan(out, row) with a row's own out.
 //   g_h2               u64 N, K, E, the list: for the pool
 // N is a multiple of 4, K of 32 with H2_COLS < K <= H2_MAXK.
 //
@@ -79,6 +83,7 @@
         .equ    H2_P, 32                        // the coarse copy
         .equ    H2_M, 40                        // its 80 bytes a four
         .equ    H2_PERM, 48                     // u16 [K]: the columns in the coarse order
+        .equ    H2_ROWS, 56                     // with OUT_ROWS: the vectors head2_prep has
         .equ    H2_KAPPA, 64                    // f32 [4]: sx, and sx times the vector's three factors
 
 // h2turn: two units of codes, 32 bytes. v8 and v9 take the bytes in turn,
@@ -604,6 +609,9 @@ fn head2_rows
 // ----------------------------------------------------------------------------
 fn head2_prep
         stp     x29, x30, [sp, #-16]!
+        .ifdef  OUT_ROWS
+        mov     x29, x0                         // which of the pass's rows
+        .endif
         adrl    x9, g_h2
         adrl    x0, g_h2f
         ldr     x1, [x9, #H2_K]
@@ -613,6 +621,10 @@ fn head2_prep
         bl      dequant_x
         .endif
         adrl    x9, g_h2
+        .ifdef  OUT_ROWS
+        add     x0, x29, #1
+        str     x0, [x9, #H2_ROWS]
+        .endif
         ldr     x10, [x9, #H2_PERM]
         ldr     x11, [x9, #H2_K]
         adrl    x12, g_h2f
@@ -630,6 +642,10 @@ fn head2_prep
         fdiv    s3, s0, s1                      // sx
         fdiv    s4, s1, s0
         adrl    x13, g_h2d
+        .ifdef  OUT_ROWS
+        mov     x0, #2 * H2_MAXK + 64
+        madd    x13, x29, x0, x13
+        .endif
         mov     x14, #0
         mov     x15, #0                         // sum of squares so far
         mov     x16, #0                         // and at the end of the coded columns
@@ -683,9 +699,15 @@ fn head2_prep
         fcvt    s1, d1
         fcvt    s2, d2
         adrl    x9, g_h2 + H2_KAPPA
+        .ifdef  OUT_ROWS
+        add     x9, x9, x29, lsl #4
+        .endif
         stp     s3, s0, [x9]
         stp     s1, s2, [x9, #8]
         adrl    x12, g_h2l
+        .ifdef  OUT_ROWS
+        add     x12, x12, x29, lsl #9
+        .endif
         mov     w0, #0xff800000                 // -infinity
         mov     x1, #0
 3:      str     w0, [x12], #64
@@ -704,6 +726,165 @@ fn head2_prep
 // limit, v29 the scale and the vector's factors, v31 128, v14 the levels, v15
 // the low four bits.
 // ----------------------------------------------------------------------------
+        .ifdef  OUT_ROWS
+// With OUT_ROWS: for each of the vectors head2_prep has, H2_ROWS of them, and
+// out is [rows][N]. A four's bytes come from memory once, for the first
+// vector, and from the cache for each after it: the sums and the floats are
+// the ones a pass for that vector alone would have.
+// x1 the four's bytes, x4 a vector's place in out, x6 its factors, x8 its
+// digits, x15 which it is, x5 how many, x17 from one's out to the next's; the
+// vectors' largest lower limits on the stack.
+fn head2_range
+        cmp     x1, x2
+        b.hs    9f
+        stp     d8, d9, [sp, #-128]!
+        stp     d10, d11, [sp, #16]
+        stp     d12, d13, [sp, #32]
+        stp     d14, d15, [sp, #48]
+        adrl    x9, g_h2
+        ldr     x14, [x9, #H2_K]
+        ldr     x10, [x9, #H2_P]
+        ldr     x16, [x9, #H2_M]
+        ldr     x5, [x9, #H2_ROWS]
+        ldr     x17, [x9, #H2_N]
+        lsl     x17, x17, #2
+        add     x10, x10, x4
+        add     x16, x16, x4
+        lsl     x12, x14, #1
+        add     x12, x12, #2 * H2_COLS          // bytes in a four
+        mov     x9, #80
+        madd    x16, x1, x9, x16
+        add     x7, x0, x1, lsl #4
+        sub     x2, x2, x1
+        madd    x1, x1, x12, x10
+        mov     w6, #0x43000000
+        dup     v31.4s, w6
+        mov     w6, #0xff800000
+        dup     v28.4s, w6
+        stp     q28, q28, [sp, #64]
+        stp     q28, q28, [sp, #96]
+        movi    v15.16b, #15
+        adr     x6, k_code
+        ldr     q14, [x6]
+        .irp    r, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27
+        movi    v\r\().2d, #0
+        .endr
+        sub     x14, x14, #H2_COLS
+        lsr     x14, x14, #5                    // turns of 64 bytes of codes
+        mov     x0, #16
+        mov     x13, #H2_PF
+
+4:      prfm    pldl1keep, [x16, #80]           // ask for the next four's 80 bytes
+        prfm    pldl1keep, [x16, #144]
+        adrl    x8, g_h2d
+        adrl    x6, g_h2 + H2_KAPPA
+        mov     x4, x7
+        mov     x15, #0
+5:      mov     x10, x1                         // a vector: the four from its first bytes
+        add     x11, x1, #8
+        ldr     d8, [x10], #16
+        ld1     {v8.d}[1], [x11], x0
+        ldr     d9, [x10], #16
+        ld1     {v9.d}[1], [x11], x0
+        ldr     q29, [x6], #16
+        mov     x12, x14
+        mov     x9, x8
+        ldr     d0, [x9]
+        ldr     d1, [x9, #8]
+        and     v10.16b, v8.16b, v15.16b
+        ushr    v11.16b, v8.16b, #4
+        tbl     v10.16b, {v14.16b}, v10.16b
+        tbl     v11.16b, {v14.16b}, v11.16b
+6:      h2turn  1
+        h2turn  0
+        subs    x12, x12, #1
+        b.ne    6b
+        mov     x12, #H2_COLS / 16              // the kept columns, 64 bytes a turn
+7:      sdot    v24.4s, v8.16b, v0.4b[0]
+        ldr     d10, [x10], #16
+        sdot    v25.4s, v8.16b, v1.4b[0]
+        ldr     d2, [x9, #16]
+        ld1     {v10.d}[1], [x11], x0
+        prfm    pldl1keep, [x10, x13]
+        sdot    v26.4s, v9.16b, v0.4b[1]
+        ldr     d11, [x10], #16
+        sdot    v27.4s, v9.16b, v1.4b[1]
+        ldr     d3, [x9, #24]
+        ld1     {v11.d}[1], [x11], x0
+        sdot    v24.4s, v10.16b, v2.4b[0]
+        ldr     d8, [x10], #16
+        sdot    v25.4s, v10.16b, v3.4b[0]
+        ldr     d0, [x9, #32]
+        ld1     {v8.d}[1], [x11], x0
+        sdot    v26.4s, v11.16b, v2.4b[1]
+        ldr     d9, [x10], #16
+        sdot    v27.4s, v11.16b, v3.4b[1]
+        ldr     d1, [x9, #40]
+        ld1     {v9.d}[1], [x11], x0
+        add     x9, x9, #32
+        subs    x12, x12, #1
+        b.ne    7b
+        add     v16.4s, v16.4s, v18.4s          // the four rows' sums, as floats
+        add     v20.4s, v20.4s, v22.4s
+        add     v17.4s, v17.4s, v19.4s
+        add     v21.4s, v21.4s, v23.4s
+        add     v16.4s, v16.4s, v20.4s
+        add     v17.4s, v17.4s, v21.4s
+        add     v24.4s, v24.4s, v26.4s
+        add     v25.4s, v25.4s, v27.4s
+        scvtf   v16.4s, v16.4s
+        scvtf   v17.4s, v17.4s
+        scvtf   v24.4s, v24.4s
+        scvtf   v25.4s, v25.4s
+        ldp     q4, q5, [x16]
+        ldp     q6, q7, [x16, #32]
+        ldr     q30, [x16, #64]
+        fmla    v17.4s, v16.4s, v31.4s          // levels . X
+        fmla    v25.4s, v24.4s, v31.4s          // kept weights . X
+        fmul    v4.4s, v4.4s, v17.4s
+        fmla    v4.4s, v5.4s, v25.4s
+        fmul    v4.4s, v4.4s, v29.s[0]          // the coarse logit
+        fmul    v6.4s, v6.4s, v29.s[1]          // and how far off it may be
+        fmla    v6.4s, v7.4s, v29.s[2]
+        fmla    v6.4s, v30.4s, v29.s[3]
+        fadd    v5.4s, v4.4s, v6.4s
+        fsub    v4.4s, v4.4s, v6.4s
+        str     q5, [x4]
+        add     x9, sp, x15, lsl #4
+        ldr     q28, [x9, #64]
+        fmaxnm  v28.4s, v28.4s, v4.4s
+        str     q28, [x9, #64]
+        .irp    r, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27
+        movi    v\r\().2d, #0
+        .endr
+        add     x4, x4, x17
+        add     x8, x8, #2 * H2_MAXK
+        add     x8, x8, #64
+        add     x15, x15, #1
+        cmp     x15, x5
+        b.lo    5b
+        sub     x1, x10, #32                    // (a vector's last turns load two units on)
+        add     x16, x16, #80
+        add     x7, x7, #16
+        subs    x2, x2, #1
+        b.ne    4b
+        adrl    x9, g_h2l
+        add     x9, x9, x3, lsl #6
+        mov     x15, #0
+8:      add     x10, sp, x15, lsl #4
+        ldr     q28, [x10, #64]
+        fmaxnmv s28, v28.4s
+        str     s28, [x9]
+        add     x9, x9, #512
+        add     x15, x15, #1
+        cmp     x15, x5
+        b.lo    8b
+        ldp     d14, d15, [sp, #48]
+        ldp     d12, d13, [sp, #32]
+        ldp     d10, d11, [sp, #16]
+        ldp     d8, d9, [sp], #128
+9:      ret
+        .else
 fn head2_range
         cmp     x1, x2
         b.hs    9f
@@ -827,6 +1008,7 @@ fn head2_range
         ldp     d10, d11, [sp, #16]
         ldp     d8, d9, [sp], #64
 9:      ret
+        .endif
 
 // ----------------------------------------------------------------------------
 // u64 head2_scan(const float *out)
@@ -835,6 +1017,9 @@ fn head2_range
 fn head2_scan
         adrl    x9, g_h2
         adrl    x10, g_h2l
+        .ifdef  OUT_ROWS
+        add     x10, x10, x1, lsl #9            // (out, row): that row's limits
+        .endif
         ldr     s0, [x10]
         mov     x11, #1
 1:      ldr     s1, [x10, #64]!
@@ -877,7 +1062,15 @@ k_051:  .double 0.51
         .balign 64
         .global g_h2
 g_h2:   .space  128
+        .ifdef  OUT_ROWS                        // (each of these for each of a pass's rows)
+        .if     OUT_ROWS > 4
+        .error  "head2_range has room for four vectors' limits"
+        .endif
+g_h2l:  .space  OUT_ROWS * 8 * 64
+g_h2d:  .space  OUT_ROWS * (2 * H2_MAXK + 64)
+        .else
 g_h2l:  .space  8 * 64                          // each thread's largest lower limit
 g_h2d:  .space  2 * H2_MAXK + 64                // digits, coarse order: [K/8][h, l][8]
+        .endif
 g_h2f:  .space  4 * H2_MAXK                     // the vector as the kernel takes it
 g_h2s:  .space  8 * 8192                        // init: marks; then each thread's own (head2_rows)

@@ -21,6 +21,7 @@ These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsin
 | Model | Image, bytes | Prompt, tok/s | Decode, tok/s |
 | --- | --- | --- | --- |
 | [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF), Q4_0 | 32,104, built with `RAM=8` | 111.70 | 16.44 |
+| [LFM3-1.7B with MTP](https://huggingface.co/FyrbyAdditive/LFM3-1.7B-MTP-head), Q4_0 | 34,740, built with `RAM=8` | 111.37 | 22.48 |
 | [MiniCPM5-1B](https://huggingface.co/openbmb/MiniCPM5-1B-GGUF), Q4_K_M | 29,724, built with `RAM=8` | 198.62 | 28.99 |
 | [MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B-GGUF), Q4_K_M | 29,500, built with `RAM=8` | 72.45 | 11.41 |
 | [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), Q8_0 | 25,144, the same image on both boards | 166.74 | 27.83 |
@@ -40,6 +41,7 @@ These benchmarks used two Pi 5 boards running at 2.9 GHz with a matching heatsin
 | Model | Image, bytes | Prompt, tok/s | Decode, tok/s |
 | --- | --- | --- | --- |
 | [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF), Q4_0 | 32,104 | 111.98 | 16.58 |
+| [LFM3-1.7B with MTP](https://huggingface.co/FyrbyAdditive/LFM3-1.7B-MTP-head), Q4_0 | 34,740 | 111.65 | 23.13 |
 | [MiniCPM5-1B](https://huggingface.co/openbmb/MiniCPM5-1B-GGUF), Q4_K_M | 29,724 | 197.85 | 28.95 |
 | [MiniCPM5-2B](https://huggingface.co/openbmb/MiniCPM5-2B-GGUF), Q4_K_M | 29,500 | 72.13 | 11.41 |
 | [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), Q8_0 | 25,144 | 164.89 | 28.18 |
@@ -75,7 +77,7 @@ Before you rely on it:
 - **LFM3-1.7B, MiniCPM5 and the 8 GB build of Qwen3-1.7B** not started from an SSD but probably work.
 - **MiniCPM5-1B and MiniCPM5-2B** on the 16 GB board have only been timed through the development loader, not yet started from a card.
 - **Qwen3.5-0.8B, Qwen3.5-2B and Qwen3.5-4B** (`MODEL=q35-0.8b`, `q35-2b`, `q35-4b`) have only been run through the development loader, with the model on a USB stick (16 GB) or a card (8 GB): not yet started from a card.
-- **LFM3 with MTP** (`MODEL=lfm3-mtp`) is LFM3-1.7B with a head of this project's own training that guesses the next tokens. The replies are the plain image's, token for token; only the speed differs. The image runs the head's version 2.2, whose timings on the boards are not in yet; with version 1 and nothing tuned, the 8 GB board was faster on some prompts and slower on others (the log, 23 Dec 2026). The head is published at [FyrbyAdditive/LFM3-1.7B-MTP-head](https://huggingface.co/FyrbyAdditive/LFM3-1.7B-MTP-head); `make MODEL=lfm3-mtp model` fetches its files from there.
+- **LFM3 with MTP** (`MODEL=lfm3-mtp`) is LFM3-1.7B with a head of this project's own training that guesses the next tokens. The replies are the plain image's, token for token; only the speed differs. The image runs the head's version 2.2. Over the log's five prompts and six conversations a reply is written at 27.42 tok/s on the 16 GB board against the plain image's 18.46, and at 26.51 against 18.00 on the 8 GB one; a prompt is read 0.3% slower (the log, 25 Dec 2026). It has only been run through the development loader, with the model on a USB stick (16 GB) or a card (8 GB). The head is published at [FyrbyAdditive/LFM3-1.7B-MTP-head](https://huggingface.co/FyrbyAdditive/LFM3-1.7B-MTP-head); `make MODEL=lfm3-mtp model` fetches its files from there.
 - **Qwen3.5 with MTP** (`MODEL=q35-0.8b-mtp`, `q35-2b-mtp`, `q35-4b-mtp`) is a separate model file with a head that guesses the next tokens. Replies are written faster, most of all thinking and code (the 2B's thinking prompt at 18.15 tok/s against 10.93), and a prompt is read slower. It is not the plain file made faster: its replies differ. In some languages it is slower than the plain image, Polish on the 0.8B and the 2B for one. The figures by language are under [Speed](docs/RPI5.md#speed).
 - **[Qwen3.5-0.8B](https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF), Q8_0** (`MODEL=q35-0.8b-q8`) is a separate model file of 8-bit weights, half as large again as the Q4_K_M one, and its replies differ. It has only been run through the development loader, with the model on a USB stick (16 GB) or a card (8 GB).
 - **[Qwen3.5-0.8B with MTP](https://huggingface.co/unsloth/Qwen3.5-0.8B-MTP-GGUF), Q8_0** (`MODEL=q35-0.8b-mtp-q8`) is that 8-bit file with the head added, a separate model file again. Here the replies are the same as the Q8_0 image's, token for token: only the speed differs, a reply written faster and a prompt read slower. It has only been run through the development loader, with the model on a USB stick (16 GB) or a card (8 GB).

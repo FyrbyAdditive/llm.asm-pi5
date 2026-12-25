@@ -309,9 +309,20 @@
         .equ    CTX_HK, 448                     // what a guess is read from (HK_ below)
         .equ    CTX_HTAP, 456                   // the two of CTX_TAPS for the row the last logits
                                                 // were of
+        .ifdef  OUTN
+        .equ    CTX_LOG0, 464                   // [OUT_ROWS][vocab]: the logits of each row of a
+                                                // decoded token's pass; CTX_LOGITS is one of them
+        .equ    CTX_OUTN, 472                   // how many of the last pass's rows have had the
+                                                // output layer's first stage (outs, engine/lfm3.s)
+        .equ    CTX_SIZE, 480
+        .else
         .equ    CTX_SIZE, 464
+        .endif
         .equ    GUESSES, 3                      // tokens the head guesses after a decoded one, at
         .equ    KEEP, GUESSES + 1               // most; a pass's rows are the token and its guesses
+        .ifdef  OUTN
+        .equ    OUT_ROWS, KEEP                  // the rows that have that stage together
+        .endif
         .equ    HEAD_ROWS, 32768                // the tokens the file lists, which the head's narrow
         .equ    HEAD_RANK, 256                  // table scores, a row of so many weights each
         .equ    HEAD_KEPT, 64                   // of them the rows of the output layer a guess reads:

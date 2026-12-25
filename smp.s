@@ -340,6 +340,30 @@ fn par_out
         .endif
 
         .ifndef CPM5                            // (MiniCPM5's output layer is one pass)
+        .ifdef  OUTN
+// With OUTN (LFM3 with our head; the Makefile) the two stages apart:
+// void par_head2a(float *out)
+//                  the first pass for every vector head2_prep has, out [rows][N]
+// void par_head2b(float *out, u64 row)
+//                  then for one of them, out its own: the rows listed, by the kernel
+fn par_head2a
+        adrl    x9, g_h2
+        ldr     x2, [x9]
+        lsr     x2, x2, #2
+        mov     x3, #3
+        b       run
+fn par_head2b
+        stp     x29, x30, [sp, #-32]!
+        str     x19, [sp, #16]
+        mov     x19, x0
+        bl      head2_scan
+        mov     x2, x0
+        mov     x0, x19
+        mov     x3, #4
+        ldr     x19, [sp, #16]
+        ldp     x29, x30, [sp], #32
+        b       run
+        .else
 fn par_head2
         stp     x29, x30, [sp, #-32]!
         stp     x19, x20, [sp, #16]
@@ -366,6 +390,7 @@ fn par_head2
         ldp     x19, x20, [sp, #16]
         ldp     x29, x30, [sp], #32
         b       run
+        .endif
 
 // ----------------------------------------------------------------------------
 // void par_head2_rows(void)

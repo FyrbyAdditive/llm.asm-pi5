@@ -143,7 +143,7 @@ tools/lfm3_export.py
     Ours. The head for multi-token prediction they run and lay out is this
     project's own, its version 2.2; what it computes is written from its
     release's card (huggingface.co/FyrbyAdditive/LFM3-1.7B-MTP-head,
-    v2.2/README.md). Its matrices are rounded to 4-bit rows as llama.cpp
+    the tag v2.2). Its matrices are rounded to 4-bit rows as llama.cpp
     rounds them (as above: ggml/src/ggml-quants.c, quantize_row_q4_0_ref),
     rewritten in the exporter, and the vector a guess is read from to 8 bits
     as quantize_row_q8_0 there rounds a row, rewritten in the engine (h_q8).
@@ -192,8 +192,8 @@ CohereLabs/aya_dataset, OpenAssistant/oasst1, allenai/WildChat-1M,
 google-research-datasets/tydiqa, openai/gsm8k,
 google-research-datasets/mbpp and openai/openai_humaneval.
 The head is not in this repository. It is published at
-https://huggingface.co/FyrbyAdditive/LFM3-1.7B-MTP-head, version 2.2 under
-v2.2/ since 24 Dec 2026: `make MODEL=lfm3-mtp model` fetches its
+https://huggingface.co/FyrbyAdditive/LFM3-1.7B-MTP-head, version 2.2 at the
+tag v2.2 since 24 Dec 2026: `make MODEL=lfm3-mtp model` fetches its
 head.safetensors and tokens.txt at a fixed revision, checks their sums,
 and writes the model's file out with the head after it, its
 matrices rounded to 4 bits: a changed copy of the vendor's work with a

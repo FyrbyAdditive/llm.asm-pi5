@@ -61,6 +61,10 @@ MTP     := $(filter q35-%-mtp q35-%-mtp-q8,$(MODEL))
 # LMTP: LFM3 with our head (D31). HEADS: either head, which generate
 # (kernel.s) and the test program guess with in the same way.
 LMTP    := $(filter lfm3-mtp,$(MODEL))
+# OUTN: the output layer's first stage once for all of a decoded token's
+# pass's rows (engine/head2.s, OUT_ROWS), where a row had it when its pick
+# was wanted.
+OUTN    := $(filter lfm3-mtp,$(MODEL))
 HEADS   := $(MTP)$(LMTP)
 Q35Q8   := $(filter %-q8,$(MODEL))
 MC      := $(filter cpm5-1b cpm5-2b,$(MODEL))
@@ -73,7 +77,7 @@ Q4K     := $(filter 1.7b,$(MODEL))$(LFM)
 V       := $(if $(CPM),-$(CPM),$(if $(LMTP),-lfm3-mtp,$(if $(LFM),-lfm3,$(if $(Q4K),-1.7b))))
 QSYM    := $(if $(Q4K),Q4K) $(if $(LFM),LFM3) $(if $(CPM),CPM5) $(if $(filter cpm5-2b,$(MODEL)),CPM5_2B) $(if $(NG),NGRAM) \
            $(if $(Q35),Q35) $(if $(filter q35-2b%,$(MODEL)),Q35_2B) $(if $(filter q35-4b%,$(MODEL)),Q35_4B) $(if $(MTP),Q35_MTP) $(if $(Q35Q8),Q35_Q8) $(if $(Q34),Q3_4B) \
-           $(if $(LMTP),LFM3_MTP) $(if $(HEADS),MTP)
+           $(if $(LMTP),LFM3_MTP) $(if $(HEADS),MTP) $(if $(OUTN),OUTN)
 K4      := $(if $(Q35Q8),q35q8,$(if $(CPM),cpm5mm,$(if $(LFM),lfm3mm,$(if $(Q4K),matmul4))))
 ENGINE  := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(Q35),q35x) $(if $(CPM),,head2) tokenizer $(if $(Q35),q35,$(if $(CPM),cpm5,$(if $(LFM),lfm3,transformer))) $(if $(NG),ngram)
 FILE    := models/$(if $(Q35Q8),qwen3.5-0.8b$(if $(MTP),-mtp)-q8_0,$(if $(Q35),$(Q35:q35-%=qwen3.5-%)-q4_k_m,$(if $(Q34),qwen3-4b-q4_k_m,$(if $(MC),mini$(MC)-q4_k_m,$(if $(LFM),lfm3-1.7b$(if $(LMTP),-mtp-v2.2)-q4_0,qwen3-$(if $(Q4K),1.7b-q4_k,0.6b-q8_0)))))).asmbin
@@ -123,7 +127,7 @@ $(T)/kt.o: tests/kt.s macros.inc engine/constants.inc
 
 $(T)/run.o: tests/run.s macros.inc engine/constants.inc
 	@mkdir -p $(T)
-	$(AS) $(ASFLAGS) $(if $(HEADS),--defsym MTP=1) $(if $(LMTP),--defsym LFM3=1 --defsym LFM3_MTP=1) $(if $(NG),--defsym NGRAM=1) $< -o $@
+	$(AS) $(ASFLAGS) $(if $(HEADS),--defsym MTP=1) $(if $(LMTP),--defsym LFM3=1 --defsym LFM3_MTP=1) $(if $(OUTN),--defsym OUTN=1) $(if $(NG),--defsym NGRAM=1) $< -o $@
 
 KERNELS := math $(if $(LFM),$(K4) lfm3x $(if $(CPM),,lfm3out),matmul $(K4)) $(if $(Q35),q35x) $(if $(CPM),,head2) $(if $(NG),ngram)
 $(T)/kt: $(T)/kt.o $(KERNELS:%=$(T)/%.o)
@@ -201,8 +205,8 @@ ifneq ($(NG),)
 endif
 else ifneq ($(LFM),)
 	@echo "== LFM3's routines against NumPy, native and $(A76)"
-	@python3 tests/lfm3_kernel.py --driver $(T)/kt
-	@python3 tests/lfm3_kernel.py --driver $(T)/kt --run "$(A76)"
+	@python3 tests/lfm3_kernel.py --driver $(T)/kt $(if $(OUTN),--rows 4)
+	@python3 tests/lfm3_kernel.py --driver $(T)/kt $(if $(OUTN),--rows 4) --run "$(A76)"
 else
 	@echo "== matmul kernels, verification build (EXACT=1), native and $(A76)"
 	@python3 tests/kernels.py --driver $(T)/kt-exact --kernel matmul_q8_0_range,quantize_x_q8_0
@@ -439,7 +443,8 @@ LFM_SHA  := 43a7d09a0e9cba91b63eb7052488b9564569bddfd65754d2e426465e572a7452
 LFM_TERMS := $(dir $(LFM_GGUF))LICENSE
 LFM_TERMS_SHA := 4d28ca14dedc0b3d0fcc2b3339f0e79931faa33874f3d24f522183a8fc70068c
 # With MODEL=lfm3-mtp the file has our head after the model (D31): version 2.2
-# (D36) of its release on Hugging Face, the folder v2.2 at a fixed revision.
+# (D36) of its release on Hugging Face, the Hub's tag v2.2. It is fetched at
+# a fixed commit, where the same files lie in the folder v2.2.
 # The weights (0.3 GB) and the list of tokens go into the file; the vectors
 # are what tests/lfm3_head.py holds the engine's head to.
 HEAD_URL := https://huggingface.co/FyrbyAdditive/LFM3-1.7B-MTP-head/resolve/7e5a2beced192a3bb350ed2d7367e5f296ccfdfb/v2.2
