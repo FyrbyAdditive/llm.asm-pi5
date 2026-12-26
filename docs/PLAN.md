@@ -750,3 +750,40 @@ Per line with H2. 16 GB (`yf404`, `yf391`): 23.05, 20.83, 21.90, 30.08, 31.10, e
 - Whether H3 waits for a head trained on twice the rows, which was running on the MacBook on 24 Dec. The tensors, the file's layout and every step here stay as they are; only the weights change. **H3 did not wait, and that head is trained** (above). **Said, 24 Dec 2026: "push 2.2", and version 2.2 is on the Hub beside 2.1** ("Version 2.2 is on the Hub", above). **And of this tree's image, the same day: it uses version 2.2** (H3, above).
 
 Questions about the head go through him: he has both sessions.
+
+## Why a place in RAM changes the speed: causes measured, then a calculation (planned 26 Dec 2026, not started)
+
+Tim Ellis: "is there a way to work out why the RAM timings are different so we can predict and engineer this properly without guess-testing." Asked for a plan: "yes".
+
+Every placement in the tree was found by trying addresses and timing them, and none has a measured cause beside it. This plan finds the causes on the boards, then puts them into a script that says what a layout will cost before it is built. It adds nothing to an image that is shipped: the code is in `tests/` and `tools/`, as `tests/kbench.s` and `tests/probe.s` are. It changes no image either. What is done with what it finds is a decision each time, and the two Qwen3 images stay byte for byte as they are.
+
+### What there is to explain
+
+Each of these is in `docs/RPI5.md` with its timings, and in `board.inc` or `docs/DESIGN.md` as a number with no reason:
+
+- **Cores' copies of the weights.** Two cores' streams within 2 GiB of each other (from an even GiB) hold each other up on the 16 GB board; on the 8 GB board it is within 1 GiB (10 and 17 Dec). MiniCPM5-2B's second copy across 4 GiB: a reply at 8.00 tok/s for 11.40.
+- **The gap between copies**, model by model: 64 MiB or 384 MiB for LFM3, 1.125 GiB or 1.109 GiB or 1.5 GiB for others, each worth 0.1% to 0.5%.
+- **Two addresses fixed for decode** (12 Dec): `g_xq` 0x740 after a multiple of 128 KiB and the arena 0xd00 into a page; up to 2.8% slower elsewhere, at 3.0 GHz.
+- **A pass's rows about a line of RAM** (Qwen3.5 and Qwen3-4B with `RAM=8`): 20 rows below the line and 28 above.
+- **Where the matmul kernels lie in the image** (`.late`, 13 Dec): tenths of a percent of a prompt's rate.
+- **The 16 GB board's first run reads high.**
+
+### What is known before a line is written
+
+- The image has the processor to itself at EL2, so the counters of its performance monitor can be read around any routine. Which events this core counts is read from the board (`PMCEID0_EL0`, `PMCEID1_EL0`, the number of counters from `PMCR_EL0`), not taken from a manual; the caches' sizes and ways likewise (`CLIDR_EL1`, `CCSIDR_EL1`).
+- The boot loader says what the RAM is, on the debug port, in every start that is logged. The 8 GB board: `DDR 4267 Mbps dual-rank:1 byte-mode:0 size-gbit:64 ... lpddr4x:1`. The 16 GB board's line is to be read. The part's ranks, channels and banks follow from that and its data sheet; which address bits choose them is the memory controller's and is not published, so R3 measures it.
+- Guesses, to be shown or dropped, not built on: the large effects are the RAM's own layout (two streams in one bank); the small ones are streams that share cache sets or cross pages together; the code's place is branch prediction and the fetch of instructions.
+
+### Steps
+
+- **R1. Counters in the bench image.** `tests/kbench.s` reads the cycle counter and six event counters around each line and prints them: refills of each cache level, translation misses and table walks, bus accesses, branches mispredicted, stalls of the front and the back. Accept: on both boards the counts of a line repeat from run to run, and the cycles agree with the ticks it prints today.
+- **R2. The known cases, with counters.** Each pair above, the fast place and a slow one, run as the engine runs them (a bench-form build with the counters about a pass, through the development loader). Accept: for each pair a table of what moved and by how much; a pair where nothing moves beyond the noise is said to be unexplained.
+- **R3. The RAM's map, once for each board.** A probe that reads two streams, at an address and at a distance from it, the distance every power of two from 64 bytes to the top of RAM, on one core and on two, three and four; and one stream alone at each place. Accept: for each board the address bits that slow two streams, as a table, beside what the part's data sheet has.
+- **R4. The calculation.** `tools/place.py`: from an image's symbols, the arena's order of buffers and a board's map, the conflicts a layout has (cache sets held by more streams than a set has ways, streams that cross pages together, streams in one bank) and a cost for them. Accept: it puts in order, by rate, placements it was not made from, which are then timed; the measure and the bar are set when R2 has shown how large the noise is.
+- **R5. Its first use.** A layout for a longer context (the files' 8,192 positions, or more if the limit is raised), worked out and confirmed with one run on each board instead of searched.
+
+**Where it stops.** If R2 shows that the causes are not ones a layout can choose (nothing moves, or only noise), R3 to R5 are not built and the log says so.
+
+### On the boards
+
+Images go through the development loader, so the gate is the usual one. The sweeps of R3 are hours long and run with nobody at the bench only at his word. The 8 GB board's card starts a keyboard image since 25 Dec 2026, not the loader; that is put back first.
